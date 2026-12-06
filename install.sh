@@ -43,7 +43,8 @@ mkdir -p /etc/tvclient
 echo "$TVUSER" > /etc/tvclient/user
 
 echo "==> Programma naar /opt/tvclient"
-COMMIT="$(cat /opt/tvclient/.commit 2>/dev/null || true)"
+# welke git-versie dit is (van de ISO, of van de vorige installatie)
+COMMIT="$(cat "$SRC/.commit" 2>/dev/null || cat /opt/tvclient/.commit 2>/dev/null || true)"
 rm -rf /opt/tvclient.new
 mkdir -p /opt/tvclient.new
 cp -r "$SRC/tvclient" "$SRC/input.conf" "$SRC/run.sh" "$SRC/update.sh" "$SRC/demo.py" \
