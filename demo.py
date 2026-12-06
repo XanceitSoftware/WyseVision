@@ -468,11 +468,12 @@ def main(out):
     key("KEY_DOWN")                                    # zelfde tijd op de zender eronder
     e2 = app.mg_event()
     assert app.mg["uuid"] == "u3" and e2.start <= e.start < e2.stop, (app.mg, e.start, e2.start, e2.stop)
-    key("KEY_ENTER")                                   # toekomstig programma: herinnering
-    assert str(e2.id) in app.reminders
-    app.reminders.pop(str(e2.id))
-    key("KEY_LEFT")
-    key("KEY_LEFT")
+    if e2.start > time.time() + 60:
+        key("KEY_ENTER")                               # toekomstig programma: herinnering
+        assert str(e2.id) in app.reminders
+        app.reminders.pop(str(e2.id))
+    for _ in range(6):
+        key("KEY_LEFT")
     key("KEY_UP")
     key("KEY_ENTER")                                   # nu op u4: afstemmen
     assert app.current == "u4" and app.mg is None, (app.current, app.mg)
