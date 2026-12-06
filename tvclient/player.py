@@ -44,6 +44,8 @@ class Player:
             "--demuxer-max-back-bytes=20MiB",
             "--demuxer-readahead-secs=2",
             "--network-timeout=8",
+            # haperende http-stream van tvheadend: zelf opnieuw verbinden
+            "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=3",
             "--volume-max=100",
             "--background=color",
             "--background-color=#000000",
@@ -153,8 +155,12 @@ class Player:
         self.set("video-margin-ratio-right", r)
         self.set("video-margin-ratio-bottom", b)
 
-    def overlay(self, path, x, y, w, h):
-        self.command("overlay-add", 0, x, y, path, 0, "bgra", w, h, w * 4)
+    def overlay(self, path, x, y, w, h, dw=None, dh=None):
+        if dw and dh and (dw != w or dh != h):
+            # mpv 0.38+: de GPU schaalt de laag naar schermformaat
+            self.command("overlay-add", 0, x, y, path, 0, "bgra", w, h, w * 4, dw, dh)
+        else:
+            self.command("overlay-add", 0, x, y, path, 0, "bgra", w, h, w * 4)
 
     def overlay_off(self):
         self.command("overlay-remove", 0)

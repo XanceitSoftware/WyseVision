@@ -17,7 +17,12 @@ SEARCH_ROWS = 8
 KEYBOARD = [list("ABCDEFG"), list("HIJKLMN"), list("OPQRSTU"), list("VWXYZ01"), list("2345678"),
             ["9", " ", "⌫", "WIS", "▸"]]
 HOME_TILES = [("Tv kijken", "TV"), ("Radio", "RADIO"), ("Tv-gids", "GUIDE"), ("Opnames", "RECORDINGS"),
-              ("Zoeken", "SEARCH"), ("Teletekst", "TELETEXT"), ("Instellingen", "MENU"), ("Stand-by", "STANDBY")]
+              ("Zoeken", "SEARCH"), ("Teletekst", "TELETEXT"), ("Instellingen", "MENU"), ("Aan/uit", "POWER")]
+POWER_ITEMS = [("standby", "Stand-by", "Beeld en geluid uit, snel weer aan met een toets"),
+               ("poweroff", "Uitschakelen", "De Wyse gaat helemaal uit; aanzetten met de knop op de Wyse"),
+               ("reboot", "Opnieuw opstarten", "De Wyse herstart"),
+               ("cancel", "Annuleren", "")]
+POWER_HOLD = 1.2   # seconden vasthouden voor het aan/uit-menu
 
 
 def hm(ts):
@@ -155,11 +160,20 @@ class ExtrasMixin:
         self.player.get("time-pos")
         if self.rec_play:
             self.player.get("duration")
-        else:
+        elif self.live_seekable():
             self.player.get("demuxer-cache-state")
 
     def on_prop(self, name, data):
+        if name == "mpv-version":
+            import re
+            m = re.search(r"(\d+)\.(\d+)", str(data or ""))
+            self.mpv_scale = bool(m) and (int(m.group(1)), int(m.group(2))) >= (0, 38)
+            if self.painter:
+                self.apply_ui_quality()
+            return
         if name == "time-pos":
+            if data is not None and data != self.pos:
+                self.last_progress = time.time()
             self.pos = data
         elif name == "duration":
             self.duration = data
@@ -177,6 +191,27 @@ class ExtrasMixin:
         if self.rec_play or self.pos is None or self.cache_end is None:
             return 0
         return max(0, self.cache_end - self.pos)
+
+    def watchdog(self, t):
+        """Staat het beeld (of geluid) stil terwijl het zou moeten lopen? Dan opnieuw verbinden."""
+        if self.paused or self.retry_at or self.overlay == "setup":
+            return
+        started = getattr(self, "tune_time", t)
+        stuck = t - getattr(self, "last_progress", t)
+        if t - started < 15 or stuck < 10:
+            return
+        self.last_progress = t
+        if self.rec_play:
+            rec, pos = self.rec_play, self.pos or 0
+            self.flash("Opname hapert, opnieuw laden…", seconds=3)
+            self.pending_seek = pos
+            self.tune_time = t
+            self.player.set("pause", False)
+            self.player.play(self.tvh.recording_url(rec))
+        else:
+            what = "Radiozender" if self.svc == "radio" else "Zender"
+            self.flash(f"{what} hapert, opnieuw verbinden…", seconds=3)
+            self.tune(self.current, show_info=False)
 
     def reset_playback(self):
         self.paused = False
@@ -282,6 +317,8 @@ class ExtrasMixin:
         pos = self.resume.get(rec["uuid"], 0)
         dur = rec.get("duration") or 0
         self.pending_seek = pos if pos > 30 and (not dur or pos < dur - 60) else None
+        self.last_progress = self.tune_time = time.time()
+        self.player.set("pause", False)
         self.player.play(self.tvh.recording_url(rec))
         self.show("seekbar", 5)
         if self.pending_seek:
@@ -643,6 +680,53 @@ class ExtrasMixin:
                 "now": (f"{cur.name} · {now.title}" if now else cur.name) if cur else "",
                 "version": "Wysevision " + VERSION}
 
+    # == aan/uit ==============================================================
+    def power_press(self, name):
+        """Aan/uit-knop ingedrukt: kort = stand-by, vasthouden = aan/uit-menu."""
+        if self.standby:
+            self.leave_standby()
+            return
+        self.power_down = (name, time.time())
+
+    def power_release(self, name):
+        pd = getattr(self, "power_down", None)
+        if not pd or pd[0] != name:
+            return
+        self.power_down = None
+        if time.time() - pd[1] >= POWER_HOLD:
+            if self.overlay != "power":
+                self.open_power()
+        else:
+            self.enter_standby()
+
+    def open_power(self):
+        self.close_overlay()
+        self.overlay = "power"
+        self.power_sel = 0
+        self.dirty = True
+
+    def key_power(self, key):
+        n = len(POWER_ITEMS)
+        if key in ("UP", "DOWN"):
+            self.power_sel = (self.power_sel + (1 if key == "DOWN" else -1)) % n
+        elif key == "OK":
+            what = POWER_ITEMS[self.power_sel][0]
+            self.close_overlay()
+            if what == "standby":
+                self.enter_standby()
+            elif what in ("poweroff", "reboot"):
+                self.shutting_down = what
+                self.dirty = True
+                if self.player:
+                    self.player.command("stop")
+                self.draw()
+                self._system(what)
+        elif key in ("BACK", "POWER", "HOME"):
+            self.close_overlay()
+
+    def _vm_power(self):
+        return {"items": [(label, desc) for _, label, desc in POWER_ITEMS], "sel": self.power_sel}
+
     # == updates ==============================================================
     def check_update(self):
         try:
@@ -701,6 +785,11 @@ class ExtrasMixin:
         return True
 
     def tick_extra(self, t):
+        pd = getattr(self, "power_down", None)
+        if pd and t - pd[1] >= POWER_HOLD:
+            self.power_down = None            # nog steeds vast: menu meteen tonen
+            if self.overlay != "power":
+                self.open_power()
         if self.booting and t - self.boot_started > 25:
             self.booting = False
             self.dirty = True
@@ -708,8 +797,9 @@ class ExtrasMixin:
             self.run_search()
         if self.reminders:
             self.check_reminders(t)
-        if self.rec_play or self.paused or self.visible("seekbar") or (self.live_seekable() and self.current):
+        if self.current and not self.standby and not self.booting:
             self.poll_position()
+            self.watchdog(t)
         if self.overlay == "teletext" and int(t) != getattr(self, "_ttx_sec", 0):
             self._ttx_sec = int(t)
             self.dirty = True     # klok in de kopregel

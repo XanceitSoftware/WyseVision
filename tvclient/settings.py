@@ -22,6 +22,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 
 DEFAULTS = {
     "theme": "nacht",
+    "ui_quality": "fast",
     "accent": "#4fd1c5",
     "infobar_seconds": 5,
     "clock_always": False,
@@ -87,6 +88,25 @@ class Settings:
 
 
 # -- systeeminformatie ------------------------------------------------------
+_CACHE = {}
+
+
+def cached(seconds):
+    """Uitkomst een paar seconden onthouden: het menu wordt bij elke toetsdruk opnieuw opgebouwd."""
+    def wrap(fn):
+        def inner():
+            hit = _CACHE.get(fn.__name__)
+            if hit and time.time() - hit[0] < seconds:
+                return hit[1]
+            val = fn()
+            _CACHE[fn.__name__] = (time.time(), val)
+            return val
+        inner.__name__ = fn.__name__
+        return inner
+    return wrap
+
+
+@cached(10)
 def ip_address():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -98,6 +118,7 @@ def ip_address():
         return "geen netwerk"
 
 
+@cached(5)
 def cpu_temp():
     temps = []
     for p in os.listdir("/sys/class/thermal") if os.path.isdir("/sys/class/thermal") else []:
@@ -108,6 +129,7 @@ def cpu_temp():
     return f"{max(temps):.0f} °C" if temps else "onbekend"
 
 
+@cached(5)
 def memory():
     try:
         info = dict(line.split(":", 1) for line in open("/proc/meminfo"))
@@ -118,6 +140,7 @@ def memory():
         return "onbekend"
 
 
+@cached(5)
 def uptime():
     try:
         s = float(open("/proc/uptime").read().split()[0])
@@ -159,6 +182,8 @@ def build_menu(app):
                 (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),
+        choice("ui_quality", "Menu's tekenen", "Snel tekent op 720p en laat de grafische chip vergroten",
+               [("fast", "Snel"), ("sharp", "Scherp (trager)")], st["ui_quality"], s("ui_quality")),
         choice("show_logos", "Zenderlogo's", "Logo's uit tvheadend tonen",
                ONOFF, st["show_logos"], s("show_logos")),
         choice("show_numbers", "Zendernummers", "Nummers tonen in lijst en gids",
@@ -251,6 +276,7 @@ def build_menu(app):
         info("Zenders", f"{len([c for c in app.channels if not c.radio])} tv · "
                         f"{len([c for c in app.channels if c.radio])} radio"),
         info("Bronnen", ", ".join(app.all_sources()) or "–", "Netwerken in tvheadend, zoals Ziggo en IPTV"),
+        info("Radio herkend via", app.tvh.radio_source or "–", "HTSP gebruikt de indeling van tvheadend zelf"),
         choice("profile", "Streamprofiel", "‘pass’ stuurt alles ongewijzigd door; kies een transcodeerprofiel "
                                            "voor zenders die de Wyse niet aankan",
                [(p, p) for p in profiles], st["profile"], s("profile")),
@@ -280,6 +306,7 @@ def build_menu(app):
                 (120, "2 uur")], st["sleep"], s("sleep")),
         action("standby", "Stand-by", "Beeld en geluid uit; druk op een toets om verder te kijken",
                app.enter_standby),
+        info("Aan/uit-knop", "kort: stand-by · vasthouden: menu", "Ook via het startmenu → Aan/uit"),
         info("IP-adres", ip_address()),
         info("Temperatuur", cpu_temp()),
         info("Geheugen", memory()),
@@ -327,6 +354,7 @@ def default_source():
         return ""
 
 
+@cached(5)
 def update_status():
     try:
         with open(UPDATE_STATUS) as f:
@@ -335,6 +363,7 @@ def update_status():
         return {}
 
 
+@cached(5)
 def disk_free():
     try:
         st = os.statvfs(os.path.expanduser("~"))

@@ -1,6 +1,6 @@
 # Wysevision
 
-**Tv kijken op een Dell Wyse 3040, met tvheadend als bron.** Versie 1.4.
+**Tv kijken op een Dell Wyse 3040, met tvheadend als bron.** Versie 1.5.
 
 Zet de Wyse aan en je kijkt meteen tv of luistert radio uit tvheadend. Er
 draait geen desktop en geen Kodi. mpv speelt direct af op het scherm (DRM) met
@@ -75,8 +75,14 @@ IPTV-netwerk. Er zijn twee manieren om daarmee om te gaan:
   `IPTV`. Elke tag wordt een tabblad in de zenderlijst. In Instellingen →
   Zenders & gids kun je tabbladen verbergen.
 
-**Radio** wordt herkend aan het servicetype (DVB-radio) of aan een tag met
-"radio" in de naam. Geef IPTV-radiozenders dus een tag zoals `Radio`.
+**Radio** wordt ingedeeld zoals tvheadend het zelf doet, via HTSP (poort
+9982, hetzelfde protocol als de Kodi-plugin pvr.hts). Daarmee tellen het
+DVB-servicetype, een handmatig ingesteld servicetype in tvheadend en
+IPTV-streams met alleen geluid allemaal mee. Staat een zender verkeerd, pas
+dan in tvheadend het servicetype van die service aan, of geef de zender een
+tag met "radio" in de naam. Is HTSP niet bereikbaar, dan valt Wysevision
+terug op het DVB-servicetype en de tags. In Instellingen → Tvheadend zie je
+welke manier gebruikt wordt.
 
 **Logo's** komen uit tvheadend (Configuratie → Algemeen → Afbeeldingscache aan,
 en logo's per kanaal of via een picon-map). Ze worden op de Wyse bewaard.
@@ -126,9 +132,11 @@ MCE-ontvanger. In Instellingen → Afstandsbediening zie je welke apparaten er
 zijn en welke toets je het laatst hebt ingedrukt. Je kunt er ook elke actie
 aan een andere toets koppelen: kies de actie, druk op OK en dan op de toets.
 
-De aan/uit-knop van de Wyse en de Power-toets zetten Wysevision in
-stand-by. Uitschakelen doe je via Instellingen → Systeem, of door de knop
-4 seconden ingedrukt te houden.
+**Aan/uit:** kort drukken op de aan/uit-knop (van de Wyse of de
+afstandsbediening) zet Wysevision in stand-by. **Vasthouden** (ruim een
+seconde) opent het aan/uit-menu: stand-by, uitschakelen of opnieuw
+opstarten. Dat menu zit ook in het startmenu onder **Aan/uit**. Na
+uitschakelen zet je de Wyse weer aan met de knop op het apparaat.
 
 **Gekleurde toetsen** werken zoals op een gewone ontvanger: in de gids
 rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
@@ -176,7 +184,7 @@ sluit (dat duurt op de achtergrond even).
 
 ## Instellingen (toets S, of via het startmenu)
 
-- **Weergave:** thema, accentkleur, hoe lang de infobalk blijft staan, klok altijd
+- **Weergave:** thema, accentkleur, menu's snel of scherp tekenen, hoe lang de infobalk blijft staan, klok altijd
   in beeld, logo's en zendernummers aan of uit
 - **Beeld:** hardwaredecoding, deinterlacing, beeldverhouding, inzoomen,
   plus wat de decoder nu doet
@@ -196,6 +204,14 @@ sluit (dat duurt op de achtergrond even).
   Wysevision of de Wyse herstarten, uitschakelen
 
 Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
+
+## Snelheid en haperende zenders
+
+- Menu's worden op 720p getekend en door de grafische chip naar het scherm
+  vergroot. Dat is veel sneller op de Atom. Liever extra scherp? Kies in
+  Instellingen → Weergave → Menu's tekenen → Scherp.
+- Bevriest het beeld of valt het geluid weg zonder foutmelding, dan merkt
+  Wysevision dat binnen ongeveer 10 seconden en verbindt hij zelf opnieuw.
 
 ## Controleren en problemen oplossen
 

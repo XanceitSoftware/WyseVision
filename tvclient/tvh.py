@@ -6,7 +6,7 @@ import urllib.parse
 import requests
 from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 
-RADIO_SERVICE_TYPES = {0x02, 0x0A}   # DVB: digitale radio, advanced codec radio
+RADIO_SERVICE_TYPES = {0x02, 0x07, 0x0A}   # DVB: digitale radio, FM-radio, advanced codec radio
 
 
 def _re_escape(text):
@@ -56,6 +56,8 @@ class Tvheadend:
         self.user = cfg.get("username") or ""
         self.password = cfg.get("password") or ""
         self.profile = cfg.get("profile") or "pass"
+        self.htsp_port = int(cfg.get("htsp_port") or 9982)
+        self.radio_source = ""      # hoe radio is herkend (voor Instellingen)
         self.session = requests.Session()
         if self.user:
             auth_type = (cfg.get("auth") or "digest").lower()
@@ -102,6 +104,15 @@ class Tvheadend:
                 services[s.get("uuid")] = (s.get("network") or "", int(s.get("dvb_servicetype") or 0))
         except Exception:
             pass
+        # De indeling van tvheadend zelf, via HTSP (net als Kodi's pvr.hts)
+        htsp = None
+        try:
+            from .htsp import channel_types
+            host = urllib.parse.urlsplit(self.base).hostname or "localhost"
+            htsp = channel_types(host, self.htsp_port, self.user, self.password)
+        except Exception:
+            htsp = None
+        self.radio_source = "tvheadend (HTSP)" if htsp else "servicetype en tags"
         out = []
         for c in self._get("/api/channel/grid", limit=10000).get("entries", []):
             if not c.get("enabled", True):
@@ -109,8 +120,13 @@ class Tvheadend:
             svc = c.get("services") or []
             ctags = c.get("tags") or []
             types = {services[s][1] for s in svc if s in services}
-            radio = bool(radio_tags.intersection(ctags)) or \
-                (bool(types) and types <= RADIO_SERVICE_TYPES)
+            key = (c.get("name") or "?", int(c.get("number") or 0))
+            if htsp and key in htsp and htsp[key] - {""}:
+                # tvheadend zegt het zelf: alle services van deze zender zijn radio
+                radio = htsp[key] - {""} <= {"Radio"} or bool(radio_tags.intersection(ctags))
+            else:
+                radio = bool(radio_tags.intersection(ctags)) or \
+                    (bool(types) and types <= RADIO_SERVICE_TYPES)
             ch = Channel(c["uuid"], c.get("name") or "?", int(c.get("number") or 0),
                          ctags, radio, c.get("icon_public_url") or "", svc)
             ch.sources = sorted({services[s][0] for s in svc if s in services and services[s][0]})

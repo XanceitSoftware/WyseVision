@@ -66,6 +66,20 @@ class Painter:
         self.logos = True
         self.numbers = True
 
+    def set_size(self, width, height):
+        """Tekenformaat wisselen (bijv. 720p tekenen en de GPU laten schalen)."""
+        if (width, height) != (self.W, self.H):
+            self.W, self.H = width, height
+            self.s = width / 1280.0
+            self._fonts = {}
+            self.__dict__.pop("_fitcache", None)
+            self.__dict__.pop("_widthcache", None)
+            self.__dict__.pop("_wrapcache", None)
+            self.__dict__.pop("_brand", None)
+            self.__dict__.pop("_mono", None)
+            if self.icons is not None and hasattr(self.icons, "fitted"):
+                self.icons.fitted.clear()
+
     # -- basis --------------------------------------------------------------
     def font(self, size, weight=400):
         key = (size, weight)
@@ -89,12 +103,31 @@ class Painter:
                                  radius=self.S(r), outline=color, width=max(1, self.S(width)))
 
     def fit(self, text, size, weight, maxw):
-        f = self.font(size, weight)
-        if maxw is None or f.getlength(text) <= self.S(maxw):
+        """Tekst inkorten met … tot hij past. Uitkomsten worden onthouden."""
+        if maxw is None:
             return text
-        while text and f.getlength(text + "…") > self.S(maxw):
-            text = text[:-1]
-        return text.rstrip() + "…"
+        key = (text, size, weight, maxw, self.W)
+        cache = self.__dict__.setdefault("_fitcache", {})
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        f = self.font(size, weight)
+        limit = self.S(maxw)
+        if f.getlength(text) <= limit:
+            out = text
+        else:
+            lo, hi = 0, len(text)          # binair zoeken naar de langste beginreeks die past
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if f.getlength(text[:mid].rstrip() + "…") <= limit:
+                    lo = mid
+                else:
+                    hi = mid - 1
+            out = text[:lo].rstrip() + "…"
+        if len(cache) > 6000:
+            cache.clear()
+        cache[key] = out
+        return out
 
     def text(self, x, y, s, size, weight=400, fill=None, maxw=None, anchor="la"):
         fill = fill or TEXT
@@ -102,25 +135,38 @@ class Painter:
         self.d.text((self.S(x), self.S(y)), s, font=self.font(size, weight), fill=fill, anchor=anchor)
 
     def width(self, s, size, weight=400):
-        return self.font(size, weight).getlength(str(s)) / self.s
+        key = (str(s), size, weight, self.W)
+        cache = self.__dict__.setdefault("_widthcache", {})
+        if key not in cache:
+            if len(cache) > 6000:
+                cache.clear()
+            cache[key] = self.font(size, weight).getlength(str(s)) / self.s
+        return cache[key]
 
     def wrap(self, x, y, s, size, maxw, lines, weight=400, fill=None, lh=1.5):
         fill = fill or TEXT2
-        f = self.font(size, weight)
-        words, out, cur = (s or "").split(), [], ""
-        for w in words:
-            t = (cur + " " + w).strip()
-            if f.getlength(t) <= self.S(maxw):
-                cur = t
-            else:
+        key = (s, size, maxw, lines, weight, self.W)
+        cache = self.__dict__.setdefault("_wrapcache", {})
+        out = cache.get(key)
+        if out is None:
+            f = self.font(size, weight)
+            words, out, cur = (s or "").split(), [], ""
+            for w in words:
+                t = (cur + " " + w).strip()
+                if f.getlength(t) <= self.S(maxw):
+                    cur = t
+                else:
+                    out.append(cur)
+                    cur = w
+                    if len(out) == lines:
+                        break
+            if cur and len(out) < lines:
                 out.append(cur)
-                cur = w
-                if len(out) == lines:
-                    break
-        if cur and len(out) < lines:
-            out.append(cur)
-        if len(out) == lines and len(" ".join(out)) < len(" ".join(words)):
-            out[-1] = self.fit(out[-1] + " …………", size, weight, maxw)
+            if len(out) == lines and len(" ".join(out)) < len(" ".join(words)):
+                out[-1] = self.fit(out[-1] + " …………", size, weight, maxw)
+            if len(cache) > 2000:
+                cache.clear()
+            cache[key] = out
         for i, line in enumerate(out):
             self.text(x, y + i * size * lh, line, size, weight, fill)
         return len(out)
@@ -156,7 +202,7 @@ class Painter:
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext")
+                 "search", "teletext", "power")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -193,6 +239,8 @@ class Painter:
             self.draw_search(vm["search"], clock)
         if vm.get("teletext"):
             self.draw_teletext(vm["teletext"])
+        if vm.get("power"):
+            self.draw_power(vm["power"])
         if vm.get("seekbar"):
             self.draw_seekbar(vm["seekbar"], clock)
         elif vm.get("delay"):
@@ -633,6 +681,28 @@ class ExtraScreens:
             self.text(80, 640, su["msg"], 16, 600, WARN if not su["busy"] else self.accent, maxw=1100)
         self.text(80, 684, hints, 14, 400, TEXT3)
 
+    def draw_power(self, pw):
+        self.rect(0, 0, 1280, 720, BG + (200,))
+        w, rowh = 560, 72
+        h = 110 + rowh * len(pw["items"])
+        x, y = (1280 - w) / 2, (720 - h) / 2
+        self.rect(x, y, w, h, BGA, r=20)
+        self.outline(x, y, w, h, r=20, color=BORDER)
+        self._icon("POWER", x + 52, y + 50, self.accent)
+        self.text(x + 92, y + 50, "Aan/uit", 26, 700, anchor="lm")
+        yy = y + 96
+        for i, (label, desc) in enumerate(pw["items"]):
+            sel = i == pw["sel"]
+            self.rect(x + 20, yy, w - 40, rowh - 8, ROW_SEL if sel else CHIP, r=12)
+            if sel:
+                self.rect(x + 20, yy, 4, rowh - 8, self.accent)
+            if desc:
+                self.text(x + 44, yy + 12, label, 18, 600)
+                self.text(x + 44, yy + 38, desc, 13, 400, TEXT3, maxw=w - 90)
+            else:
+                self.text(x + 44, yy + (rowh - 8) / 2, label, 18, 600, anchor="lm")
+            yy += rowh
+
     def draw_seekbar(self, sb, clock):
         if clock:
             self.draw_clock(clock)
@@ -714,7 +784,7 @@ class ExtraScreens:
                 a = i * math.pi / 4
                 d.line([P(cx + 17 * math.cos(a), cy + 17 * math.sin(a)), P(cx + 25 * math.cos(a), cy + 25 * math.sin(a))],
                        fill=color, width=lw + 1)
-        elif kind == "STANDBY":
+        elif kind in ("STANDBY", "POWER"):
             d.arc([P(cx - 22, cy - 20), P(cx + 22, cy + 24)], 300, 240, fill=color, width=lw)
             d.line([P(cx, cy - 26), P(cx, cy + 2)], fill=color, width=lw)
 

@@ -27,6 +27,7 @@ username = ""
 password = ""
 auth = "digest"          # of "basic"
 profile = "pass"         # streamprofiel in tvheadend
+# htsp_port = 9982       # voor de radio-indeling (zoals Kodi's pvr.hts)
 
 # De meeste instellingen (beeld, geluid, accentkleur, toetsen) regel je op
 # de tv zelf via Instellingen (toets S of Menu). Waarden hieronder zijn alleen

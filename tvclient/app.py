@@ -270,7 +270,9 @@ class App(ExtrasMixin, SetupMixin):
         self.last[svc] = uuid
         self.recent = [uuid] + [u for u in self.recent if u != uuid][:11]
         self.video_h, self.playing_meta, self.source = 0, "", ""
+        self.last_progress = self.tune_time = time.time()
         if self.player:
+            self.player.set("pause", False)       # een gepauzeerde zender mag nooit blijven hangen
             self.player.play(self.tvh.stream_url(c, self.settings["profile"]))
         self._save_state()
         if show_info and svc == "tv" and self.settings["infobar_seconds"]:
@@ -363,6 +365,8 @@ class App(ExtrasMixin, SetupMixin):
             self.tune(self.current, show_info=False)
         elif key == "epg_hours":
             self.refresh_epg()
+        elif key == "ui_quality" and self.painter:
+            self.apply_ui_quality()
         self.dirty = True
 
     def apply_player(self, *only):
@@ -473,6 +477,11 @@ class App(ExtrasMixin, SetupMixin):
             self.dirty = True
             return
         action = self.settings["keys"].get(name) or DEFAULT_MAP.get(name)
+        if action == "STANDBY" and self.keyreader is not None and self.overlay != "setup":
+            if not repeat:
+                self.last_input = time.time()
+                self.power_press(name)    # kort of lang? dat blijkt bij het loslaten
+            return
         if not action or (repeat and action not in REPEATABLE):
             if self.overlay == "settings":
                 self.dirty = True     # "laatste toets" bijwerken
@@ -496,6 +505,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.key_setup(key)
         if key == "STANDBY":
             return self.enter_standby()
+        if key == "POWER":
+            return self.close_overlay() if self.overlay == "power" else self.open_power()
         if key == "OK" and self.overlay is None and self.take_reminder():
             return
         if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
@@ -527,7 +538,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.open_search()
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
-                   "search": self.key_search, "teletext": self.key_teletext}[self.overlay]
+                   "search": self.key_search, "teletext": self.key_teletext,
+                   "power": self.key_power}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -842,6 +854,10 @@ class App(ExtrasMixin, SetupMixin):
     def build_vm(self):
         t = time.time()
         vm = {"clock": hm(t), "logos": self.settings["show_logos"], "numbers": self.settings["show_numbers"]}
+        if getattr(self, "shutting_down", None):
+            vm["standby"] = {"text": "Wysevision wordt uitgeschakeld…" if self.shutting_down == "poweroff"
+                             else "Wysevision start opnieuw op…"}
+            return vm
         if self.standby:
             vm["standby"] = {"text": "Stand-by · druk op een toets om verder te kijken"}
             return vm
@@ -889,6 +905,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["search"] = self._vm_search(t)
         elif self.overlay == "teletext":
             vm["teletext"] = self._vm_teletext()
+        elif self.overlay == "power":
+            vm["power"] = self._vm_power()
         if self.digits and self.visible("digits"):
             c = self.find_number(int(self.digits))
             vm["digits"] = {"digits": self.digits, "name": c.name if c else ""}
@@ -900,7 +918,7 @@ class App(ExtrasMixin, SetupMixin):
 
     def _now_dict(self, now, t):
         return now and {"title": now.title, "time": f"{hm(now.start)} – {hm(now.stop)}",
-                        "pct": (t - now.start) / max(1, now.stop - now.start)}
+                        "pct": round((t - now.start) / max(1, now.stop - now.start), 3)}
 
     def _vm_infobar(self, cur, t):
         now, nxt = self.now_next(cur.uuid, t)
@@ -939,7 +957,7 @@ class App(ExtrasMixin, SetupMixin):
                 "uuid": c.uuid, "num": str(c.number or ""), "name": c.name, "fav": c.uuid in self.favs,
                 "now": now.title if now else "Geen informatie",
                 "time": hm(now.start) if now else "",
-                "pct": (t - now.start) / max(1, now.stop - now.start) if now else None,
+                "pct": round((t - now.start) / max(1, now.stop - now.start), 3) if now else None,
                 "sel": i == self.list_sel,
             })
         detail = None
@@ -966,7 +984,7 @@ class App(ExtrasMixin, SetupMixin):
             "uuid": c.uuid if c else None,
             "date": f"{DAYS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}",
             "times": [hm(self.g_start + i * STEP) for i in range(GUIDE_SPAN // STEP)],
-            "now_frac": (t - self.g_start) / GUIDE_SPAN,
+            "now_frac": round((t - self.g_start) / GUIDE_SPAN, 3),
             "hints": ["OK  " + ("herinnering" if e and e.start > t + 60 else "kijken"), "◀ ▶  tijd", "« »  dag"],
             "legend": [((255, 90, 90, 255), "opnemen"), ((90, 200, 110, 255), "herinnering"),
                        ((240, 200, 60, 255), "serie"), ((90, 140, 255, 255), "zoeken")],
@@ -1014,9 +1032,25 @@ class App(ExtrasMixin, SetupMixin):
                 "focus": self.set_focus}
 
     # == tekenen ==============================================================
+    def apply_ui_quality(self):
+        """Snel: tekenen op 720p en door de GPU laten opschalen. Scherp: op schermresolutie."""
+        sw, sh = self.screen
+        fast = self.settings["ui_quality"] == "fast" and getattr(self, "mpv_scale", False) and sw > 1280
+        if fast:
+            self.painter.set_size(1280, max(1, round(sh * 1280 / sw)))
+        else:
+            self.painter.set_size(sw, sh)
+        self._last_vm = None
+        self.dirty = True
+
     def draw(self):
         self.dirty = False
-        img = self.painter.render(self.build_vm())
+        vm = self.build_vm()
+        key = repr(vm)
+        if key == getattr(self, "_last_vm", None):
+            return                    # er verandert niets op het scherm
+        self._last_vm = key
+        img = self.painter.render(vm)
         if img is None:
             if self._osd_shown:
                 self.player.overlay_off()
@@ -1029,7 +1063,12 @@ class App(ExtrasMixin, SetupMixin):
         path = f"/dev/shm/tvclient-osd-{self._osd_flip}.bgra"
         with open(path, "wb") as f:
             f.write(to_bgra_premultiplied(img))
-        self.player.overlay(path, x0, y0, img.width, img.height)
+        k = self.screen[0] / self.painter.W
+        if abs(k - 1) < 1e-3:
+            self.player.overlay(path, x0, y0, img.width, img.height)
+        else:
+            self.player.overlay(path, round(x0 * k), round(y0 * k), img.width, img.height,
+                                round(img.width * k), round(img.height * k))
         self._osd_shown = True
 
     # == gebeurtenissen =======================================================
@@ -1039,6 +1078,10 @@ class App(ExtrasMixin, SetupMixin):
         if kind == "rawkey":
             name, _dev, repeat = data
             self.on_raw_key(name, repeat)
+        elif kind == "rawkey-up":
+            action = self.settings["keys"].get(data) or DEFAULT_MAP.get(data)
+            if action == "STANDBY":
+                self.power_release(data)
         elif kind == "key":      # terugval: toetsen via de terminal van mpv
             if data and data[0] == "tv" and len(data) > 1:
                 self.on_key(data[1])
@@ -1184,6 +1227,7 @@ class App(ExtrasMixin, SetupMixin):
 
     def run(self):
         self.player.start()
+        self.player.get("mpv-version")
         self.player.set("volume", self.volume)
         self.apply_player()
         if not self.tvh_config().get("url"):

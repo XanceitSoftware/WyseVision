@@ -20,7 +20,7 @@ ACTIONS = [
     ("HOME", "Startmenu"), ("PLAYPAUSE", "Pauze / afspelen"), ("REW", "Terugspoelen"),
     ("FF", "Vooruitspoelen"), ("LIVE", "Naar live / stop"), ("RECORDINGS", "Opnames"),
     ("TELETEXT", "Teletekst"), ("SEARCH", "Zoeken"), ("REMIND", "Herinnering"),
-    ("SERIES", "Serie opnemen"),
+    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"),
 ] + [(str(i), f"Cijfer {i}") for i in range(10)]
 
 DEFAULT_MAP = {
@@ -134,6 +134,7 @@ class KeyReader:
                             self.ctrl = ev.value != 0
                             continue
                         if ev.value == 0:
+                            self.events.put(("rawkey-up", name))
                             continue
                         if self.ctrl and name == "KEY_Q" and ev.value == 1:
                             self.events.put(("quit", None))
