@@ -337,7 +337,13 @@ class Painter:
             self.text(mx, y + 112, "Straks " + nxt["time"], 16, 600)
             off = self.width("Straks " + nxt["time"], 16, 600) + 14
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
-        self.draw_badges(x + w - 28, y + 22, ib.get("badges", []))
+        # badges: past niet alles, dan vallen de minst belangrijke weg
+        badges = list(ib.get("badges", []))
+        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video"]
+        room = (x + w - 28) - (mx + 200)
+        while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
+            badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
+        self.draw_badges(x + w - 28, y + 22, badges)
         for i, hint in enumerate(("OK  zenderlijst", "G  tv-gids", "S  instellingen")):
             self.text(x + w - 28, y + 76 + i * 22, hint, 13, 400, TEXT3, anchor="ra")
 
@@ -379,6 +385,18 @@ class Painter:
             d.line([P(1, 7), P(15, 7)], fill=color, width=max(1, S(1.5)))
         elif kind == "rec":
             d.ellipse([P(2, 2), P(13, 13)], fill=REC)
+        elif kind == "aspect":
+            w_ = 18 if self._asp_wide else 13
+            d.rectangle([P((18 - w_) / 2, 2), P((18 + w_) / 2, 13)], outline=color, width=lw)
+        elif kind == "txt":
+            d.rectangle([P(1, 0), P(15, 15)], outline=color, width=lw)
+            for i, wd in enumerate((9, 6, 8)):
+                d.line([P(4, 4 + i * 3.5), P(4 + wd, 4 + i * 3.5)], fill=color, width=max(1, S(1.5)))
+        elif kind == "ad":
+            d.ellipse([P(0, 4), P(10, 11)], outline=color, width=lw)          # oog
+            d.ellipse([P(3.5, 6), P(6.5, 9)], fill=color)
+            d.arc([P(8, 2), P(15, 13)], 300, 60, fill=color, width=lw)         # geluid
+            d.arc([P(10, 0), P(19, 15)], 300, 60, fill=color, width=lw)
 
     def _badge_width(self, b):
         k = b[0]
@@ -393,6 +411,14 @@ class Painter:
             return 10 + 22 + self.width(b[1], 13, 600) + 12
         if k == "rec":
             return 10 + 16 + self.width("REC", 13, 700) + 12
+        if k == "fps":
+            return self.width(b[1], 13, 600) + 20
+        if k == "aspect":
+            return 10 + 25 + self.width(b[1], 13, 600) + 10
+        if k == "txt":
+            return 10 + 22 + self.width("TXT", 13, 600) + 10
+        if k == "ad":
+            return 10 + 25 + self.width("AD", 13, 700) + 10
         return 0
 
     def draw_badges(self, right, y, badges, h=28):
@@ -411,6 +437,16 @@ class Painter:
                 self.rect(bx + lw, y + 2, bw - lw - 2, h - 4, PANEL[:3] + (255,), r=5)
                 self.text(bx + lw / 2, mid, b[1], 13, 700, PANEL[:3] + (255,), anchor="mm")
                 self.text(bx + lw + (bw - lw) / 2 - 1, mid, b[2], 13, 600, TEXT, anchor="mm")
+            elif k == "fps":
+                self.outline(bx, y, bw, h, r=6, color=BORDER)
+                self.text(bx + bw / 2, mid, b[1], 13, 600, TEXT, anchor="mm")
+            elif k in ("aspect", "txt", "ad"):
+                self.outline(bx, y, bw, h, r=6, color=BORDER)
+                self._asp_wide = k == "aspect" and b[2] > 1.5
+                self._badge_icon(k, bx + 9, mid - 7.5, TEXT)
+                label = {"aspect": b[1] if k == "aspect" else "", "txt": "TXT", "ad": "AD"}[k]
+                self.text(bx + 10 + (22 if k == "txt" else 25), mid, label, 13, 700 if k == "ad" else 600, TEXT,
+                          anchor="lm")
             elif k == "rec":
                 self.outline(bx, y, bw, h, r=6, color=REC)
                 self._badge_icon("rec", bx + 8, mid - 7.5, REC)

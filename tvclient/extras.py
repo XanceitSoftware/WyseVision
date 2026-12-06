@@ -103,15 +103,29 @@ class ExtrasMixin(AppsMixin, WifiMixin):
         """Kenmerken van de uitzending als badges: (soort, ...) – tuples zodat het beeldmodel vergelijkbaar blijft."""
         out = []
         h = self.video_h
+        fi = getattr(self, "frame_info", None) or {}
+        scan = ("i" if fi.get("interlaced") else "p") if "interlaced" in fi else ""
         if h:
+            fps = getattr(self, "fps", None)
+            rate = ""
+            if fps and scan:
+                # zoals omroepen het schrijven: 1080i50 (50 velden), 720p50
+                rate = str(round(fps * (2 if scan == "i" and fps < 31 else 1)))
+            fmt = f"{h}{scan}{rate}"
             if h >= 2000:
-                out.append(("video", "4K", "UHD"))
+                out.append(("video", "4K", "UHD" + (f" {rate}p" if rate else "")))
             elif h >= 1000:
-                out.append(("video", "FULL HD", "1080"))
+                out.append(("video", "FULL HD", fmt.replace(str(h), "1080", 1)))
             elif h >= 700:
-                out.append(("video", "HD", "720"))
+                out.append(("video", "HD", fmt.replace(str(h), "720", 1)))
             else:
-                out.append(("video", "SD", str(h)))
+                out.append(("video", "SD", fmt))
+            asp = (getattr(self, "video_params", None) or {}).get("aspect")
+            if asp:
+                ratio = min(((16 / 9, "16:9"), (4 / 3, "4:3"), (21 / 9, "21:9"), (1.85, "1.85:1"), (2.39, "2.39:1")),
+                            key=lambda r: abs(r[0] - asp))
+                if abs(ratio[0] - asp) < 0.06:
+                    out.append(("aspect", ratio[1], round(asp, 2)))
         audio = [x for x in self.tracks if x.get("type") == "audio"]
         cur_a = next((x for x in audio if x.get("id") == self.aid), audio[0] if audio else {})
         codec = {"ac3": "AC-3", "eac3": "E-AC-3", "aac": "AAC", "mp2": "", "mp3": "", "aac_latm": "AAC",
@@ -124,10 +138,16 @@ class ExtrasMixin(AppsMixin, WifiMixin):
                 out.append(("audio", "stereo", "Stereo", ""))
             else:
                 out.append(("audio", "surround", {6: "5.1", 8: "7.1"}.get(ch, f"{ch} kan."), codec))
-        langs = {(x.get("lang") or "").lower() for x in audio if x.get("lang")}
+        if any(x.get("visual-impaired") or (x.get("lang") or "").lower() in ("nar", "qad")
+               or "audiodescri" in (x.get("title") or "").lower() for x in audio):
+            out.append(("ad",))
+        langs = {(x.get("lang") or "").lower() for x in audio
+                 if x.get("lang") and (x.get("lang") or "").lower() not in ("nar", "qad", "und")}
         if len(langs) > 1:
             out.append(("langs", f"{len(langs)} talen"))
         subs = [x for x in self.tracks if x.get("type") == "sub"]
+        if any((x.get("codec") or "") == "dvb_teletext" for x in subs):
+            out.append(("txt",))
         if subs:
             lang = (subs[0].get("lang") or "").lower()
             out.append(("subs", LANG_SHORT.get(lang, lang[:2].upper() if lang else "")))
@@ -221,6 +241,14 @@ class ExtrasMixin(AppsMixin, WifiMixin):
             self.mpv_scale = bool(m) and (int(m.group(1)), int(m.group(2))) >= (0, 38)
             if self.painter:
                 self.apply_ui_quality()
+            return
+        if name == "video-frame-info":
+            self.frame_info = data or {}
+            self.dirty = True
+            return
+        if name == "container-fps":
+            self.fps = data
+            self.dirty = True
             return
         if name == "time-pos":
             if data is not None and data != self.pos:
@@ -853,6 +881,10 @@ class ExtrasMixin(AppsMixin, WifiMixin):
             self.power_down = None            # nog steeds vast: menu meteen tonen
             if self.overlay != "power":
                 self.open_power()
+        if getattr(self, "frame_probe_at", None) and t >= self.frame_probe_at and self.player:
+            self.frame_probe_at = None
+            self.player.get("video-frame-info")
+            self.player.get("container-fps")
         if self.booting and t - self.boot_started > 25:
             self.booting = False
             self.dirty = True

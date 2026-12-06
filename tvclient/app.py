@@ -273,6 +273,7 @@ class App(ExtrasMixin, SetupMixin):
         self.last[svc] = uuid
         self.recent = [uuid] + [u for u in self.recent if u != uuid][:11]
         self.video_h, self.playing_meta, self.source = 0, "", ""
+        self.frame_info, self.fps = {}, None
         self.last_progress = self.tune_time = time.time()
         if self.player:
             self.player.set("pause", False)       # een gepauzeerde zender mag nooit blijven hangen
@@ -1211,6 +1212,8 @@ class App(ExtrasMixin, SetupMixin):
             if self.retry_at:
                 self.toast, self.retry_at = None, None
                 self.dirty = True
+            if ev == "playback-restart":
+                self.frame_probe_at = time.time() + 2.5     # beeldsnelheid en interlace even later uitlezen
             if ev == "playback-restart" and self.current and not self.rec_play:
                 cur = self.chan(self.current)
                 if cur and len(cur.sources) != 1:
