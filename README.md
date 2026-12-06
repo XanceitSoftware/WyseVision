@@ -201,7 +201,7 @@ oude versie draaien; details staan in `/var/lib/tvclient/update.log`.
 ## Thema's
 
 Kies in Instellingen → Weergave → Thema uit Nacht, Grafiet, Oceaan, Wadden,
-Retro, Licht en Hoog contrast. Elk thema heeft een eigen accentkleur, die je
+Retro, Licht, Zand en Hoog contrast. Elk thema heeft een eigen accentkleur, die je
 daarna nog kunt aanpassen. Het menu, de gids en alle andere schermen
 veranderen meteen mee. Het opstartscherm volgt zodra je de instellingen
 sluit (dat duurt op de achtergrond even).
