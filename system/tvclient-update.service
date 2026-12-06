@@ -5,5 +5,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+# nooit eeuwig blijven hangen
+TimeoutStartSec=45min
 ExecStart=/opt/tvclient/update.sh timer
 Nice=10

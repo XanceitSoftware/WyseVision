@@ -386,13 +386,33 @@ def default_source():
         return ""
 
 
+STEP_NAMES = {"Pakketbronnen": "pakketlijsten ophalen", "Pakketten": "pakketten installeren (duurt het langst)",
+              "Wifi": "wifi instellen", "YouTube": "YouTube-onderdelen installeren", "Gebruiker": "gebruiker instellen",
+              "Opstartscherm": "opstartscherm bijwerken", "Programma": "programma kopiëren"}
+
+
 @cached(5)
 def update_status():
     try:
         with open(UPDATE_STATUS) as f:
-            return json.load(f)
+            st = json.load(f)
     except (OSError, ValueError):
         return {}
+    if str(st.get("message", "")).startswith("Bezig"):
+        # laten zien welke stap bezig is, uit het logboek
+        try:
+            with open(UPDATE_STATUS.replace("update.json", "update.log"), "rb") as f:
+                f.seek(max(0, os.path.getsize(f.name) - 20000))
+                lines = [l for l in f.read().decode(errors="replace").splitlines() if l.startswith("==> ")]
+            if lines:
+                step = lines[-1][4:].strip()
+                name = next((v for k, v in STEP_NAMES.items() if step.startswith(k)), step[:40].lower())
+                st["message"] = "Bezig: " + name
+                started = os.path.getmtime(UPDATE_STATUS)
+                st["message"] += f" ({int((time.time() - started) // 60)} min)"
+        except OSError:
+            pass
+    return st
 
 
 @cached(5)

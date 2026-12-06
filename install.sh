@@ -32,10 +32,11 @@ if [ -n "$missing" ] || [ $UPDATE -eq 0 ]; then
     done
     # verwijzingen naar de installatiestick uitzetten (anders faalt apt-get update)
     [ -f /etc/apt/sources.list ] && sed -i -E 's|^(deb(-src)? cdrom:)|# \1|' /etc/apt/sources.list
-    apt-get update
+    apt-get -o DPkg::Lock::Timeout=300 update
     echo "==> Pakketten installeren"
     # shellcheck disable=SC2086
-    apt-get install -y --no-install-recommends $PACKAGES
+    apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=300 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $PACKAGES
 fi
 
 echo "==> Wifi (NetworkManager)"
@@ -62,7 +63,7 @@ YTDIR=/opt/wysevision-ytdlp
 if [ ! -x "$YTDIR/bin/yt-dlp" ]; then
     # yt-dlp uit Debian is te oud voor YouTube; de versie van PyPI bevat ook yt-dlp-ejs
     rm -rf "$YTDIR"
-    python3 -m venv "$YTDIR" && "$YTDIR/bin/pip" install -q --disable-pip-version-check "yt-dlp[default]" \
+    python3 -m venv "$YTDIR" && "$YTDIR/bin/pip" install -q --disable-pip-version-check --timeout 30 --retries 2 "yt-dlp[default]" \
         || echo "!! yt-dlp kon niet worden geïnstalleerd; YouTube werkt pas na de volgende update"
 fi
 
