@@ -106,7 +106,7 @@ class SetupMixin:
             sub = "wachtwoord nodig" if info.get("auth") else ("tvheadend " + info.get("version", "")).strip()
             items.append({"label": url.replace("http://", ""), "sub": sub, "action": ("pick", url)})
         items.append({"label": "Opnieuw zoeken", "sub": "", "action": ("rescan", None)})
-        if wifi.has_wifi():
+        if wifi.cached_has_wifi():
             items.append({"label": "Wifi instellen", "sub": wifi_status() or "", "action": ("wifi", None)})
         items.append({"label": "Adres zelf invullen", "sub": "bijvoorbeeld 192.168.1.10", "action": ("manual", None)})
         if not su["first"]:
@@ -241,7 +241,7 @@ class SetupMixin:
                 su["found"], su["busy"], su["sel"] = data, False, 0
                 su["msg"] = "" if data else "Geen tvheadend gevonden op je netwerk"
                 if not data and ip_address() == "geen netwerk":
-                    su["msg"] = ("Geen netwerk. Sluit een kabel aan of kies Wifi instellen" if wifi.has_wifi()
+                    su["msg"] = ("Geen netwerk. Sluit een kabel aan of kies Wifi instellen" if wifi.cached_has_wifi()
                                  else "Geen netwerk. Sluit een netwerkkabel aan")
         elif kind == "setup-scan-error":
             if su:

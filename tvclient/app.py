@@ -11,11 +11,14 @@ import time
 import tomllib
 from datetime import datetime
 
+from PIL import Image
+
 from .extras import ExtrasMixin
 from .setup import SetupMixin
 from .icons import Icons
 from .keys import DEFAULT_MAP, REPEATABLE
 from .settings import Settings, build_menu
+from . import wifi
 from .radio import Covers, split_song
 from .tvh import Tvheadend
 from .ui import GUIDE_PREVIEW, REC, WARN, Painter, apply_theme, hex_rgba, to_bgra_premultiplied
@@ -1104,20 +1107,27 @@ class App(ExtrasMixin, SetupMixin):
             if self._osd_shown:
                 self.player.overlay_off()
                 self._osd_shown = False
+                self._osd_ids = 0
             return
-        # alleen het deel met inhoud doorgeven: scheelt veel rekenwerk op de Atom
-        x0, y0, x1, y1 = img.getchannel("A").getbbox() or (0, 0, 1, 1)
-        img = img.crop((x0, y0, x1, y1))
+        # alleen de delen met inhoud doorgeven (bijv. zenderlijst links en klok rechts als twee lagen):
+        # scheelt veel rekenwerk en geheugenverkeer op de Atom
+        regions = osd_regions(img)
         self._osd_flip ^= 1
-        path = f"/dev/shm/tvclient-osd-{self._osd_flip}.bgra"
-        with open(path, "wb") as f:
-            f.write(to_bgra_premultiplied(img))
         k = self.screen[0] / self.painter.W
-        if abs(k - 1) < 1e-3:
-            self.player.overlay(path, x0, y0, img.width, img.height)
-        else:
-            self.player.overlay(path, round(x0 * k), round(y0 * k), img.width, img.height,
-                                round(img.width * k), round(img.height * k))
+        for oid, box in enumerate(regions):
+            part = img.crop(box)
+            path = f"/dev/shm/tvclient-osd-{oid}-{self._osd_flip}.bgra"
+            with open(path, "wb") as f:
+                f.write(to_bgra_premultiplied(part))
+            x0, y0 = box[0], box[1]
+            if abs(k - 1) < 1e-3:
+                self.player.overlay(path, x0, y0, part.width, part.height, oid=oid)
+            else:
+                self.player.overlay(path, round(x0 * k), round(y0 * k), part.width, part.height,
+                                    round(part.width * k), round(part.height * k), oid=oid)
+        for oid in range(len(regions), getattr(self, "_osd_ids", 3)):
+            self.player.overlay_off(oid)
+        self._osd_ids = len(regions)
         self._osd_shown = True
 
     # == gebeurtenissen =======================================================
@@ -1283,6 +1293,7 @@ class App(ExtrasMixin, SetupMixin):
     def run(self):
         self.player.start()
         self.player.get("mpv-version")
+        wifi.start_poller()
         self.player.set("volume", self.volume)
         self.apply_player()
         if not self.tvh_config().get("url"):
@@ -1319,6 +1330,36 @@ class App(ExtrasMixin, SetupMixin):
                     self.dirty = True   # klok en voortgang bijwerken
             if self.dirty:
                 self.draw()
+
+
+def osd_regions(img, max_regions=3, gap=48):
+    """Kolomblokken met inhoud zoeken; elk blok wordt een eigen mpv-laag."""
+    full = img.getchannel("A")
+    bbox = full.getbbox()
+    if not bbox:
+        return [(0, 0, 1, 1)]
+    step = 8
+    cols = full.crop((0, bbox[1], img.width, bbox[3])).resize((max(1, img.width // step), 1), Image.BOX).tobytes()
+    runs, start, last = [], None, None
+    for i, v in enumerate(cols):
+        if v:
+            if start is None:
+                start = i
+            elif (i - last) * step > gap:
+                runs.append((start, last))
+                start = i
+            last = i
+    if start is not None:
+        runs.append((start, last))
+    if len(runs) > max_regions or len(runs) <= 1:
+        return [bbox]
+    out = []
+    for a, b in runs:
+        x0, x1 = max(0, a * step - step), min(img.width, (b + 2) * step)
+        sub = full.crop((x0, 0, x1, img.height)).getbbox()
+        if sub:
+            out.append((x0 + sub[0], sub[1], x0 + sub[2], sub[3]))
+    return out or [bbox]
 
 
 def main():

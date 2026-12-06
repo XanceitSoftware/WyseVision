@@ -167,15 +167,16 @@ class Player:
         self.set("video-margin-ratio-right", r)
         self.set("video-margin-ratio-bottom", b)
 
-    def overlay(self, path, x, y, w, h, dw=None, dh=None):
+    def overlay(self, path, x, y, w, h, dw=None, dh=None, oid=0):
         if dw and dh and (dw != w or dh != h):
             # mpv 0.38+: de GPU schaalt de laag naar schermformaat
-            self.command("overlay-add", 0, x, y, path, 0, "bgra", w, h, w * 4, dw, dh)
+            self.command("overlay-add", oid, x, y, path, 0, "bgra", w, h, w * 4, dw, dh)
         else:
-            self.command("overlay-add", 0, x, y, path, 0, "bgra", w, h, w * 4)
+            self.command("overlay-add", oid, x, y, path, 0, "bgra", w, h, w * 4)
 
-    def overlay_off(self):
-        self.command("overlay-remove", 0)
+    def overlay_off(self, oid=None):
+        for i in ([oid] if oid is not None else range(3)):
+            self.command("overlay-remove", i)
 
     def stop(self):
         if self.proc:

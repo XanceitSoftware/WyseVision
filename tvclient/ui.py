@@ -133,7 +133,25 @@ class Painter:
     def text(self, x, y, s, size, weight=400, fill=None, maxw=None, anchor="la"):
         fill = fill or TEXT
         s = self.fit(str(s), size, weight, maxw)
-        self.d.text((self.S(x), self.S(y)), s, font=self.font(size, weight), fill=fill, anchor=anchor)
+        if not s:
+            return
+        # Tekst door FreeType laten tekenen is op de Atom het duurste van een beeld; dezelfde
+        # teksten komen steeds terug (zendernamen, tijden), dus de maskers worden bewaard.
+        key = (s, size, weight, anchor, self.W)
+        cache = self.__dict__.setdefault("_maskcache", {})
+        hit = cache.get(key)
+        try:
+            if hit is None:
+                mask, off = self.font(size, weight).getmask2(s, "L", anchor=anchor)
+                hit = (mask, off)
+                if len(cache) > 3000:
+                    cache.clear()
+                cache[key] = hit
+            mask, off = hit
+            ink = self.d._getink(fill)[0]
+            self.d.draw.draw_bitmap((self.S(x) + off[0], self.S(y) + off[1]), mask, ink)
+        except Exception:  # andere Pillow-versie: gewoon de normale weg
+            self.d.text((self.S(x), self.S(y)), s, font=self.font(size, weight), fill=fill, anchor=anchor)
 
     def width(self, s, size, weight=400):
         key = (str(s), size, weight, self.W)
@@ -1434,9 +1452,10 @@ for _cls in (ExtraScreens, AppScreens):
 
 def to_bgra_premultiplied(img):
     """mpv verwacht voorvermenigvuldigde BGRA-pixels; Pillow doet dat in C."""
-    pre = img.convert("RGBa")
     try:
-        return pre.tobytes("raw", "BGRa")
+        # de BGRa-omzetter vermenigvuldigt zelf voor: scheelt een hele kopie van het beeld
+        return img.tobytes("raw", "BGRa")
     except (ValueError, OSError):  # oudere Pillow zonder deze omzetter
+        pre = img.convert("RGBa")
         r, g, b, a = pre.split()
         return Image.merge("RGBA", (b, g, r, a)).tobytes()

@@ -33,8 +33,48 @@ def _run(args, timeout=15):
     return p.returncode, p.stdout, p.stderr
 
 
+_avail = None
+
+
 def available():
-    return shutil.which("nmcli") is not None
+    global _avail
+    if _avail is None:
+        _avail = shutil.which("nmcli") is not None
+    return _avail
+
+
+# -- achtergrondpeiling: de interface leest alleen deze waarden, roept zelf nooit nmcli aan --
+_cache = {"has": False, "status": {"kind": "", "text": ""}}
+
+
+def poll_once():
+    if not available():
+        return
+    _cache["has"] = wifi_device() is not None
+    _cache["status"] = status()
+
+
+def start_poller(interval=10):
+    import threading
+
+    def loop():
+        global _avail
+        while True:
+            _avail = None                    # nmcli kan door een update erbij gekomen zijn
+            try:
+                poll_once()
+            except Exception:
+                pass
+            time.sleep(interval)
+    threading.Thread(target=loop, daemon=True).start()
+
+
+def cached_has_wifi():
+    return _cache["has"]
+
+
+def cached_status():
+    return _cache["status"]
 
 
 _dev_cache = (0.0, None)
@@ -66,7 +106,7 @@ def status():
     eth = next((d for d in devices() if d[1] == "ethernet" and d[2].startswith("connected")), None)
     wifi = next((d for d in devices() if d[1] == "wifi"), None)
     if wifi and wifi[2].startswith("connected"):
-        sig = next((n["signal"] for n in scan(rescan=False) if n["in_use"]), None)
+        sig = next((n["signal"] for n in scan(rescan=False) if n["in_use"]), None) if not eth else None
         text = f"wifi · {wifi[3]}" + (f" · {sig}%" if sig is not None else "")
         if eth:
             text = "kabel (wifi " + wifi[3] + " als reserve)"
@@ -88,11 +128,9 @@ def known():
 def scan(rescan=True):
     """Netwerken in de buurt, sterkste eerst; elk netwerk één keer."""
     args = ["-f", "IN-USE,SSID,SIGNAL,SECURITY,FREQ", "device", "wifi", "list"]
-    if rescan:
-        args += ["--rescan", "yes"]
-    code, out, _ = _run(args, timeout=25)
+    code, out, _ = _run(args + ["--rescan", "yes" if rescan else "no"], timeout=25 if rescan else 8)
     if code != 0 and rescan:                   # te snel opnieuw zoeken mag niet; dan de vorige lijst
-        code, out, _ = _run(args[:-2], timeout=10)
+        code, out, _ = _run(args + ["--rescan", "no"], timeout=10)
     nets = {}
     for line in out.splitlines():
         f = split_t(line)

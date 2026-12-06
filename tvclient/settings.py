@@ -123,9 +123,8 @@ def ip_address():
         return "geen netwerk"
 
 
-@cached(5)
 def wifi_status():
-    return wifi.status().get("text", "")
+    return wifi.cached_status().get("text", "")
 
 
 @cached(5)
@@ -345,7 +344,7 @@ def build_menu(app):
     if wifi.available():
         netwerk.append(action("wifi", "Wifi", "OK om netwerken te zoeken en te verbinden",
                               lambda: app.open_wifi(return_to="settings"),
-                              "aanwezig" if wifi.has_wifi() else "geen wifi gevonden"))
+                              "aanwezig" if wifi.cached_has_wifi() else "geen wifi gevonden"))
     else:
         netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
 
