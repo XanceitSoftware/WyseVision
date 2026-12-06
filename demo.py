@@ -522,6 +522,37 @@ def main(out):
     assert app.overlay is None
     app.aspect_modes.pop("u3", None)
 
+    # lang indrukken
+    app.keyreader = object()                           # doen alsof evdev er is (dan komt ook loslaten binnen)
+    app.overlay = None
+    app.tune("u3")
+    app.handle("rawkey", ("KEY_ENTER", "afst", False))   # kort: zenderlijst
+    assert app.overlay is None and app.hold
+    app.handle("rawkey-up", "KEY_ENTER")
+    assert app.overlay == "list", app.overlay
+    app.close_overlay()
+    app.handle("rawkey", ("KEY_ENTER", "afst", False))   # lang: snelmenu
+    app.hold["t"] -= 0.4
+    shot(app, p, "85-vasthouden.png", out)
+    app.hold["t"] -= 1.0
+    app.hold_tick(time.time())
+    assert app.overlay == "quick", app.overlay
+    app.handle("rawkey", ("KEY_ENTER", "afst", True))    # herhaling negeren
+    app.handle("rawkey-up", "KEY_ENTER")
+    assert app.overlay == "quick"
+    app.close_overlay()
+    app.handle("rawkey", ("KEY_DOWN", "afst", False))    # zonder lange functie: meteen
+    assert app.hold is None
+    app.close_overlay()
+    app.mg = None
+    app.handle("rawkey", ("KEY_ESC", "afst", False))     # Terug lang: startmenu
+    app.hold["t"] -= 2
+    app.hold_tick(time.time())
+    app.handle("rawkey-up", "KEY_ESC")
+    assert app.overlay == "home", app.overlay
+    app.close_overlay()
+    app.keyreader = None
+
     # meldingen van tvheadend
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
     import test_notify

@@ -26,6 +26,9 @@ DEFAULTS = {
     "keyboard": "qwerty",
     "arrows": "minigids",
     "notify_rec": True,
+    "long_press": True,
+    "long_press_time": 0.7,
+    "long_keys": {},
     "notify_disk": True,
     "notify_server": True,
     "logo_accent": True,
@@ -316,6 +319,26 @@ def build_menu(app):
                        "desc": "OK en dan de toets op je afstandsbediening indrukken",
                        "value": ", ".join(k.replace("KEY_", "") for k in keys[:3]) or "–",
                        "action": act})
+    from .longpress import LONG_ACTIONS, LONG_KEYS, LONG_DEFAULTS
+    remote.append(choice("long_press", "Lang indrukken", "Een tweede functie onder een toets door hem vast te houden",
+                         ONOFF, st["long_press"], s("long_press")))
+    if st["long_press"]:
+        remote.append(choice("long_press_time", "Hoe lang vasthouden", "Tot de tweede functie start",
+                             [(0.5, "0,5 s"), (0.7, "0,7 s"), (1.0, "1 s"), (1.5, "1,5 s")],
+                             st["long_press_time"], s("long_press_time")))
+        cur = dict(LONG_DEFAULTS)
+        cur.update(st["long_keys"] or {})
+
+        def set_long(k):
+            def apply(v):
+                m = dict(st["long_keys"] or {})
+                m[k] = v
+                app.change_setting("long_keys", m)
+            return apply
+        for k, label in LONG_KEYS:
+            remote.append(choice("long-" + k, f"Lang op {label}",
+                                 "Alleen tijdens het kijken" if k in ("OK", "INFO", "REC", "0") else "Overal",
+                                 LONG_ACTIONS, cur.get(k, ""), set_long(k)))
     remote.append(action("reset_keys", "Toetsen terugzetten", "Alle geleerde toetsen wissen",
                          app.reset_keys, f"{len(st['keys'])} geleerd"))
 

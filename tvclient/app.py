@@ -490,6 +490,11 @@ class App(ExtrasMixin, SetupMixin):
             self.dirty = True
             return
         action = self.settings["keys"].get(name) or DEFAULT_MAP.get(name)
+        if self.hold and self.hold["name"] == name:
+            return                        # toets wordt vastgehouden: herhalingen negeren
+        if action and not repeat and self.hold_start(name, action):
+            self.last_input = time.time()
+            return                        # kort of lang? dat blijkt bij loslaten of na de houdtijd
         if action == "STANDBY" and self.keyreader is not None and self.overlay != "setup":
             if not repeat:
                 self.last_input = time.time()
@@ -1111,6 +1116,9 @@ class App(ExtrasMixin, SetupMixin):
         notes = self._vm_notices(time.time())
         if notes and not self.standby and not self.booting:
             vm["notices"] = notes
+        hold = self._vm_hold(time.time())
+        if hold:
+            vm["hold"] = hold
         return vm
 
     def draw(self):
@@ -1156,6 +1164,8 @@ class App(ExtrasMixin, SetupMixin):
             name, _dev, repeat = data
             self.on_raw_key(name, repeat)
         elif kind == "rawkey-up":
+            if self.hold_release(data):
+                return
             action = self.settings["keys"].get(data) or DEFAULT_MAP.get(data)
             if action == "STANDBY":
                 self.power_release(data)

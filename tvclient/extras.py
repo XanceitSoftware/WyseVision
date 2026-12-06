@@ -9,6 +9,7 @@ from .apps import AppsMixin
 from .minigids import MinigidsMixin
 from .notify import NotifyMixin
 from .quickmenu import QuickMenuMixin
+from .longpress import LongPressMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -57,7 +58,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin):
+class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -884,6 +885,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         return True
 
     def tick_extra(self, t):
+        self.hold_tick(t)
         if self.notices and any(n["until"] <= t for n in self.notices):
             self.dirty = True
         pd = getattr(self, "power_down", None)

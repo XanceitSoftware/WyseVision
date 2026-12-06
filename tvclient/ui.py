@@ -258,12 +258,14 @@ class Painter:
         img = self._render(vm)
         if img is not None and vm.get("notices"):
             self.draw_notices(vm["notices"])      # meldingen altijd bovenop
+        if img is not None and vm.get("hold"):
+            self.draw_hold(vm["hold"])
         return img
 
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "hold")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -1519,6 +1521,16 @@ class AppScreens:
                    "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
             self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
         self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
+
+    def draw_hold(self, h):
+        """Pilletje onderin terwijl een toets wordt vastgehouden."""
+        label = "Vasthouden: " + h["label"]
+        w = self.width(label, 16, 600) + 64
+        x, y = (1280 - w) / 2, 520
+        self.rect(x, y, w, 52, BG + (240,), r=26)
+        self.text(x + 32, y + 22, label, 16, 600, anchor="lm")
+        self.rect(x + 32, y + 38, w - 64, 4, LINE, r=2)
+        self.rect(x + 32, y + 38, max(4, (w - 64) * h["pct"]), 4, self.accent, r=2)
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None
