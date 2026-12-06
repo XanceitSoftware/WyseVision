@@ -10,6 +10,7 @@ from .minigids import MinigidsMixin
 from .notify import NotifyMixin
 from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
+from .proginfo import ProgInfoMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -58,7 +59,8 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin):
+class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+                  ProgInfoMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -839,7 +841,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
 
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
-        if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data):
+        if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
+                or self.handle_pinfo(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":

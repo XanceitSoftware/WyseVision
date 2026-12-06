@@ -21,6 +21,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
 - **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
+- **Programma-info** (twee keer Info, of Info in gids/minigids): titel, aflevering, genre, leeftijd, beschrijving, afbeelding, herhalingen, knoppen voor kijken/opnemen/serie/herinnering
 - **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Afstandsbediening)
 - **Snelmenu** (Opties-toets of Q): audiotaal, ondertitels, beeld vullen/zoomen/rekken (per zender onthouden), slaaptimer ook ‘na dit programma’, opnemen, favoriet
 - **Meldingen** van tvheadend rechtsboven: opname gestart/klaar/mislukt, nieuwe aflevering, schijf bijna vol, server weg (Instellingen → Meldingen)

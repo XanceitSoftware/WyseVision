@@ -85,10 +85,13 @@ class MinigidsMixin:
                 return True
         elif key == "REC":
             self.record(self.mg_event())
+        elif key == "INFO":
+            self.open_proginfo(self.mg_event(), self.mg["uuid"])
+            return True
         elif key == "BACK":
             self.mg_close()
             return True
-        elif key in ("CHUP", "CHDN", "GUIDE", "LIST", "INFO"):
+        elif key in ("CHUP", "CHDN", "GUIDE", "LIST"):
             self.mg = None
             return False
         else:

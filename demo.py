@@ -522,6 +522,35 @@ def main(out):
     assert app.overlay is None
     app.aspect_modes.pop("u3", None)
 
+    # programma-info
+    app.overlay = None
+    app.tune("u3")
+    ev = app.now_next("u3")[0]
+    ev.description = ("Twaalf boeren en boerinnen gaan op zoek naar de liefde. Deze week gaan de logees mee "
+                      "op het erf en wordt er gemolken, geklust en natuurlijk veel gepraat. Wie mag blijven en "
+                      "wie gaat er vroegtijdig naar huis? Yvon Jaspers volgt de boeren en hun logees op de voet.")
+    ev.genre, ev.season, ev.epnum, ev.age = [0x30], 16, 4, 6
+    app.show("infobar", 8)
+    key("KEY_I")
+    assert app.overlay == "pinfo", app.overlay
+    from PIL import Image as _I, ImageDraw as _D
+    poster = _I.new("RGBA", (400, 560), (190, 120, 60, 255))
+    _D.Draw(poster).ellipse([60, 120, 340, 400], fill=(240, 210, 150, 255))
+    app.handle("pinfo-img", ("demo-poster", poster))
+    app.pi["img"] = "demo-poster"
+    shot(app, p, "90-programma-info.png", out)
+    app.pi["img"] = None
+    key("KEY_RIGHT")
+    shot(app, p, "91-programma-info-zonder-beeld.png", out)
+    key("KEY_I")
+    assert app.overlay is None
+    app.open_guide()
+    key("KEY_I")
+    assert app.overlay == "pinfo" and app.pi["back"] == "guide"
+    key("KEY_ESC")
+    assert app.overlay == "guide", app.overlay
+    app.close_overlay()
+
     # lang indrukken
     app.keyreader = object()                           # doen alsof evdev er is (dan komt ook loslaten binnen)
     app.overlay = None

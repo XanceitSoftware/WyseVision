@@ -32,7 +32,7 @@ class Channel:
 
 class Event:
     __slots__ = ("id", "channel", "start", "stop", "title", "subtitle",
-                 "summary", "description", "episode")
+                 "summary", "description", "episode", "genre", "image", "age", "year", "season", "epnum")
 
     def __init__(self, d):
         self.id = d.get("eventId")
@@ -44,6 +44,12 @@ class Event:
         self.summary = d.get("summary") or ""
         self.description = d.get("description") or ""
         self.episode = d.get("episodeOnscreen") or ""
+        self.genre = d.get("genre") or []
+        self.image = d.get("image") or ""
+        self.age = int(d.get("ageRating") or 0)
+        self.year = int(d.get("copyright_year") or d.get("first_aired_year") or 0)
+        self.season = int(d.get("seasonNumber") or 0)
+        self.epnum = int(d.get("episodeNumber") or 0)
 
     @property
     def text(self):

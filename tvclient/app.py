@@ -570,7 +570,7 @@ class App(ExtrasMixin, SetupMixin):
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube,
-                   "quick": self.key_quick}[self.overlay]
+                   "quick": self.key_quick, "pinfo": self.key_pinfo}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -639,7 +639,7 @@ class App(ExtrasMixin, SetupMixin):
             self.open_guide()
         elif key == "INFO" and self.svc == "tv":
             if self.visible("infobar"):
-                self.until.pop("infobar", None)
+                self.open_proginfo(self.now_next(self.current)[0], self.current)   # tweede keer: alles
             else:
                 self.show("infobar", 8)
         elif key == "BACK":
@@ -779,6 +779,10 @@ class App(ExtrasMixin, SetupMixin):
             return
         elif key == "REC":
             self.record(self.guide_event()[1])
+        elif key == "INFO":
+            c, e = self.guide_event()
+            self.open_proginfo(e, c.uuid if c else None, back="guide")
+            return
         elif key == "REMIND":
             self.toggle_reminder(self.guide_event()[1])
         elif key == "SERIES":
@@ -951,6 +955,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["power"] = self._vm_power()
         elif self.overlay == "quick":
             vm["quick"] = self._vm_quick(t)
+        elif self.overlay == "pinfo":
+            vm["pinfo"] = self._vm_pinfo(t)
         elif self.overlay == "apps":
             vm["apps"] = self._vm_apps()
         elif self.overlay == "youtube":

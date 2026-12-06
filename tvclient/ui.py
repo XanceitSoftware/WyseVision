@@ -263,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -306,6 +306,8 @@ class Painter:
             self.draw_search(vm["search"], clock)
         if vm.get("teletext"):
             self.draw_teletext(vm["teletext"])
+        if vm.get("pinfo"):
+            self.draw_pinfo(vm["pinfo"], clock)
         if vm.get("quick"):
             self.draw_quick(vm["quick"])
         if vm.get("apps"):
@@ -1519,6 +1521,102 @@ class AppScreens:
                    "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
             self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
         self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
+
+    def draw_pinfo(self, p, clock):
+        self.rect(0, 0, 1280, 720, BGA)
+        self._ambient_bg(self._radio_color({"uuid": p["uuid"]}))     # gloed in de kleur van de zender
+        img = (getattr(self, "pi_imgs", None) or {}).get(p["img"]) if p.get("img") else None
+        x, w = 96, 700 if img is not None else 1000
+        # zender
+        if self.logo(p["uuid"], x, 50, 96, 44, align="left"):
+            tx = x + 112
+        else:
+            tx = x
+        label = (p["num"] + "  " if p["num"] and self.numbers else "") + p["channel"]
+        self.text(tx, 72, label, 17, 600, TEXT2, anchor="lm")
+        if clock:
+            self.text(1184, 72, clock, 22, 600, TEXT2, anchor="rm")
+        # titel
+        y = 118
+        n = self.wrap(x, y, p["title"], 40, w, 2, 700, TEXT, lh=1.15)
+        y += n * 47 + 8
+        sub = " · ".join(v for v in (p["episode"], p["subtitle"]) if v)
+        if sub:
+            self.text(x, y, sub, 19, 500, TEXT2, maxw=w)
+            y += 34
+        # labels
+        cx = x
+        for tag in p["tags"]:
+            tw = self.width(tag, 13, 600) + 22
+            self.rect(cx, y + 2, tw, 26, CHIP, r=13)
+            self.text(cx + tw / 2, y + 15, tag, 13, 600, TEXT2, anchor="mm")
+            cx += tw + 8
+        if p["planned"]:
+            tw = self.width("● opname gepland", 13, 600) + 22
+            self.outline(cx, y + 2, tw, 26, r=13, color=REC)
+            self.text(cx + tw / 2, y + 15, "● opname gepland", 13, 600, REC, anchor="mm")
+            cx += tw + 8
+        if p["remind"]:
+            tw = self.width("herinnering", 13, 600) + 22
+            self.outline(cx, y + 2, tw, 26, r=13, color=self.accent)
+            self.text(cx + tw / 2, y + 15, "herinnering", 13, 600, self.accent, anchor="mm")
+        if p["tags"] or p["planned"] or p["remind"]:
+            y += 44
+        # tijd en voortgang
+        if p["live"]:
+            self.text(x, y, "NU", 13, 700, self.accent)
+            self.text(x + 34, y - 1, p["time"], 16, 500, TEXT2)
+            self.text(x + w, y - 1, p["left"], 14, 500, TEXT3, anchor="ra")
+            self.bar(x, y + 28, w, 5, p["pct"])
+            y += 52
+        else:
+            self.text(x, y - 1, p["time"], 16, 500, TEXT2)
+            y += 38
+        # beschrijving
+        if p["text"]:
+            lines = max(2, min(9, int((560 - y) // 28)))
+            n = self.wrap(x, y, p["text"], 18, w, lines, 400, TEXT2, lh=1.5)
+            y += n * 27 + 18
+        else:
+            self.text(x, y, "Geen beschrijving beschikbaar", 17, 400, TEXT3)
+            y += 44
+        if p["repeats"] and y < 560:
+            self.text(x, y, "OOK TE ZIEN", 11, 700, TEXT3)
+            y += 22
+            for r in p["repeats"]:
+                if y > 590:
+                    break
+                self.text(x, y, r, 15, 500, TEXT2, maxw=w)
+                y += 24
+        # knoppen
+        bx, by = x, 628
+        for i, b in enumerate(p["buttons"]):
+            dot = b.startswith(("Opnemen", "Opname"))
+            bw = self.width(b, 16, 600) + 44 + (16 if dot else 0)
+            sel = i == p["btn"]
+            if sel:
+                self.rect(bx, by, bw, 46, self.accent, r=23)
+            else:
+                self.outline(bx, by, bw, 46, r=23, color=BORDER, width=2)
+            col = ON_ACCENT if sel else TEXT
+            if dot:
+                self.d.ellipse([self.S(bx + 18), self.S(by + 18), self.S(bx + 28), self.S(by + 28)],
+                               fill=ON_ACCENT if sel else REC)
+                self.text(bx + 38, by + 23, b, 16, 600, col, anchor="lm")
+            else:
+                self.text(bx + bw / 2, by + 23, b, 16, 600, col, anchor="mm")
+            bx += bw + 12
+        self.text(1184, 652, "◀ ▶  kiezen · OK · Info/Terug  sluiten", 13, 400, TEXT3, anchor="rm")
+        # beeld van het programma
+        if img is not None:
+            iw, ih = 360, 480
+            k = min(self.S(iw) / img.width, self.S(ih) / img.height)
+            pic = img.resize((max(1, int(img.width * k)), max(1, int(img.height * k))), Image.LANCZOS)
+            px = self.S(1184) - pic.width
+            py = self.S(118)
+            mask = Image.new("L", pic.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, pic.width - 1, pic.height - 1], radius=self.S(16), fill=255)
+            self.img.paste(pic, (px, py), mask)
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None
