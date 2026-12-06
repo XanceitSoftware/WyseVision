@@ -21,13 +21,13 @@ from datetime import datetime, timezone
 import requests
 from PIL import Image
 
+from .keyboards import at as kbd_at, move as kbd_move
+
 YTDLP = "/opt/wysevision-ytdlp/bin/yt-dlp"
 QJS = next((p for p in ("/usr/bin/qjs", "/usr/bin/quickjs", "/usr/local/bin/qjs") if os.path.exists(p)), "/usr/bin/qjs")
 APPS = [("youtube", "YouTube", "PLAY", "Video's zoeken en kanalen volgen")]
 YT_TABS = ["Gevolgd", "Verder kijken", "Zoeken", "Kanalen"]
 YT_COLS, YT_ROWS = 4, 2
-KEYBOARD = [list("ABCDEFGHIJ"), list("KLMNOPQRST"), list("UVWXYZ0123"), list("456789-'.?"),
-            ["SPATIE", "←", "WIS", "ZOEK"]]
 
 
 def ytdlp_available():
@@ -193,7 +193,7 @@ class AppsMixin:
         self.yt_follow = saved.get("yt_follow", {})          # channel_id -> naam
         self.yt_history = saved.get("yt_history", [])        # laatst bekeken video's
         self.yt = {"tab": 0, "sel": 0, "top": 0, "lists": {}, "busy": "", "query": "",
-                   "kbd": False, "kx": 0, "ky": 0, "channel": None, "error": "", "confirm": None}
+                   "kbd": False, "kx": 0, "ky": 1, "channel": None, "error": "", "confirm": None}
         self.thumbs = None
 
     def _apps_state(self):
@@ -331,19 +331,13 @@ class AppsMixin:
     def key_youtube(self, key):
         y = self.yt
         if y["kbd"]:
-            rows = KEYBOARD
+            rows = self.kbd_rows("youtube")
+            y["ky"] = min(y["ky"], len(rows) - 1)
             if key in ("UP", "DOWN", "LEFT", "RIGHT"):
                 y["typed"] = False
-            if key == "UP":
-                y["ky"] = (y["ky"] - 1) % len(rows)
-            elif key == "DOWN":
-                y["ky"] = (y["ky"] + 1) % len(rows)
-            elif key == "LEFT":
-                y["kx"] = (y["kx"] - 1) % len(rows[y["ky"]])
-            elif key == "RIGHT":
-                y["kx"] = (y["kx"] + 1) % len(rows[y["ky"]])
+                y["kx"], y["ky"] = kbd_move(rows, y["kx"], y["ky"], key)
             elif key == "OK":
-                k = rows[y["ky"]][min(y["kx"], len(rows[y["ky"]]) - 1)]
+                k = kbd_at(rows, y["kx"], y["ky"])
                 if k == "SPATIE":
                     y["query"] += " "
                 elif k == "←":
@@ -360,7 +354,6 @@ class AppsMixin:
                 y["kbd"] = False
                 if not y["lists"].get("Zoeken"):
                     self.yt_tab(0 if self.yt_follow else 1)
-            y["kx"] = min(y["kx"], len(rows[y["ky"]]) - 1)
             return
         items = self.yt_items()
         n = len(items)
@@ -480,5 +473,5 @@ class AppsMixin:
             hint = "OK  video's van dit kanaal   ·   ● rood  niet meer volgen"
         return {"title": title, "tabs": YT_TABS, "tab": y["tab"], "cards": cards, "busy": y["busy"],
                 "error": y["error"], "empty": empty, "count": len(items), "sel": y["sel"],
-                "kbd": y["kbd"], "query": y["query"], "keyboard": KEYBOARD, "kx": y["kx"], "ky": y["ky"],
+                "kbd": y["kbd"], "query": y["query"], "keyboard": self.kbd_rows("youtube"), "kx": y["kx"], "ky": y["ky"],
                 "hint": hint}

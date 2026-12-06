@@ -667,19 +667,9 @@ class ExtraScreens:
             cx = 102 + min(660, self.width(su["input"], 22, 600)) + 3
             self.rect(cx, y + 15, 2, 30, self.accent)
             y += 84
-            kw, kh, gap = 64, 52, 8
-            for ry, row in enumerate(su["keyboard"]):
-                x = 80
-                for rx, key in enumerate(row):
-                    wdt = kw if len(key) == 1 else kw * 1.5 + gap / 2
-                    sel = rx == su["kx"] and ry == su["ky"]
-                    active = key == "⇧" and su.get("shift")
-                    self.rect(x, y, wdt, kh, self.accent if sel else (ROW_SEL if active else CELL), r=10)
-                    label = {"⇧": "Aa", "←": "←", "WIS": "wis", "KLAAR": "klaar"}.get(key, key)
-                    self.text(x + wdt / 2, y + kh / 2, label, 18 if len(label) == 1 else 15, 700,
-                              ON_ACCENT if sel else TEXT, anchor="mm")
-                    x += wdt + gap
-                y += kh + gap
+            y = self.draw_keys(80, y, su["keyboard"], su["kx"], su["ky"], 64, 48, 8,
+                               labels={"⇧": "Aa", "WIS": "wis", "KLAAR": "klaar"},
+                               active=("⇧",) if su.get("shift") else ())
             hints = "Pijltjes en OK om te typen, of typ op een toetsenbord   ·   Terug  vorige stap"
         if su["msg"]:
             self.text(80, 640, su["msg"], 16, 600, WARN if not su["busy"] else self.accent, maxw=1100)
@@ -870,27 +860,15 @@ class ExtraScreens:
         if clock:
             self.text(1216, 56, clock, 22, 600, TEXT2, anchor="ra")
         # invoerveld
-        self.rect(64, 110, 440, 56, CHIP, r=12)
-        self.outline(64, 110, 440, 56, r=12, color=self.accent if sr["focus"] == "kbd" else LINE, width=2)
+        self.rect(64, 110, 454, 56, CHIP, r=12)
+        self.outline(64, 110, 454, 56, r=12, color=self.accent if sr["focus"] == "kbd" else LINE, width=2)
         self.text(84, 138, sr["text"], 22, 600, TEXT, anchor="lm", maxw=390)
         cx = 84 + min(390, self.width(sr["text"], 22, 600)) + 3
         if sr["focus"] == "kbd":
             self.rect(cx, 124, 2, 28, self.accent)
         # toetsenbord
-        kw, kh, gap = 56, 52, 8
-        for ry, row in enumerate(sr["keyboard"]):
-            for rx, key in enumerate(row):
-                x, y = 64 + rx * (kw + gap), 190 + ry * (kh + gap)
-                wdt = kw
-                if ry == len(sr["keyboard"]) - 1 and rx >= 1:     # brede toetsen onderaan
-                    widths = [kw, kw * 2 + gap, kw, kw * 1.5, kw * 1.5]
-                    x = 64 + sum(widths[:rx]) + gap * rx
-                    wdt = widths[rx]
-                sel = sr["focus"] == "kbd" and rx == sr["kx"] and ry == sr["ky"]
-                self.rect(x, y, wdt, kh, self.accent if sel else CELL, r=10)
-                label = {" ": "spatie", "WIS": "wis", "▸": "lijst →", "⌫": "←"}.get(key, key)
-                self.text(x + wdt / 2, y + kh / 2, label, 18 if len(label) == 1 else 14, 700 if len(label) == 1 else 600,
-                          ON_ACCENT if sel else TEXT, anchor="mm")
+        self.draw_keys(64, 190, sr["keyboard"], sr["kx"], sr["ky"], 40, 50, 6, focus=sr["focus"] == "kbd",
+                       labels={" ": "spatie", "WIS": "wis", "▸": "lijst →", "⌫": "←"})
         # resultaten
         x, w = 560, 672
         self.text(x, 122, sr["status"], 15, 500, TEXT2)
@@ -988,6 +966,24 @@ class AppScreens:
                 self.text(x, y + th + 18, desc, 15, 400, TEXT2, maxw=600)
         self.text(96, 680, "◀ ▶  kiezen   ·   OK  openen   ·   Terug  startmenu", 14, 400, TEXT3)
 
+    def draw_keys(self, x, y, rows, kx, ky, kw, kh, gap, focus=True, labels=None, active=()):
+        """Schermtoetsenbord; lettertoetsen even breed, kortere rijen in het midden."""
+        from .keyboards import spans
+        u = kw + gap
+        labels = labels or {}
+        for ry, (row, sp) in enumerate(zip(rows, spans(rows))):
+            yy = y + ry * (kh + gap)
+            for rx, (key, (a, b)) in enumerate(zip(row, sp)):
+                xx, wdt = x + a * u, (b - a) * u - gap
+                sel = focus and rx == min(kx, len(row) - 1) and ry == ky
+                bg = self.accent if sel else (ROW_SEL if key in active else CELL)
+                self.rect(xx, yy, wdt, kh, bg, r=10)
+                label = labels.get(key, key)
+                single = len(label) == 1
+                self.text(xx + wdt / 2, yy + kh / 2, label, 18 if single else 14, 700 if single else 600,
+                          ON_ACCENT if sel else TEXT, anchor="mm")
+        return y + len(rows) * (kh + gap)
+
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None
         if img is None:
@@ -1066,21 +1062,8 @@ class AppScreens:
         if q:
             cx = x0 + 50 + min(w - 110, self.width(q, 22, 600)) + 3
             self.rect(cx, y0 + 36, 2, 28, self.accent)
-        for ry, row in enumerate(rows):
-            yy = y0 + 92 + ry * (kh + gap)
-            if len(row) == 10:
-                widths = [kw] * 10
-            else:
-                total = 10 * kw + 9 * gap
-                widths = [(total - gap * (len(row) - 1)) / len(row)] * len(row)
-            xx = x0 + 32
-            for rx, key in enumerate(row):
-                sel = rx == y["kx"] and ry == y["ky"]
-                self.rect(xx, yy, widths[rx], kh, self.accent if sel else CELL, r=10)
-                label = {"SPATIE": "spatie", "WIS": "wis alles", "ZOEK": "zoeken", "←": "← wis"}.get(key, key)
-                self.text(xx + widths[rx] / 2, yy + kh / 2, label, 18 if len(label) == 1 else 15,
-                          700 if len(label) == 1 else 600, ON_ACCENT if sel else TEXT, anchor="mm")
-                xx += widths[rx] + gap
+        self.draw_keys(x0 + 32, y0 + 92, rows, y["kx"], y["ky"], kw, kh, gap,
+                       labels={"SPATIE": "spatie", "WIS": "wis alles", "ZOEK": "zoeken", "←": "← wis"})
         self.text(640, y0 + h + 24, "Kies letters met de pijltjes en OK, of typ op een toetsenbord   ·   Terug  sluiten",
                   13, 400, TEXT3, anchor="mm")
 

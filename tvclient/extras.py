@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .apps import AppsMixin
+from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
 from .teletext import TeletextReader, page_label, render, valid_page
@@ -15,8 +16,6 @@ MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", 
 REC_TABS = ["Opnames", "Gepland", "Series", "Herinneringen"]
 REC_ROWS = 8
 SEARCH_ROWS = 8
-KEYBOARD = [list("ABCDEFG"), list("HIJKLMN"), list("OPQRSTU"), list("VWXYZ01"), list("2345678"),
-            ["9", " ", "⌫", "WIS", "▸"]]
 HOME_TILES = [("Tv kijken", "TV"), ("Radio", "RADIO"), ("Tv-gids", "GUIDE"), ("Opnames", "RECORDINGS"),
               ("Zoeken", "SEARCH"), ("Apps", "APPS"), ("Instellingen", "MENU"), ("Aan/uit", "POWER")]
 POWER_ITEMS = [("standby", "Stand-by", "Beeld en geluid uit, snel weer aan met een toets"),
@@ -84,13 +83,16 @@ class ExtrasMixin(AppsMixin):
         self.s_text = ""
         self.s_results = None
         self.s_focus = "kbd"
-        self.s_kx = self.s_ky = 0
+        self.s_kx, self.s_ky = 0, 1
         self.s_sel = 0
         self.s_due = None
         self.s_busy = False
         # startmenu
         self.home_sel = 0
         self._init_apps(saved)
+
+    def kbd_rows(self, screen):
+        return kbd_layout(screen, self.settings["keyboard"])
 
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
@@ -600,23 +602,17 @@ class ExtrasMixin(AppsMixin):
 
     def key_search(self, key):
         if self.s_focus == "kbd":
-            row = KEYBOARD[self.s_ky]
-            if key == "UP":
-                self.s_ky = (self.s_ky - 1) % len(KEYBOARD)
-            elif key == "DOWN":
-                self.s_ky = (self.s_ky + 1) % len(KEYBOARD)
-            elif key == "LEFT":
-                self.s_kx = (self.s_kx - 1) % len(row)
-            elif key == "RIGHT":
-                if self.s_kx == len(row) - 1 and self.s_results:
-                    self.s_focus, self.s_sel = "results", 0
-                else:
-                    self.s_kx = (self.s_kx + 1) % len(row)
+            rows = self.kbd_rows("search")
+            self.s_ky = min(self.s_ky, len(rows) - 1)
+            row = rows[self.s_ky]
+            if key == "RIGHT" and self.s_kx >= len(row) - 1 and self.s_results:
+                self.s_focus, self.s_sel = "results", 0
+            elif key in ("UP", "DOWN", "LEFT", "RIGHT"):
+                self.s_kx, self.s_ky = kbd_move(rows, self.s_kx, self.s_ky, key)
             elif key == "OK":
-                self.search_type(row[min(self.s_kx, len(row) - 1)])
+                self.search_type(kbd_at(rows, self.s_kx, self.s_ky))
             elif key in ("BACK", "SEARCH"):
                 self.close_overlay()
-            self.s_kx = min(self.s_kx, len(KEYBOARD[self.s_ky]) - 1)
             return
         n = len(self.s_results or [])
         if key in ("UP", "DOWN") and n:
@@ -661,7 +657,7 @@ class ExtrasMixin(AppsMixin):
             status = "Niets gevonden"
         else:
             status = f"{len(res)} gevonden"
-        return {"text": self.s_text, "keyboard": KEYBOARD, "kx": self.s_kx, "ky": self.s_ky,
+        return {"text": self.s_text, "keyboard": self.kbd_rows("search"), "kx": self.s_kx, "ky": self.s_ky,
                 "focus": self.s_focus, "rows": rows, "status": status,
                 "hint": ("OK  " + ("kijken" if e and e.start <= t + 60 else "herinnering")
                          + "   ·   ● rood opnemen   ·   ● geel serie") if e else

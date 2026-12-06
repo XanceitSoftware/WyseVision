@@ -11,11 +11,10 @@ import requests
 from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 
 from .keys import TYPE_KEYS
+from .keyboards import at as kbd_at, move as kbd_move
 from .settings import ip_address
 from .tvh import Tvheadend
 
-TEXT_KEYBOARD = [list("abcdefghij"), list("klmnopqrst"), list("uvwxyz0123"), list("456789.-_:"),
-                 ["⇧", "/", "@", "←", "WIS", "KLAAR"]]
 EXTRA_TYPE = {"KEY_DOT": ".", "KEY_MINUS": "-", "KEY_SLASH": "/", "KEY_KPDOT": ".", "KEY_SEMICOLON": ":"}
 
 
@@ -92,7 +91,7 @@ class SetupMixin:
         self.overlay = "setup"
         self.booting = False
         self.su = {"step": "scan", "first": first, "found": None, "sel": 0, "url": "", "user": "",
-                   "pass": "", "text": "", "shift": False, "kx": 0, "ky": 0, "msg": "", "busy": False}
+                   "pass": "", "text": "", "shift": False, "kx": 0, "ky": 1, "msg": "", "busy": False}
         self.start_scan()
 
     def start_scan(self):
@@ -112,7 +111,7 @@ class SetupMixin:
         return items
 
     def setup_input(self, step, preset=""):
-        self.su.update(step=step, text=preset, kx=0, ky=0, msg=self.su.get("msg", ""), typed=False)
+        self.su.update(step=step, text=preset, kx=0, ky=1, msg=self.su.get("msg", ""), typed=False)
 
     def setup_try(self):
         su = self.su
@@ -215,19 +214,13 @@ class SetupMixin:
             elif key == "BACK" and not su["first"]:
                 self.close_overlay()
             return
-        rows = TEXT_KEYBOARD
+        rows = self.kbd_rows("setup")
+        su["ky"] = min(su["ky"], len(rows) - 1)
         if key in ("UP", "DOWN", "LEFT", "RIGHT"):
             su["typed"] = False          # weer met de pijltjes bezig
-        if key == "UP":
-            su["ky"] = (su["ky"] - 1) % len(rows)
-        elif key == "DOWN":
-            su["ky"] = (su["ky"] + 1) % len(rows)
-        elif key == "LEFT":
-            su["kx"] = (su["kx"] - 1) % len(rows[su["ky"]])
-        elif key == "RIGHT":
-            su["kx"] = (su["kx"] + 1) % len(rows[su["ky"]])
+            su["kx"], su["ky"] = kbd_move(rows, su["kx"], su["ky"], key)
         elif key == "OK":
-            self.setup_type(rows[su["ky"]][min(su["kx"], len(rows[su["ky"]]) - 1)])
+            self.setup_type(kbd_at(rows, su["kx"], su["ky"]))
         elif key.isdigit():
             self.setup_type(key)
         elif key == "BACK":
@@ -235,7 +228,6 @@ class SetupMixin:
             su["step"] = "scan" if su["step"] != "pass" else "user"
             if su["step"] == "user":
                 su["text"] = su["user"]
-        su["kx"] = min(su["kx"], len(rows[su["ky"]]) - 1)
 
     def handle_setup(self, kind, data):
         su = getattr(self, "su", None)
@@ -285,6 +277,6 @@ class SetupMixin:
             shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]
-                              for row in TEXT_KEYBOARD]
+                              for row in self.kbd_rows("setup")]
             vm["kx"], vm["ky"], vm["shift"] = su["kx"], su["ky"], su["shift"]
         return vm

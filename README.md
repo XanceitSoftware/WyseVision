@@ -157,7 +157,7 @@ In het startmenu staat de tegel **Apps** (teletekst blijft gewoon onder de
 Text-toets, of X op een toetsenbord). Daarin zit nu YouTube; er is ruimte voor
 meer apps.
 
-- **Zoeken**: met het schermtoetsenbord, of typ op een USB-toetsenbord.
+- **Zoeken**: met het schermtoetsenbord (QWERTY, of ABC via Instellingen → Weergave → Schermtoetsenbord), of typ op een USB-toetsenbord.
 - **Kanalen volgen**: groene toets op een video. Zo'n kanaal komt in
   *Gevolgd* (nieuwste video's) en *Kanalen*. Rode toets in *Kanalen* = niet meer volgen.
 - **Verder kijken**: wat je bekeek, met een balkje tot waar je was. Rode toets haalt

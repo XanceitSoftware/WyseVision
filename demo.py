@@ -279,8 +279,9 @@ def main(out):
     drain(app)
     key("KEY_RIGHT")
     key("KEY_RIGHT")
-    for _ in range(6):
+    for _ in range(8):
         key("KEY_RIGHT")
+    assert app.s_focus == "results", (app.s_kx, app.s_ky)
     key("KEY_DOWN")
     key("KEY_DOWN")
     shot(app, p, "19-zoeken.png", out)
@@ -363,13 +364,26 @@ def main(out):
         key(k)
     assert app.yt["query"] == "frys", app.yt["query"]
     shot(app, p, "42-youtube-zoeken.png", out)
+    from tvclient.keyboards import layout, move
+    rows = layout("youtube")
+    assert move(rows, 9, 1, "DOWN") == (8, 2)          # P -> L (recht eronder)
+    assert move(rows, 0, 3, "DOWN")[1] == 4             # Z -> functierij
+    app.yt["kx"], app.yt["ky"] = 4, 2
+    key("KEY_UP")
+    assert app.yt["kx"] == 4 and app.yt["ky"] == 1, app.yt
+    app.change_setting("keyboard", "abc")
+    shot(app, p, "42b-youtube-zoeken-abc.png", out)
+    app.change_setting("keyboard", "qwerty")
+    app.overlay = "youtube"
+    app.yt["kx"], app.yt["ky"] = 3, 4                  # functierij: "zoeken"
+    assert app.yt["kbd"] and app.yt["query"] == "frys", app.yt
     th = app.thumbs
     from PIL import ImageDraw as _D
     for i, v in enumerate(fake):
         im = Image.new("RGB", (320, 180), ((40 + i * 37) % 255, (90 + i * 53) % 255, (140 + i * 29) % 255))
         _D.Draw(im).ellipse([110, 40, 210, 140], fill=(240, 240, 240))
         im.save(os.path.join(th.dir, v["id"] + ".jpg"))
-    key("KEY_ENTER")
+    key("KEY_ENTER")                                   # OK op "zoeken"
     drain(app)
     assert len(app.yt["lists"]["Zoeken"]) == 9 and not app.yt["kbd"]
     key("KEY_RIGHT")
