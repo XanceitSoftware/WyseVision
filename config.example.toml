@@ -39,8 +39,9 @@ vo_drm = true            # direct op het scherm, zonder X of Wayland
 # audio_device = "alsa/hdmi:CARD=PCH,DEV=0"
 extra_args = []
 
-# Automatisch bijwerken vanuit een git-repository met deze map erin.
-# Een privé-repo kan met een token: https://TOKEN@github.com/naam/repo.git
+# Automatisch bijwerken. Leeg laten = de officiële Wysevision-repo
+# (github.com/XanceitSoftware/WyseVision). Een privé-repo kan met een token:
+# https://TOKEN@github.com/naam/repo.git
 [update]
 source = ""
 branch = "main"

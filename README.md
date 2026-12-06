@@ -157,8 +157,10 @@ dan direct tv. Geen GRUB-menu, geen kernelregels, geen inlogprompt.
 
 ## Automatisch bijwerken
 
-Zet deze map in een git-repository (bijvoorbeeld op GitHub) en vul het adres
-in onder `[update]` in `/etc/tvclient/config.toml`. Elke nacht rond 04:30
+Wysevision haalt nieuwe versies uit
+[github.com/XanceitSoftware/WyseVision](https://github.com/XanceitSoftware/WyseVision).
+Dat adres zit ingebouwd; een andere bron kun je instellen onder `[update]` in
+`/etc/tvclient/config.toml`. Elke nacht rond 04:30
 kijkt de Wyse of er een nieuwe versie is, installeert die en start de
 Wysevision opnieuw. Via Instellingen → Updates kun je ook meteen zoeken, of
 het automatisch bijwerken uitzetten. Lukt een update niet, dan blijft de
