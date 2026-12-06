@@ -821,17 +821,31 @@ class Painter:
         self.text(64, 48, "Instellingen", 34, 700)
         if clock:
             self.text(1216, 56, clock, 22, 600, TEXT2, anchor="ra")
-        # secties
+        # secties: zoveel als past (ruimte 128..656), met kleinere regels als het er veel zijn,
+        # en meeschuiven als het er echt te veel worden
+        secs = st["sections"]
+        room = 528
+        rh = max(38, min(56, room // max(1, len(secs))))
+        fit = room // rh
+        first = 0
+        if len(secs) > fit:
+            first = min(max(0, st["sec"] - fit // 2), len(secs) - fit)
+        fs = 18 if rh >= 50 else 16
         y = 128
-        for i, name in enumerate(st["sections"]):
+        for i in range(first, min(len(secs), first + fit)):
+            name = secs[i]
             sel = i == st["sec"]
             if sel:
-                self.rect(48, y, 300, 50, ROW_SEL if st["focus"] == "sections" else CHIP, r=10)
+                self.rect(48, y, 300, rh - 6, ROW_SEL if st["focus"] == "sections" else CHIP, r=10)
                 if st["focus"] == "sections":
-                    self.rect(48, y, 4, 50, self.accent)
-            self.text(72, y + 25, name, 18, 600 if sel else 500,
+                    self.rect(48, y, 4, rh - 6, self.accent)
+            self.text(72, y + (rh - 6) / 2, name, fs, 600 if sel else 500,
                       TEXT if sel else TEXT2, anchor="lm")
-            y += 56
+            y += rh
+        if first > 0:
+            self.text(198, 118, "▲", 11, 600, TEXT3, anchor="mm")
+        if first + fit < len(secs):
+            self.text(198, 128 + fit * rh + 2, "▼", 11, 600, TEXT3, anchor="mm")
         # items
         x, w = 388, 844
         items, top = st["items"], st["top"]

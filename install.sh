@@ -75,6 +75,8 @@ mkdir -p "$SPDIR" "$SPSTATE"
 if [ ! -x "$SPDIR/go-librespot" ]; then
     bash "$SRC/tools/spotify-update.sh" || echo "!! go-librespot kon niet worden opgehaald; Spotify werkt pas na de volgende update"
 fi
+# oudere config: API op 127.0.0.1 (niet op 'localhost', dat ook ::1 kan zijn)
+[ -f "$SPSTATE/config.yml" ] && sed -i 's/^  address: localhost$/  address: 127.0.0.1/' "$SPSTATE/config.yml"
 if [ ! -f "$SPSTATE/config.yml" ]; then
     cat > "$SPSTATE/config.yml" <<'SPEOF'
 device_name: Wysevision
@@ -92,7 +94,7 @@ credentials:
     persist_credentials: true
 server:
   enabled: true
-  address: localhost
+  address: 127.0.0.1
   port: 3678
 log_level: info
 SPEOF
@@ -167,6 +169,7 @@ EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
 chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify 2>/dev/null || true
+usermod -aG systemd-journal "$TVUSER" 2>/dev/null || true      # zodat Wysevision foutmeldingen kan tonen
 if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then
     systemctl enable wysevision-spotify >/dev/null 2>&1 || true      # eerste installatie: gebruiker bestond nog niet
     touch /var/lib/tvclient/.spotify-seen

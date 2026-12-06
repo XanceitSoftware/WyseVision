@@ -15,6 +15,7 @@ import requests
 from PIL import Image
 
 API = "http://127.0.0.1:3678"
+API_ALT = "http://localhost:3678"
 FIFO = "/run/wysevision-spotify/audio.pcm"
 CONFIG = "/var/lib/tvclient/spotify/config.yml"
 BINARY = "/opt/wysevision-spotify/go-librespot"
@@ -74,20 +75,55 @@ class SpotifyPoller:
         self.last = None
         threading.Thread(target=self.loop, daemon=True).start()
 
+    def fetch(self):
+        global API
+        for base in (API, API_ALT if API != API_ALT else "http://127.0.0.1:3678"):
+            try:
+                r = requests.get(base + "/status", timeout=1.5)
+            except requests.RequestException:
+                continue
+            API = base
+            try:
+                return r.json() if r.status_code == 200 and r.content else {}
+            except ValueError:
+                return {}
+        return None
+
     def loop(self):
+        diag_last = None
         while True:
-            st = None
-            if installed():
-                try:
-                    r = requests.get(API + "/status", timeout=1.5)
-                    st = r.json() if r.status_code == 200 and r.content else {}
-                except (requests.RequestException, ValueError):
-                    st = None                      # dienst draait niet (uit, of nog aan het starten)
+            st = self.fetch() if installed() else None
             key = repr(st)
             if key != self.last:
                 self.last = key
                 self.events.put(("spotify", st))
+            if st is None and installed():
+                diag = diagnose()
+                if diag != diag_last:
+                    diag_last = diag
+                    self.events.put(("spotify-diag", diag))
+            elif diag_last is not None:
+                diag_last = None
+                self.events.put(("spotify-diag", None))
             time.sleep(1 if st and st.get("track") else 2.5)
+
+
+def diagnose():
+    """Waarom reageert go-librespot niet? (toestand van de dienst en de laatste logregel)"""
+    try:
+        state = subprocess.run(["systemctl", "is-active", "wysevision-spotify"], capture_output=True,
+                               text=True, timeout=3).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        state = "onbekend"
+    last = ""
+    try:
+        out = subprocess.run(["journalctl", "-u", "wysevision-spotify", "-n", "8", "-o", "cat", "--no-pager"],
+                             capture_output=True, text=True, timeout=4).stdout.strip().splitlines()
+        errs = [l for l in out if any(w in l.lower() for w in ("error", "fatal", "failed", "panic", "level=erro"))]
+        last = (errs or out or [""])[-1][-140:]
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return state, last
 
 
 class SpotifyMixin:
@@ -101,6 +137,7 @@ class SpotifyMixin:
         self.sp_at = 0.0
         self.sp_return = None
         self.sp_poller = None
+        self.sp_diag = None
 
     def start_spotify_poller(self):
         if self.sp_poller is None and installed():
@@ -112,6 +149,10 @@ class SpotifyMixin:
         return bool(st and st.get("track") and not st.get("stopped") and not st.get("paused"))
 
     def handle_spotify(self, kind, data):
+        if kind == "spotify-diag":
+            self.sp_diag = data
+            self.dirty = True
+            return True
         if kind == "sp-cover":
             url, img = data
             self.sp_covers[url] = img

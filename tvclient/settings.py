@@ -133,6 +133,24 @@ def ip_address():
         return "geen netwerk"
 
 
+def sp_status(app, st):
+    if app.sp is not None:
+        return "speelt nu" if app.sp_playing() else "klaar, kies de Wyse in de Spotify-app"
+    if not st["spotify"]:
+        return "uit"
+    state = (app.sp_diag or ("", ""))[0]
+    return {"active": "draait, maar antwoordt niet", "failed": "gestopt met een fout",
+            "inactive": "draait niet", "activating": "start op…", "": "start op…"}.get(state, state)
+
+
+def sp_detail(app):
+    if app.sp and app.sp.get("username"):
+        return "Gekoppeld aan " + app.sp["username"]
+    if app.sp is None and app.sp_diag and app.sp_diag[1]:
+        return app.sp_diag[1]
+    return ""
+
+
 def wifi_status():
     return wifi.cached_status().get("text", "")
 
@@ -396,9 +414,9 @@ def build_menu(app):
             choice("spotify_switch", "Als iemand Spotify start", "Meteen overschakelen, of eerst vragen",
                    [("auto", "Meteen overschakelen"), ("ask", "Eerst vragen")], st["spotify_switch"],
                    s("spotify_switch")),
-            info("Status", ("speelt nu" if app.sp_playing() else "klaar, kies de Wyse in de Spotify-app")
-                 if app.sp is not None else ("uit" if not st["spotify"] else "start op…"),
-                 ("Gekoppeld aan " + app.sp["username"]) if app.sp and app.sp.get("username") else ""),
+            info("Status", sp_status(app, st), sp_detail(app)),
+            action("spotify_restart", "Opnieuw starten", "Spotify-dienst herstarten",
+                   lambda: (sp.service("restart"), app.flash("Spotify wordt herstart", seconds=2)), ""),
         ]
     else:
         spot = [info("Spotify Connect", "nog niet geïnstalleerd", "Werk Wysevision bij om Spotify te gebruiken")]
