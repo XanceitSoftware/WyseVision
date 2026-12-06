@@ -759,6 +759,10 @@ class ExtrasMixin(AppsMixin):
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data):
             return True
+        if kind == "cover":
+            if self.svc == "radio":
+                self.dirty = True
+            return True
         if kind == "prop":
             self.on_prop(*data)
         elif kind == "reclists":

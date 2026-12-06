@@ -307,48 +307,152 @@ class Painter:
         for i, hint in enumerate(("OK  zenderlijst", "G  tv-gids", "S  instellingen")):
             self.text(x + w - 28, y + 76 + i * 22, hint, 13, 400, TEXT3, anchor="ra")
 
+    def _ambient_bg(self, color):
+        """Zachte kleurgloed op de achtergrond, op basis van hoesje of logo (gecachet)."""
+        key = (color, BG, self.W, self.H)
+        cache = self.__dict__.setdefault("_ambient", {})
+        if key not in cache:
+            dark = sum(BG) < 384
+            small = Image.new("RGBA", (64, 36), BGA)
+            sd = ImageDraw.Draw(small)
+            a1, a2 = (110, 60) if dark else (70, 40)
+            sd.ellipse([-26, -30, 34, 30], fill=color + (a1,))
+            sd.ellipse([36, 14, 90, 60], fill=color + (a2,))
+            from PIL import ImageFilter
+            small = small.filter(ImageFilter.GaussianBlur(9))
+            if len(cache) > 6:
+                cache.clear()
+            cache[key] = small.resize((self.W, self.H), Image.BICUBIC)
+        self.img.alpha_composite(cache[key])
+
+    def _radio_color(self, r):
+        key = ("c", r.get("cover"), r.get("uuid"))
+        cache = self.__dict__.setdefault("_radiocol", {})
+        if key not in cache:
+            from .radio import ambient_color
+            img = None
+            if r.get("cover") and getattr(self, "covers", None):
+                img = self.covers.image(r["cover"])
+            if img is None and self.icons and r.get("uuid"):
+                img = self.icons.get(r["uuid"], 120, 80)
+            col = ambient_color(img) if img is not None else None
+            if len(cache) > 100:
+                cache.clear()
+            cache[key] = col or tuple(self.accent[:3])
+        return cache[key]
+
     def draw_radio(self, r, clock):
         self.rect(0, 0, 1280, 720, BGA)
-        self.text(64, 52, "RADIO", 14, 700, self.accent)
-        if clock:
-            self.text(1216, 44, clock, 26, 600, anchor="ra")
         if not r.get("name"):
             self.text(640, 360, "Geen radiozenders gevonden", 24, 600, TEXT2, anchor="mm")
             return
-        # logo-vlak
-        self.rect(96, 190, 340, 240, CHIP, r=24)
-        if not self.logo(r.get("uuid"), 126, 220, 280, 180):
-            self.text(266, 310, r["num"] or r["name"][:2], 84, 700, self.accent, anchor="mm")
-        x, w = 496, 690
-        self.text(x, 196, (r["num"] + "  ·  " if r["num"] and self.numbers else "") + r["name"], 22, 600, TEXT2,
-                  maxw=w)
-        now, nxt = r.get("now"), r.get("next")
-        if now:
-            n = self.wrap(x, 236, now["title"], 40, w, 2, 600, TEXT, lh=1.2)
-            y = 236 + n * 48 + 14
-            self.text(x, y, "NU", 13, 600, self.accent)
-            self.text(x + 34, y - 1, now["time"], 15, 400, TEXT2)
-            self.bar(x, y + 28, w, 6, now["pct"])
-            y += 52
+        col = self._radio_color(r)
+        self._ambient_bg(col)
+        dark = sum(BG) < 384
+        # alles hieronder dekkend tekenen: halfdoorzichtig over de gloed laat het mpv-beeld doorschijnen
+        mixc = lambda a, b, t: tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)  # noqa: E731
+        base = mixc(BG, col, 0.18 if dark else 0.12)
+        tw = self.width("RADIO", 13, 700) + 24
+        self.rect(64, 40, tw, 28, col + (255,), r=14)
+        lum = (col[0] * 299 + col[1] * 587 + col[2] * 114) / 1000
+        self.text(64 + tw / 2, 54, "RADIO", 13, 700, (12, 14, 18, 255) if lum > 140 else (255, 255, 255, 255),
+                  anchor="mm")
+        if clock:
+            self.text(1216, 54, clock, 26, 600, anchor="rm")
+        # hoesje of zendervlak
+        ax, ay, asz = 96, 112, 380
+        self.rect(ax + 6, ay + 10, asz, asz, mixc(base, (0, 0, 0), 0.45 if dark else 0.12), r=26)
+        cover = None
+        if r.get("cover") and getattr(self, "covers", None):
+            cover = self.covers.get(r["cover"], self.S(asz))
+        if cover is not None:
+            mask = Image.new("L", cover.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, cover.width - 1, cover.height - 1],
+                                                   radius=self.S(22), fill=255)
+            self.img.paste(cover, (self.S(ax), self.S(ay)), mask)
         else:
-            self.text(x, 236, "Geen programma-informatie", 34, 600, TEXT2)
-            y = 300
-        if nxt:
-            self.text(x, y, "Straks " + nxt["time"], 16, 600)
-            off = self.width("Straks " + nxt["time"], 16, 600) + 14
-            self.text(x + off, y, nxt["title"], 16, 400, TEXT2, maxw=w - off)
-            y += 36
-        if r.get("playing"):
-            self.rect(x, y + 6, w, 54, CHIP, r=12)
-            self.text(x + 18, y + 33, "NU TE HOREN", 12, 700, self.accent, anchor="lm")
-            off = self.width("NU TE HOREN", 12, 700) + 32
-            self.text(x + off, y + 33, r["playing"], 17, 500, maxw=w - off - 18, anchor="lm")
-        if r.get("source"):
-            self.text(x, 470, r["source"], 13, 400, TEXT3)
+            self.rect(ax, ay, asz, asz, mixc(col, (0, 0, 0) if dark else (255, 255, 255), 0.55 if dark else 0.6), r=22)
+            if not self.logo(r.get("uuid"), ax + 40, ay + 80, asz - 80, asz - 160):
+                short = "".join(p[0] for p in r["name"].split()[:3]).upper()
+                self.text(ax + asz / 2, ay + asz / 2, short, 90, 700, col + (255,), anchor="mm")
+        # rechterkolom
+        x, w = 540, 644
+        y = 124
+        if cover is not None and self.logo(r.get("uuid"), x, y - 4, 96, 44, align="left"):
+            nx = x + 112
+        else:
+            nx = x
+        label = (r["num"] + "  ·  " if r["num"] and self.numbers else "") + r["name"]
+        self.text(nx, y + 18, label, 20, 600, TEXT2, maxw=x + w - nx, anchor="lm")
+        now, nxt, song = r.get("now"), r.get("next"), r.get("song")
+        y = 190
+        if song:
+            self.text(x, y, "NU TE HOREN", 13, 700, col + (255,) if lum > 60 else self.accent)
+            n = self.wrap(x, y + 26, song[1], 44, w, 2, 700, TEXT, lh=1.15)
+            y += 26 + n * 51 + 6
+            self.text(x, y, song[0], 24, 500, TEXT2, maxw=w)
+            y += 58
+            if now:
+                self.rect(x, y, w, 1, LINE)
+                y += 18
+                self.text(x, y, now["title"], 17, 600, maxw=w - 150)
+                self.text(x + w, y, now["time"], 14, 500, TEXT3, anchor="ra")
+                self.bar(x, y + 30, w, 4, now["pct"], col + (255,))
+                y += 48
+        elif now:
+            self.text(x, y, "NU OP DE RADIO", 13, 700, col + (255,) if lum > 60 else self.accent)
+            n = self.wrap(x, y + 26, now["title"], 44, w, 2, 700, TEXT, lh=1.15)
+            y += 26 + n * 51 + 10
+            self.text(x, y, now["time"], 17, 500, TEXT2)
+            self.bar(x, y + 32, w, 5, now["pct"], col + (255,))
+            y += 56
+            if r.get("playing"):
+                self.text(x, y, r["playing"], 17, 500, TEXT2, maxw=w)
+                y += 34
+        else:
+            self.text(x, y + 26, r["name"], 44, 700, maxw=w)
+            y += 96
+            if r.get("playing"):
+                self.text(x, y, r["playing"], 18, 500, TEXT2, maxw=w)
+                y += 36
+        if nxt and y < 470:
+            self.text(x, y, "Straks " + nxt["time"], 15, 600, TEXT2)
+            off = self.width("Straks " + nxt["time"], 15, 600) + 12
+            self.text(x + off, y, nxt["title"], 15, 400, TEXT3, maxw=w - off)
+            y += 32
+        hist = r.get("history") or []
+        if hist and y < 440:
+            y += 8
+            self.text(x, y, "EERDER GEDRAAID", 11, 700, TEXT3)
+            y += 22
+            for tm, txt in hist:
+                if y > 486:
+                    break
+                self.text(x, y, tm, 14, 500, TEXT3)
+                self.text(x + 56, y, txt, 14, 400, TEXT2, maxw=w - 56)
+                y += 24
+        # zenderstrook
+        strip = r.get("strip") or []
+        if strip and not r.get("list_open"):
+            tw_, th_, gap = 128, 72, 14
+            sx = (1280 - (len(strip) * tw_ + (len(strip) - 1) * gap)) / 2
+            sy = 548
+            for i, c in enumerate(strip):
+                xx = sx + i * (tw_ + gap)
+                if c["cur"]:
+                    self.rect(xx - 4, sy - 4, tw_ + 8, th_ + 8, col + (255,), r=16)
+                    self.rect(xx, sy, tw_, th_, BGA, r=12)
+                else:
+                    self.rect(xx, sy, tw_, th_, mixc(base, (0, 0, 0) if dark else (255, 255, 255), 0.3), r=12)
+                if not self.logo(c["uuid"], xx + 12, sy + 10, tw_ - 24, th_ - 20):
+                    self.text(xx + tw_ / 2, sy + th_ / 2, c["name"], 13, 600, TEXT if c["cur"] else TEXT3,
+                              anchor="mm", maxw=tw_ - 16)
         if r.get("list_open"):
             return
-        hints = "▲ ▼  zender   ·   OK  lijst   ·   G  radiogids   ·   T  naar tv   ·   S  instellingen"
-        self.text(640, 670, hints, 14, 400, TEXT3, anchor="mm")
+        hints = "▲ ▼  zender   ·   OK  lijst   ·   G  radiogids   ·   T  naar tv"
+        if r.get("source"):
+            hints += "   ·   via " + r["source"]
+        self.text(640, 676, hints, 13, 400, TEXT3, anchor="mm")
 
     def draw_list(self, ls):
         self.rect(0, 0, 460, 720, PANEL)

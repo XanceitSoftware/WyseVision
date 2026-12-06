@@ -18,6 +18,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Pauzeren en terugspoelen** van live tv (tot ca. 1 uur met de schijfbuffer)
 - **Opnames terugkijken**, verder kijken waar je was, wissen; plus overzicht
   van geplande opnames, serie-opnames en herinneringen
+- **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Apps** in het startmenu, met als eerste app **YouTube** (zoeken, kanalen volgen, verder kijken)
 - **Teletekst** met subpagina's, gekleurde snelkoppelingen en mix-modus
 - **Gids:** zoeken met een schermtoetsenbord, herinneringen, hele series
@@ -264,6 +265,7 @@ installatieprogramma (`overlay/preseed.cfg`) en het opstartmenu van de stick.
 - `tvclient/settings.py`: instellingen en het instellingenmenu
 - `tvclient/ui.py`: tekent de schermen
 - `tvclient/extras.py`: pauzeren, opnames, teletekst, zoeken, herinneringen, startmenu
+- `tvclient/radio.py`: hoesjes (iTunes-zoekdienst), sfeerkleur en nummerherkenning voor radio
 - `tvclient/apps.py`: het Apps-scherm en de YouTube-app
 - `tvclient/teletext.py`: eigen teletekstdecoder (MPEG-TS → pagina's)
 - `tvclient/setup.py`: welkomstscherm, tvheadend zoeken en koppelen

@@ -16,6 +16,7 @@ from .setup import SetupMixin
 from .icons import Icons
 from .keys import DEFAULT_MAP, REPEATABLE
 from .settings import Settings, build_menu
+from .radio import Covers, split_song
 from .tvh import Tvheadend
 from .ui import GUIDE_PREVIEW, REC, WARN, Painter, apply_theme, hex_rgba, to_bgra_premultiplied
 
@@ -113,6 +114,8 @@ class App(ExtrasMixin, SetupMixin):
         self._osd_flip = 0
         self._osd_shown = False
         self.ttx_channel = None
+        self.covers = None
+        self.radio_hist = {}
         self._init_extras(saved)
 
     # == opslag ===============================================================
@@ -946,14 +949,42 @@ class App(ExtrasMixin, SetupMixin):
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name, "badges": badges,
                 "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)}}
 
+    def note_played(self, meta):
+        """Een nummer dat net klaar is in ‘eerder gedraaid’ zetten."""
+        song = split_song(meta)
+        if not song or not self.current:
+            return
+        hist = self.radio_hist.setdefault(self.current, [])
+        if hist and hist[0][1] == song:
+            return
+        hist.insert(0, (time.time(), song))
+        del hist[4:]
+
     def _vm_radio(self, cur, t):
         if not cur:
             return {"name": ""}
+        if self.covers is None:
+            self.covers = Covers(os.path.expanduser("~/.cache/tvclient/covers"), self.events)
+            if self.painter is not None:
+                self.painter.covers = self.covers
         now, nxt = self.now_next(cur.uuid, t)
         src = self.source or (cur.sources[0] if len(cur.sources) == 1 else "")
+        song = split_song(self.playing_meta)
+        cover = self.covers.ready(*song) if song else None
+        chans = self.zap_list()
+        idx = next((i for i, c in enumerate(chans) if c.uuid == cur.uuid), 0)
+        strip = []
+        if len(chans) > 1:
+            span = min(3, (len(chans) - 1) // 2)
+            for off in range(-span, span + 1):
+                c = chans[(idx + off) % len(chans)]
+                strip.append({"uuid": c.uuid, "name": c.name, "cur": off == 0})
+        hist = [(hm(ts), f"{a} – {ti}") for ts, (a, ti) in self.radio_hist.get(cur.uuid, [])
+                if not song or (a, ti) != song][:3]
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name,
                 "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)},
-                "playing": self.playing_meta, "source": ("Bron: " + src) if src else ""}
+                "playing": "" if song else self.playing_meta, "song": song, "cover": cover,
+                "strip": strip, "history": hist, "source": src}
 
     def _vm_list(self, t):
         chans = self.tab_channels()
@@ -1208,7 +1239,10 @@ class App(ExtrasMixin, SetupMixin):
                 self.video_params = val or {}
             elif name == "metadata":
                 md = {k.lower(): v for k, v in (val or {}).items()}
-                self.playing_meta = md.get("icy-title") or md.get("streamtitle") or ""
+                meta = (md.get("icy-title") or md.get("streamtitle") or "").strip()
+                if meta != self.playing_meta:
+                    self.note_played(self.playing_meta)
+                self.playing_meta = meta
                 self.dirty = True
             if self.overlay == "settings":
                 self.dirty = True
