@@ -17,7 +17,6 @@ LONG_DEFAULTS = {"OK": "OPTIONS", "BACK": "HOME", "INFO": "SUBS", "MUTE": "SLEEP
                  "REC": "SERIES", "0": "PREV"}
 # deze toetsen hebben alleen tijdens het kijken een lange functie; in menu's reageren ze meteen
 WATCH_ONLY = {"OK", "INFO", "REC", "0"}
-SHOW_AFTER = 0.25
 
 
 class LongPressMixin:
@@ -65,8 +64,6 @@ class LongPressMixin:
             h["fired"] = True
             self.dirty = True
             self.run_long(h["long"])
-        elif t - h["t"] >= SHOW_AFTER:
-            self.dirty = True                      # voortgangsbalkje bijwerken
 
     def run_long(self, act):
         self.last_input = time.time()
@@ -100,10 +97,3 @@ class LongPressMixin:
             return
         self.on_key(act)
 
-    def _vm_hold(self, t):
-        h = self.hold
-        if not h or h["fired"] or t - h["t"] < SHOW_AFTER:
-            return None
-        total = self.settings["long_press_time"]
-        pct = round(min(1.0, (t - h["t"]) / total), 2)
-        return {"label": dict(LONG_ACTIONS).get(h["long"], h["long"]), "pct": pct}

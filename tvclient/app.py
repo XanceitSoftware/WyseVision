@@ -1116,9 +1116,6 @@ class App(ExtrasMixin, SetupMixin):
         notes = self._vm_notices(time.time())
         if notes and not self.standby and not self.booting:
             vm["notices"] = notes
-        hold = self._vm_hold(time.time())
-        if hold:
-            vm["hold"] = hold
         return vm
 
     def draw(self):

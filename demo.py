@@ -532,9 +532,7 @@ def main(out):
     assert app.overlay == "list", app.overlay
     app.close_overlay()
     app.handle("rawkey", ("KEY_ENTER", "afst", False))   # lang: snelmenu
-    app.hold["t"] -= 0.4
-    shot(app, p, "85-vasthouden.png", out)
-    app.hold["t"] -= 1.0
+    app.hold["t"] -= 1.4
     app.hold_tick(time.time())
     assert app.overlay == "quick", app.overlay
     app.handle("rawkey", ("KEY_ENTER", "afst", True))    # herhaling negeren
