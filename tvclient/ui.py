@@ -65,6 +65,7 @@ class Painter:
         self._fonts = {}
         self.logos = True
         self.numbers = True
+        self.use_logo_accent = True
 
     def set_size(self, width, height):
         """Tekenformaat wisselen (bijv. 720p tekenen en de GPU laten schalen)."""
@@ -177,6 +178,41 @@ class Painter:
         if frac > 0:
             self.rect(x, y, max(h, w * frac), h, color or self.accent, r=h / 2)
 
+    def logo_accent(self, uuid):
+        """Accentkleur uit het zenderlogo, leesbaar gemaakt voor het thema; None als het logo geen kleur heeft."""
+        if not (self.use_logo_accent and self.icons and uuid):
+            return None
+        key = (uuid, BG)
+        cache = self.__dict__.setdefault("_logoacc", {})
+        if key not in cache:
+            img = self.icons.get(uuid, 120, 80)
+            if img is None:
+                return None                      # logo nog niet binnen: later opnieuw
+            import colorsys
+            from .radio import ambient_color
+            col = ambient_color(img)
+            if col:
+                h, l, sat = colorsys.rgb_to_hls(*(c / 255 for c in col))
+                dark = sum(BG) < 384
+                l = max(l, 0.58) if dark else min(l, 0.42)
+                sat = max(sat, 0.55)
+                col = tuple(int(c * 255) for c in colorsys.hls_to_rgb(h, l, sat)) + (255,)
+            if len(cache) > 300:
+                cache.clear()
+            cache[key] = col
+        return cache[key]
+
+    def with_accent(self, color, fn, *args):
+        """Tekenfunctie uitvoeren met tijdelijk een andere accentkleur."""
+        if not color:
+            return fn(*args)
+        old = self.accent
+        self.accent = color
+        try:
+            return fn(*args)
+        finally:
+            self.accent = old
+
     def logo(self, uuid, x, y, w, h, align="center"):
         """Tekent een zenderlogo in het kader. Geeft False als er (nog) geen logo is."""
         if not (self.logos and self.icons and uuid):
@@ -207,6 +243,7 @@ class Painter:
             return None
         self.logos = vm.get("logos", True)
         self.numbers = vm.get("numbers", True)
+        self.use_logo_accent = vm.get("logo_accent", True)
         self.img = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img, "RGBA")
         clock = vm.get("clock", "")
@@ -250,7 +287,7 @@ class Painter:
         elif vm.get("delay"):
             self.draw_delay(vm["delay"])
         if vm.get("infobar"):
-            self.draw_infobar(vm["infobar"], clock)
+            self.with_accent(self.logo_accent(vm["infobar"].get("uuid")), self.draw_infobar, vm["infobar"], clock)
         elif vm.get("clock_only"):
             self.draw_clock(clock)
         if vm.get("rec"):
@@ -478,12 +515,13 @@ class Painter:
         any_logo = self.logos and self.icons is not None
         for row in ls["rows"]:
             sel = row.get("sel")
+            acc = (self.logo_accent(row.get("uuid")) or self.accent) if sel else self.accent
             if sel:
                 self.rect(0, y, 460, 66, ROW_SEL)
-                self.rect(0, y, 4, 66, self.accent)
+                self.rect(0, y, 4, 66, acc)
             tx = 28
             if self.numbers:
-                self.text(28, y + 33, row["num"], 18, 700, self.accent if sel else TEXT3, anchor="lm")
+                self.text(28, y + 33, row["num"], 18, 700, acc if sel else TEXT3, anchor="lm")
                 tx = 28 + numw
             if any_logo:
                 self.logo_or_badge(row.get("uuid"), row["name"], tx, y + 13, 58, 40)
@@ -493,7 +531,7 @@ class Painter:
             self.text(432, y + 12, row.get("time", ""), 13, 400, TEXT3, anchor="ra")
             self.text(tx, y + 33, row.get("now", ""), 14, 400, TEXT2, maxw=432 - tx)
             if row.get("pct") is not None:
-                self.bar(tx, y + 56, 432 - tx, 3, row["pct"])
+                self.bar(tx, y + 56, 432 - tx, 3, row["pct"], acc if sel else None)
             y += 68
         if not ls["rows"]:
             self.text(28, 130, ls.get("empty", "Geen zenders in deze lijst"), 16, 400, TEXT2)
@@ -503,7 +541,9 @@ class Painter:
             x, w, h = 1280 - 48 - 520, 520, 138
             y = 720 - 40 - h
             self.rect(x, y, w, h, PANEL, r=16)
-            self.text(x + 24, y + 22, det["label"].upper(), 13, 600, self.accent, maxw=w - 48)
+            sel_row = next((r for r in ls["rows"] if r.get("sel")), {})
+            self.text(x + 24, y + 22, det["label"].upper(), 13, 600,
+                      self.logo_accent(sel_row.get("uuid")) or self.accent, maxw=w - 48)
             self.text(x + 24, y + 44, det["title"], 24, 600, maxw=w - 48)
             self.wrap(x + 24, y + 80, det.get("text", ""), 15, w - 48, 2)
 

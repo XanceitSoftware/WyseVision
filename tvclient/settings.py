@@ -23,6 +23,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 DEFAULTS = {
     "theme": "nacht",
     "keyboard": "qwerty",
+    "logo_accent": True,
     "ui_quality": "fast",
     "accent": "#4fd1c5",
     "infobar_seconds": 5,
@@ -190,6 +191,8 @@ def build_menu(app):
                ONOFF, st["show_logos"], s("show_logos")),
         choice("show_numbers", "Zendernummers", "Nummers tonen in lijst en gids",
                ONOFF, st["show_numbers"], s("show_numbers")),
+        choice("logo_accent", "Kleur van de zender", "Infobalk en zenderlijst kleuren mee met het zenderlogo",
+               ONOFF, st["logo_accent"], s("logo_accent")),
         choice("keyboard", "Schermtoetsenbord", "Volgorde van de letters bij zoeken en typen",
                [("qwerty", "QWERTY"), ("abc", "ABC")], st["keyboard"], s("keyboard")),
     ]

@@ -863,7 +863,8 @@ class App(ExtrasMixin, SetupMixin):
     # == beeldmodel ===========================================================
     def build_vm(self):
         t = time.time()
-        vm = {"clock": hm(t), "logos": self.settings["show_logos"], "numbers": self.settings["show_numbers"]}
+        vm = {"clock": hm(t), "logos": self.settings["show_logos"], "numbers": self.settings["show_numbers"],
+              "logo_accent": self.settings["logo_accent"]}
         if getattr(self, "shutting_down", None):
             vm["standby"] = {"text": "Wysevision wordt uitgeschakeld…" if self.shutting_down == "poweroff"
                              else "Wysevision start opnieuw op…"}
