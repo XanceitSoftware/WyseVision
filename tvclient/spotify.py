@@ -108,6 +108,15 @@ class SpotifyPoller:
             time.sleep(1 if st and st.get("track") else 2.5)
 
 
+def short_log(line):
+    """logfmt-regel van go-librespot inkorten tot 'melding: fout' (zonder tijd en niveau)."""
+    import re
+    f = dict(re.findall(r'(\w+)=("(?:[^"\\]|\\.)*"|\S+)', line))
+    msg, err = (f.get(k, "").strip('"') for k in ("msg", "error"))
+    text = f"{msg}: {err}" if msg and err else (msg or err or line)
+    return text.replace('\\"', '"')[-140:]
+
+
 def diagnose():
     """Waarom reageert go-librespot niet? (toestand van de dienst en de laatste logregel)"""
     try:
@@ -120,7 +129,7 @@ def diagnose():
         out = subprocess.run(["journalctl", "-u", "wysevision-spotify", "-n", "8", "-o", "cat", "--no-pager"],
                              capture_output=True, text=True, timeout=4).stdout.strip().splitlines()
         errs = [l for l in out if any(w in l.lower() for w in ("error", "fatal", "failed", "panic", "level=erro"))]
-        last = (errs or out or [""])[-1][-140:]
+        last = short_log((errs or out or [""])[-1])
     except (OSError, subprocess.TimeoutExpired):
         pass
     return state, last
