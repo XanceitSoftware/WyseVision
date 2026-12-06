@@ -1,0 +1,1251 @@
+"""Wysevision: tv-ontvanger met tvheadend, mpv en eigen schermen."""
+import glob
+import json
+import math
+import os
+import queue
+import subprocess
+import sys
+import threading
+import time
+import tomllib
+from datetime import datetime
+
+from .extras import ExtrasMixin
+from .setup import SetupMixin
+from .icons import Icons
+from .keys import DEFAULT_MAP, REPEATABLE
+from .settings import Settings, build_menu
+from .tvh import Tvheadend
+from .ui import GUIDE_PREVIEW, REC, WARN, Painter, apply_theme, hex_rgba, to_bgra_premultiplied
+
+DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
+MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+LANGS = {"dut": "Nederlands", "nld": "Nederlands", "nl": "Nederlands", "eng": "Engels", "en": "Engels",
+         "ger": "Duits", "deu": "Duits", "fre": "Frans", "fra": "Frans", "fry": "Fries", "fy": "Fries",
+         "spa": "Spaans", "ita": "Italiaans", "tur": "Turks", "ara": "Arabisch", "qaa": "Origineel",
+         "und": "Onbekend", "mis": "Overig"}
+LIST_ROWS = 8
+GUIDE_ROWS = 7
+SETTINGS_ROWS = 8
+GUIDE_SPAN = 2 * 3600
+STEP = 30 * 60
+CONFIRM = {"clear_favs", "reboot", "poweroff"}
+
+
+def hm(ts):
+    return datetime.fromtimestamp(ts).strftime("%H:%M")
+
+
+def screen_size(cfg):
+    if cfg.get("screen"):
+        return tuple(cfg["screen"])
+    for st in sorted(glob.glob("/sys/class/drm/card*-*/status")):
+        try:
+            if open(st).read().strip() == "connected":
+                mode = open(os.path.join(os.path.dirname(st), "modes")).readline().strip()
+                w, h = mode.split("x")
+                return int(w), int("".join(ch for ch in h if ch.isdigit()))
+        except (OSError, ValueError):
+            continue
+    return 1920, 1080
+
+
+class App(ExtrasMixin, SetupMixin):
+    def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
+        self.cfg = cfg
+        cfg.setdefault("tvheadend", {})
+        self.state_dir = state_dir
+        os.makedirs(state_dir, exist_ok=True)
+        self.settings = Settings(os.path.join(state_dir, "settings.json"), cfg)
+        apply_theme(self.settings["theme"])
+        self.tvh = Tvheadend(self.tvh_config())
+        self.events = queue.Queue()
+        self.player = player
+        self.painter = painter
+        self.screen = screen
+        self.icons = None
+        self.keyreader = None
+        # gegevens uit tvheadend
+        self.channels, self.tags, self.profiles = [], [], []
+        self.epg, self.epg_time = {}, 0
+        self.rec_channels, self.planned = set(), set()
+        self.server_status = "nog niet verbonden"
+        # toestand
+        saved = self._load_state()
+        self.favs = set(saved.get("favs", []))
+        last = saved.get("last")
+        self.last = last if isinstance(last, dict) else {"tv": last, "radio": None}
+        self.svc = saved.get("svc", "tv") if saved.get("svc") in ("tv", "radio") else "tv"
+        self.current = None
+        self.prev = None
+        self.overlay = None            # None | list | guide | settings
+        self.standby = False
+        self.boxed = False             # beeld verkleind in de gids
+        self.until = {}
+        self.list_tab = {"tv": 0, "radio": 0}
+        self.list_sel = 0
+        self.g_ch = self.g_top = 0
+        self.g_cursor = self.g_start = 0
+        self.set_sec = self.set_item = self.set_top = 0
+        self.set_focus = "sections"
+        self.confirm = None
+        self.learning = None
+        self.learn_until = 0
+        self.digits = ""
+        self.volume = self.settings["start_volume"]
+        self.muted = False
+        self.toast = None
+        self.retry_at = None
+        self.sleep_at = None
+        # wat mpv meldt
+        self.video_h = 0
+        self.video_params = {}
+        self.audio_ch = 0
+        self.tracks, self.aid, self.sid = [], None, None
+        self.audio_devices = []
+        self.hwdec_current = ""
+        self.playing_meta = ""
+        self.source = ""
+        self.last_raw_key = ""
+        self.last_input = time.time()
+        self.dirty = True
+        self._osd_flip = 0
+        self._osd_shown = False
+        self.ttx_channel = None
+        self._init_extras(saved)
+
+    # == opslag ===============================================================
+    def _load_state(self):
+        try:
+            with open(os.path.join(self.state_dir, "state.json")) as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+
+    def _save_state(self):
+        data = {"svc": self.svc, "last": self.last, "favs": sorted(self.favs)}
+        data.update(self._extra_state())
+        tmp = os.path.join(self.state_dir, "state.json.tmp")
+        with open(tmp, "w") as f:
+            json.dump(data, f)
+        os.replace(tmp, os.path.join(self.state_dir, "state.json"))
+
+    # == gegevens =============================================================
+    def svc_channels(self, svc=None):
+        radio = (svc or self.svc) == "radio"
+        return [c for c in self.channels if c.radio == radio]
+
+    def tabs(self, svc=None):
+        svc = svc or self.svc
+        chans = self.svc_channels(svc)
+        out = [("Alle", None), ("Favorieten", "fav"), ("Recent", "recent")]
+        hidden = set(self.settings["hidden_tags"])
+        for t in self.tags:
+            if t["uuid"] in hidden:
+                continue
+            if svc == "radio" and "radio" in t["name"].lower():
+                continue          # die is gelijk aan "Alle"
+            if any(t["uuid"] in c.tags for c in chans):
+                out.append((t["name"], t["uuid"]))
+        return out
+
+    def tab_channels(self, svc=None, tab=None):
+        svc = svc or self.svc
+        tabs = self.tabs(svc)
+        tab = self.list_tab[svc] if tab is None else tab
+        tab = min(tab, len(tabs) - 1)
+        key = tabs[tab][1]
+        chans = self.svc_channels(svc)
+        if key == "fav":
+            return [c for c in chans if c.uuid in self.favs]
+        if key == "recent":
+            ids = {c.uuid: c for c in chans}
+            return [ids[u] for u in self.recent if u in ids]
+        if key:
+            return [c for c in chans if key in c.tags]
+        return chans
+
+    def chan(self, uuid):
+        for c in self.channels:
+            if c.uuid == uuid:
+                return c
+        return None
+
+    def now_next(self, uuid, t=None):
+        t = t or time.time()
+        now = nxt = None
+        for e in self.epg.get(uuid, []):
+            if e.start <= t < e.stop:
+                now = e
+            elif e.start >= t:
+                nxt = e
+                break
+        return now, nxt
+
+    def all_sources(self):
+        return sorted({s for c in self.channels for s in c.sources})
+
+    def epg_status(self):
+        if not self.epg_time:
+            return "nog niet opgehaald"
+        n = sum(len(v) for v in self.epg.values())
+        return f"{n} programma's · bijgewerkt {hm(self.epg_time)}"
+
+    def input_devices(self):
+        if self.keyreader:
+            return self.keyreader.names()
+        return ["toetsenbord via terminal"]
+
+    def video_desc(self):
+        vp = self.video_params or {}
+        if not vp.get("w"):
+            return ""
+        return f"{vp.get('w')} × {vp.get('h')} · {vp.get('hw-pixelformat') or vp.get('pixelformat') or ''}".strip(" ·")
+
+    def track_label(self, t):
+        lang = LANGS.get((t.get("lang") or "").lower(), (t.get("lang") or "").upper() or f"Spoor {t.get('id')}")
+        parts = [lang]
+        title = (t.get("title") or "").strip()
+        if title and title.lower() not in lang.lower():
+            parts.append(title)
+        if t.get("codec"):
+            parts.append(str(t["codec"]).upper().replace("_", "-"))
+        if t.get("type") == "audio" and t.get("demux-channel-count"):
+            parts.append({1: "mono", 2: "stereo", 6: "5.1"}.get(t["demux-channel-count"], ""))
+        return " · ".join(p for p in parts if p)
+
+    # == achtergrondtaken =====================================================
+    def _bg(self, fn, done):
+        def run():
+            try:
+                self.events.put((done, fn()))
+            except Exception as exc:  # netwerkfout e.d.
+                self.events.put((done + "-error", exc))
+        threading.Thread(target=run, daemon=True).start()
+
+    def refresh_channels(self):
+        self._bg(self.tvh.channels, "channels")
+
+    def refresh_epg(self):
+        hours = self.settings["epg_hours"]
+        self._bg(lambda: self.tvh.epg(hours), "epg")
+
+    def refresh_recordings(self):
+        self._bg(self.tvh.recordings_active, "recs")
+
+    def refresh_server(self):
+        self._bg(lambda: (self.tvh.server_info(), self.tvh.profiles()), "server")
+
+    def refresh_all(self):
+        self.refresh_channels()
+        self.refresh_epg()
+        self.refresh_recordings()
+        self.refresh_server()
+        self.flash("Zenders en gids worden ververst", color=self.painter_accent())
+
+    def painter_accent(self):
+        return hex_rgba(self.settings["accent"])
+
+    # == afspelen =============================================================
+    def tune(self, uuid, show_info=True):
+        c = self.chan(uuid)
+        if not c:
+            return
+        if self.standby:
+            self.standby = False
+        if self.rec_play:
+            if self.pos:
+                self.resume[self.rec_play["uuid"]] = int(self.pos)
+            self.rec_play = None
+        if self.ttx and self.ttx_channel != uuid:
+            self.stop_teletext()
+        self.reset_playback()
+        if uuid != self.current:
+            self.prev = self.current
+        svc = "radio" if c.radio else "tv"
+        if svc != self.svc:
+            self.svc = svc
+        self.current = uuid
+        self.last[svc] = uuid
+        self.recent = [uuid] + [u for u in self.recent if u != uuid][:11]
+        self.video_h, self.playing_meta, self.source = 0, "", ""
+        if self.player:
+            self.player.play(self.tvh.stream_url(c, self.settings["profile"]))
+        self._save_state()
+        if show_info and svc == "tv" and self.settings["infobar_seconds"]:
+            self.show("infobar", self.settings["infobar_seconds"])
+        self.dirty = True
+
+    def zap_list(self):
+        chans = self.svc_channels()
+        scope = self.settings["zap_radio_scope" if self.svc == "radio" else "zap_scope"]
+        if scope == "favs":
+            favs = [c for c in chans if c.uuid in self.favs]
+            chans = favs or chans
+        return chans
+
+    def zap(self, step):
+        chans = self.zap_list()
+        if not chans:
+            return
+        idx = next((i for i, c in enumerate(chans) if c.uuid == self.current), -1)
+        self.tune(chans[(idx + step) % len(chans)].uuid)
+
+    def switch_svc(self, svc):
+        if self.rec_play:
+            self.stop_recording_playback(reopen=False)
+        if self.overlay:
+            self.close_overlay()
+        chans = self.svc_channels(svc)
+        if not chans:
+            self.flash("Geen radiozenders gevonden" if svc == "radio" else "Geen tv-zenders gevonden",
+                       "Geef radiozenders in tvheadend een tag met ‘radio’ in de naam" if svc == "radio" else "")
+            return
+        target = self.last.get(svc)
+        if not self.chan(target) or self.chan(target).radio != (svc == "radio"):
+            target = chans[0].uuid
+        self.tune(target)
+
+    def enter_standby(self):
+        self.close_overlay()
+        if self.rec_play:
+            self.stop_recording_playback(reopen=False)
+        self.stop_teletext()
+        self.standby = True
+        self.sleep_at = None
+        self.settings.data["sleep"] = 0
+        if self.player:
+            self.player.command("stop")
+        self.dirty = True
+
+    def leave_standby(self):
+        self.standby = False
+        target = self.last.get(self.svc) or (self.svc_channels()[0].uuid if self.svc_channels() else None)
+        if target:
+            self.tune(target)
+        self.dirty = True
+
+    def show(self, name, seconds):
+        self.until[name] = time.time() + seconds
+        self.dirty = True
+
+    def visible(self, name):
+        return self.until.get(name, 0) > time.time()
+
+    def flash(self, title, sub="", color=None, seconds=3.5):
+        self.toast = {"title": title, "sub": sub, "color": color}
+        self.show("toast", seconds)
+
+    # == instellingen toepassen ==============================================
+    def change_setting(self, key, value):
+        if key == "sleep":
+            self.settings.data["sleep"] = value
+            self.sleep_at = time.time() + value * 60 if value else None
+            if value:
+                self.flash(f"Slaaptimer: stand-by over {value} minuten", color=self.painter_accent())
+            return
+        self.settings.set(key, value)
+        if key in ("theme", "accent"):
+            self.boot_theme_dirty = True
+        if key == "theme":
+            from .themes import get as theme_get
+            apply_theme(value)
+            accent = theme_get(value)["accent"]
+            self.settings.set("accent", accent)
+            if self.painter:
+                self.painter.accent = hex_rgba(accent)
+        elif key == "accent" and self.painter:
+            self.painter.accent = hex_rgba(value)
+        elif key in ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode"):
+            self.apply_player(key)
+        elif key == "profile" and self.current:
+            self.tune(self.current, show_info=False)
+        elif key == "epg_hours":
+            self.refresh_epg()
+        self.dirty = True
+
+    def apply_player(self, *only):
+        if not self.player:
+            return
+        st = self.settings
+        todo = only or ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode")
+        for k in todo:
+            v = st[k]
+            if k == "hwdec":
+                self.player.set("hwdec", v)
+            elif k == "deinterlace":
+                self.player.set("deinterlace", "yes" if v else "no")
+            elif k == "aspect":
+                self.player.set("video-aspect-override", "-1" if v == "auto" else v)
+            elif k == "zoom":
+                self.player.set("video-zoom", math.log2(1 + v / 100))
+            elif k == "audio_device":
+                self.player.set("audio-device", v)
+            elif k == "audio_delay":
+                self.player.set("audio-delay", v / 1000)
+            elif k == "night_mode":
+                self.player.set("af", "lavfi=[acompressor=threshold=0.1:ratio=4:makeup=2]" if v else "")
+
+    def player_set(self, prop, value):
+        if self.player and value is not None:
+            self.player.set(prop, value)
+        if prop == "aid":
+            self.aid = value
+        elif prop == "sid":
+            self.sid = value
+        self.dirty = True
+
+    def cycle_track(self, kind):
+        ids = [t["id"] for t in self.tracks if t.get("type") == kind]
+        if kind == "sub":
+            ids = ["no"] + ids
+        if len(ids) < (2 if kind == "audio" else 1) or ids == ["no"]:
+            self.flash("Geen andere audiosporen" if kind == "audio" else "Geen ondertiteling op deze zender")
+            return
+        cur = self.aid if kind == "audio" else (self.sid if self.sid not in (None, False) else "no")
+        nxt = ids[(ids.index(cur) + 1) % len(ids)] if cur in ids else ids[0]
+        self.player_set("aid" if kind == "audio" else "sid", nxt)
+        if nxt == "no":
+            self.flash("Ondertiteling uit")
+        else:
+            t = next(t for t in self.tracks if t["id"] == nxt and t.get("type") == kind)
+            self.flash(("Audiospoor: " if kind == "audio" else "Ondertiteling: ") + self.track_label(t),
+                       color=self.painter_accent())
+
+    def toggle_tag(self, uuid, show):
+        hidden = set(self.settings["hidden_tags"])
+        hidden.discard(uuid) if show else hidden.add(uuid)
+        self.settings.set("hidden_tags", sorted(hidden))
+        self.list_tab = {"tv": 0, "radio": 0}
+
+    def clear_favs(self):
+        self.favs.clear()
+        self._save_state()
+        self.flash("Favorieten gewist")
+
+    def keys_for(self, action):
+        learned = self.settings["keys"]
+        keys = [k for k, a in learned.items() if a == action]
+        keys += [k for k, a in DEFAULT_MAP.items() if a == action and k not in learned]
+        return keys
+
+    def reset_keys(self):
+        self.settings.set("keys", {})
+        self.flash("Toetsen teruggezet naar standaard")
+
+    def restart_app(self):
+        raise SystemExit(3)
+
+    def _system(self, what):
+        try:
+            subprocess.Popen(["sudo", "-n", "systemctl", what])
+            self.flash("Wyse wordt herstart" if what == "reboot" else "Wyse wordt uitgeschakeld")
+        except OSError as exc:
+            self.flash("Lukt niet", str(exc))
+
+    def reboot(self):
+        self._system("reboot")
+
+    def poweroff(self):
+        self._system("poweroff")
+
+    # == invoer ===============================================================
+    def on_raw_key(self, name, repeat=False):
+        """Een toets van evdev: eerst leren, dan vertalen naar een actie."""
+        self.last_raw_key = name
+        if self.learning:
+            if repeat:
+                return
+            keys = dict(self.settings["keys"])
+            keys[name] = self.learning
+            self.settings.set("keys", keys)
+            self.flash(f"{name.replace('KEY_', '')} is nu ‘{self.learning_label()}’",
+                       color=self.painter_accent())
+            self.learning = None
+            self.dirty = True
+            return
+        if not repeat and self.setup_raw(name):
+            self.last_input = time.time()
+            return
+        if not repeat and self.raw_context(name):
+            self.last_input = time.time()
+            self.dirty = True
+            return
+        action = self.settings["keys"].get(name) or DEFAULT_MAP.get(name)
+        if not action or (repeat and action not in REPEATABLE):
+            if self.overlay == "settings":
+                self.dirty = True     # "laatste toets" bijwerken
+            return
+        self.on_key(action)
+
+    def learning_label(self):
+        from .keys import ACTIONS
+        return dict(ACTIONS).get(self.learning, self.learning)
+
+    def on_key(self, key):
+        self.last_input = time.time()
+        self.dirty = True
+        if self.standby:
+            if key in ("VOLUP", "VOLDOWN", "MUTE"):
+                return
+            return self.leave_standby()
+        if self.overlay == "setup":
+            if key in ("VOLUP", "VOLDOWN", "MUTE"):
+                return self.key_volume(key)
+            return self.key_setup(key)
+        if key == "STANDBY":
+            return self.enter_standby()
+        if key == "OK" and self.overlay is None and self.take_reminder():
+            return
+        if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
+            return self.key_teletext(key)
+        if key.isdigit() and self.overlay not in ("settings", "search"):
+            if self.rec_play:
+                self.stop_recording_playback(reopen=False)
+            return self.key_digit(key)
+        if key in ("VOLUP", "VOLDOWN", "MUTE"):
+            return self.key_volume(key)
+        if key in ("TV", "RADIO", "TVRADIO") and self.overlay != "settings":
+            target = {"TV": "tv", "RADIO": "radio"}.get(key, "radio" if self.svc == "tv" else "tv")
+            if target != self.svc or self.overlay:
+                self.switch_svc(target)
+            return
+        if key == "AUDIO":
+            return self.cycle_track("audio")
+        if key == "SUBS":
+            return self.cycle_track("sub")
+        if key == "MENU" and self.overlay != "settings":
+            return self.open_settings()
+        if key == "HOME":
+            return self.close_overlay() if self.overlay == "home" else self.open_home()
+        if key == "RECORDINGS" and self.overlay != "recordings":
+            return self.open_recordings()
+        if key == "TELETEXT":
+            return self.open_teletext()
+        if key == "SEARCH" and self.overlay not in ("search", "guide"):
+            return self.open_search()
+        handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
+                   "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
+                   "search": self.key_search, "teletext": self.key_teletext}[self.overlay]
+        handler(key)
+
+    def key_digit(self, d):
+        if self.overlay:
+            self.close_overlay()
+        if len(self.digits) >= 4:
+            self.digits = ""
+        self.digits += d
+        self.show("digits", 2.5)
+        numbers = [str(c.number) for c in self.svc_channels() if c.number]
+        if self.digits in numbers and not any(n != self.digits and n.startswith(self.digits) for n in numbers):
+            self.until["digits"] = time.time() + 0.6   # uniek: snel afstemmen
+
+    def find_number(self, n):
+        for chans in (self.svc_channels(), self.channels):
+            c = next((c for c in chans if c.number == n), None)
+            if c:
+                return c
+        return None
+
+    def commit_digits(self):
+        n = int(self.digits) if self.digits else 0
+        self.digits = ""
+        c = self.find_number(n)
+        if c:
+            self.tune(c.uuid)
+        else:
+            self.flash(f"Zender {n} bestaat niet", seconds=2.5)
+
+    def key_volume(self, key):
+        if key == "MUTE":
+            self.muted = not self.muted
+            if self.player:
+                self.player.set("mute", self.muted)
+        else:
+            self.muted = False
+            self.volume = max(0, min(100, self.volume + (5 if key == "VOLUP" else -5)))
+            if self.player:
+                self.player.set("mute", False)
+                self.player.set("volume", self.volume)
+        self.show("volume", 2)
+
+    def key_watch(self, key):
+        if self.rec_play:
+            if key in ("BACK", "LIVE"):
+                self.stop_recording_playback()
+            elif key in ("CHUP", "CHDN"):
+                pass
+            elif key in ("INFO", "LIST"):
+                self.show("seekbar", 6)
+            elif not self.key_media(key) and key == "GUIDE":
+                self.open_guide()
+            return
+        if key in ("LEFT", "RIGHT", "PLAYPAUSE", "REW", "FF", "LIVE"):
+            self.key_media(key)
+            return
+        if key in ("UP", "CHUP"):
+            self.zap(1)
+        elif key in ("DOWN", "CHDN"):
+            self.zap(-1)
+        elif key in ("OK", "LIST"):
+            self.open_list()
+        elif key == "GUIDE":
+            self.open_guide()
+        elif key == "INFO" and self.svc == "tv":
+            if self.visible("infobar"):
+                self.until.pop("infobar", None)
+            else:
+                self.show("infobar", 8)
+        elif key == "BACK":
+            if self.visible("infobar"):
+                self.until.pop("infobar", None)
+            elif self.prev and self.chan(self.prev) and self.chan(self.prev).radio == (self.svc == "radio"):
+                self.tune(self.prev)
+        elif key == "REC":
+            now, _ = self.now_next(self.current)
+            self.record(now)
+
+    # -- zenderlijst --
+    def open_list(self):
+        self.overlay = "list"
+        self.until.pop("infobar", None)
+        chans = self.tab_channels()
+        if not any(c.uuid == self.current for c in chans):
+            self.list_tab[self.svc] = 0
+            chans = self.tab_channels()
+        self.list_sel = next((i for i, c in enumerate(chans) if c.uuid == self.current), 0)
+
+    def key_list(self, key):
+        chans = self.tab_channels()
+        n = len(chans)
+        if key in ("UP", "DOWN", "CHUP", "CHDN") and n:
+            step = {"UP": -1, "DOWN": 1, "CHUP": -LIST_ROWS, "CHDN": LIST_ROWS}[key]
+            if abs(step) == 1:
+                self.list_sel = (self.list_sel + step) % n
+            else:
+                self.list_sel = max(0, min(n - 1, self.list_sel + step))
+        elif key in ("LEFT", "RIGHT"):
+            ntabs = len(self.tabs())
+            self.list_tab[self.svc] = (self.list_tab[self.svc] + (1 if key == "RIGHT" else -1)) % ntabs
+            self.list_sel = 0
+        elif key == "OK" and n:
+            self.close_overlay()
+            self.tune(chans[self.list_sel].uuid)
+        elif key == "FAV" and n:
+            u = chans[self.list_sel].uuid
+            self.favs.symmetric_difference_update({u})
+            self._save_state()
+            self.flash(("Toegevoegd aan" if u in self.favs else "Verwijderd uit") + " favorieten",
+                       chans[self.list_sel].name, color=self.painter_accent(), seconds=2)
+            if self.tabs()[self.list_tab[self.svc]][1] == "fav":
+                self.list_sel = max(0, min(self.list_sel, len(self.tab_channels()) - 1))
+        elif key == "GUIDE":
+            self.close_overlay()
+            self.open_guide()
+        elif key in ("BACK", "LIST"):
+            self.close_overlay()
+
+    # -- gids --
+    def open_guide(self):
+        self.overlay = "guide"
+        self.until.pop("infobar", None)
+        chans = self.svc_channels()
+        self.g_ch = next((i for i, c in enumerate(chans) if c.uuid == self.current), 0)
+        now = time.time()
+        self.g_cursor = now
+        self.g_start = int(now // STEP * STEP)
+        self.g_top = max(0, min(self.g_ch - GUIDE_ROWS // 2, len(chans) - GUIDE_ROWS))
+        if self.svc == "tv" and self.player:
+            self.player.video_box(self.preview_margins())
+            self.boxed = True
+
+    def preview_margins(self):
+        x, y, w, h = GUIDE_PREVIEW
+        return (x / 1280, y / 720, (1280 - x - w) / 1280, (720 - y - h) / 720)
+
+    def close_overlay(self):
+        if self.overlay == "teletext":
+            self.stop_teletext()
+        if self.overlay == "settings" and getattr(self, "boot_theme_dirty", False):
+            self.boot_theme_dirty = False
+            try:   # opstartscherm in de nieuwe kleuren zetten (op de achtergrond)
+                subprocess.Popen(["sudo", "-n", "systemctl", "start", "--no-block", "tvclient-boottheme.service"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
+        if self.boxed and self.player:
+            self.player.video_box(None)
+        self.boxed = False
+        self.overlay = None
+        self.learning = None
+        self.confirm = None
+        self.dirty = True
+
+    def guide_event(self):
+        chans = self.svc_channels()
+        if not chans:
+            return None, None
+        self.g_ch = min(self.g_ch, len(chans) - 1)
+        c = chans[self.g_ch]
+        for e in self.epg.get(c.uuid, []):
+            if e.start <= self.g_cursor < e.stop:
+                return c, e
+        return c, None
+
+    def key_guide(self, key):
+        chans = self.svc_channels()
+        n = len(chans)
+        if not n:
+            if key in ("BACK", "GUIDE"):
+                self.close_overlay()
+            return
+        if key in ("UP", "DOWN", "CHUP", "CHDN"):
+            step = {"UP": -1, "DOWN": 1, "CHUP": -GUIDE_ROWS, "CHDN": GUIDE_ROWS}[key]
+            self.g_ch = max(0, min(n - 1, self.g_ch + step))
+        elif key in ("LEFT", "RIGHT"):
+            c, e = self.guide_event()
+            evs = self.epg.get(c.uuid, [])
+            now = time.time()
+            if key == "RIGHT":
+                nxt = next((x for x in evs if x.start > self.g_cursor), None)
+                self.g_cursor = nxt.start + 1 if nxt else self.g_cursor + STEP
+            else:
+                cur_start = e.start if e else self.g_cursor
+                prv = [x for x in evs if x.stop <= cur_start]
+                target = prv[-1].start + 1 if prv else self.g_cursor - STEP
+                self.g_cursor = max(now, target)
+            self.g_cursor = min(self.g_cursor, now + self.settings["epg_hours"] * 3600)
+        elif key in ("REW", "FF"):
+            now = time.time()
+            if key == "FF":
+                self.g_cursor = min(self.g_cursor + 86400, now + self.settings["epg_hours"] * 3600)
+            else:
+                self.g_cursor = max(now, self.g_cursor - 86400)
+        elif key == "OK":
+            c, e = self.guide_event()
+            if e and e.start > time.time() + 60:
+                self.toggle_reminder(e)
+            else:
+                if self.rec_play:
+                    self.stop_recording_playback(reopen=False)
+                self.close_overlay()
+                self.tune(c.uuid)
+            return
+        elif key == "REC":
+            self.record(self.guide_event()[1])
+        elif key == "REMIND":
+            self.toggle_reminder(self.guide_event()[1])
+        elif key == "SERIES":
+            self.record_series(self.guide_event()[1])
+        elif key == "SEARCH":
+            self.open_search()
+            return
+        elif key == "FAV":
+            u = chans[self.g_ch].uuid
+            self.favs.symmetric_difference_update({u})
+            self._save_state()
+        elif key in ("BACK", "GUIDE"):
+            self.close_overlay()
+            return
+        if self.g_cursor < self.g_start:
+            self.g_start = int(self.g_cursor // STEP * STEP)
+        while self.g_cursor >= self.g_start + GUIDE_SPAN - STEP / 2 and self.g_cursor > self.g_start + STEP:
+            self.g_start += STEP
+        self.g_start = max(self.g_start, int(time.time() // STEP * STEP))
+        if self.g_ch < self.g_top:
+            self.g_top = self.g_ch
+        elif self.g_ch >= self.g_top + GUIDE_ROWS:
+            self.g_top = self.g_ch - GUIDE_ROWS + 1
+
+    def record(self, event):
+        if not event:
+            self.flash("Geen programma om op te nemen", seconds=2.5)
+            return
+        if event.id in self.planned:
+            self.flash("Staat al ingepland", event.title, seconds=3)
+            return
+        self.planned.add(event.id)
+        c = self.chan(event.channel)
+        sub = f"{c.name if c else ''} · {hm(event.start)} – {hm(event.stop)}"
+        self.flash("Opname ingepland: " + event.title, sub, color=REC, seconds=3)
+        self._bg(lambda: self.tvh.record_event(event.id), "recorded")
+
+    # -- instellingen --
+    def open_settings(self):
+        if self.boxed and self.player:
+            self.player.video_box(None)
+            self.boxed = False
+        self.overlay = "settings"
+        self.until.pop("infobar", None)
+        self.set_focus = "sections"
+        self.set_item = self.set_top = 0
+        self.refresh_server()
+
+    def menu(self):
+        return build_menu(self)
+
+    def key_settings(self, key):
+        menu = self.menu()
+        self.set_sec = min(self.set_sec, len(menu) - 1)
+        items = menu[self.set_sec][1]
+        if self.set_focus == "sections":
+            if key in ("UP", "DOWN"):
+                self.set_sec = (self.set_sec + (1 if key == "DOWN" else -1)) % len(menu)
+                self.set_item = self.set_top = 0
+            elif key in ("OK", "RIGHT") and items:
+                self.set_focus = "items"
+                self.set_item = next((i for i, it in enumerate(items) if it["kind"] != "info"), 0)
+                self.set_top = max(0, self.set_item - SETTINGS_ROWS + 1)
+            elif key in ("BACK", "MENU", "LEFT"):
+                self.close_overlay()
+            return
+        self.set_item = min(self.set_item, len(items) - 1)
+        it = items[self.set_item]
+        if key in ("UP", "DOWN", "CHUP", "CHDN"):
+            step = {"UP": -1, "DOWN": 1, "CHUP": -SETTINGS_ROWS, "CHDN": SETTINGS_ROWS}[key]
+            self.set_item = max(0, min(len(items) - 1, self.set_item + step))
+            self.confirm = None
+        elif key in ("LEFT", "RIGHT") and it["kind"] == "choice":
+            self._step_choice(it, 1 if key == "RIGHT" else -1)
+        elif key == "LEFT":
+            self.set_focus = "sections"
+        elif key == "OK":
+            if it["kind"] == "choice":
+                self._step_choice(it, 1)
+            elif it["kind"] == "learn":
+                self.learning = it["action"]
+                self.learn_until = time.time() + 10
+            elif it["kind"] == "action":
+                if it["id"] in CONFIRM and (not self.confirm or self.confirm[0] != it["id"]
+                                            or time.time() - self.confirm[1] > 4):
+                    self.confirm = (it["id"], time.time())
+                    return
+                self.confirm = None
+                it["on_ok"]()
+        elif key in ("BACK", "MENU"):
+            self.set_focus = "sections"
+            self.confirm = None
+        if self.set_item < self.set_top:
+            self.set_top = self.set_item
+        elif self.set_item >= self.set_top + SETTINGS_ROWS:
+            self.set_top = self.set_item - SETTINGS_ROWS + 1
+
+    def _step_choice(self, it, step):
+        vals = [v for v, _ in it["choices"]]
+        if not vals:
+            return
+        i = vals.index(it["value"]) if it["value"] in vals else -1
+        it["on_set"](vals[(i + step) % len(vals)])
+
+    # == beeldmodel ===========================================================
+    def build_vm(self):
+        t = time.time()
+        vm = {"clock": hm(t), "logos": self.settings["show_logos"], "numbers": self.settings["show_numbers"]}
+        if self.standby:
+            vm["standby"] = {"text": "Stand-by · druk op een toets om verder te kijken"}
+            return vm
+        if self.overlay == "setup":
+            vm["setup"] = self._vm_setup()
+            if self.visible("volume"):
+                vm["volume"] = {"value": self.volume, "muted": self.muted}
+            return vm
+        if self.booting:
+            vm["boot"] = {"text": "Even geduld…" if not self.retry_at else "Verbinden met tvheadend…"}
+            if self.toast and self.retry_at:
+                vm["toast"] = self.toast
+            return vm
+        cur = self.chan(self.current)
+        if self.rec_play:
+            cur = None
+            if not self.overlay and (self.visible("seekbar") or self.paused):
+                vm["seekbar"] = self._vm_seekbar()
+        if self.svc == "radio" and not self.rec_play and self.overlay not in ("guide", "settings", "teletext"):
+            vm["radio"] = self._vm_radio(cur, t)
+            vm["radio"]["list_open"] = self.overlay == "list"
+        if self.svc == "tv" and not self.overlay and cur:
+            if self.visible("infobar"):
+                vm["infobar"] = self._vm_infobar(cur, t)
+                if cur.uuid in self.rec_channels:
+                    vm["rec"] = cur.name + " wordt opgenomen"
+            elif self.settings["clock_always"]:
+                vm["clock_only"] = True
+            if self.visible("seekbar") or self.paused:
+                vm["seekbar"] = self._vm_seekbar()
+                vm.pop("infobar", None)
+            elif self.behind() > 10 and self.live_seekable():
+                vm["delay"] = "UITGESTELD " + self._vm_seekbar()["label"]
+        if self.overlay == "list":
+            vm["list"] = self._vm_list(t)
+        elif self.overlay == "guide":
+            vm["guide"] = self._vm_guide(t)
+        elif self.overlay == "settings":
+            vm["settings"] = self._vm_settings()
+        elif self.overlay == "home":
+            vm["home"] = self._vm_home(t)
+        elif self.overlay == "recordings":
+            vm["recordings"] = self._vm_recordings(t)
+        elif self.overlay == "search":
+            vm["search"] = self._vm_search(t)
+        elif self.overlay == "teletext":
+            vm["teletext"] = self._vm_teletext()
+        if self.digits and self.visible("digits"):
+            c = self.find_number(int(self.digits))
+            vm["digits"] = {"digits": self.digits, "name": c.name if c else ""}
+        if self.visible("volume"):
+            vm["volume"] = {"value": self.volume, "muted": self.muted}
+        if self.toast and (self.visible("toast") or self.retry_at):
+            vm["toast"] = self.toast
+        return vm
+
+    def _now_dict(self, now, t):
+        return now and {"title": now.title, "time": f"{hm(now.start)} – {hm(now.stop)}",
+                        "pct": (t - now.start) / max(1, now.stop - now.start)}
+
+    def _vm_infobar(self, cur, t):
+        now, nxt = self.now_next(cur.uuid, t)
+        badges = []
+        if self.video_h:
+            badges += ["HD" if self.video_h >= 720 else "SD", f"{self.video_h}"]
+        if self.audio_ch:
+            badges.append({1: "Mono", 2: "Stereo", 6: "5.1", 8: "7.1"}.get(self.audio_ch, f"{self.audio_ch} kan."))
+        if len([x for x in self.tracks if x.get("type") == "sub"]):
+            badges.append("ONDERTITELS")
+        src = self.source or (cur.sources[0] if len(cur.sources) == 1 else "")
+        if src:
+            badges.append("@" + src)
+        return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name, "badges": badges,
+                "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)}}
+
+    def _vm_radio(self, cur, t):
+        if not cur:
+            return {"name": ""}
+        now, nxt = self.now_next(cur.uuid, t)
+        src = self.source or (cur.sources[0] if len(cur.sources) == 1 else "")
+        return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name,
+                "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)},
+                "playing": self.playing_meta, "source": ("Bron: " + src) if src else ""}
+
+    def _vm_list(self, t):
+        chans = self.tab_channels()
+        tabs = self.tabs()
+        n = len(chans)
+        self.list_sel = max(0, min(self.list_sel, n - 1)) if n else 0
+        top = max(0, min(self.list_sel - LIST_ROWS // 2, n - LIST_ROWS))
+        rows = []
+        for i, c in enumerate(chans[top:top + LIST_ROWS], start=top):
+            now, _ = self.now_next(c.uuid, t)
+            rows.append({
+                "uuid": c.uuid, "num": str(c.number or ""), "name": c.name, "fav": c.uuid in self.favs,
+                "now": now.title if now else "Geen informatie",
+                "time": hm(now.start) if now else "",
+                "pct": (t - now.start) / max(1, now.stop - now.start) if now else None,
+                "sel": i == self.list_sel,
+            })
+        detail = None
+        if n:
+            c = chans[self.list_sel]
+            now, nxt = self.now_next(c.uuid, t)
+            if now:
+                detail = {"label": f"{c.name} · {hm(now.start)} – {hm(now.stop)}", "title": now.title,
+                          "text": now.text or (nxt and "Straks: " + nxt.title) or ""}
+            else:
+                detail = {"label": c.name, "title": "Geen programma-informatie", "text": ""}
+        tab_i = min(self.list_tab[self.svc], len(tabs) - 1)
+        empty = "Nog geen favorieten. Druk op F bij een zender." if tabs[tab_i][1] == "fav" else \
+            "Geen zenders in deze lijst"
+        return {"radio": self.svc == "radio", "title": "Radio" if self.svc == "radio" else "Zenders", "tabs": [x[0] for x in tabs],
+                "tab_index": tab_i, "rows": rows, "detail": detail, "empty": empty}
+
+    def _vm_guide(self, t):
+        chans = self.svc_channels()
+        c, e = self.guide_event()
+        d = datetime.fromtimestamp(self.g_cursor or t)
+        g = {
+            "radio": self.svc == "radio",
+            "uuid": c.uuid if c else None,
+            "date": f"{DAYS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}",
+            "times": [hm(self.g_start + i * STEP) for i in range(GUIDE_SPAN // STEP)],
+            "now_frac": (t - self.g_start) / GUIDE_SPAN,
+            "hints": ["OK  " + ("herinnering" if e and e.start > t + 60 else "kijken"), "◀ ▶  tijd", "« »  dag"],
+            "legend": [((255, 90, 90, 255), "opnemen"), ((90, 200, 110, 255), "herinnering"),
+                       ((240, 200, 60, 255), "serie"), ((90, 140, 255, 255), "zoeken")],
+            "rows": [],
+        }
+        if c and e:
+            g["label"] = f"{c.name} · {hm(e.start)} – {hm(e.stop)}" + (" · ingepland" if e.id in self.planned else "") \
+                + (" · herinnering" if str(e.id) in self.reminders else "")
+            g["title"] = e.title
+            g["text"] = " · ".join(x for x in (e.episode, e.text) if x)
+        else:
+            g["label"] = (c.name if c else ("Radiogids" if self.svc == "radio" else "Tv-gids"))
+            g["title"] = "Geen programma-informatie" if c else "Geen zenders"
+            g["text"] = ""
+        end = self.g_start + GUIDE_SPAN
+        for i, ch in enumerate(chans[self.g_top:self.g_top + GUIDE_ROWS], start=self.g_top):
+            progs = []
+            for ev in self.epg.get(ch.uuid, []):
+                if ev.stop <= self.g_start or ev.start >= end:
+                    continue
+                progs.append({"x0": (ev.start - self.g_start) / GUIDE_SPAN, "x1": (ev.stop - self.g_start) / GUIDE_SPAN,
+                              "title": ev.title, "sel": i == self.g_ch and e is not None and ev.id == e.id,
+                              "rec": ev.id in self.planned, "remind": str(ev.id) in self.reminders})
+            g["rows"].append({"uuid": ch.uuid, "num": str(ch.number or ""), "name": ch.name,
+                              "sel": i == self.g_ch, "progs": progs})
+        return g
+
+    def _vm_settings(self):
+        menu = self.menu()
+        self.set_sec = min(self.set_sec, len(menu) - 1)
+        items = []
+        for it in menu[self.set_sec][1]:
+            it = dict(it)
+            if it["kind"] == "choice":
+                it["value_label"] = next((lbl for v, lbl in it["choices"] if v == it["value"]), str(it["value"]))
+            elif it["kind"] == "learn" and self.learning == it["action"]:
+                it["value_label"], it["busy"] = "Druk nu op een toets…", True
+            elif it["kind"] == "action" and self.confirm and self.confirm[0] == it["id"]:
+                it["value_label"], it["busy"] = "Nog een keer OK", True
+            else:
+                it["value_label"] = str(it.get("value", ""))
+            items.append(it)
+        return {"sections": [m[0] for m in menu], "sec": self.set_sec, "items": items,
+                "item": min(self.set_item, max(0, len(items) - 1)), "top": self.set_top,
+                "focus": self.set_focus}
+
+    # == tekenen ==============================================================
+    def draw(self):
+        self.dirty = False
+        img = self.painter.render(self.build_vm())
+        if img is None:
+            if self._osd_shown:
+                self.player.overlay_off()
+                self._osd_shown = False
+            return
+        # alleen het deel met inhoud doorgeven: scheelt veel rekenwerk op de Atom
+        x0, y0, x1, y1 = img.getchannel("A").getbbox() or (0, 0, 1, 1)
+        img = img.crop((x0, y0, x1, y1))
+        self._osd_flip ^= 1
+        path = f"/dev/shm/tvclient-osd-{self._osd_flip}.bgra"
+        with open(path, "wb") as f:
+            f.write(to_bgra_premultiplied(img))
+        self.player.overlay(path, x0, y0, img.width, img.height)
+        self._osd_shown = True
+
+    # == gebeurtenissen =======================================================
+    def handle(self, kind, data):
+        if self.handle_extra(kind, data) or self.handle_setup(kind, data):
+            return
+        if kind == "rawkey":
+            name, _dev, repeat = data
+            self.on_raw_key(name, repeat)
+        elif kind == "key":      # terugval: toetsen via de terminal van mpv
+            if data and data[0] == "tv" and len(data) > 1:
+                self.on_key(data[1])
+        elif kind == "quit":
+            raise SystemExit(0)
+        elif kind == "channels":
+            self.channels, self.tags = data
+            if self.icons:
+                self.icons.set_channels(self.channels)
+            self.server_status = "verbonden"
+            if self.current is None and self.channels:
+                self.start_playback()
+            self.toast, self.retry_at = None, None
+            self.dirty = True
+        elif kind == "channels-error":
+            self.server_status = "geen verbinding"
+            self.toast = {"title": "Geen verbinding met tvheadend", "sub": "Opnieuw proberen over 5 s"}
+            self.retry_at = time.time() + 5
+            self.dirty = True
+        elif kind == "server":
+            info, profiles = data
+            self.server_status = f"verbonden · tvheadend {info.get('sw_version', '')}".strip()
+            self.profiles = profiles
+            self.dirty = True
+        elif kind == "server-error":
+            self.server_status = "geen verbinding"
+            self.dirty = True
+        elif kind == "epg":
+            self.epg, self.epg_time = data, time.time()
+            self.dirty = True
+        elif kind == "recs":
+            self.rec_channels, self.planned = data
+            self.dirty = True
+        elif kind == "recorded-error":
+            self.flash("Opname mislukt", str(data)[:80])
+        elif kind == "source":
+            uuid, src = data
+            if uuid == self.current and src:
+                self.source = src
+                self.dirty = True
+        elif kind == "icon":
+            self.dirty = True
+        elif kind == "mpv":
+            self.on_mpv(data)
+        elif kind == "mpv-dead":
+            raise SystemExit("mpv is gestopt")
+
+    def start_playback(self):
+        target = None
+        if self.settings["start_channel"] == "last":
+            target = self.last.get(self.svc)
+        c = self.chan(target)
+        if not c:
+            chans = self.svc_channels("tv") or self.channels
+            c = chans[0]
+        self.tune(c.uuid)
+
+    def on_mpv(self, msg):
+        ev = msg.get("event")
+        if self.rec_play and ev == "end-file" and msg.get("reason") in ("error", "eof"):
+            title = self.rec_play["title"]
+            if msg.get("reason") == "eof":
+                self.flash("Einde van de opname", title)
+            else:
+                self.flash("Opname kan niet worden afgespeeld", title)
+            self.stop_recording_playback(finished=msg.get("reason") == "eof")
+            return
+        if ev == "file-loaded" and self.pending_seek:
+            self.player.seek(self.pending_seek, "absolute")
+            self.pending_seek = None
+        if ev == "playback-restart" and self.booting:
+            self.booting = False
+            self.dirty = True
+            self.announce_version()
+        if ev == "end-file" and msg.get("reason") in ("error", "eof") and self.current and not self.standby \
+                and not self.rec_play:
+            what = "geluid" if self.svc == "radio" else "beeld"
+            self.toast = {"title": f"Geen {what} van tvheadend",
+                          "sub": "Opnieuw proberen over 5 s · laatste zender wordt hervat"}
+            self.retry_at = time.time() + 5
+            self.dirty = True
+        elif ev in ("playback-restart", "file-loaded"):
+            if self.retry_at:
+                self.toast, self.retry_at = None, None
+                self.dirty = True
+            if ev == "playback-restart" and self.current and not self.rec_play:
+                cur = self.chan(self.current)
+                if cur and len(cur.sources) != 1:
+                    self._bg(lambda u=cur.uuid, n=cur.name: (u, self.tvh.active_source(n)), "source")
+        elif ev == "property-change":
+            name, val = msg.get("name"), msg.get("data")
+            if name == "volume" and val is not None:
+                self.volume = round(val)
+            elif name == "mute" and val is not None:
+                self.muted = bool(val)
+            elif name == "height":
+                self.video_h = int(val or 0)
+                self.dirty = True
+            elif name == "audio-params/channel-count":
+                self.audio_ch = int(val or 0)
+            elif name == "track-list":
+                self.tracks = val or []
+            elif name == "aid":
+                self.aid = val
+            elif name == "sid":
+                self.sid = val
+            elif name == "audio-device-list":
+                self.audio_devices = val or []
+            elif name == "hwdec-current":
+                self.hwdec_current = val or ""
+            elif name == "video-params":
+                self.video_params = val or {}
+            elif name == "metadata":
+                md = {k.lower(): v for k, v in (val or {}).items()}
+                self.playing_meta = md.get("icy-title") or md.get("streamtitle") or ""
+                self.dirty = True
+            if self.overlay == "settings":
+                self.dirty = True
+
+    def tick(self):
+        t = time.time()
+        if self.digits and not self.visible("digits"):
+            self.commit_digits()
+        if self.learning and t > self.learn_until:
+            self.learning = None
+            self.dirty = True
+        if self.retry_at and t >= self.retry_at:
+            self.retry_at = t + 5
+            if not self.channels:
+                self.refresh_channels()
+            elif self.current and not self.standby:
+                self.tune(self.current, show_info=False)
+        if self.sleep_at and t >= self.sleep_at:
+            self.enter_standby()
+        self.tick_extra(t)
+        limits = {"list": 30, "guide": 120, "settings": 300, "home": 60, "recordings": 300, "search": 300}
+        if self.overlay in limits and t - self.last_input > limits[self.overlay]:
+            self.close_overlay()
+        for name, until in list(self.until.items()):
+            if until <= t:
+                del self.until[name]
+                self.dirty = True
+
+    def run(self):
+        self.player.start()
+        self.player.set("volume", self.volume)
+        self.apply_player()
+        if not self.tvh_config().get("url"):
+            self.open_setup(first=True)
+        else:
+            self.refresh_channels()
+            self.refresh_epg()
+            self.refresh_recordings()
+            self.refresh_server()
+        now = time.time()
+        timers = {"epg": now, "recs": now, "chan": now, "min": int(now // 60)}
+        while True:
+            try:
+                kind, data = self.events.get(timeout=0.2)
+                self.handle(kind, data)
+                while not self.events.empty():
+                    self.handle(*self.events.get_nowait())
+            except queue.Empty:
+                pass
+            self.tick()
+            t = time.time()
+            if t - timers["epg"] > 600:
+                timers["epg"] = t
+                self.refresh_epg()
+            if t - timers["recs"] > 30:
+                timers["recs"] = t
+                self.refresh_recordings()
+            if t - timers["chan"] > 3600:
+                timers["chan"] = t
+                self.refresh_channels()
+            if int(t // 60) != timers["min"]:
+                timers["min"] = int(t // 60)
+                if self._osd_shown:
+                    self.dirty = True   # klok en voortgang bijwerken
+            if self.dirty:
+                self.draw()
+
+
+def main():
+    import signal
+    from .keys import KeyReader, device_available
+    # netjes stoppen bij een update of herstart (mpv mee afsluiten)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(3))
+    from .player import Player
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cfg_path = os.environ.get("TVCLIENT_CONFIG") or os.path.join(base, "config.toml")
+    with open(cfg_path, "rb") as f:
+        cfg = tomllib.load(f)
+    state_dir = os.path.expanduser("~/.local/state/tvclient")
+    w, h = screen_size(cfg)
+    app = App(cfg, state_dir, screen=(w, h))
+    app.icons = Icons(app.tvh, os.path.expanduser("~/.cache/tvclient/icons"), app.events)
+    app.painter = Painter(w, h, app.settings["accent"], app.icons)
+    use_evdev = cfg.get("input", "evdev") == "evdev" and device_available()
+    if use_evdev:
+        app.keyreader = KeyReader(app.events)
+    app.player = Player(cfg.get("player", {}), app.events, base, terminal_input=not use_evdev)
+    try:
+        app.run()
+    finally:
+        app.player.stop()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

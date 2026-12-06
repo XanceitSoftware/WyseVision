@@ -1,0 +1,44 @@
+# Opstartscherm: donkere achtergrond, logo in het midden, drie rustige puntjes.
+# Geen tekst, geen meldingen.
+Window.SetBackgroundTopColor(@BG@);
+Window.SetBackgroundBottomColor(@BG@);
+
+logo_img = Image("logo.png");
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+lw = sw * 0.33;   # zelfde maat als het opstartscherm in de app
+lh = logo_img.GetHeight() * lw / logo_img.GetWidth();
+logo_img = logo_img.Scale(lw, lh);
+logo = Sprite(logo_img);
+logo.SetX(Window.GetX() + sw / 2 - lw / 2);
+logo.SetY(Window.GetY() + sh / 2 - lh / 2 - sh * 0.04);
+logo.SetZ(10);
+
+dot_img = Image("dot.png");
+ds = sh * 0.012;
+dot_img = dot_img.Scale(ds, ds);
+for (i = 0; i < 3; i++) {
+    dot[i] = Sprite(dot_img);
+    dot[i].SetX(Window.GetX() + sw / 2 + (i - 1) * ds * 3 - ds / 2);
+    dot[i].SetY(Window.GetY() + sh * 0.78);
+    dot[i].SetZ(10);
+    dot[i].SetOpacity(0.2);
+}
+
+t = 0;
+fun refresh() {
+    t++;
+    for (i = 0; i < 3; i++) {
+        o = (Math.Sin(t / 12 - i * 0.9) + 1) / 2;
+        dot[i].SetOpacity(0.15 + o * 0.85);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# Alles wat tekst zou tonen bewust leeg laten
+fun no_message(text) { }
+fun no_status(text) { }
+fun normal_display() { }
+Plymouth.SetMessageFunction(no_message);
+Plymouth.SetUpdateStatusFunction(no_status);
+Plymouth.SetDisplayNormalFunction(normal_display);

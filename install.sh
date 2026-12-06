@@ -1,0 +1,145 @@
+#!/bin/bash
+# Installeert Wysevision op een kale Debian 12 of 13 (Wyse 3040).
+#   sudo ./install.sh            eerste installatie of handmatig bijwerken
+#   sudo ./install.sh --update   gebruikt door de automatische update
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Draai dit met sudo."; exit 1; }
+SRC="$(cd "$(dirname "$0")" && pwd)"
+TVUSER="${TVUSER:-$(cat /etc/tvclient/user 2>/dev/null || echo tv)}"
+UPDATE=0
+[ "${1:-}" = "--update" ] && UPDATE=1
+export DEBIAN_FRONTEND=noninteractive
+
+PACKAGES="mpv python3 python3-pil python3-requests python3-evdev sudo git \
+    fonts-inter fonts-dejavu-core fontconfig \
+    i965-va-driver-shaders vainfo alsa-utils \
+    firmware-misc-nonfree firmware-intel-sound \
+    plymouth initramfs-tools"
+
+missing=""
+for p in $PACKAGES; do
+    dpkg -s "$p" >/dev/null 2>&1 || missing="$missing $p"
+done
+if [ -n "$missing" ] || [ $UPDATE -eq 0 ]; then
+    echo "==> Pakketbronnen: contrib, non-free en non-free-firmware aanzetten"
+    if [ -f /etc/apt/sources.list ]; then
+        sed -i -E '/^deb(-src)? /s/ main( [a-z-]+)*[[:space:]]*$/ main contrib non-free non-free-firmware/' /etc/apt/sources.list
+    fi
+    for f in /etc/apt/sources.list.d/*.sources; do
+        [ -f "$f" ] && sed -i -E 's/^Components:.*/Components: main contrib non-free non-free-firmware/' "$f"
+    done
+    # verwijzingen naar de installatiestick uitzetten (anders faalt apt-get update)
+    [ -f /etc/apt/sources.list ] && sed -i -E 's|^(deb(-src)? cdrom:)|# \1|' /etc/apt/sources.list
+    apt-get update
+    echo "==> Pakketten installeren"
+    # shellcheck disable=SC2086
+    apt-get install -y --no-install-recommends $PACKAGES
+fi
+
+echo "==> Gebruiker $TVUSER"
+id "$TVUSER" >/dev/null 2>&1 || adduser --disabled-password --gecos "TV" "$TVUSER"
+usermod -aG video,render,audio,input "$TVUSER"
+mkdir -p /etc/tvclient
+echo "$TVUSER" > /etc/tvclient/user
+
+echo "==> Programma naar /opt/tvclient"
+COMMIT="$(cat /opt/tvclient/.commit 2>/dev/null || true)"
+rm -rf /opt/tvclient.new
+mkdir -p /opt/tvclient.new
+cp -r "$SRC/tvclient" "$SRC/input.conf" "$SRC/run.sh" "$SRC/update.sh" "$SRC/demo.py" \
+      "$SRC/VERSION" "$SRC/tools" /opt/tvclient.new/
+[ -f "$SRC/UPDATE_SOURCE" ] && cp "$SRC/UPDATE_SOURCE" /opt/tvclient.new/
+[ -d "$SRC/tests" ] && cp -r "$SRC/tests" /opt/tvclient.new/
+find /opt/tvclient.new -name __pycache__ -prune -exec rm -rf {} +
+chmod +x /opt/tvclient.new/run.sh /opt/tvclient.new/update.sh
+[ -n "$COMMIT" ] && echo "$COMMIT" > /opt/tvclient.new/.commit
+rm -rf /opt/tvclient.old
+[ -d /opt/tvclient ] && mv /opt/tvclient /opt/tvclient.old
+mv /opt/tvclient.new /opt/tvclient
+rm -rf /opt/tvclient.old
+
+if [ ! -f /etc/tvclient/config.toml ]; then
+    cp "$SRC/config.example.toml" /etc/tvclient/config.toml
+    echo "    LET OP: pas /etc/tvclient/config.toml aan (adres van tvheadend)."
+fi
+chmod 644 /etc/tvclient/config.toml
+
+echo "==> Automatisch inloggen op tty1, zonder tekst"
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin $TVUSER --noclear --skip-login --nonewline --noissue --nohostname %I \$TERM
+EOF
+touch "/home/$TVUSER/.hushlogin"
+chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
+PROFILE="/home/$TVUSER/.bash_profile"
+if ! grep -q tvclient "$PROFILE" 2>/dev/null; then
+    cat >> "$PROFILE" <<'EOF'
+# Wysevision direct starten op het eerste scherm
+if [ "$(tty)" = "/dev/tty1" ]; then
+    exec /opt/tvclient/run.sh
+fi
+EOF
+    chown "$TVUSER:$TVUSER" "$PROFILE"
+fi
+
+echo "==> Rechten voor herstarten, uitschakelen en bijwerken"
+cat > /etc/sudoers.d/tvclient <<EOF
+$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service
+EOF
+chmod 440 /etc/sudoers.d/tvclient
+visudo -cf /etc/sudoers.d/tvclient
+
+echo "==> Aan/uit-knop: stand-by in plaats van uitschakelen"
+mkdir -p /etc/systemd/logind.conf.d
+cat > /etc/systemd/logind.conf.d/tvclient.conf <<EOF
+[Login]
+HandlePowerKey=ignore
+HandleSuspendKey=ignore
+EOF
+
+echo "==> Automatisch bijwerken"
+cp "$SRC"/system/tvclient-*.service "$SRC"/system/tvclient-update.timer /etc/systemd/system/
+mkdir -p /var/lib/tvclient
+systemctl daemon-reload >/dev/null 2>&1 || true      # faalt in het installatieprogramma; geen probleem
+systemctl enable tvclient-update.timer >/dev/null 2>&1 || true
+
+echo "==> Opstartscherm"
+bash "$SRC/tools/boottheme.sh" "$SRC"
+
+# Opstartbeeld laten staan tot Wysevision het scherm overneemt
+mkdir -p /etc/systemd/system/plymouth-quit.service.d
+cat > /etc/systemd/system/plymouth-quit.service.d/tvclient.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=-/usr/bin/plymouth quit --retain-splash
+EOF
+
+echo "==> Geen Linux-tekst bij het opstarten"
+if [ -f /etc/default/grub ]; then
+    set_grub() {
+        if grep -q "^$1=" /etc/default/grub; then
+            sed -i -E "s|^$1=.*|$1=$2|" /etc/default/grub
+        else
+            echo "$1=$2" >> /etc/default/grub
+        fi
+    }
+    set_grub GRUB_TIMEOUT 0
+    set_grub GRUB_TIMEOUT_STYLE hidden
+    set_grub GRUB_DISABLE_OS_PROBER true
+    set_grub GRUB_CMDLINE_LINUX_DEFAULT '"quiet splash loglevel=0 systemd.show_status=false rd.systemd.show_status=false rd.udev.log_level=0 udev.log_level=0 vt.global_cursor_default=0 consoleblank=0 plymouth.ignore-serial-consoles"'
+    # de regels "Loading Linux …" en "Loading initial ramdisk …" weghalen
+    sed -i "/echo.*\\\$message/d" /etc/grub.d/10_linux
+    update-grub >/dev/null 2>&1 || echo "    let op: update-grub lukte niet"
+fi
+echo "kernel.printk = 0 0 0 0" > /etc/sysctl.d/20-quiet-printk.conf
+systemctl disable NetworkManager-wait-online.service systemd-networkd-wait-online.service >/dev/null 2>&1 || true
+
+echo
+if [ $UPDATE -eq 1 ]; then
+    echo "Bijgewerkt naar versie $(cat "$SRC/VERSION")."
+else
+    echo "Wysevision is geïnstalleerd. Controleer de hardwaredecoder met:  LIBVA_DRIVER_NAME=i965 vainfo"
+    echo "Pas /etc/tvclient/config.toml aan en herstart:  sudo reboot"
+fi

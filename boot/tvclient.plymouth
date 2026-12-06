@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=tvclient
+Description=Opstartscherm van Wysevision
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tvclient
+ScriptFile=/usr/share/plymouth/themes/tvclient/tvclient.script

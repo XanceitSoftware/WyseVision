@@ -1,0 +1,9 @@
+[Unit]
+Description=Wysevision automatisch bijwerken
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tvclient/update.sh timer
+Nice=10

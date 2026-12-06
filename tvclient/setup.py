@@ -1,0 +1,290 @@
+"""Welkomstscherm bij de eerste start: tvheadend zoeken en koppelen.
+
+Zoekt op het eigen netwerk (/24) naar poort 9981, of laat je het adres
+intypen. Vraagt een gebruikersnaam en wachtwoord als de server die nodig heeft.
+"""
+import concurrent.futures
+import socket
+import time
+
+import requests
+from requests.auth import HTTPBasicAuth, HTTPDigestAuth
+
+from .keys import TYPE_KEYS
+from .settings import ip_address
+from .tvh import Tvheadend
+
+TEXT_KEYBOARD = [list("abcdefghij"), list("klmnopqrst"), list("uvwxyz0123"), list("456789.-_:"),
+                 ["⇧", "/", "@", "←", "WIS", "KLAAR"]]
+EXTRA_TYPE = {"KEY_DOT": ".", "KEY_MINUS": "-", "KEY_SLASH": "/", "KEY_KPDOT": ".", "KEY_SEMICOLON": ":"}
+
+
+def scan_network(port=9981, timeout=0.35):
+    """Geeft [(url, info)] van alle tvheadend-servers in het eigen /24-netwerk."""
+    ip = ip_address()
+    hosts = ["127.0.0.1"]
+    if ip.count(".") == 3:
+        base = ip.rsplit(".", 1)[0]
+        hosts += [f"{base}.{i}" for i in range(1, 255) if f"{base}.{i}" != ip]
+
+    def probe(host):
+        try:
+            with socket.create_connection((host, port), timeout=timeout):
+                pass
+        except OSError:
+            return None
+        url = f"http://{host}:{port}"
+        try:
+            r = requests.get(url + "/api/serverinfo", timeout=2)
+            if r.status_code == 401:
+                return url, {"auth": True, "name": host}
+            info = r.json()
+            return url, {"auth": False, "name": host, "version": info.get("sw_version", "")}
+        except Exception:
+            return None
+
+    found = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=64) as pool:
+        for res in pool.map(probe, hosts):
+            if res:
+                found.append(res)
+    return found
+
+
+def test_server(url, user="", password=""):
+    """Geeft (ok, auth_type of foutmelding)."""
+    url = url.rstrip("/")
+    try:
+        r = requests.get(url + "/api/serverinfo", timeout=4)
+        if r.ok:
+            return True, ""
+        if r.status_code != 401:
+            return False, f"Server antwoordt met fout {r.status_code}"
+        if not user:
+            return False, "auth"
+        for kind, cls in (("digest", HTTPDigestAuth), ("basic", HTTPBasicAuth)):
+            r = requests.get(url + "/api/serverinfo", timeout=4, auth=cls(user, password))
+            if r.ok:
+                return True, kind
+        return False, "Gebruikersnaam of wachtwoord klopt niet"
+    except requests.RequestException:
+        return False, "Geen tvheadend gevonden op dit adres"
+
+
+class SetupMixin:
+    def need_setup(self):
+        return not (self.tvh_config().get("url") or "").strip()
+
+    def tvh_config(self):
+        """Config van tvheadend: config.toml, aangevuld met wat in het welkomstscherm is gekozen."""
+        tv = dict(self.cfg.get("tvheadend", {}))
+        st = self.settings
+        if st["tvh_url"]:
+            tv["url"] = st["tvh_url"]
+            tv["username"] = st["tvh_user"]
+            tv["password"] = st["tvh_pass"]
+            tv["auth"] = st["tvh_auth"] or tv.get("auth", "digest")
+        tv.setdefault("url", "")
+        return tv
+
+    def open_setup(self, first=False):
+        self.close_overlay()
+        self.overlay = "setup"
+        self.booting = False
+        self.su = {"step": "scan", "first": first, "found": None, "sel": 0, "url": "", "user": "",
+                   "pass": "", "text": "", "shift": False, "kx": 0, "ky": 0, "msg": "", "busy": False}
+        self.start_scan()
+
+    def start_scan(self):
+        self.su.update(step="scan", found=None, sel=0, msg="", busy=True)
+        self._bg(scan_network, "setup-scan")
+
+    def setup_items(self):
+        su = self.su
+        items = []
+        for url, info in su["found"] or []:
+            sub = "wachtwoord nodig" if info.get("auth") else ("tvheadend " + info.get("version", "")).strip()
+            items.append({"label": url.replace("http://", ""), "sub": sub, "action": ("pick", url)})
+        items.append({"label": "Opnieuw zoeken", "sub": "", "action": ("rescan", None)})
+        items.append({"label": "Adres zelf invullen", "sub": "bijvoorbeeld 192.168.1.10", "action": ("manual", None)})
+        if not su["first"]:
+            items.append({"label": "Annuleren", "sub": "huidige server houden", "action": ("cancel", None)})
+        return items
+
+    def setup_input(self, step, preset=""):
+        self.su.update(step=step, text=preset, kx=0, ky=0, msg=self.su.get("msg", ""), typed=False)
+
+    def setup_try(self):
+        su = self.su
+        su["busy"] = True
+        su["msg"] = "Verbinden…"
+        url, user, pw = su["url"], su["user"], su["pass"]
+        self._bg(lambda: (url, user, pw) + test_server(url, user, pw), "setup-test")
+
+    def setup_done(self, url, user, pw, auth):
+        st = self.settings
+        st.set("tvh_url", url)
+        st.set("tvh_user", user)
+        st.set("tvh_pass", pw)
+        st.set("tvh_auth", auth or "")
+        self.tvh = Tvheadend(self.tvh_config())
+        if self.icons:
+            self.icons.tvh = self.tvh
+        self.channels, self.epg, self.current = [], {}, None
+        self.overlay = None
+        self.booting = True
+        self.boot_started = time.time()
+        self.refresh_all()
+        self.toast = None
+        self.dirty = True
+
+    def setup_type(self, ch):
+        su = self.su
+        if ch == "⇧":
+            su["shift"] = not su["shift"]
+        elif ch == "←":
+            su["text"] = su["text"][:-1]
+        elif ch == "WIS":
+            su["text"] = ""
+        elif ch == "KLAAR":
+            self.setup_submit()
+        elif len(su["text"]) < 64:
+            su["text"] += ch.upper() if su["shift"] and ch.isalpha() else ch
+        self.dirty = True
+
+    def setup_submit(self):
+        su = self.su
+        txt = su["text"].strip()
+        if su["step"] == "manual":
+            if not txt:
+                return
+            url = txt if txt.startswith("http") else "http://" + txt
+            if url.count(":") < 2:
+                url += ":9981"
+            su["url"], su["user"], su["pass"] = url.rstrip("/"), "", ""
+            self.setup_try()
+        elif su["step"] == "user":
+            su["user"] = txt
+            self.setup_input("pass")
+        elif su["step"] == "pass":
+            su["pass"] = su["text"]
+            self.setup_try()
+
+    def setup_raw(self, name):
+        """Typen op een echt toetsenbord in de invulstappen."""
+        su = getattr(self, "su", None)
+        if self.overlay != "setup" or not su or su["step"] not in ("manual", "user", "pass"):
+            return False
+        if name in ("KEY_ENTER", "KEY_KPENTER") and su.get("typed"):
+            self.setup_submit()          # Enter op een echt toetsenbord = bevestigen
+            return True
+        if name in EXTRA_TYPE:
+            su["typed"] = True
+            self.setup_type(EXTRA_TYPE[name])
+            return True
+        if name == "KEY_BACKSPACE":
+            self.setup_type("←")
+            return True
+        if name in TYPE_KEYS and name != "KEY_SPACE":
+            su["typed"] = True
+            ch = TYPE_KEYS[name]
+            self.setup_type(ch if su["shift"] else ch.lower())
+            return True
+        return False
+
+    def key_setup(self, key):
+        su = self.su
+        if su["busy"] and key != "BACK":
+            return
+        if su["step"] == "scan":
+            items = self.setup_items()
+            if key in ("UP", "DOWN"):
+                su["sel"] = (su["sel"] + (1 if key == "DOWN" else -1)) % len(items)
+            elif key == "OK":
+                act, val = items[su["sel"]]["action"]
+                if act == "pick":
+                    su["url"], su["user"], su["pass"] = val, "", ""
+                    self.setup_try()
+                elif act == "rescan":
+                    self.start_scan()
+                elif act == "manual":
+                    su["msg"] = ""
+                    self.setup_input("manual")
+                elif act == "cancel":
+                    self.close_overlay()
+            elif key == "BACK" and not su["first"]:
+                self.close_overlay()
+            return
+        rows = TEXT_KEYBOARD
+        if key in ("UP", "DOWN", "LEFT", "RIGHT"):
+            su["typed"] = False          # weer met de pijltjes bezig
+        if key == "UP":
+            su["ky"] = (su["ky"] - 1) % len(rows)
+        elif key == "DOWN":
+            su["ky"] = (su["ky"] + 1) % len(rows)
+        elif key == "LEFT":
+            su["kx"] = (su["kx"] - 1) % len(rows[su["ky"]])
+        elif key == "RIGHT":
+            su["kx"] = (su["kx"] + 1) % len(rows[su["ky"]])
+        elif key == "OK":
+            self.setup_type(rows[su["ky"]][min(su["kx"], len(rows[su["ky"]]) - 1)])
+        elif key.isdigit():
+            self.setup_type(key)
+        elif key == "BACK":
+            su["msg"] = ""
+            su["step"] = "scan" if su["step"] != "pass" else "user"
+            if su["step"] == "user":
+                su["text"] = su["user"]
+        su["kx"] = min(su["kx"], len(rows[su["ky"]]) - 1)
+
+    def handle_setup(self, kind, data):
+        su = getattr(self, "su", None)
+        if kind == "setup-scan":
+            if su:
+                su["found"], su["busy"], su["sel"] = data, False, 0
+                su["msg"] = "" if data else "Geen tvheadend gevonden op je netwerk"
+        elif kind == "setup-scan-error":
+            if su:
+                su["found"], su["busy"] = [], False
+                su["msg"] = "Zoeken lukte niet. Vul het adres zelf in."
+        elif kind == "setup-test":
+            url, user, pw, ok, info = data
+            su["busy"] = False
+            if ok:
+                self.setup_done(url, user, pw, info)
+            elif info == "auth":
+                su["msg"] = "Deze server vraagt om een gebruikersnaam en wachtwoord"
+                self.setup_input("user")
+            else:
+                su["msg"] = info
+                if su["step"] == "pass":
+                    self.setup_input("pass")
+        elif kind == "setup-test-error":
+            su["busy"] = False
+            su["msg"] = str(data)[:80]
+        else:
+            return False
+        self.dirty = True
+        return True
+
+    def _vm_setup(self):
+        su = self.su
+        vm = {"step": su["step"], "first": su["first"], "msg": su["msg"], "busy": su["busy"]}
+        if su["step"] == "scan":
+            vm["items"] = self.setup_items() if su["found"] is not None else []
+            vm["sel"] = su["sel"]
+            vm["title"] = "Tvheadend zoeken"
+            vm["text"] = ("Zoeken op je netwerk…" if su["found"] is None else
+                          "Kies je tvheadend-server")
+        else:
+            titles = {"manual": "Adres van tvheadend", "user": "Gebruikersnaam", "pass": "Wachtwoord"}
+            vm["title"] = titles[su["step"]]
+            vm["text"] = {"manual": "IP-adres of naam, bijvoorbeeld 192.168.1.10",
+                          "user": "Zoals ingesteld in tvheadend",
+                          "pass": "Wordt alleen op deze Wyse bewaard"}[su["step"]]
+            shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
+            vm["input"] = shown
+            vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]
+                              for row in TEXT_KEYBOARD]
+            vm["kx"], vm["ky"], vm["shift"] = su["kx"], su["ky"], su["shift"]
+        return vm

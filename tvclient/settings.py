@@ -1,0 +1,347 @@
+"""Instellingen: opslag en de inhoud van het instellingenscherm."""
+import json
+import os
+import socket
+import time
+
+from .keys import ACTIONS, DEFAULT_MAP
+
+def _read_version():
+    try:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return open(os.path.join(here, "VERSION")).read().strip()
+    except OSError:
+        return "?"
+
+
+VERSION = _read_version()
+UPDATE_STATUS = "/var/lib/tvclient/update.json"
+
+ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
+           ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
+
+DEFAULTS = {
+    "theme": "nacht",
+    "accent": "#4fd1c5",
+    "infobar_seconds": 5,
+    "clock_always": False,
+    "show_numbers": True,
+    "show_logos": True,
+    "hwdec": "vaapi",
+    "deinterlace": True,
+    "aspect": "auto",
+    "zoom": 0,
+    "audio_device": "auto",
+    "start_volume": 70,
+    "audio_delay": 0,
+    "night_mode": False,
+    "start_channel": "last",
+    "zap_scope": "all",
+    "zap_radio_scope": "all",
+    "hidden_tags": [],
+    "epg_hours": 48,
+    "timeshift": "mem",
+    "reminder_lead": 2,
+    "ttx_national": False,
+    "auto_update": True,
+    "tvh_url": "",
+    "tvh_user": "",
+    "tvh_pass": "",
+    "tvh_auth": "",
+    "profile": "pass",
+    "sleep": 0,
+    "keys": {},
+}
+
+
+class Settings:
+    def __init__(self, path, cfg):
+        self.path = path
+        self.data = dict(DEFAULTS)
+        player = cfg.get("player", {})
+        for k in DEFAULTS:
+            if k in cfg:
+                self.data[k] = cfg[k]
+        for src, dst in (("hwdec", "hwdec"), ("deinterlace", "deinterlace"),
+                         ("volume", "start_volume"), ("audio_device", "audio_device")):
+            if src in player:
+                self.data[dst] = player[src]
+        if cfg.get("tvheadend", {}).get("profile"):
+            self.data["profile"] = cfg["tvheadend"]["profile"]
+        try:
+            with open(path) as f:
+                saved = json.load(f)
+            self.data.update({k: v for k, v in saved.items() if k in DEFAULTS})
+        except (OSError, ValueError):
+            pass
+
+    def __getitem__(self, k):
+        return self.data[k]
+
+    def set(self, k, v):
+        self.data[k] = v
+        tmp = self.path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(self.data, f, indent=1)
+        os.replace(tmp, self.path)
+
+
+# -- systeeminformatie ------------------------------------------------------
+def ip_address():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("192.0.2.1", 9))   # stuurt niets, kiest alleen de route
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except OSError:
+        return "geen netwerk"
+
+
+def cpu_temp():
+    temps = []
+    for p in os.listdir("/sys/class/thermal") if os.path.isdir("/sys/class/thermal") else []:
+        try:
+            temps.append(int(open(f"/sys/class/thermal/{p}/temp").read()) / 1000)
+        except (OSError, ValueError):
+            pass
+    return f"{max(temps):.0f} °C" if temps else "onbekend"
+
+
+def memory():
+    try:
+        info = dict(line.split(":", 1) for line in open("/proc/meminfo"))
+        total = int(info["MemTotal"].split()[0]) // 1024
+        avail = int(info["MemAvailable"].split()[0]) // 1024
+        return f"{total - avail} van {total} MB in gebruik"
+    except (OSError, KeyError, ValueError):
+        return "onbekend"
+
+
+def uptime():
+    try:
+        s = float(open("/proc/uptime").read().split()[0])
+        return f"{int(s // 3600)} u {int(s % 3600 // 60)} min"
+    except (OSError, ValueError):
+        return "onbekend"
+
+
+# -- menu --------------------------------------------------------------------
+def choice(id_, label, desc, choices, value, on_set):
+    return {"id": id_, "kind": "choice", "label": label, "desc": desc,
+            "choices": choices, "value": value, "on_set": on_set}
+
+
+def action(id_, label, desc, on_ok, value=""):
+    return {"id": id_, "kind": "action", "label": label, "desc": desc, "on_ok": on_ok, "value": value}
+
+
+def info(label, value, desc=""):
+    return {"id": "info-" + label, "kind": "info", "label": label, "desc": desc, "value": value}
+
+
+ONOFF = [(True, "Aan"), (False, "Uit")]
+
+
+def build_menu(app):
+    """Geeft [(sectietitel, [items])] terug, opgebouwd uit de huidige toestand."""
+    st = app.settings
+    s = lambda k: (lambda v: app.change_setting(k, v))  # noqa: E731
+
+    from .themes import THEMES, get as theme_get
+    weergave = [
+        choice("theme", "Thema", theme_get(st["theme"])["desc"],
+               [(k, v["name"]) for k, v in THEMES.items()], st["theme"], s("theme")),
+        choice("accent", "Accentkleur", "Het thema kiest er al een; hier kun je die aanpassen",
+               accent_choices(st["accent"]), st["accent"], s("accent")),
+        choice("infobar_seconds", "Infobalk tonen", "Hoe lang de infobalk blijft staan na zappen",
+               [(3, "3 seconden"), (5, "5 seconden"), (8, "8 seconden"), (12, "12 seconden"),
+                (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),
+        choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
+               ONOFF, st["clock_always"], s("clock_always")),
+        choice("show_logos", "Zenderlogo's", "Logo's uit tvheadend tonen",
+               ONOFF, st["show_logos"], s("show_logos")),
+        choice("show_numbers", "Zendernummers", "Nummers tonen in lijst en gids",
+               ONOFF, st["show_numbers"], s("show_numbers")),
+    ]
+
+    beeld = [
+        choice("hwdec", "Hardwaredecoding", "VAAPI ontlast de Atom; uit alleen bij problemen",
+               [("vaapi", "VAAPI"), ("vaapi-copy", "VAAPI (kopie)"), ("no", "Uit (software)")],
+               st["hwdec"], s("hwdec")),
+        choice("deinterlace", "Deinterlacing", "Nodig voor 1080i/576i van Ziggo",
+               ONOFF, st["deinterlace"], s("deinterlace")),
+        choice("aspect", "Beeldverhouding", "Forceer als een zender verkeerd wordt weergegeven",
+               [("auto", "Automatisch"), ("16:9", "16:9"), ("4:3", "4:3")], st["aspect"], s("aspect")),
+        choice("zoom", "Inzoomen", "Zwarte randen wegwerken",
+               [(0, "Uit"), (5, "5 %"), (10, "10 %"), (15, "15 %")], st["zoom"], s("zoom")),
+        info("Decoder nu", app.hwdec_current or "–", "Wat mpv op dit moment gebruikt"),
+        info("Beeld", app.video_desc() or "–"),
+        info("Schermresolutie", f"{app.screen[0]} × {app.screen[1]}"),
+    ]
+
+    a_tracks = [(t["id"], app.track_label(t)) for t in app.tracks if t.get("type") == "audio"]
+    s_tracks = [("no", "Uit")] + [(t["id"], app.track_label(t)) for t in app.tracks if t.get("type") == "sub"]
+    devices = [("auto", "Automatisch")] + [(d["name"], d.get("description") or d["name"])
+                                            for d in app.audio_devices if d.get("name") != "auto"]
+    geluid = [
+        choice("aid", "Audiospoor", "Taal of geluidsspoor van deze zender",
+               a_tracks or [(None, "Geen")], app.aid, lambda v: app.player_set("aid", v)),
+        choice("sid", "Ondertiteling", "Ondertiteling of teletekst-ondertitels van deze zender",
+               s_tracks, app.sid if app.sid not in (None, False) else "no",
+               lambda v: app.player_set("sid", v)),
+        choice("audio_device", "Audio-uitgang", "HDMI, DisplayPort of de koptelefoonaansluiting",
+               devices, st["audio_device"], s("audio_device")),
+        choice("start_volume", "Volume bij opstarten", "",
+               [(v, f"{v}") for v in range(30, 101, 10)], st["start_volume"], s("start_volume")),
+        choice("audio_delay", "Audiovertraging", "Als het geluid niet gelijk loopt met het beeld",
+               [(v, f"{v:+d} ms" if v else "0 ms") for v in range(-500, 501, 50)],
+               st["audio_delay"], s("audio_delay")),
+        choice("night_mode", "Nachtmodus", "Harde geluiden zachter, zachte geluiden harder",
+               ONOFF, st["night_mode"], s("night_mode")),
+    ]
+
+    kijken = [
+        choice("timeshift", "Pauzeren en terugspoelen", "Buffer voor live tv; geldt vanaf de volgende zender",
+               [("off", "Uit"), ("mem", "Geheugen · ca. 5 min"), ("disk2", "Schijf 2 GB · ca. 30 min"),
+                ("disk4", "Schijf 4 GB · ca. 1 uur")], st["timeshift"], s("timeshift")),
+        info("Vrije schijfruimte", disk_free(), "Nodig voor de schijfbuffer"),
+        choice("reminder_lead", "Herinnering vooraf", "Hoe lang voor het begin je een melding krijgt",
+               [(0, "Bij het begin"), (1, "1 minuut"), (2, "2 minuten"), (5, "5 minuten"),
+                (10, "10 minuten")], st["reminder_lead"], s("reminder_lead")),
+        choice("ttx_national", "Teletekst-tekens", "Nationale tekens (ä, é, £) of gewone tekens",
+               [(False, "Standaard"), (True, "Nationaal")], st["ttx_national"], s("ttx_national")),
+        info("Herinneringen", f"{len(app.reminders)} gepland"),
+    ]
+
+    tv_tags = [t for t in app.tags if "radio" not in t["name"].lower()]
+    zenders = [
+        choice("start_channel", "Bij opstarten", "", [("last", "Laatst bekeken zender"),
+                                                       ("first", "Eerste zender")],
+               st["start_channel"], s("start_channel")),
+        choice("zap_scope", "Zappen tv", "Waar ▲ ▼ doorheen gaat tijdens tv kijken",
+               [("all", "Alle zenders"), ("favs", "Alleen favorieten")], st["zap_scope"], s("zap_scope")),
+        choice("zap_radio_scope", "Zappen radio", "",
+               [("all", "Alle zenders"), ("favs", "Alleen favorieten")],
+               st["zap_radio_scope"], s("zap_radio_scope")),
+        choice("epg_hours", "Gids vooruit", "Hoe ver vooruit de gids wordt opgehaald",
+               [(6, "6 uur"), (12, "12 uur"), (24, "1 dag"), (48, "2 dagen"), (72, "3 dagen")],
+               st["epg_hours"], s("epg_hours")),
+    ]
+    for t in tv_tags:
+        zenders.append(choice("tag-" + t["uuid"], "Lijst: " + t["name"],
+                              "Tag uit tvheadend als tabblad in de zenderlijst",
+                              [(True, "Tonen"), (False, "Verbergen")],
+                              t["uuid"] not in st["hidden_tags"],
+                              lambda v, u=t["uuid"]: app.toggle_tag(u, v)))
+    zenders += [
+        action("refresh", "Zenders en gids verversen", "Haalt alles opnieuw op bij tvheadend",
+               app.refresh_all),
+        action("clear_favs", "Favorieten wissen", "Druk twee keer op OK om te bevestigen",
+               app.clear_favs, f"{len(app.favs)} zenders"),
+    ]
+
+    profiles = app.profiles or [st["profile"]]
+    if st["profile"] not in profiles:
+        profiles = [st["profile"]] + profiles
+    tvh = [
+        action("setup", "Server", "OK om een andere tvheadend te kiezen of te zoeken", app.open_setup,
+               app.tvh.base.replace("http://", "") or "niet ingesteld"),
+        info("Verbinding", app.server_status),
+        info("Zenders", f"{len([c for c in app.channels if not c.radio])} tv · "
+                        f"{len([c for c in app.channels if c.radio])} radio"),
+        info("Bronnen", ", ".join(app.all_sources()) or "–", "Netwerken in tvheadend, zoals Ziggo en IPTV"),
+        choice("profile", "Streamprofiel", "‘pass’ stuurt alles ongewijzigd door; kies een transcodeerprofiel "
+                                           "voor zenders die de Wyse niet aankan",
+               [(p, p) for p in profiles], st["profile"], s("profile")),
+        info("Gids", app.epg_status()),
+    ]
+
+    remote = [
+        info("Invoerapparaten", ", ".join(app.input_devices()) or "geen gevonden",
+             "Toetsenborden en afstandsbedieningen die nu zijn aangesloten"),
+        info("Laatste toets", app.last_raw_key or "–", "Handig om te zien wat je afstandsbediening stuurt"),
+    ]
+    for act, label in ACTIONS:
+        keys = app.keys_for(act)
+        remote.append({"id": "learn-" + act, "kind": "learn", "label": "Toets: " + label,
+                       "desc": "OK en dan de toets op je afstandsbediening indrukken",
+                       "value": ", ".join(k.replace("KEY_", "") for k in keys[:3]) or "–",
+                       "action": act})
+    remote.append(action("reset_keys", "Toetsen terugzetten", "Alle geleerde toetsen wissen",
+                         app.reset_keys, f"{len(st['keys'])} geleerd"))
+
+    left = ""
+    if app.sleep_at:
+        left = f"nog {max(0, int((app.sleep_at - time.time()) // 60))} min"
+    systeem = [
+        choice("sleep", "Slaaptimer", left or "Gaat na deze tijd naar stand-by",
+               [(0, "Uit"), (15, "15 min"), (30, "30 min"), (60, "1 uur"), (90, "1,5 uur"),
+                (120, "2 uur")], st["sleep"], s("sleep")),
+        action("standby", "Stand-by", "Beeld en geluid uit; druk op een toets om verder te kijken",
+               app.enter_standby),
+        info("IP-adres", ip_address()),
+        info("Temperatuur", cpu_temp()),
+        info("Geheugen", memory()),
+        info("Aan sinds", uptime()),
+        info("Versie", "Wysevision " + VERSION),
+        action("restart_app", "Wysevision herstarten", "", app.restart_app),
+        action("reboot", "Wyse herstarten", "Druk twee keer op OK om te bevestigen", app.reboot),
+        action("poweroff", "Uitschakelen", "Druk twee keer op OK om te bevestigen", app.poweroff),
+    ]
+
+    up = update_status()
+    updates = [
+        info("Versie", "Wysevision " + VERSION),
+        info("Bron", (up.get("source") or default_source() or "niet ingesteld").replace("https://", ""),
+             "Waar nieuwe versies vandaan komen"),
+        info("Status", up.get("message") or "nog niet gecontroleerd"),
+        info("Laatst gecontroleerd", up.get("checked") or "–"),
+        choice("auto_update", "Automatisch bijwerken", "Elke nacht rond 04:30 zoeken en installeren",
+               ONOFF, st["auto_update"], s("auto_update")),
+        action("check_update", "Nu zoeken naar updates", "Installeert meteen als er een nieuwe versie is",
+               app.check_update),
+    ]
+
+    return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
+            ("Zenders & gids", zenders), ("Tvheadend", tvh),
+            ("Afstandsbediening", remote), ("Updates", updates), ("Systeem", systeem)]
+
+
+def accent_choices(current):
+    from .themes import THEMES
+    out = list(ACCENTS)
+    for t in THEMES.values():
+        if t["accent"] not in [a for a, _ in out]:
+            out.append((t["accent"], "Van thema " + t["name"]))
+    if current not in [a for a, _ in out]:
+        out.append((current, "Eigen kleur"))
+    return out
+
+
+def default_source():
+    try:
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return open(os.path.join(here, "UPDATE_SOURCE")).readline().strip()
+    except OSError:
+        return ""
+
+
+def update_status():
+    try:
+        with open(UPDATE_STATUS) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def disk_free():
+    try:
+        st = os.statvfs(os.path.expanduser("~"))
+        return f"{st.f_bavail * st.f_frsize / 1e9:.1f} GB"
+    except OSError:
+        return "onbekend"
+
+
+def default_keys_for(action_):
+    return [k for k, a in DEFAULT_MAP.items() if a == action_]

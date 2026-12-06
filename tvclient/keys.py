@@ -1,0 +1,155 @@
+"""Invoer van toetsenborden en USB-afstandsbedieningen via evdev.
+
+Elke USB-afstandsbediening (ook IR-ontvangers zoals FLIRC of een MCE-ontvanger
+en air-mice) verschijnt in Linux als invoerapparaat. We lezen die direct, zodat
+ook mediatoetsen als Volume, Gids, Kanaal +/- en de gekleurde toetsen werken.
+Apparaten die je later insteekt worden vanzelf gevonden.
+"""
+import os
+import select
+import threading
+import time
+
+ACTIONS = [
+    ("UP", "Omhoog"), ("DOWN", "Omlaag"), ("LEFT", "Links"), ("RIGHT", "Rechts"),
+    ("OK", "OK"), ("BACK", "Terug"), ("CHUP", "Zender +"), ("CHDN", "Zender −"),
+    ("VOLUP", "Volume +"), ("VOLDOWN", "Volume −"), ("MUTE", "Geluid uit"),
+    ("GUIDE", "Gids"), ("LIST", "Zenderlijst"), ("INFO", "Info"), ("MENU", "Instellingen"),
+    ("TVRADIO", "Tv / radio wisselen"), ("REC", "Opnemen"), ("FAV", "Favoriet"),
+    ("AUDIO", "Audiospoor"), ("SUBS", "Ondertiteling"), ("STANDBY", "Stand-by"),
+    ("HOME", "Startmenu"), ("PLAYPAUSE", "Pauze / afspelen"), ("REW", "Terugspoelen"),
+    ("FF", "Vooruitspoelen"), ("LIVE", "Naar live / stop"), ("RECORDINGS", "Opnames"),
+    ("TELETEXT", "Teletekst"), ("SEARCH", "Zoeken"), ("REMIND", "Herinnering"),
+    ("SERIES", "Serie opnemen"),
+] + [(str(i), f"Cijfer {i}") for i in range(10)]
+
+DEFAULT_MAP = {
+    "KEY_UP": "UP", "KEY_DOWN": "DOWN", "KEY_LEFT": "LEFT", "KEY_RIGHT": "RIGHT",
+    "KEY_ENTER": "OK", "KEY_KPENTER": "OK", "KEY_OK": "OK", "KEY_SELECT": "OK",
+    "KEY_ESC": "BACK", "KEY_BACKSPACE": "BACK", "KEY_BACK": "BACK", "KEY_EXIT": "BACK",
+    "KEY_PAGEUP": "CHUP", "KEY_CHANNELUP": "CHUP", "KEY_PAGEDOWN": "CHDN", "KEY_CHANNELDOWN": "CHDN",
+    "KEY_VOLUMEUP": "VOLUP", "KEY_EQUAL": "VOLUP", "KEY_KPPLUS": "VOLUP",
+    "KEY_VOLUMEDOWN": "VOLDOWN", "KEY_MINUS": "VOLDOWN", "KEY_KPMINUS": "VOLDOWN",
+    "KEY_MUTE": "MUTE", "KEY_M": "MUTE",
+    "KEY_G": "GUIDE", "KEY_EPG": "GUIDE", "KEY_PROGRAM": "GUIDE",
+    "KEY_L": "LIST", "KEY_LIST": "LIST",
+    "KEY_I": "INFO", "KEY_INFO": "INFO",
+    "KEY_S": "MENU", "KEY_SETUP": "MENU", "KEY_OPTION": "MENU",
+    "KEY_H": "HOME", "KEY_HOME": "HOME", "KEY_HOMEPAGE": "HOME", "KEY_MENU": "HOME",
+    "KEY_COMPOSE": "HOME", "KEY_CONTEXT_MENU": "HOME",
+    "KEY_SPACE": "PLAYPAUSE", "KEY_PLAYPAUSE": "PLAYPAUSE", "KEY_PLAY": "PLAYPAUSE",
+    "KEY_PAUSE": "PLAYPAUSE", "KEY_PLAYCD": "PLAYPAUSE", "KEY_PAUSECD": "PLAYPAUSE",
+    "KEY_REWIND": "REW", "KEY_COMMA": "REW", "KEY_PREVIOUSSONG": "REW",
+    "KEY_FASTFORWARD": "FF", "KEY_DOT": "FF", "KEY_NEXTSONG": "FF",
+    "KEY_STOP": "LIVE", "KEY_STOPCD": "LIVE", "KEY_END": "LIVE",
+    "KEY_V": "RECORDINGS", "KEY_PVR": "RECORDINGS", "KEY_VIDEO": "RECORDINGS",
+    "KEY_X": "TELETEXT", "KEY_TEXT": "TELETEXT",
+    "KEY_Z": "SEARCH", "KEY_SEARCH": "SEARCH", "KEY_FIND": "SEARCH",
+    "KEY_N": "REMIND", "KEY_E": "SERIES",
+    "KEY_T": "TVRADIO", "KEY_TV": "TV", "KEY_RADIO": "RADIO", "KEY_BLUE": "TVRADIO",
+    "KEY_R": "REC", "KEY_RECORD": "REC", "KEY_RED": "REC",
+    "KEY_F": "FAV", "KEY_FAVORITES": "FAV", "KEY_BOOKMARKS": "FAV", "KEY_GREEN": "FAV",
+    "KEY_A": "AUDIO", "KEY_AUDIO": "AUDIO", "KEY_LANGUAGE": "AUDIO", "KEY_YELLOW": "AUDIO",
+    "KEY_SUBTITLE": "SUBS", "KEY_O": "SUBS",
+    "KEY_POWER": "STANDBY", "KEY_SLEEP": "STANDBY", "KEY_P": "STANDBY",
+}
+for _i in range(10):
+    DEFAULT_MAP[f"KEY_{_i}"] = str(_i)
+    DEFAULT_MAP[f"KEY_KP{_i}"] = str(_i)
+    DEFAULT_MAP[f"KEY_NUMERIC_{_i}"] = str(_i)
+
+# Toetsen die mogen herhalen als je ze vasthoudt
+REPEATABLE = {"UP", "DOWN", "LEFT", "RIGHT", "VOLUP", "VOLDOWN", "CHUP", "CHDN", "REW", "FF"}
+
+# Gekleurde toetsen hangen af van het scherm (zoals bij een gewone ontvanger)
+COLOR_KEYS = {"KEY_RED": 0, "KEY_GREEN": 1, "KEY_YELLOW": 2, "KEY_BLUE": 3}
+COLOR_CONTEXT = {
+    "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
+    "search": ["REC", "REMIND", "SERIES", None],
+    "recordings": ["DELETE", None, None, None],
+}
+
+# Letters voor typen in het zoekscherm
+TYPE_KEYS = {f"KEY_{c}": c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"}
+TYPE_KEYS.update({f"KEY_KP{i}": str(i) for i in range(10)})
+TYPE_KEYS["KEY_SPACE"] = " "
+
+
+class KeyReader:
+    """Leest alle toetsapparaten en stuurt ("rawkey", (naam, apparaat, herhaling)) naar de app."""
+
+    def __init__(self, events):
+        import evdev  # python3-evdev
+        self.evdev = evdev
+        self.events = events
+        self.devices = {}     # pad -> InputDevice
+        self.ctrl = False
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def names(self):
+        return sorted({d.name for d in list(self.devices.values())})
+
+    def _scan(self):
+        ecodes = self.evdev.ecodes
+        for path in self.evdev.list_devices():
+            if path in self.devices:
+                continue
+            try:
+                dev = self.evdev.InputDevice(path)
+                keys = set(dev.capabilities().get(ecodes.EV_KEY, []))
+                # alleen apparaten met echte toetsen (geen losse muis/touchpad)
+                if keys & {ecodes.KEY_ENTER, ecodes.KEY_UP, ecodes.KEY_VOLUMEUP, ecodes.KEY_OK,
+                           ecodes.KEY_POWER, ecodes.KEY_PLAYPAUSE, ecodes.KEY_1}:
+                    self.devices[path] = dev
+                else:
+                    dev.close()
+            except OSError:
+                pass
+
+    def _run(self):
+        ecodes = self.evdev.ecodes
+        last_scan = 0
+        while True:
+            if time.time() - last_scan > 3:
+                self._scan()
+                last_scan = time.time()
+            fds = {d.fd: (p, d) for p, d in list(self.devices.items())}
+            if not fds:
+                time.sleep(1)
+                continue
+            try:
+                ready, _, _ = select.select(list(fds), [], [], 1.0)
+            except (OSError, ValueError):
+                ready = []
+            for fd in ready:
+                path, dev = fds[fd]
+                try:
+                    for ev in dev.read():
+                        if ev.type != ecodes.EV_KEY:
+                            continue
+                        name = ecodes.KEY.get(ev.code, ecodes.BTN.get(ev.code, f"KEY_{ev.code}"))
+                        if isinstance(name, (list, tuple)):    # code met meerdere namen
+                            name = next((n for n in name if n in DEFAULT_MAP), name[-1])
+                        if name in ("KEY_LEFTCTRL", "KEY_RIGHTCTRL"):
+                            self.ctrl = ev.value != 0
+                            continue
+                        if ev.value == 0:
+                            continue
+                        if self.ctrl and name == "KEY_Q" and ev.value == 1:
+                            self.events.put(("quit", None))
+                            continue
+                        self.events.put(("rawkey", (name, dev.name, ev.value == 2)))
+                except OSError:      # apparaat losgekoppeld
+                    try:
+                        dev.close()
+                    except OSError:
+                        pass
+                    self.devices.pop(path, None)
+
+
+def device_available():
+    try:
+        import evdev  # noqa: F401
+        return os.path.isdir("/dev/input") and bool(os.listdir("/dev/input"))
+    except Exception:
+        return False

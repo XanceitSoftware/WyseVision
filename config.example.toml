@@ -1,0 +1,46 @@
+# Kopieer naar config.toml en pas aan.
+
+# Accentkleur van de schermen
+accent = "#4fd1c5"
+
+# Hoeveel uur vooruit de tv-gids ophaalt
+epg_hours = 12
+infobar_seconds = 5
+
+# Invoer: "evdev" leest toetsenborden en USB-afstandsbedieningen direct
+# (ook mediatoetsen). "terminal" gebruikt input.conf van mpv als terugval.
+input = "evdev"
+
+# Naam op het opstartscherm. Eigen logo? Zet het als /etc/tvclient/bootlogo.png
+# en draai daarna sudo ./install.sh opnieuw.
+boot_name = "Wysevision"
+
+# Schermresolutie; weglaten = automatisch uit de kernel
+# screen = [1920, 1080]
+
+[tvheadend]
+# Leeg laten: dan zoekt Wysevision bij de eerste start zelf naar tvheadend
+# op je netwerk (welkomstscherm). Of vul het adres in, bijv. "http://192.168.1.10:9981".
+url = ""
+# Laat leeg als je in tvheadend toegang op IP-adres hebt ingesteld (aanrader).
+username = ""
+password = ""
+auth = "digest"          # of "basic"
+profile = "pass"         # streamprofiel in tvheadend
+
+# De meeste instellingen (beeld, geluid, accentkleur, toetsen) regel je op
+# de tv zelf via Instellingen (toets S of Menu). Waarden hieronder zijn alleen
+# de beginwaarden.
+[player]
+hwdec = "vaapi"
+deinterlace = true
+volume = 70
+vo_drm = true            # direct op het scherm, zonder X of Wayland
+# audio_device = "alsa/hdmi:CARD=PCH,DEV=0"
+extra_args = []
+
+# Automatisch bijwerken vanuit een git-repository met deze map erin.
+# Een privé-repo kan met een token: https://TOKEN@github.com/naam/repo.git
+[update]
+source = ""
+branch = "main"

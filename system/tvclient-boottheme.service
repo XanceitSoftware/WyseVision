@@ -1,0 +1,7 @@
+[Unit]
+Description=Wysevision opstartscherm in de kleuren van het thema zetten
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tvclient/tools/boottheme.sh /opt/tvclient
+Nice=10

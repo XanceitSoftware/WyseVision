@@ -1,0 +1,231 @@
+# Wysevision
+
+**Tv kijken op een Dell Wyse 3040, met tvheadend als bron.** Versie 1.4.
+
+Zet de Wyse aan en je kijkt meteen tv of luistert radio uit tvheadend. Er
+draait geen desktop en geen Kodi. mpv speelt direct af op het scherm (DRM) met
+hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
+
+- **Infobalk** met zenderlogo, nu/straks, beeld- en geluidsinfo en de bron
+  (Ziggo of IPTV)
+- **Zenderlijst** met tabbladen: Alle, Favorieten, en elke tag uit tvheadend
+- **Tv-gids** met live beeld in een kader, opnemen via tvheadend
+- **Radio** als aparte modus: eigen scherm, eigen lijst en eigen radiogids;
+  toont ook "nu te horen" als een IPTV-radiostream dat meestuurt
+- **Instellingen** op de tv zelf (zie hieronder)
+- **USB-afstandsbedieningen** werken direct, inclusief mediatoetsen, en
+  elke toets kun je zelf aanleren
+- **Pauzeren en terugspoelen** van live tv (tot ca. 1 uur met de schijfbuffer)
+- **Opnames terugkijken**, verder kijken waar je was, wissen; plus overzicht
+  van geplande opnames, serie-opnames en herinneringen
+- **Teletekst** met subpagina's, gekleurde snelkoppelingen en mix-modus
+- **Gids:** zoeken met een schermtoetsenbord, herinneringen, hele series
+  opnemen, een dag vooruit of terug, en een tabblad "Recent"
+- **Startmenu** met alles onder één knop
+- **Opstartscherm** met je eigen logo: geen Linux-tekst te zien
+- **Automatisch bijwerken** vanuit git, elke nacht of met één knop
+- Zender intikken, volume, slaaptimer, stand-by, herverbinden als
+  tvheadend even weg is
+
+## Installeren met de installatiestick (makkelijkst)
+
+1. Zet `wysevision-1.4-amd64.iso` op een USB-stick met **balenaEtcher** of
+   **Rufus** (in Rufus: "DD-modus" kiezen als hij erom vraagt).
+2. Sluit de Wyse aan op het **netwerk met een kabel**, steek de stick erin en
+   zet hem aan. Druk op **F12** voor het opstartmenu en kies de USB-stick.
+3. Kies **Wysevision installeren**. Je krijgt één vraag: of de interne schijf
+   gewist mag worden. Daarna gaat alles vanzelf (15 à 30 minuten, de Wyse
+   haalt de pakketten van internet). Bij "De installatie afronden" kan de
+   balk een paar minuten stilstaan: dan wordt Wysevision zelf geïnstalleerd.
+4. Haal de stick eruit als de Wyse herstart. Het welkomstscherm zoekt je
+   tvheadend-server op het netwerk; kies hem en je kijkt tv.
+
+Voor onderhoud via SSH is er de gebruiker **beheer** met wachtwoord
+**wysevision**. Bij de eerste keer inloggen moet je dat wachtwoord meteen
+veranderen. De computernaam is `wysevision`, dus `ssh beheer@wysevision`.
+
+De stick start nooit vanzelf een installatie: hij wacht altijd op je keuze.
+
+## Installeren op een bestaande Debian
+
+1. Installeer **Debian 13 netinst** op de Wyse, alleen met **SSH-server** en
+   **standaard systeemhulpmiddelen**.
+2. Kopieer deze map naar de Wyse en draai `sudo ./install.sh`, dan
+   `sudo reboot`.
+
+Het adres van tvheadend hoef je niet in te vullen: het welkomstscherm zoekt
+hem zelf. Wil je het toch vastzetten, dan kan dat in
+`/etc/tvclient/config.toml`. Later wisselen kan via Instellingen →
+Tvheadend → Server.
+
+Updaten: kopieer de nieuwe map en draai `sudo ./install.sh` opnieuw, of laat
+het automatisch gaan (zie hieronder). Je instellingen en favorieten blijven
+bewaard.
+
+## Tvheadend: Ziggo én IPTV
+
+Je hebt in tvheadend twee bronnen: het Ziggo-netwerk (DVB-C) en een
+IPTV-netwerk. Er zijn twee manieren om daarmee om te gaan:
+
+- **Eén zender, twee bronnen (aanrader):** koppel in tvheadend de Ziggo- en
+  de IPTV-service van dezelfde zender aan **één kanaal**, en geef de service
+  met de voorkeur een hogere prioriteit. Tvheadend valt dan zelf terug op de
+  andere bron als er een wegvalt. De infobalk toont welke bron er speelt.
+- **Aparte lijsten:** geef de kanalen in tvheadend een tag `Ziggo` of
+  `IPTV`. Elke tag wordt een tabblad in de zenderlijst. In Instellingen →
+  Zenders & gids kun je tabbladen verbergen.
+
+**Radio** wordt herkend aan het servicetype (DVB-radio) of aan een tag met
+"radio" in de naam. Geef IPTV-radiozenders dus een tag zoals `Radio`.
+
+**Logo's** komen uit tvheadend (Configuratie → Algemeen → Afbeeldingscache aan,
+en logo's per kanaal of via een picon-map). Ze worden op de Wyse bewaard.
+
+**Toegang:** maak in tvheadend onder *Configuratie → Gebruikers →
+Toegangsrechten* een regel voor het IP-adres van de Wyse, met *Streaming*,
+*Video-recorder* en *Webinterface* aan. Dan kun je gebruikersnaam en
+wachtwoord in de config leeglaten.
+
+**Streamprofiel:** `pass` stuurt alles ongewijzigd door. Speelt een
+IPTV-zender in HEVC 10-bit of 4K? Dat kan de Wyse niet decoderen. Maak dan in
+tvheadend een transcodeerprofiel en kies het in Instellingen → Tvheadend.
+
+## Bediening
+
+| Actie | Toetsenbord | Mediaremote |
+|---|---|---|
+| Startmenu | H | Home / Menu |
+| Pauze / verder | spatie | Play/Pause |
+| 30 s terug / vooruit | ◀ ▶ | ◀ ▶ |
+| 2 min terug / vooruit, in de gids een dag | , . | Rewind / Forward |
+| Naar live, opname stoppen | End | Stop |
+| Opnames | V | PVR / Video |
+| Teletekst (nog eens: mix, nog eens: uit) | X | Text |
+| Zoeken | Z | Search, blauw in de gids |
+| Herinnering | N | groen in de gids |
+| Serie opnemen | E | geel in de gids |
+| Zappen | ▲ ▼, PgUp/PgDn | Kanaal +/− |
+| Zenderlijst | Enter | OK |
+| Tv-gids / radiogids | G | Gids / EPG |
+| Tv ↔ radio | T | TV, Radio, blauw |
+| Instellingen | S | Setup |
+| Terug | Esc, Backspace | Back / Exit |
+| Info | I | Info |
+| Opnemen | R | Record, rood |
+| Favoriet | F | groen |
+| Audiospoor | A | Audio, geel |
+| Ondertiteling | O | Subtitle |
+| Volume / dempen | + − M | Volume +/−, Mute |
+| Stand-by | P | Power, Sleep |
+| Zender intikken | 0–9 | 0–9 |
+| Wysevision stoppen | Ctrl+Q | |
+
+**Afstandsbediening:** elke USB-afstandsbediening die zich als toetsenbord of
+mediaremote aanmeldt werkt meteen, net als IR-ontvangers zoals FLIRC of een
+MCE-ontvanger. In Instellingen → Afstandsbediening zie je welke apparaten er
+zijn en welke toets je het laatst hebt ingedrukt. Je kunt er ook elke actie
+aan een andere toets koppelen: kies de actie, druk op OK en dan op de toets.
+
+De aan/uit-knop van de Wyse en de Power-toets zetten Wysevision in
+stand-by. Uitschakelen doe je via Instellingen → Systeem, of door de knop
+4 seconden ingedrukt te houden.
+
+**Gekleurde toetsen** werken zoals op een gewone ontvanger: in de gids
+rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
+teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
+rood (twee keer drukken).
+
+## Pauzeren en terugspoelen
+
+Live tv wordt gebufferd terwijl je kijkt. Kies in Instellingen → Kijken
+hoeveel: in het geheugen (ca. 5 minuten) of op de eMMC (2 of 4 GB, ca. 30
+minuten of een uur). Bij zappen begint de buffer opnieuw. Kijk je
+uitgesteld, dan staat linksboven hoeveel je achterloopt.
+
+## Opstartscherm
+
+Na het aanzetten zie je alleen het Dell-logo van de Wyse zelf (dat zit in
+de BIOS en kan niet weg), daarna je eigen logo met drie rustige puntjes, en
+dan direct tv. Geen GRUB-menu, geen kernelregels, geen inlogprompt.
+
+- Standaard staat er het Wysevision-logo. Een andere naam onder het
+  beeldmerk stel je in met `boot_name` in de config.
+- Eigen logo: zet een PNG met doorzichtige achtergrond (ca. 1200 × 500) als
+  `/etc/tvclient/bootlogo.png` en draai `sudo ./install.sh` opnieuw.
+- Tip: zet in de BIOS van de Wyse (F2) *Fastboot* op *Minimal*; dan staat
+  het Dell-logo korter in beeld.
+
+## Automatisch bijwerken
+
+Zet deze map in een git-repository (bijvoorbeeld op GitHub) en vul het adres
+in onder `[update]` in `/etc/tvclient/config.toml`. Elke nacht rond 04:30
+kijkt de Wyse of er een nieuwe versie is, installeert die en start de
+Wysevision opnieuw. Via Instellingen → Updates kun je ook meteen zoeken, of
+het automatisch bijwerken uitzetten. Lukt een update niet, dan blijft de
+oude versie draaien; details staan in `/var/lib/tvclient/update.log`.
+
+## Thema's
+
+Kies in Instellingen → Weergave → Thema uit Nacht, Grafiet, Oceaan, Wadden,
+Retro, Licht en Hoog contrast. Elk thema heeft een eigen accentkleur, die je
+daarna nog kunt aanpassen. Het menu, de gids en alle andere schermen
+veranderen meteen mee. Het opstartscherm volgt zodra je de instellingen
+sluit (dat duurt op de achtergrond even).
+
+## Instellingen (toets S, of via het startmenu)
+
+- **Weergave:** thema, accentkleur, hoe lang de infobalk blijft staan, klok altijd
+  in beeld, logo's en zendernummers aan of uit
+- **Beeld:** hardwaredecoding, deinterlacing, beeldverhouding, inzoomen,
+  plus wat de decoder nu doet
+- **Geluid:** audiospoor, ondertiteling, audio-uitgang (HDMI/DP),
+  startvolume, audiovertraging, nachtmodus
+- **Kijken:** grootte van de pauzebuffer, hoe vroeg een herinnering komt,
+  tekenset van teletekst
+- **Zenders & gids:** startzender, zappen door alle zenders of alleen je
+  favorieten (tv en radio apart), hoe ver vooruit de gids gaat, welke tags
+  tabbladen zijn, verversen, favorieten wissen
+- **Tvheadend:** server, verbinding, aantallen, bronnen, streamprofiel,
+  gidsstatus
+- **Afstandsbediening:** apparaten, laatste toets, toetsen leren of
+  terugzetten
+- **Updates:** versie, bron, status, automatisch aan/uit, nu zoeken
+- **Systeem:** slaaptimer, stand-by, IP-adres, temperatuur, geheugen,
+  Wysevision of de Wyse herstarten, uitschakelen
+
+Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
+
+## Controleren en problemen oplossen
+
+- Hardwaredecoder: `LIBVA_DRIVER_NAME=i965 vainfo` moet H264 en MPEG2 tonen.
+- Handmatig starten via SSH: `sudo systemctl stop getty@tty1`, dan
+  `sudo -u tv /opt/tvclient/run.sh`.
+- Schermen bekijken zonder tv: `python3 demo.py uitvoer` maakt PNG's van
+  alle schermen met nepgegevens.
+- Logboek van Wysevision: `~tv/.local/state/tvclient/tvclient.log`.
+
+## Bestanden
+
+- `tvclient/tvh.py`: API van tvheadend (zenders, tags, bronnen, EPG, opnames, logo's)
+- `tvclient/player.py`: start en bestuurt mpv via de IPC-socket
+- `tvclient/keys.py`: toetsenborden en afstandsbedieningen via evdev
+- `tvclient/icons.py`: logo's ophalen en bewaren
+- `tvclient/settings.py`: instellingen en het instellingenmenu
+- `tvclient/ui.py`: tekent de schermen
+- `tvclient/extras.py`: pauzeren, opnames, teletekst, zoeken, herinneringen, startmenu
+- `tvclient/teletext.py`: eigen teletekstdecoder (MPEG-TS → pagina's)
+- `tvclient/setup.py`: welkomstscherm, tvheadend zoeken en koppelen
+- `tvclient/app.py`: de logica
+- `update.sh`, `system/`: automatisch bijwerken
+- `tvclient/brand.py`: het Wysevision-logo, getekend in de themakleuren
+- `tvclient/themes.py`: de thema's
+- `boot/`, `tools/`: het opstartscherm
+- `input.conf`: toetsen voor de terugval zonder evdev
+- `config.example.toml`: voorbeeld-instellingen
+
+## Over de naam
+
+Wysevision: de software draait op een Dell Wyse en maakt er een
+tv-ontvanger van. Intern heten de mappen nog `tvclient` (`/opt/tvclient`,
+`/etc/tvclient`), zodat updates en bestaande installaties gewoon blijven
+werken.

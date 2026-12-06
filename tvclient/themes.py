@@ -1,0 +1,63 @@
+"""Thema's: kleuren van alle schermen. Elk thema heeft ook een eigen accentkleur."""
+
+THEMES = {
+    "nacht": {
+        "name": "Nacht", "desc": "Donker, rustig, blauwzwart",
+        "bg": (8, 11, 16), "panel_alpha": 235, "text": (238, 242, 246), "text2": (167, 180, 196),
+        "text3": (135, 150, 168), "line": (38, 48, 64), "row_sel": (28, 42, 54), "cell": (26, 34, 48),
+        "chip": (20, 26, 35), "border": (58, 71, 90), "cell_text": (213, 221, 230), "on_accent": (8, 11, 16),
+        "accent": "#4fd1c5",
+    },
+    "grafiet": {
+        "name": "Grafiet", "desc": "Neutraal grijs met oranje",
+        "bg": (15, 15, 17), "panel_alpha": 238, "text": (242, 242, 242), "text2": (178, 178, 184),
+        "text3": (145, 145, 152), "line": (50, 50, 55), "row_sel": (42, 42, 48), "cell": (34, 34, 38),
+        "chip": (25, 25, 28), "border": (74, 74, 80), "cell_text": (222, 222, 226), "on_accent": (15, 15, 17),
+        "accent": "#f5a524",
+    },
+    "oceaan": {
+        "name": "Oceaan", "desc": "Diep marineblauw",
+        "bg": (6, 16, 32), "panel_alpha": 238, "text": (236, 244, 252), "text2": (165, 186, 214),
+        "text3": (130, 154, 186), "line": (30, 50, 82), "row_sel": (24, 48, 86), "cell": (19, 37, 66),
+        "chip": (12, 27, 50), "border": (52, 78, 118), "cell_text": (212, 226, 244), "on_accent": (6, 16, 32),
+        "accent": "#7aa7ff",
+    },
+    "wadden": {
+        "name": "Wadden", "desc": "Zeegroen met zandkleur",
+        "bg": (12, 22, 24), "panel_alpha": 238, "text": (242, 240, 232), "text2": (186, 194, 188),
+        "text3": (150, 162, 158), "line": (38, 54, 56), "row_sel": (32, 52, 54), "cell": (25, 41, 43),
+        "chip": (18, 31, 33), "border": (64, 86, 88), "cell_text": (222, 228, 224), "on_accent": (12, 22, 24),
+        "accent": "#e8c37a",
+    },
+    "retro": {
+        "name": "Retro", "desc": "Zoals teletekst vroeger: blauw met geel",
+        "bg": (4, 6, 42), "panel_alpha": 240, "text": (255, 255, 255), "text2": (130, 228, 240),
+        "text3": (160, 170, 220), "line": (42, 52, 116), "row_sel": (22, 32, 104), "cell": (17, 24, 84),
+        "chip": (11, 15, 62), "border": (84, 94, 176), "cell_text": (255, 255, 255), "on_accent": (4, 6, 42),
+        "accent": "#ffe14d",
+    },
+    "licht": {
+        "name": "Licht", "desc": "Lichte panelen; witte zenderlogo's zijn minder goed te zien",
+        "bg": (244, 245, 247), "panel_alpha": 242, "text": (20, 24, 30), "text2": (66, 76, 90),
+        "text3": (92, 102, 116), "line": (208, 213, 220), "row_sel": (222, 229, 238), "cell": (230, 234, 240),
+        "chip": (235, 238, 242), "border": (186, 194, 205), "cell_text": (36, 44, 54), "on_accent": (255, 255, 255),
+        "accent": "#16788a",
+    },
+    "contrast": {
+        "name": "Hoog contrast", "desc": "Zwart, wit en geel; extra goed leesbaar",
+        "bg": (0, 0, 0), "panel_alpha": 250, "text": (255, 255, 255), "text2": (238, 238, 238),
+        "text3": (215, 215, 215), "line": (96, 96, 96), "row_sel": (52, 52, 52), "cell": (32, 32, 32),
+        "chip": (20, 20, 20), "border": (210, 210, 210), "cell_text": (255, 255, 255), "on_accent": (0, 0, 0),
+        "accent": "#ffd400",
+    },
+}
+
+DEFAULT = "nacht"
+
+
+def get(name):
+    return THEMES.get(name) or THEMES[DEFAULT]
+
+
+def hex_of(rgb):
+    return "#%02x%02x%02x" % tuple(rgb[:3])

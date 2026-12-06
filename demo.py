@@ -1,0 +1,354 @@
+"""Rendert alle schermen met nepgegevens naar PNG's (geen tvheadend of mpv nodig).
+
+    python3 demo.py uitvoer-map
+"""
+import os
+import sys
+import tempfile
+import time
+
+from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tvclient.app import App  # noqa: E402
+from tvclient.tvh import Channel, Event  # noqa: E402
+from tvclient.ui import GUIDE_PREVIEW, Painter, to_bgra_premultiplied  # noqa: E402
+
+TV = ["NPO 1", "NPO 2", "NPO 3", "RTL 4", "RTL 5", "SBS6", "RTL 7", "Veronica", "Net5",
+      "Omrop Fryslân", "Discovery", "National Geographic", "Comedy Central", "Ziggo Sport"]
+RADIO = ["NPO Radio 1", "NPO Radio 2", "NPO 3FM", "Omrop Fryslân Radio", "Radio 538", "Qmusic"]
+COLORS = [(230, 90, 60), (60, 130, 230), (240, 180, 40), (120, 200, 120), (200, 90, 200), (80, 200, 210)]
+
+
+class FakeIcons:
+    """Maakt verzonnen logo's (gekleurd blok met initialen) in plaats van echte."""
+    def __init__(self):
+        self.cache = {}
+
+    def get(self, uuid, w, h):
+        key = (uuid, w, h)
+        if key not in self.cache:
+            i = int(uuid[1:])
+            if i % 5 == 4:               # sommige zenders hebben geen logo
+                self.cache[key] = None
+                return None
+            img = Image.new("RGBA", (300, 150), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([0, 20, 299, 129], radius=26, fill=COLORS[i % len(COLORS)] + (255,))
+            f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
+            d.text((150, 75), f"Z{i}", font=f, fill=(255, 255, 255, 255), anchor="mm")
+            k = min(w / 300, h / 150)
+            self.cache[key] = img.resize((max(1, int(300 * k)), max(1, int(150 * k))), Image.LANCZOS)
+        return self.cache[key]
+
+
+class FakePlayer:
+    """Vangt alle opdrachten aan mpv op."""
+    def __init__(self):
+        self.log = []
+
+    def __getattr__(self, name):
+        return lambda *a, **k: self.log.append((name, a))
+
+
+def drain(app):
+    time.sleep(0.15)
+    while not app.events.empty():
+        app.handle(*app.events.get_nowait())
+
+
+def fake_app():
+    app = App({"tvheadend": {"url": "http://tvh:9981"}}, tempfile.mkdtemp())
+    app.player = FakePlayer()
+    app.booting = False
+    t0 = int(time.time() // 1800 * 1800)
+    app.tags = [{"uuid": "tz", "name": "Ziggo"}, {"uuid": "ti", "name": "IPTV"},
+                {"uuid": "tr", "name": "Radio"}, {"uuid": "tf", "name": "Fries"}]
+    for i, n in enumerate(TV + RADIO):
+        radio = n in RADIO
+        tags = ["tr"] if radio else (["tz"] if i % 3 else ["ti"])
+        if "Frysl" in n:
+            tags.append("tf")
+        c = Channel(f"u{i}", n, (i + 1) if not radio else 900 + i - len(TV), tags, radio)
+        c.sources = ["IPTV"] if "ti" in tags else ["Ziggo"]
+        if i == 3:
+            c.sources = ["Ziggo", "IPTV"]
+        app.channels.append(c)
+        evs, t, k = [], t0 - 3600 + (i * 7 % 4) * 900, 0
+        while t < t0 + 6 * 3600:
+            dur = [30, 60, 45, 90, 25, 55][(i + k) % 6] * 60
+            evs.append(Event({"eventId": i * 1000 + k, "channelUuid": f"u{i}", "start": t,
+                              "stop": t + dur, "title": f"Programma {k + 1} op {n}",
+                              "description": "Voorbeeldomschrijving uit de EPG van tvheadend. "
+                                             "Hier staat waar het programma over gaat, wie erin "
+                                             "zitten en welke aflevering het is."}))
+            t += dur
+            k += 1
+        app.epg[f"u{i}"] = evs
+    app.epg_time = time.time()
+    app.favs = {"u0", "u3", "u9", "u16"}
+    app.current = "u3"
+    app.last = {"tv": "u3", "radio": "u15"}
+    app.video_h, app.audio_ch = 1080, 2
+    app.source = "Ziggo"
+    app.tracks = [{"id": 1, "type": "audio", "lang": "dut", "codec": "mp2", "demux-channel-count": 2},
+                  {"id": 2, "type": "audio", "lang": "eng", "codec": "ac3", "demux-channel-count": 6},
+                  {"id": 1, "type": "sub", "lang": "dut", "codec": "dvb_teletext"}]
+    app.aid, app.sid = 1, False
+    app.audio_devices = [{"name": "auto", "description": "Autoselect"},
+                         {"name": "alsa/hdmi:CARD=PCH,DEV=0", "description": "HDMI 0"},
+                         {"name": "alsa/hdmi:CARD=PCH,DEV=1", "description": "DisplayPort 1"}]
+    app.hwdec_current = "vaapi"
+    app.video_params = {"w": 1920, "h": 1080, "hw-pixelformat": "nv12"}
+    app.profiles = ["pass", "htsp", "webtv-h264-aac-mpegts"]
+    app.server_status = "verbonden · tvheadend 4.3"
+    return app
+
+
+def video_bg(w, h, guide=False):
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+    d = ImageDraw.Draw(img)
+    box = (0, 0, w, h)
+    if guide:
+        x, y, bw, bh = GUIDE_PREVIEW
+        s = w / 1280
+        box = (x * s, y * s, (x + bw) * s, (y + bh) * s)
+    for i in range(40):
+        c = 40 + i * 3
+        d.rectangle([box[0], box[1] + (box[3] - box[1]) * i / 40,
+                     box[2], box[1] + (box[3] - box[1]) * (i + 1) / 40], fill=(c // 2, int(c / 1.6), c, 255))
+    return img
+
+
+def shot(app, painter, name, out, guide=False):
+    if not name.startswith(("12", "21")):
+        app.until.pop("toast", None)
+    img = painter.render(app.build_vm())
+    to_bgra_premultiplied(img)
+    bg = video_bg(painter.W, painter.H, guide)
+    bg.alpha_composite(img)
+    bg.convert("RGB").save(os.path.join(out, name))
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    app = fake_app()
+    p = Painter(1920, 1080, icons=FakeIcons())
+    app.painter = p
+    key = app.on_raw_key
+
+    app.show("infobar", 10)
+    app.rec_channels = {"u3"}
+    shot(app, p, "01-infobalk.png", out)
+    app.rec_channels = set()
+
+    key("KEY_ENTER")
+    for _ in range(5):
+        key("KEY_DOWN")
+    shot(app, p, "02-zenderlijst.png", out)
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    shot(app, p, "03-zenderlijst-ziggo.png", out)
+    key("KEY_ESC")
+
+    key("KEY_EPG")
+    key("KEY_DOWN")
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    key("KEY_RED")
+    app.until.pop("toast", None)
+    shot(app, p, "04-tvgids.png", out, guide=True)
+    key("KEY_ESC")
+
+    key("KEY_RADIO")
+    assert app.svc == "radio" and app.current == "u15", (app.svc, app.current)
+    app.playing_meta = "Artiest – Titel van het nummer"
+    app.until.pop("infobar", None)
+    shot(app, p, "05-radio.png", out)
+    key("KEY_ENTER")
+    shot(app, p, "06-radiolijst.png", out)
+    key("KEY_ESC")
+    key("KEY_G")
+    shot(app, p, "07-radiogids.png", out)
+    key("KEY_ESC")
+    key("KEY_TV")
+    assert app.svc == "tv" and app.current == "u3"
+
+    key("KEY_S")
+    shot(app, p, "08-instellingen.png", out)
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    key("KEY_ENTER")           # Geluid openen
+    key("KEY_RIGHT")           # audiospoor wisselen
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    shot(app, p, "09-instellingen-geluid.png", out)
+    key("KEY_ESC")
+    for _ in range(4):
+        key("KEY_DOWN")        # Afstandsbediening
+    key("KEY_ENTER")
+    for _ in range(3):
+        key("KEY_DOWN")
+    key("KEY_ENTER")           # leren: Rechts
+    shot(app, p, "10-instellingen-toetsen.png", out)
+    key("KEY_F13")             # nieuwe toets
+    assert app.settings["keys"].get("KEY_F13") == "RIGHT", app.settings["keys"]
+    key("KEY_ESC")
+    key("KEY_DOWN")
+    key("KEY_ENTER")
+    shot(app, p, "11b-instellingen-updates.png", out)
+    key("KEY_ESC")
+    key("KEY_DOWN")
+    key("KEY_ENTER")
+    shot(app, p, "11-instellingen-systeem.png", out)
+    key("KEY_ESC")
+    key("KEY_ESC")
+    assert app.overlay is None
+
+    key("KEY_1")
+    key("KEY_0")
+    key("KEY_VOLUMEUP")
+    app.toast = {"title": "Geen beeld van tvheadend", "sub": "Opnieuw proberen over 5 s · laatste zender wordt hervat"}
+    app.retry_at = time.time() + 5
+    shot(app, p, "12-meldingen.png", out)
+    app.retry_at = None
+    app.until["digits"] = 0
+    app.tick()
+    assert app.current == "u9", app.current
+
+    key("KEY_POWER")
+    shot(app, p, "13-standby.png", out)
+    key("KEY_OK")
+    assert not app.standby and app.current == "u9"
+    drain(app)
+    app.toast = None
+
+    # -- versie 1.2 --
+    t = time.time()
+    app.tune("u3", show_info=False)
+    app.until.clear()
+    key("KEY_SPACE")
+    assert app.paused
+    app.on_prop("demuxer-cache-state", {"seekable-ranges": [{"start": 1000.0, "end": 1290.0}]})
+    app.on_prop("time-pos", 1100.0)
+    shot(app, p, "14-gepauzeerd.png", out)
+    key("KEY_SPACE")
+    app.until.pop("seekbar", None)
+    app.until.pop("toast", None)
+    shot(app, p, "15-uitgesteld.png", out)
+
+    app.tvh.recordings = lambda: [
+        {"uuid": f"r{i}", "title": f"Opname {i + 1}", "subtitle": "Aflevering 3" if i % 2 else "",
+         "text": "Omschrijving van de opname uit de gids.", "channel": TV[i % len(TV)],
+         "start": int(t) - 86400 * i - 3600, "stop": int(t) - 86400 * i, "duration": 3000 + i * 300,
+         "size": 0, "url": f"dvrfile/r{i}", "status": "Completed OK"} for i in range(6)]
+    app.tvh.upcoming = lambda: [{"uuid": "up1", "title": "Programma 3 op RTL 4", "subtitle": "",
+                                 "channel": "RTL 4", "start": int(t) + 3600, "stop": int(t) + 7200,
+                                 "recording": False, "text": ""}]
+    app.tvh.autorecs = lambda: [{"uuid": "a1", "title": "Wie is de Mol?", "channel": "", "enabled": True,
+                                 "text": "Neemt alle afleveringen op"}]
+    app.resume = {"r1": 1200}
+    key("KEY_V")
+    drain(app)
+    key("KEY_DOWN")
+    shot(app, p, "16-opnames.png", out)
+    key("KEY_ENTER")
+    assert app.rec_play and app.rec_play["uuid"] == "r1" and app.pending_seek == 1200
+    app.on_prop("time-pos", 1260.0)
+    app.on_prop("duration", 3300.0)
+    shot(app, p, "17-opname-afspelen.png", out)
+    key("KEY_ESC")
+    assert app.rec_play is None and app.overlay == "recordings" and app.resume["r1"] == 1260
+    drain(app)
+    key("KEY_ESC")
+
+    key("KEY_HOME")
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    key("KEY_DOWN")
+    shot(app, p, "18-menu.png", out)
+    key("KEY_ESC")
+
+    app.tvh.search = lambda q: [e for evs in app.epg.values() for e in evs if q.lower() in e.title.lower()][:20]
+    key("KEY_Z")
+    for ch in "RTL 4":
+        key("KEY_SPACE" if ch == " " else f"KEY_{ch}")
+    app.s_due = time.time() - 1
+    app.tick()
+    drain(app)
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    for _ in range(6):
+        key("KEY_RIGHT")
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    shot(app, p, "19-zoeken.png", out)
+    key("KEY_N")
+    key("KEY_ESC")
+    key("KEY_ESC")
+    assert app.reminders, "herinnering verwacht"
+
+    key("KEY_EPG")
+    key("KEY_RIGHT")
+    key("KEY_GREEN")
+    app.until.pop("toast", None)
+    shot(app, p, "20-gids-herinnering.png", out, guide=True)
+    key("KEY_FASTFORWARD")
+    assert app.g_cursor > time.time() + 80000
+    key("KEY_ESC")
+
+    # herinnering laten afgaan
+    r = next(iter(app.reminders.values()))
+    r["start"] = int(time.time()) + 30
+    app.tick()
+    shot(app, p, "21-herinnering.png", out)
+    key("KEY_ENTER")
+    assert app.current == r["channel"]
+
+    # teletekst met de testdecoder
+    from tests.test_teletext import main as ttx_test
+    dec = ttx_test()
+    app.open_teletext = lambda: None
+    app.overlay = "teletext"
+
+    class R:
+        pass
+    app.ttx = R()
+    app.ttx.decoder = dec
+    app.ttx.demux = R()
+    app.ttx_page = 0x100
+    shot(app, p, "22-teletekst.png", out)
+    key("KEY_RED")
+    assert app.ttx_page == 0x101, hex(app.ttx_page)
+    app.ttx_page = 0x100
+    key("KEY_X")
+    shot(app, p, "23-teletekst-mix.png", out)
+    app.ttx = None
+    app.overlay = None
+
+    app.booting = True
+    app.until.clear()
+    p.boot_logo_path = "/nonexistent"
+    shot(app, p, "24-opstarten.png", out)
+    app.booting = False
+
+    # thema's
+    from tvclient.themes import THEMES
+    app.overlay = None
+    for i, name in enumerate(THEMES):
+        app.change_setting("theme", name)
+        app.show("infobar", 10)
+        shot(app, p, f"30-thema-{name}-infobalk.png", out)
+        key("KEY_H")
+        shot(app, p, f"31-thema-{name}-menu.png", out)
+        key("KEY_ESC")
+        key("KEY_ENTER")
+        shot(app, p, f"32-thema-{name}-lijst.png", out)
+        key("KEY_ESC")
+    app.change_setting("theme", "nacht")
+    print("alles ok")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "demo-out")

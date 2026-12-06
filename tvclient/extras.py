@@ -1,0 +1,715 @@
+"""Extra functies: timeshift, opnames, teletekst, zoeken, herinneringen,
+startmenu, opstartscherm en updates. Wordt als mixin in App gebruikt."""
+import os
+import subprocess
+import time
+from datetime import datetime
+
+from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
+from .settings import VERSION
+from .teletext import TeletextReader, page_label, render, valid_page
+
+DAYS_SHORT = ["ma", "di", "wo", "do", "vr", "za", "zo"]
+MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+REC_TABS = ["Opnames", "Gepland", "Series", "Herinneringen"]
+REC_ROWS = 8
+SEARCH_ROWS = 8
+KEYBOARD = [list("ABCDEFG"), list("HIJKLMN"), list("OPQRSTU"), list("VWXYZ01"), list("2345678"),
+            ["9", " ", "⌫", "WIS", "▸"]]
+HOME_TILES = [("Tv kijken", "TV"), ("Radio", "RADIO"), ("Tv-gids", "GUIDE"), ("Opnames", "RECORDINGS"),
+              ("Zoeken", "SEARCH"), ("Teletekst", "TELETEXT"), ("Instellingen", "MENU"), ("Stand-by", "STANDBY")]
+
+
+def hm(ts):
+    return datetime.fromtimestamp(ts).strftime("%H:%M")
+
+
+def day_label(ts, now=None):
+    now = now or time.time()
+    d, n = datetime.fromtimestamp(ts).date(), datetime.fromtimestamp(now).date()
+    diff = (d - n).days
+    if diff == 0:
+        return "Vandaag"
+    if diff == 1:
+        return "Morgen"
+    if diff == -1:
+        return "Gisteren"
+    return f"{DAYS_SHORT[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}"
+
+
+def clock(seconds, sign=False):
+    seconds = int(max(0, seconds))
+    h, m, s = seconds // 3600, seconds % 3600 // 60, seconds % 60
+    txt = f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+    return ("−" + txt) if sign else txt
+
+
+class ExtrasMixin:
+    # == toestand =============================================================
+    def _init_extras(self, saved):
+        self.booting = True
+        self.boot_started = time.time()
+        self.seen_version = saved.get("seen_version")
+        self.reminders = saved.get("reminders", {})
+        self.resume = saved.get("resume", {})
+        self.recent = saved.get("recent", [])
+        self.reminder_alert = None
+        # timeshift / afspelen
+        self.paused = False
+        self.pos = None
+        self.cache_start = self.cache_end = None
+        self.duration = None
+        self.rec_play = None
+        self.pending_seek = None
+        self.last_poll = 0
+        # opnames
+        self.rec_tab = 0
+        self.rec_sel = 0
+        self.rec_data = {"done": None, "upcoming": None, "series": None}
+        self.rec_confirm = None
+        # teletekst
+        self.ttx = None
+        self.ttx_page = 0x100
+        self.ttx_sub = None
+        self.ttx_input = ""
+        self.ttx_mix = False
+        self.ttx_error = ""
+        # zoeken
+        self.s_text = ""
+        self.s_results = None
+        self.s_focus = "kbd"
+        self.s_kx = self.s_ky = 0
+        self.s_sel = 0
+        self.s_due = None
+        self.s_busy = False
+        # startmenu
+        self.home_sel = 0
+
+    def _extra_state(self):
+        return {"seen_version": self.seen_version, "reminders": self.reminders,
+                "resume": self.resume, "recent": self.recent[:12]}
+
+    # == ruwe toetsen per scherm ==============================================
+    def raw_context(self, name):
+        """Geeft True als de toets door het huidige scherm is afgehandeld."""
+        if self.overlay == "search" and self.s_focus == "kbd":
+            if name == "KEY_BACKSPACE":
+                self.search_type("⌫")
+                return True
+            if name in TYPE_KEYS:
+                self.search_type(TYPE_KEYS[name])
+                return True
+        if name in COLOR_KEYS:
+            idx = COLOR_KEYS[name]
+            if self.overlay == "teletext":
+                self.ttx_color(idx)
+                return True
+            ctx = COLOR_CONTEXT.get(self.overlay or "")
+            if ctx and ctx[idx]:
+                self.on_key(ctx[idx])
+                return True
+        if name == "KEY_DELETE" and self.overlay == "recordings":
+            self.on_key("DELETE")
+            return True
+        return False
+
+    # == timeshift ============================================================
+    def live_seekable(self):
+        return self.settings["timeshift"] != "off" and self.svc == "tv" and not self.rec_play
+
+    def key_media(self, key):
+        """Pauze, spoelen en live in kijkmodus. Geeft True als afgehandeld."""
+        if not (self.rec_play or self.live_seekable() or (key == "PLAYPAUSE" and self.svc == "radio"
+                                                          and self.settings["timeshift"] != "off")):
+            if key in ("PLAYPAUSE", "REW", "FF", "LIVE"):
+                self.flash("Pauzeren staat uit", "Zet het aan in Instellingen → Kijken", seconds=2.5)
+                return True
+            return False
+        steps = {"LEFT": -30, "RIGHT": 30, "REW": -120, "FF": 120}
+        if self.rec_play:
+            steps.update({"UP": 600, "DOWN": -600})
+        if key == "PLAYPAUSE" or (key == "OK" and self.rec_play):
+            self.paused = not self.paused
+            self.player.set("pause", self.paused)
+        elif key in steps:
+            self.player.seek(steps[key])
+            if self.paused:
+                self.paused = False
+                self.player.set("pause", False)
+        elif key == "LIVE" and not self.rec_play:
+            if self.cache_end:
+                self.player.seek(self.cache_end - 1.0, "absolute")
+            self.paused = False
+            self.player.set("pause", False)
+            self.flash("Live", seconds=1.5, color=self.painter_accent())
+        else:
+            return False
+        self.show("seekbar", 5)
+        self.poll_position(force=True)
+        return True
+
+    def poll_position(self, force=False):
+        if not self.player or (not force and time.time() - self.last_poll < 0.5):
+            return
+        self.last_poll = time.time()
+        self.player.get("time-pos")
+        if self.rec_play:
+            self.player.get("duration")
+        else:
+            self.player.get("demuxer-cache-state")
+
+    def on_prop(self, name, data):
+        if name == "time-pos":
+            self.pos = data
+        elif name == "duration":
+            self.duration = data
+        elif name == "demuxer-cache-state" and isinstance(data, dict):
+            ranges = data.get("seekable-ranges") or []
+            if ranges:
+                self.cache_start = min(r.get("start", 0) for r in ranges)
+                self.cache_end = max(r.get("end", 0) for r in ranges)
+            elif data.get("cache-end") is not None:
+                self.cache_end = data.get("cache-end")
+        if self.visible("seekbar") or self.paused or self.behind() > 10:
+            self.dirty = True
+
+    def behind(self):
+        if self.rec_play or self.pos is None or self.cache_end is None:
+            return 0
+        return max(0, self.cache_end - self.pos)
+
+    def reset_playback(self):
+        self.paused = False
+        self.pos = self.cache_start = self.cache_end = self.duration = None
+        self.until.pop("seekbar", None)
+
+    def _vm_seekbar(self):
+        if self.rec_play:
+            dur = self.duration or self.rec_play.get("duration") or 0
+            return {"mode": "rec", "title": self.rec_play["title"], "paused": self.paused,
+                    "pos": self.pos or 0, "dur": dur, "left": clock(self.pos or 0), "right": clock(dur)}
+        if self.cache_end is None or self.pos is None:
+            return {"mode": "live", "paused": self.paused, "frac0": 0, "frac": 1, "label": "LIVE",
+                    "left": "", "right": "nu"}
+        start = self.cache_start or 0
+        span = max(1, self.cache_end - start)
+        b = self.behind()
+        return {"mode": "live", "paused": self.paused, "frac": (self.pos - start) / span,
+                "label": "LIVE" if b < 5 else clock(b, sign=True),
+                "left": "−" + clock(span), "right": "nu"}
+
+    # == opnames ==============================================================
+    def open_recordings(self):
+        self.close_overlay()
+        self.overlay = "recordings"
+        self.rec_sel = 0
+        self.rec_confirm = None
+        self.refresh_recording_lists()
+
+    def refresh_recording_lists(self):
+        self._bg(lambda: (self.tvh.recordings(), self.tvh.upcoming(), self.tvh.autorecs()), "reclists")
+
+    def rec_items(self):
+        tab = REC_TABS[self.rec_tab]
+        if tab == "Opnames":
+            return self.rec_data["done"]
+        if tab == "Gepland":
+            return self.rec_data["upcoming"]
+        if tab == "Series":
+            return self.rec_data["series"]
+        items = []
+        for r in sorted(self.reminders.values(), key=lambda r: r["start"]):
+            items.append({"uuid": str(r["id"]), "title": r["title"], "start": r["start"],
+                          "channel": r.get("channel_name", ""), "text": "Je krijgt een melding voor het begint"})
+        return items
+
+    def key_recordings(self, key):
+        items = self.rec_items() or []
+        n = len(items)
+        if key in ("UP", "DOWN", "CHUP", "CHDN") and n:
+            step = {"UP": -1, "DOWN": 1, "CHUP": -REC_ROWS, "CHDN": REC_ROWS}[key]
+            self.rec_sel = (self.rec_sel + step) % n if abs(step) == 1 else max(0, min(n - 1, self.rec_sel + step))
+            self.rec_confirm = None
+        elif key in ("LEFT", "RIGHT"):
+            self.rec_tab = (self.rec_tab + (1 if key == "RIGHT" else -1)) % len(REC_TABS)
+            self.rec_sel = 0
+            self.rec_confirm = None
+        elif key == "OK" and n:
+            it = items[self.rec_sel]
+            if REC_TABS[self.rec_tab] == "Opnames":
+                self.play_recording(it)
+            elif REC_TABS[self.rec_tab] == "Gepland" and it.get("recording"):
+                c = next((c for c in self.channels if c.name == it["channel"]), None)
+                if c:
+                    self.close_overlay()
+                    self.tune(c.uuid)
+        elif key in ("DELETE", "REC") and n:
+            it = items[self.rec_sel]
+            if not self.rec_confirm or self.rec_confirm[0] != it["uuid"] or time.time() - self.rec_confirm[1] > 4:
+                self.rec_confirm = (it["uuid"], time.time())
+                return
+            self.rec_confirm = None
+            self.delete_item(it)
+        elif key in ("BACK", "RECORDINGS"):
+            self.close_overlay()
+
+    def delete_item(self, it):
+        tab = REC_TABS[self.rec_tab]
+        if tab == "Herinneringen":
+            self.reminders.pop(it["uuid"], None)
+            self._save_state()
+            self.flash("Herinnering verwijderd", it["title"])
+            return
+        if tab == "Gepland" and it.get("recording"):
+            fn = lambda: self.tvh.stop_recording(it["uuid"])  # noqa: E731
+        else:
+            fn = lambda: self.tvh.delete_node(it["uuid"])     # noqa: E731
+        lst = self.rec_data[{"Opnames": "done", "Gepland": "upcoming", "Series": "series"}[tab]]
+        if lst is not None and it in lst:
+            lst.remove(it)
+        self.rec_sel = max(0, min(self.rec_sel, len(lst or []) - 1))
+        self.resume.pop(it["uuid"], None)
+        word = {"Opnames": "Opname gewist", "Gepland": "Opname geannuleerd", "Series": "Serie-opname verwijderd"}[tab]
+        self.flash(word, it["title"])
+        self._bg(fn, "deleted")
+
+    def play_recording(self, rec):
+        if self.ttx:
+            self.stop_teletext()
+        self.close_overlay()
+        self.reset_playback()
+        self.rec_play = rec
+        pos = self.resume.get(rec["uuid"], 0)
+        dur = rec.get("duration") or 0
+        self.pending_seek = pos if pos > 30 and (not dur or pos < dur - 60) else None
+        self.player.play(self.tvh.recording_url(rec))
+        self.show("seekbar", 5)
+        if self.pending_seek:
+            self.flash("Verder vanaf " + clock(self.pending_seek), seconds=2.5, color=self.painter_accent())
+
+    def stop_recording_playback(self, finished=False, reopen=True):
+        rec = self.rec_play
+        if not rec:
+            return
+        if finished:
+            self.resume.pop(rec["uuid"], None)
+        elif self.pos:
+            self.resume[rec["uuid"]] = int(self.pos)
+        self.rec_play = None
+        self._save_state()
+        target = self.last.get(self.svc) or self.current
+        self.current = None
+        if target:
+            self.tune(target, show_info=False)
+        if reopen:
+            self.overlay = "recordings"
+            self.refresh_recording_lists()
+
+    def _vm_recordings(self, t):
+        items = self.rec_items()
+        tab = REC_TABS[self.rec_tab]
+        rows = []
+        if items:
+            self.rec_sel = max(0, min(self.rec_sel, len(items) - 1))
+            top = max(0, min(self.rec_sel - REC_ROWS // 2, len(items) - REC_ROWS))
+            for i, it in enumerate(items[top:top + REC_ROWS], start=top):
+                sub = []
+                if it.get("start"):
+                    sub.append(f"{day_label(it['start'], t)} {hm(it['start'])}")
+                if it.get("channel"):
+                    sub.append(it["channel"])
+                if it.get("duration"):
+                    sub.append(f"{round(it['duration'] / 60)} min")
+                pct = None
+                if tab == "Opnames" and it["uuid"] in self.resume and it.get("duration"):
+                    pct = self.resume[it["uuid"]] / it["duration"]
+                rows.append({"title": it["title"] + (" – " + it["subtitle"] if it.get("subtitle") else ""),
+                             "sub": " · ".join(sub), "pct": pct, "sel": i == self.rec_sel,
+                             "live": bool(it.get("recording")),
+                             "confirm": bool(self.rec_confirm and self.rec_confirm[0] == it["uuid"])})
+        detail = None
+        if items:
+            it = items[self.rec_sel]
+            detail = {"title": it["title"], "sub": it.get("subtitle", ""), "text": it.get("text", "")}
+        hints = {"Opnames": "OK  afspelen   ·   Rood / Delete  wissen",
+                 "Gepland": "Rood / Delete  annuleren",
+                 "Series": "Rood / Delete  serie stoppen",
+                 "Herinneringen": "Rood / Delete  verwijderen"}[tab]
+        empty = "Laden…" if items is None else {
+            "Opnames": "Nog geen opnames", "Gepland": "Niets ingepland",
+            "Series": "Geen serie-opnames. Druk op geel in de gids.",
+            "Herinneringen": "Geen herinneringen. Druk op groen in de gids."}[tab]
+        return {"tabs": REC_TABS, "tab": self.rec_tab, "rows": rows, "detail": detail,
+                "hints": hints, "empty": empty}
+
+    # == herinneringen en series ==============================================
+    def toggle_reminder(self, event):
+        if not event:
+            return
+        key = str(event.id)
+        if key in self.reminders:
+            del self.reminders[key]
+            self.flash("Herinnering verwijderd", event.title, seconds=2.5)
+        elif event.start <= time.time():
+            self.flash("Dit programma is al begonnen", "Druk op OK om te kijken", seconds=2.5)
+            return
+        else:
+            c = self.chan(event.channel)
+            self.reminders[key] = {"id": event.id, "channel": event.channel, "start": event.start,
+                                   "title": event.title, "channel_name": c.name if c else ""}
+            self.flash("Herinnering gezet: " + event.title,
+                       f"{day_label(event.start)} {hm(event.start)}" + (f" · {c.name}" if c else ""),
+                       color=self.painter_accent(), seconds=3)
+        self._save_state()
+        self.dirty = True
+
+    def record_series(self, event):
+        if not event:
+            self.flash("Geen programma gekozen", seconds=2)
+            return
+        self.flash("Serie-opname: " + event.title, "Alle afleveringen worden opgenomen",
+                   color=(255, 122, 144, 255), seconds=3)
+        self._bg(lambda: self.tvh.record_series(event), "series")
+
+    def check_reminders(self, t):
+        lead = self.settings["reminder_lead"] * 60
+        for key, r in list(self.reminders.items()):
+            if r["start"] < t - 3600:
+                del self.reminders[key]
+                continue
+            if t >= r["start"] - lead:
+                del self.reminders[key]
+                c = self.chan(r["channel"])
+                when = "Begint nu" if t >= r["start"] - 30 else f"Begint om {hm(r['start'])}"
+                self.toast = {"title": f"{when}: {r['title']}",
+                              "sub": (c.name + " · " if c else "") + "druk op OK om te kijken",
+                              "color": self.painter_accent()}
+                self.show("toast", 30)
+                self.reminder_alert = (r["channel"], t + 30)
+                self._save_state()
+                self.dirty = True
+
+    def take_reminder(self):
+        if self.reminder_alert and self.reminder_alert[1] > time.time():
+            ch = self.reminder_alert[0]
+            self.reminder_alert = None
+            self.until.pop("toast", None)
+            if self.rec_play:
+                self.stop_recording_playback(reopen=False)
+            self.close_overlay()
+            self.tune(ch)
+            return True
+        return False
+
+    # == teletekst ============================================================
+    def open_teletext(self):
+        if self.rec_play or self.svc == "radio" or not self.chan(self.current):
+            self.flash("Geen teletekst beschikbaar", seconds=2)
+            return
+        self.close_overlay()
+        self.overlay = "teletext"
+        self.ttx_input = ""
+        self.ttx_sub = None
+        self.ttx_mix = False
+        self.ttx_error = ""
+        if not self.ttx or self.ttx_channel != self.current:
+            self.stop_teletext()
+            self.ttx_channel = self.current
+            url = f"{self.tvh.base}/stream/channel/{self.current}?profile=pass"
+            self.ttx = TeletextReader(url, self.tvh.session,
+                                      lambda n: self.events.put(("ttx", n)),
+                                      lambda e: self.events.put(("ttx-error", e)))
+
+    def stop_teletext(self):
+        if self.ttx:
+            self.ttx.stop()
+        self.ttx = None
+        self.ttx_channel = None
+
+    def ttx_goto(self, page):
+        if 0x100 <= page <= 0x899 and valid_page(page):
+            self.ttx_page = page
+            self.ttx_sub = None
+            self.dirty = True
+
+    def ttx_step(self, step):
+        nums = self.ttx.decoder.numbers() if self.ttx else []
+        if nums:
+            if step > 0:
+                nxt = next((n for n in nums if n > self.ttx_page), nums[0])
+            else:
+                prv = [n for n in nums if n < self.ttx_page]
+                nxt = prv[-1] if prv else nums[-1]
+            self.ttx_goto(nxt)
+        else:
+            n = int(f"{self.ttx_page:X}") + step
+            self.ttx_goto(int(str(max(100, min(899, n))), 16))
+
+    def ttx_color(self, idx):
+        page = self.ttx.decoder.get(self.ttx_page)[0] if self.ttx else None
+        link = page.links[idx] if page else None
+        if link:
+            self.ttx_goto(link)
+        else:
+            self.ttx_step([-1, 1, -100, 100][idx])
+
+    def key_teletext(self, key):
+        if key.isdigit():
+            self.ttx_input += key
+            if len(self.ttx_input) == 3:
+                n = int(self.ttx_input, 16)
+                self.ttx_input = ""
+                if valid_page(n) and 0x100 <= n <= 0x899:
+                    self.ttx_goto(n)
+        elif key in ("UP", "CHUP"):
+            self.ttx_step(1)
+        elif key in ("DOWN", "CHDN"):
+            self.ttx_step(-1)
+        elif key in ("LEFT", "RIGHT") and self.ttx:
+            page, subs = self.ttx.decoder.get(self.ttx_page, self.ttx_sub)
+            if subs:
+                cur = page.sub if page else subs[0]
+                i = subs.index(cur) if cur in subs else 0
+                self.ttx_sub = subs[(i + (1 if key == "RIGHT" else -1)) % len(subs)]
+        elif key in ("TELETEXT", "OK"):
+            if self.ttx_mix and key == "TELETEXT":
+                self.close_overlay()
+            else:
+                self.ttx_mix = not self.ttx_mix
+        elif key == "BACK":
+            if self.ttx_input:
+                self.ttx_input = ""
+            else:
+                self.close_overlay()
+
+    def _vm_teletext(self):
+        label = self.ttx_input.ljust(3, "-") if self.ttx_input else page_label(self.ttx_page)
+        page, subs = self.ttx.decoder.get(self.ttx_page, self.ttx_sub) if self.ttx else (None, [])
+        vm = {"label": label, "mix": self.ttx_mix, "rows": None, "status": ""}
+        if page:
+            header = self.ttx.decoder.header
+            vm["rows"] = render(page, header, label, national=self.settings["ttx_national"])
+            if len(subs) > 1:
+                i = subs.index(page.sub) + 1 if page.sub in subs else 1
+                vm["subs"] = f"{i}/{len(subs)}" + ("" if self.ttx_sub is not None else " (wisselt)")
+        elif self.ttx_error:
+            vm["status"] = "Teletekst niet beschikbaar: " + self.ttx_error
+        elif self.ttx and self.ttx.demux.pmt_pid and self.ttx.demux.ttx_pid is None:
+            vm["status"] = "Deze zender heeft geen teletekst"
+        else:
+            vm["status"] = f"Pagina {page_label(self.ttx_page)} wordt gezocht…"
+        return vm
+
+    # == zoeken ===============================================================
+    def open_search(self):
+        self.close_overlay()
+        self.overlay = "search"
+        self.s_focus = "kbd"
+        self.s_sel = 0
+
+    def search_type(self, ch):
+        if ch == "⌫":
+            self.s_text = self.s_text[:-1]
+        elif ch == "WIS":
+            self.s_text = ""
+            self.s_results = None
+        elif ch == "▸":
+            if self.s_results:
+                self.s_focus = "results"
+                self.s_sel = 0
+            return
+        elif len(self.s_text) < 30:
+            self.s_text += ch
+        self.s_due = time.time() + 0.7 if len(self.s_text.strip()) >= 2 else None
+        if len(self.s_text.strip()) < 2:
+            self.s_results = None
+        self.dirty = True
+
+    def run_search(self):
+        text = self.s_text.strip()
+        self.s_due = None
+        self.s_busy = True
+
+        def work():
+            try:
+                res = self.tvh.search(text)
+            except Exception:
+                low = text.lower()
+                res = sorted((e for evs in self.epg.values() for e in evs
+                              if low in e.title.lower() and e.stop > time.time()), key=lambda e: e.start)
+            return text, res[:80]
+        self._bg(work, "search")
+
+    def search_event(self):
+        if self.s_results and 0 <= self.s_sel < len(self.s_results):
+            return self.s_results[self.s_sel]
+        return None
+
+    def key_search(self, key):
+        if self.s_focus == "kbd":
+            row = KEYBOARD[self.s_ky]
+            if key == "UP":
+                self.s_ky = (self.s_ky - 1) % len(KEYBOARD)
+            elif key == "DOWN":
+                self.s_ky = (self.s_ky + 1) % len(KEYBOARD)
+            elif key == "LEFT":
+                self.s_kx = (self.s_kx - 1) % len(row)
+            elif key == "RIGHT":
+                if self.s_kx == len(row) - 1 and self.s_results:
+                    self.s_focus, self.s_sel = "results", 0
+                else:
+                    self.s_kx = (self.s_kx + 1) % len(row)
+            elif key == "OK":
+                self.search_type(row[min(self.s_kx, len(row) - 1)])
+            elif key in ("BACK", "SEARCH"):
+                self.close_overlay()
+            self.s_kx = min(self.s_kx, len(KEYBOARD[self.s_ky]) - 1)
+            return
+        n = len(self.s_results or [])
+        if key in ("UP", "DOWN") and n:
+            self.s_sel = (self.s_sel + (1 if key == "DOWN" else -1)) % n
+        elif key in ("CHUP", "CHDN") and n:
+            self.s_sel = max(0, min(n - 1, self.s_sel + (SEARCH_ROWS if key == "CHDN" else -SEARCH_ROWS)))
+        elif key in ("LEFT", "BACK"):
+            self.s_focus = "kbd"
+        elif key == "OK" and n:
+            e = self.search_event()
+            if e.start <= time.time() + 60:
+                self.close_overlay()
+                self.tune(e.channel)
+            else:
+                self.toggle_reminder(e)
+        elif key == "REC":
+            self.record(self.search_event())
+        elif key == "REMIND":
+            self.toggle_reminder(self.search_event())
+        elif key == "SERIES":
+            self.record_series(self.search_event())
+        elif key == "SEARCH":
+            self.close_overlay()
+
+    def _vm_search(self, t):
+        rows = []
+        res = self.s_results or []
+        top = max(0, min(self.s_sel - SEARCH_ROWS // 2, len(res) - SEARCH_ROWS))
+        for i, e in enumerate(res[top:top + SEARCH_ROWS], start=top):
+            c = self.chan(e.channel)
+            rows.append({"title": e.title, "when": f"{day_label(e.start, t)} {hm(e.start)}",
+                         "channel": c.name if c else "", "uuid": e.channel,
+                         "now": e.start <= t < e.stop, "rec": e.id in self.planned,
+                         "remind": str(e.id) in self.reminders,
+                         "sel": self.s_focus == "results" and i == self.s_sel})
+        e = self.search_event() if self.s_focus == "results" else None
+        if self.s_busy:
+            status = "Zoeken…"
+        elif self.s_results is None:
+            status = "Typ minstens twee letters" if len(self.s_text.strip()) < 2 else ""
+        elif not res:
+            status = "Niets gevonden"
+        else:
+            status = f"{len(res)} gevonden"
+        return {"text": self.s_text, "keyboard": KEYBOARD, "kx": self.s_kx, "ky": self.s_ky,
+                "focus": self.s_focus, "rows": rows, "status": status,
+                "hint": ("OK  " + ("kijken" if e and e.start <= t + 60 else "herinnering")
+                         + "   ·   ● rood opnemen   ·   ● geel serie") if e else
+                "Kies letters met de pijltjes en OK, of typ op een toetsenbord"}
+
+    # == startmenu ============================================================
+    def open_home(self):
+        self.close_overlay()
+        self.overlay = "home"
+
+    def key_home(self, key):
+        n = len(HOME_TILES)
+        if key == "LEFT":
+            self.home_sel = (self.home_sel - 1) % n
+        elif key == "RIGHT":
+            self.home_sel = (self.home_sel + 1) % n
+        elif key in ("UP", "DOWN"):
+            self.home_sel = (self.home_sel + 4) % n
+        elif key == "OK":
+            action = HOME_TILES[self.home_sel][1]
+            self.close_overlay()
+            if action == "TV" and self.svc == "tv":
+                return
+            self.on_key(action)
+        elif key in ("BACK", "HOME"):
+            self.close_overlay()
+
+    def _vm_home(self, t):
+        cur = self.chan(self.current)
+        now = self.now_next(cur.uuid, t)[0] if cur else None
+        return {"tiles": [x[0] for x in HOME_TILES], "icons": [x[1] for x in HOME_TILES], "sel": self.home_sel,
+                "now": (f"{cur.name} · {now.title}" if now else cur.name) if cur else "",
+                "version": "Wysevision " + VERSION}
+
+    # == updates ==============================================================
+    def check_update(self):
+        try:
+            subprocess.Popen(["sudo", "-n", "systemctl", "start", "--no-block", "tvclient-update-now.service"])
+            self.flash("Zoeken naar updates…", "Bij een nieuwe versie start Wysevision vanzelf opnieuw",
+                       color=self.painter_accent(), seconds=4)
+        except OSError as exc:
+            self.flash("Lukt niet", str(exc))
+
+    def announce_version(self):
+        if self.seen_version and self.seen_version != VERSION:
+            self.flash(f"Wysevision is bijgewerkt naar versie {VERSION}", color=self.painter_accent(), seconds=5)
+        if self.seen_version != VERSION:
+            self.seen_version = VERSION
+            self._save_state()
+
+    # == gebeurtenissen en tik ================================================
+    def handle_extra(self, kind, data):
+        if kind == "prop":
+            self.on_prop(*data)
+        elif kind == "reclists":
+            done, upcoming, series = data
+            self.rec_data = {"done": done, "upcoming": upcoming, "series": series}
+            self.dirty = True
+        elif kind == "reclists-error":
+            self.rec_data = {"done": [], "upcoming": [], "series": []}
+            self.flash("Opnames ophalen mislukt", str(data)[:80])
+        elif kind == "deleted":
+            self.refresh_recordings()
+        elif kind == "deleted-error":
+            self.flash("Wissen mislukt", str(data)[:80])
+            self.refresh_recording_lists()
+        elif kind == "series":
+            self.refresh_recordings()
+        elif kind == "series-error":
+            self.flash("Serie-opname mislukt", str(data)[:80])
+        elif kind == "search":
+            text, res = data
+            self.s_busy = False
+            if text == self.s_text.strip():
+                self.s_results = res
+                self.s_sel = 0
+                self.dirty = True
+        elif kind == "search-error":
+            self.s_busy = False
+            self.s_results = []
+            self.dirty = True
+        elif kind == "ttx":
+            if self.overlay == "teletext" and data == self.ttx_page:
+                self.dirty = True
+        elif kind == "ttx-error":
+            self.ttx_error = str(data)[:60]
+            self.dirty = True
+        else:
+            return False
+        return True
+
+    def tick_extra(self, t):
+        if self.booting and t - self.boot_started > 25:
+            self.booting = False
+            self.dirty = True
+        if self.s_due and t >= self.s_due:
+            self.run_search()
+        if self.reminders:
+            self.check_reminders(t)
+        if self.rec_play or self.paused or self.visible("seekbar") or (self.live_seekable() and self.current):
+            self.poll_position()
+        if self.overlay == "teletext" and int(t) != getattr(self, "_ttx_sec", 0):
+            self._ttx_sec = int(t)
+            self.dirty = True     # klok in de kopregel
