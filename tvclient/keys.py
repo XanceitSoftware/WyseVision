@@ -20,7 +20,7 @@ ACTIONS = [
     ("HOME", "Startmenu"), ("PLAYPAUSE", "Pauze / afspelen"), ("REW", "Terugspoelen"),
     ("FF", "Vooruitspoelen"), ("LIVE", "Naar live / stop"), ("RECORDINGS", "Opnames"),
     ("TELETEXT", "Teletekst"), ("SEARCH", "Zoeken"), ("REMIND", "Herinnering"),
-    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"), ("APPS", "Apps"),
+    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"), ("APPS", "Apps"), ("OPTIONS", "Snelmenu (opties)"),
 ] + [(str(i), f"Cijfer {i}") for i in range(10)]
 
 DEFAULT_MAP = {
@@ -34,7 +34,7 @@ DEFAULT_MAP = {
     "KEY_G": "GUIDE", "KEY_EPG": "GUIDE", "KEY_PROGRAM": "GUIDE",
     "KEY_L": "LIST", "KEY_LIST": "LIST",
     "KEY_I": "INFO", "KEY_INFO": "INFO",
-    "KEY_S": "MENU", "KEY_SETUP": "MENU", "KEY_OPTION": "MENU",
+    "KEY_S": "MENU", "KEY_SETUP": "MENU", "KEY_OPTION": "OPTIONS", "KEY_Q": "OPTIONS",
     "KEY_H": "HOME", "KEY_HOME": "HOME", "KEY_HOMEPAGE": "HOME", "KEY_MENU": "HOME",
     "KEY_COMPOSE": "HOME", "KEY_CONTEXT_MENU": "HOME",
     "KEY_SPACE": "PLAYPAUSE", "KEY_PLAYPAUSE": "PLAYPAUSE", "KEY_PLAY": "PLAYPAUSE",

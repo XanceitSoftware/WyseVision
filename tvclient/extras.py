@@ -8,6 +8,7 @@ from datetime import datetime
 from .apps import AppsMixin
 from .minigids import MinigidsMixin
 from .notify import NotifyMixin
+from .quickmenu import QuickMenuMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -56,7 +57,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin):
+class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -96,6 +97,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin):
         self.s_busy = False
         # startmenu
         self.home_sel = 0
+        self.aspect_modes = saved.get("aspect_modes", {})
+        self.qm = {"row": 0, "rec": 0}
         self._init_apps(saved)
         self._init_notify()
 
@@ -164,7 +167,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin):
 
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
-                "resume": self.resume, "recent": self.recent[:12], **self._apps_state()}
+                "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
+                **self._apps_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
@@ -396,6 +400,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin):
         if self.ttx:
             self.stop_teletext()
         self.close_overlay()
+        self.apply_aspect("orig")
         self.reset_playback()
         self.rec_play = rec
         pos = self.resume.get(rec["uuid"], 0)

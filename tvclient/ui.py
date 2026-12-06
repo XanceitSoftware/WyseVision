@@ -3,6 +3,7 @@
 Alle maten staan in een 1280x720-raster en worden geschaald naar de
 echte schermresolutie.
 """
+import math
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
@@ -262,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -305,6 +306,8 @@ class Painter:
             self.draw_search(vm["search"], clock)
         if vm.get("teletext"):
             self.draw_teletext(vm["teletext"])
+        if vm.get("quick"):
+            self.draw_quick(vm["quick"])
         if vm.get("apps"):
             self.draw_apps(vm["apps"], clock)
         if vm.get("youtube"):
@@ -1431,6 +1434,91 @@ class AppScreens:
             if sub:
                 self.text(cx, y + 64, sub, 14, 400, TEXT2, maxw=mw)
             y += h + gap
+
+    def _qm_icon(self, key, cx, cy, col, bg=None):
+        d, S = self.d, self.S
+        P = lambda a, b: (S(cx + a), S(cy + b))  # noqa: E731
+        lw = max(1, S(2))
+        if key == "audio":
+            d.rectangle([P(-8, -3), P(-4, 3)], fill=col)
+            d.polygon([P(-4, -3), P(1, -8), P(1, 8), P(-4, 3)], fill=col)
+            d.arc([P(0, -6), P(8, 6)], 300, 60, fill=col, width=lw)
+        elif key == "subs":
+            d.rounded_rectangle([P(-10, -7), P(10, 7)], radius=S(3), outline=col, width=lw)
+            d.line([P(-5, 0), P(1, 0)], fill=col, width=lw)
+            d.line([P(-5, 3.5), P(5, 3.5)], fill=col, width=lw)
+        elif key == "aspect":
+            d.rectangle([P(-10, -6), P(10, 6)], outline=col, width=lw)
+            d.line([P(-6, -2), P(-6, 2)], fill=col, width=lw)
+            d.line([P(6, -2), P(6, 2)], fill=col, width=lw)
+        elif key == "sleep":
+            d.ellipse([P(-8, -8), P(8, 8)], fill=col)                       # maantje
+            d.ellipse([P(-3, -12), P(11, 2)], fill=bg or BG + (255,))
+        elif key == "rec":
+            d.ellipse([P(-7, -7), P(7, 7)], fill=REC)
+        elif key == "fav":
+            pts = []
+            for k in range(10):
+                r = 9 if k % 2 == 0 else 4
+                a = -math.pi / 2 + k * math.pi / 5
+                pts.append(P(r * math.cos(a), r * math.sin(a)))
+            d.polygon(pts, fill=col)
+
+    def draw_quick(self, q):
+        w = 470
+        x = 1280 - w
+        for i in range(16):                       # zachte schaduw naar links
+            self.rect(x - 64 + i * 4, 0, 4, 720, (0, 0, 0, int(8 + i * 7)))
+        self.rect(x, 0, w, 720, BG + (248,))
+        if self.logo(q.get("uuid"), x + 36, 44, 96, 44, align="left"):
+            tx = x + 146
+        else:
+            tx = x + 36
+        self.text(tx, 50, q["name"], 15, 600, TEXT2, maxw=x + w - 36 - tx)
+        if q.get("now"):
+            self.text(tx, 70, q["now"], 15, 400, TEXT3, maxw=x + w - 36 - tx)
+        self.text(x + 36, 116, "Opties", 30, 700)
+        y, h = 172, 66
+        sel_row = None
+        for r in q["rows"]:
+            s = r["sel"]
+            if s:
+                sel_row = r
+                self.rect(x + 20, y, w - 40, h, ROW_SEL, r=14)
+                self.outline(x + 20, y, w - 40, h, r=14, color=self.accent, width=2)
+            col = self.accent if s else TEXT3
+            if r["key"] == "fav" and r["fav"]:
+                col = self.accent
+            self._qm_icon(r["key"], x + 52, y + h / 2, col, ROW_SEL if s else BG + (255,))
+            self.text(x + 80, y + 14, r["label"], 13, 500, TEXT3)
+            vw = min(250, self.width(r["value"], 18, 700))
+            self.text(x + 80, y + 34, r["value"], 18, 700 if s else 600, TEXT if s else TEXT2, maxw=250)
+            if r["hint"]:
+                self.text(x + 80 + vw + 12, y + 37, r["hint"], 12, 400, TEXT3, maxw=w - 150 - vw)
+            if s and len(r["choices"]) > 1:
+                for side in (-1, 1):
+                    ax = x + w - 48 + (side + 1) * 7 - 7
+                    pts = [(ax + 5 * side, y + h / 2), (ax - 3 * side, y + h / 2 - 7), (ax - 3 * side, y + h / 2 + 7)]
+                    self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=self.accent)
+            y += h + 8
+        self.rect(x + 36, y + 6, w - 72, 1, LINE)
+        if sel_row and len(sel_row["choices"]) > 1:
+            cx, cy = x + 36, y + 24
+            for i, c in enumerate(sel_row["choices"]):
+                cw = min(200, self.width(c, 14, 600) + 28)
+                if cx + cw > x + w - 30:            # past niet meer op deze regel
+                    cx, cy = x + 36, cy + 42
+                    if cy > 640:
+                        break
+                cur = i == sel_row["ci"]
+                self.rect(cx, cy, cw, 34, self.accent if cur else CHIP, r=17)
+                self.text(cx + cw / 2, cy + 17, c, 14, 600, ON_ACCENT if cur else TEXT2, anchor="mm", maxw=cw - 16)
+                cx += cw + 8
+        elif sel_row and sel_row["key"] in ("rec", "fav"):
+            msg = {"rec": "OK om op te nemen" if not sel_row["rec_on"] else "Dit programma wordt al opgenomen",
+                   "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
+            self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
+        self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None

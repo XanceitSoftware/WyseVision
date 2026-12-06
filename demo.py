@@ -485,6 +485,43 @@ def main(out):
     assert app.current != "u4" and app.mg is None
     app.change_setting("arrows", "minigids")
 
+    # snelmenu
+    app.overlay = None
+    app.svc = "tv"
+    app.tune("u3")
+    app.tracks = [{"id": 1, "type": "audio", "lang": "dut", "codec": "mp2"},
+                  {"id": 2, "type": "audio", "lang": "eng", "codec": "ac3"},
+                  {"id": 1, "type": "sub", "lang": "dut", "codec": "dvb_teletext"}]
+    app.aid, app.sid, app.audio_ch = 1, 1, 2
+    key("KEY_Q")
+    assert app.overlay == "quick", app.overlay
+    key("KEY_DOWN")
+    shot(app, p, "80-snelmenu.png", out)
+    key("KEY_DOWN")
+    key("KEY_RIGHT")                                   # beeld: vullen
+    assert app.aspect_modes.get("u3") == "fill"
+    assert ("set", ("panscan", 1.0)) in app.player.log[-4:], app.player.log[-4:]
+    shot(app, p, "81-snelmenu-beeld.png", out)
+    key("KEY_DOWN")
+    for _ in range(5):
+        key("KEY_RIGHT")                               # slaaptimer: na dit programma
+    assert app.sleep_after_prog and app.sleep_at
+    key("KEY_LEFT")
+    key("KEY_LEFT")
+    key("KEY_LEFT")
+    key("KEY_LEFT")
+    key("KEY_LEFT")
+    assert not app.sleep_at
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    had = "u3" in app.favs
+    key("KEY_ENTER")
+    assert ("u3" in app.favs) != had
+    key("KEY_ENTER")
+    key("KEY_Q")
+    assert app.overlay is None
+    app.aspect_modes.pop("u3", None)
+
     # meldingen van tvheadend
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
     import test_notify

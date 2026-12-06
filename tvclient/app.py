@@ -281,6 +281,7 @@ class App(ExtrasMixin, SetupMixin):
         if self.player:
             self.player.set("pause", False)       # een gepauzeerde zender mag nooit blijven hangen
             self.player.play(self.tvh.stream_url(c, self.settings["profile"]))
+            self.apply_aspect()                    # beeldinstelling per zender
         self._save_state()
         if show_info and svc == "tv" and self.settings["infobar_seconds"]:
             self.show("infobar", self.settings["infobar_seconds"])
@@ -550,6 +551,12 @@ class App(ExtrasMixin, SetupMixin):
             return self.open_recordings()
         if key == "TELETEXT":
             return self.open_teletext()
+        if key == "OPTIONS":
+            if self.overlay == "quick":
+                return self.close_overlay()
+            if self.overlay is None and not self.rec_play:
+                return self.open_quickmenu()
+            return
         if key == "APPS":
             return self.close_overlay() if self.overlay == "apps" else self.open_apps()
         if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube"):
@@ -557,7 +564,8 @@ class App(ExtrasMixin, SetupMixin):
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
-                   "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube}[self.overlay]
+                   "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube,
+                   "quick": self.key_quick}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -936,6 +944,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["teletext"] = self._vm_teletext()
         elif self.overlay == "power":
             vm["power"] = self._vm_power()
+        elif self.overlay == "quick":
+            vm["quick"] = self._vm_quick(t)
         elif self.overlay == "apps":
             vm["apps"] = self._vm_apps()
         elif self.overlay == "youtube":

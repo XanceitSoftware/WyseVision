@@ -21,6 +21,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
 - **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
+- **Snelmenu** (Opties-toets of Q): audiotaal, ondertitels, beeld vullen/zoomen/rekken (per zender onthouden), slaaptimer ook ‘na dit programma’, opnemen, favoriet
 - **Meldingen** van tvheadend rechtsboven: opname gestart/klaar/mislukt, nieuwe aflevering, schijf bijna vol, server weg (Instellingen → Meldingen)
 - **Minigids** in de infobalk: ▲ ▼ bladert door zenders, ◀ ▶ door hun programma's, OK kijkt of zet een herinnering
 - **Apps** in het startmenu, met als eerste app **YouTube** (zoeken, kanalen volgen, verder kijken)
@@ -118,6 +119,7 @@ tvheadend een transcodeerprofiel en kies het in Instellingen → Tvheadend.
 | Serie opnemen | E | geel in de gids |
 | Zappen | PgUp/PgDn (of ▲ ▼ met ‘Pijltjestoetsen: Zappen’) | Kanaal +/− |
 | Minigids: zenders bekijken zonder te zappen | ▲ ▼ | ▲ ▼ |
+| Snelmenu | Q | Opties |
 | Minigids: later op deze zender | ◀ ▶ (als de infobalk in beeld is) | ◀ ▶ |
 | Zenderlijst | Enter | OK |
 | Tv-gids / radiogids | G | Gids / EPG |
