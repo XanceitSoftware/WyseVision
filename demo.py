@@ -350,6 +350,21 @@ def main(out):
                 ("Gitaarles voor beginners, deel 1", "Studio Noord", 598, 86400 * 15),
                 ("Extra video", "Studio Noord", 100, 86400)])]
     apps_mod.ytdlp_available = lambda: True
+
+    class FakeResolver:                                # warme yt-dlp nabootsen: antwoord komt via de wachtrij
+        def __init__(self, events, fmt):
+            self.events, self.fmt, self.asked = events, fmt, []
+
+        def ask(self, vid):
+            self.asked.append(vid)
+            self.events.put(("yt-resolved", {"id": vid, "ok": True, "video": f"https://v.example/{vid}.mp4",
+                                             "audio": f"https://a.example/{vid}.m4a?x=1,2", "ua": "Mozilla/5.0",
+                                             "duration": 845}))
+            return True
+
+        def stop(self):
+            pass
+    apps_mod.Resolver = FakeResolver
     apps_mod.yt_search = lambda q, limit=24: [dict(v) for v in fake]
     apps_mod.yt_feed = lambda cid: ("Kanaal", [dict(v) for v in fake if v["channel_id"] == cid])
     key("KEY_H")
@@ -395,14 +410,28 @@ def main(out):
     assert app.yt["sel"] == 8 and app.yt["top"] == 1, app.yt
     key("KEY_UP")
     key("KEY_UP")
-    key("KEY_ENTER")
+    # alvast opzoeken: na 0,8 s op dezelfde video
+    app.yt_tick(time.time() - 5)
+    app.yt_tick(time.time())
+    drain(app)
+    assert app.yt_fresh("vid00"), app.yt_res
+    key("KEY_ENTER")                                   # staat al klaar: speelt meteen
     assert app.rec_play and app.rec_play["kind"] == "youtube"
-    assert app.player.log[-1] == ("play", ("https://www.youtube.com/watch?v=vid00",)), app.player.log[-1]
+    last = app.player.log[-1]
+    assert last[1][0] == "https://v.example/vid00.mp4" and "audio-files-append=%" in last[1][1], last
     app.pos, app.duration = 300, 845
     app.show("seekbar", 5)
     shot(app, p, "44-youtube-afspelen.png", out)
     key("KEY_ESC")
     assert app.overlay == "youtube" and app.rec_play is None and app.resume["yt:vid00"] == 300
+    # niet alvast opgezocht: eerst "laden", daarna start hij vanzelf
+    v = app.yt_items()[3]
+    app.yt_res.pop(v["id"], None)
+    app.yt_play(v)
+    assert app.yt_want and app.rec_play is None
+    drain(app)
+    assert app.rec_play and app.rec_play["uuid"] == "yt:" + v["id"], app.rec_play
+    app.stop_recording_playback()
     app.yt_tab(1)
     shot(app, p, "45-youtube-verder-kijken.png", out)
     app.yt_tab(0)

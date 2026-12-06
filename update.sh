@@ -70,6 +70,9 @@ fi
 [ -x "$SRC/tools/spotify-update.sh" ] && [ -x /opt/wysevision-spotify/go-librespot ] \
     && bash "$SRC/tools/spotify-update.sh" >>"$LOG" 2>&1 || true
 
+# Deno (rekenhulp voor YouTube) bijwerken
+[ -x "$SRC/tools/deno-update.sh" ] && bash "$SRC/tools/deno-update.sh" >>"$LOG" 2>&1 || true
+
 # yt-dlp elke nacht bijwerken: YouTube verandert vaak
 if [ -x /opt/wysevision-ytdlp/bin/pip ]; then
     /opt/wysevision-ytdlp/bin/pip install -q -U --disable-pip-version-check "yt-dlp[default]" >>"$LOG" 2>&1 || true

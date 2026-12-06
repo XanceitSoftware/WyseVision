@@ -180,8 +180,10 @@ Er is geen Google-account nodig: gevolgde kanalen en de kijkgeschiedenis staan
 alleen op de Wyse. Video's komen in H.264 tot 1080p, zodat de Wyse ze in
 hardware decodeert.
 
-Onder de motorkap: `yt-dlp` (van PyPI, in `/opt/wysevision-ytdlp`) met QuickJS als
-JavaScript-runtime, die YouTube sinds eind 2025 nodig heeft. yt-dlp wordt elke
+Onder de motorkap: `yt-dlp` (van PyPI, in `/opt/wysevision-ytdlp`) met Deno als
+JavaScript-runtime (QuickJS als reserve), die YouTube sinds eind 2025 nodig heeft.
+yt-dlp blijft warm draaien (`tools/ytresolver.py`) en zoekt de video waar je op staat
+alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt-dlp wordt elke
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 

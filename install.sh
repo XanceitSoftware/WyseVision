@@ -66,6 +66,7 @@ if [ ! -x "$YTDIR/bin/yt-dlp" ]; then
     python3 -m venv "$YTDIR" && "$YTDIR/bin/pip" install -q --disable-pip-version-check --timeout 30 --retries 2 "yt-dlp[default]" \
         || echo "!! yt-dlp kon niet worden geïnstalleerd; YouTube werkt pas na de volgende update"
 fi
+bash "$SRC/tools/deno-update.sh" || echo "!! Deno kon niet worden opgehaald; YouTube gebruikt QuickJS (trager)"
 
 echo "==> Spotify Connect (go-librespot)"
 SPDIR=/opt/wysevision-spotify

@@ -7,7 +7,7 @@ import subprocess
 import threading
 import time
 
-from .apps import QJS, YTDLP
+from .apps import YTDLP, js_runtime
 
 
 class Player:
@@ -58,7 +58,7 @@ class Player:
             "--script-opts=ytdl_hook-ytdl_path=" + YTDLP,
             "--ytdl-format=bestvideo[vcodec^=avc1][height<=1080][fps<=30]+bestaudio[acodec^=mp4a]/"
             "bestvideo[vcodec^=avc1][height<=1080]+bestaudio/best[vcodec^=avc1][height<=1080]/best[height<=1080]/best",
-            "--ytdl-raw-options=js-runtimes=quickjs:" + QJS,
+            "--ytdl-raw-options=js-runtimes=" + js_runtime(),
             "--background=color",
             "--background-color=#000000",
         ]
@@ -150,8 +150,14 @@ class Player:
                 pass
 
     # -- handige functies --------------------------------------------------
-    def play(self, url):
-        self.command("loadfile", url, "replace")
+    def play(self, url, opts=None, new_loadfile=True):
+        """opts: mpv-opties alleen voor dit bestand ("a=b,c=d"); mpv 0.38+ heeft er een index-argument bij."""
+        if not opts:
+            self.command("loadfile", url, "replace")
+        elif new_loadfile:
+            self.command("loadfile", url, "replace", -1, opts)
+        else:
+            self.command("loadfile", url, "replace", opts)
 
     def set(self, prop, value):
         self.command("set_property", prop, value)

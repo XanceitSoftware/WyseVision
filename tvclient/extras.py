@@ -300,7 +300,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             self.pending_seek = pos
             self.tune_time = t
             self.player.set("pause", False)
-            self.player.play(self.rec_url(rec))
+            self.player.play(self.rec_url(rec), rec.get("mpv_opts"), getattr(self, "mpv_scale", True))
         else:
             what = "Radiozender" if self.svc == "radio" else "Zender"
             self.flash(f"{what} hapert, opnieuw verbinden…", seconds=3)
@@ -415,7 +415,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self.pending_seek = pos if pos > 30 and (not dur or pos < dur - 60) else None
         self.last_progress = self.tune_time = time.time()
         self.player.set("pause", False)
-        self.player.play(self.rec_url(rec))
+        self.player.play(self.rec_url(rec), rec.get("mpv_opts"), getattr(self, "mpv_scale", True))
         self.show("seekbar", 5)
         if self.pending_seek:
             self.flash("Verder vanaf " + clock(self.pending_seek), seconds=2.5, color=self.painter_accent())
@@ -893,6 +893,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
 
     def tick_extra(self, t):
         self.hold_tick(t)
+        self.yt_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)
         if self.notices and any(n["until"] <= t for n in self.notices):

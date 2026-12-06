@@ -24,7 +24,81 @@ from PIL import Image
 from .keyboards import at as kbd_at, move as kbd_move
 
 YTDLP = "/opt/wysevision-ytdlp/bin/yt-dlp"
+YTPY = "/opt/wysevision-ytdlp/bin/python"
+DENO = "/opt/wysevision-ytdlp/deno"
+RESOLVER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "ytresolver.py")
 QJS = next((p for p in ("/usr/bin/qjs", "/usr/bin/quickjs", "/usr/local/bin/qjs") if os.path.exists(p)), "/usr/bin/qjs")
+RESOLVED_TTL = 4 * 3600            # adressen van YouTube verlopen na ca. 6 uur
+PREFETCH_AFTER = 0.8               # zolang op een video staan voordat hij alvast wordt opgezocht
+
+
+def js_runtime():
+    """Deno is veel sneller dan QuickJS (JIT); QuickJS blijft reserve als Deno hier niet draait."""
+    if os.path.exists(DENO) and os.access(DENO, os.X_OK):
+        return f"deno:{DENO}"
+    return f"quickjs:{QJS}"
+
+
+def yt_format(height=1080):
+    h = int(height)
+    return (f"bestvideo[vcodec^=avc1][height<={h}][fps<=30]+bestaudio[acodec^=mp4a]/"
+            f"bestvideo[vcodec^=avc1][height<={h}]+bestaudio/best[vcodec^=avc1][height<={h}]/"
+            f"best[height<={h}]/best")
+
+
+def mpv_quote(v):
+    """Waarde voor een mpv-optielijst, veilig voor komma's en =-tekens."""
+    v = str(v)
+    return f"%{len(v.encode())}%{v}"
+
+
+class Resolver:
+    """Houdt één yt-dlp warm (tools/ytresolver.py) en stuurt antwoorden als ("yt-resolved", ...) door."""
+
+    def __init__(self, events, fmt):
+        self.events, self.fmt = events, fmt
+        self.proc = None
+        self.lock = threading.Lock()
+
+    def alive(self):
+        return self.proc is not None and self.proc.poll() is None
+
+    def start(self):
+        if self.alive() or not (os.path.exists(YTPY) and os.path.exists(RESOLVER)):
+            return self.alive()
+        os.makedirs(os.path.expanduser("~/.cache/tvclient"), exist_ok=True)
+        log = open(os.path.expanduser("~/.cache/tvclient/ytresolver.log"), "ab")
+        self.proc = subprocess.Popen([YTPY, RESOLVER, js_runtime(), self.fmt], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=log, text=True, bufsize=1)
+        threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
+        return True
+
+    def _read(self, proc):
+        for line in proc.stdout:
+            try:
+                data = json.loads(line)
+            except ValueError:
+                continue
+            if not data.get("ready"):
+                self.events.put(("yt-resolved", data))
+        self.events.put(("yt-resolver-gone", None))
+
+    def ask(self, vid):
+        with self.lock:
+            if not self.start():
+                return False
+            try:
+                self.proc.stdin.write(json.dumps({"id": vid, "url": f"https://www.youtube.com/watch?v={vid}"}) + "\n")
+                self.proc.stdin.flush()
+                return True
+            except (BrokenPipeError, OSError):
+                self.proc = None
+                return False
+
+    def stop(self):
+        if self.alive():
+            self.proc.terminate()
+        self.proc = None
 APPS = [("youtube", "YouTube", "PLAY", "Video's zoeken en kanalen volgen")]
 YT_TABS = ["Gevolgd", "Verder kijken", "Zoeken", "Kanalen"]
 YT_COLS, YT_ROWS = 4, 2
@@ -63,7 +137,7 @@ def hms(sec):
 # -- gegevens ophalen -----------------------------------------------------------
 def yt_search(query, limit=24):
     cmd = [YTDLP, "--flat-playlist", "-J", "--no-warnings", "--ignore-config",
-           "--js-runtimes", f"quickjs:{QJS}", f"ytsearch{limit}:{query}"]
+           "--js-runtimes", js_runtime(), f"ytsearch{limit}:{query}"]
     out = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if out.returncode != 0:
         raise RuntimeError((out.stderr or "zoeken mislukt").strip().splitlines()[-1][:120])
@@ -195,6 +269,12 @@ class AppsMixin:
         self.yt = {"tab": 0, "sel": 0, "top": 0, "lists": {}, "busy": "", "query": "",
                    "kbd": False, "kx": 0, "ky": 1, "channel": None, "error": "", "confirm": None}
         self.thumbs = None
+        self.yt_res = {}            # video-id -> (tijd, adressen)
+        self.yt_pending = None      # video-id waar de resolver nu mee bezig is
+        self.yt_want = None         # video die moet starten zodra hij klaar is
+        self.yt_queue = None        # volgende om alvast op te zoeken
+        self.yt_sel_at = (None, 0.0)
+        self.resolver = None
 
     def _apps_state(self):
         return {"yt_follow": self.yt_follow, "yt_history": self.yt_history[:60]}
@@ -277,16 +357,93 @@ class AppsMixin:
                     for cid, nm in sorted(self.yt_follow.items(), key=lambda kv: kv[1].lower())]
         return y["lists"].get(name, [])
 
+    # -- opzoeken van de echte video-adressen (warm en alvast) --
+    def yt_resolver(self):
+        fmt = yt_format(self.settings["yt_quality"])
+        if self.resolver is None or self.resolver.fmt != fmt:
+            if self.resolver:
+                self.resolver.stop()
+            self.resolver = Resolver(self.events, fmt)
+            self.yt_res.clear()
+        return self.resolver
+
+    def yt_fresh(self, vid):
+        hit = self.yt_res.get(vid)
+        return hit[1] if hit and time.time() - hit[0] < RESOLVED_TTL else None
+
+    def yt_request(self, vid, urgent=False):
+        if not vid or self.yt_fresh(vid):
+            return
+        if self.yt_pending:                       # één tegelijk; de rest wacht
+            if urgent or vid != self.yt_pending:
+                self.yt_queue = vid if vid != self.yt_pending else self.yt_queue
+            return
+        if self.yt_resolver().ask(vid):
+            self.yt_pending = vid
+
+    def yt_tick(self, t):
+        if self.overlay != "youtube" or not ytdlp_available() or self.yt["kbd"]:
+            return
+        items = self.yt_items()
+        if not items or self.yt["sel"] >= len(items):
+            return
+        vid = items[self.yt["sel"]].get("id")
+        if vid != self.yt_sel_at[0]:
+            self.yt_sel_at = (vid, t)
+            return
+        if t - self.yt_sel_at[1] >= PREFETCH_AFTER and not self.yt_fresh(vid) and vid != self.yt_pending:
+            self.yt_request(vid)
+
+    def handle_yt_resolved(self, data):
+        vid = data.get("id")
+        if vid == self.yt_pending:
+            self.yt_pending = None
+        if data.get("ok"):
+            self.yt_res[vid] = (time.time(), data)
+            if len(self.yt_res) > 60:
+                self.yt_res.pop(next(iter(self.yt_res)))
+        if self.yt_want and self.yt_want["id"] == vid:
+            v, self.yt_want = self.yt_want, None
+            self.yt_start(v, data if data.get("ok") else None)
+        if self.yt_queue and not self.yt_pending:
+            nxt, self.yt_queue = self.yt_queue, None
+            self.yt_request(nxt)
+
     def yt_play(self, v):
         if not ytdlp_available():
             self.flash("YouTube is nog niet klaar", "Werk Wysevision bij via Instellingen → Updates")
             return
+        self.yt_history = [v] + [h for h in self.yt_history if h["id"] != v["id"]]
+        self._save_state()
+        ready = self.yt_fresh(v["id"])
+        if ready:
+            self.yt_start(v, ready)
+            return
+        self.flash("Video wordt geladen…", v["title"], color=self.painter_accent(), seconds=20)
+        self.yt_want = v
+        if self.yt_pending != v["id"]:
+            if self.yt_pending:
+                self.yt_queue = v["id"]
+            else:
+                self.yt_request(v["id"], urgent=True)
+                if self.yt_pending != v["id"]:          # resolver niet beschikbaar: de oude weg via mpv
+                    self.yt_want = None
+                    self.yt_start(v, None)
+
+    def yt_start(self, v, res):
         url = f"https://www.youtube.com/watch?v={v['id']}"
         rec = {"uuid": "yt:" + v["id"], "title": v["title"], "duration": v.get("duration") or 0,
                "play_url": url, "return_to": "youtube", "kind": "youtube"}
-        self.yt_history = [v] + [h for h in self.yt_history if h["id"] != v["id"]]
-        self._save_state()
-        self.flash("Video wordt geladen…", v["title"], color=self.painter_accent(), seconds=6)
+        if res:
+            opts = ["cache-pause-initial=no", "force-media-title=" + mpv_quote(v["title"])]
+            if res.get("audio"):
+                opts.append("audio-files-append=" + mpv_quote(res["audio"]))
+            if res.get("ua"):
+                opts.append("user-agent=" + mpv_quote(res["ua"]))
+            rec.update(play_url=res["video"], mpv_opts=",".join(opts))
+            if res.get("duration"):
+                rec["duration"] = res["duration"]
+        self.toast = None
         self.play_recording(rec)
 
     def yt_toggle_follow(self, v):
@@ -431,6 +588,14 @@ class AppsMixin:
             self.yt["busy"] = ""
             self.yt["error"] = "Lukt niet: " + str(data)[:90]
             self.dirty = True
+        elif kind == "yt-resolved":
+            self.handle_yt_resolved(data)
+        elif kind == "yt-resolver-gone":
+            self.resolver = None
+            self.yt_pending = None
+            if self.yt_want:                             # resolver viel om: dan toch maar de oude weg
+                v, self.yt_want = self.yt_want, None
+                self.yt_start(v, None)
         elif kind == "thumb":
             if self.overlay == "youtube":
                 self.dirty = True

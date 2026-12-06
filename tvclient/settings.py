@@ -4,7 +4,7 @@ import os
 import socket
 import time
 
-from . import wifi
+from . import apps, wifi
 from .keys import ACTIONS, DEFAULT_MAP
 
 def _read_version():
@@ -28,6 +28,7 @@ DEFAULTS = {
     "notify_rec": True,
     "long_press": True,
     "spotify": True,
+    "yt_quality": 1080,
     "spotify_name": "Wysevision",
     "spotify_switch": "auto",
     "long_press_time": 0.7,
@@ -378,6 +379,12 @@ def build_menu(app):
         netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
 
     up = update_status()
+    youtube = [
+        choice("yt_quality", "Kwaliteit", "720p start sneller, 1080p is scherper",
+               [(720, "720p"), (1080, "1080p")], st["yt_quality"], s("yt_quality")),
+        info("Rekenhulp", "Deno (snel)" if apps.js_runtime().startswith("deno") else "QuickJS (traag)",
+             "Lost de puzzel van YouTube op; Deno wordt bij de update geïnstalleerd"),
+    ]
     from . import spotify as sp
     if sp.installed():
         spot = [
@@ -421,7 +428,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("YouTube", youtube), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):
