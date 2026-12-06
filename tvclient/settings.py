@@ -25,6 +25,9 @@ DEFAULTS = {
     "theme": "nacht",
     "keyboard": "qwerty",
     "arrows": "minigids",
+    "notify_rec": True,
+    "notify_disk": True,
+    "notify_server": True,
     "logo_accent": True,
     "ui_quality": "fast",
     "accent": "#4fd1c5",
@@ -349,6 +352,17 @@ def build_menu(app):
         netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
 
     up = update_status()
+    meldingen = [
+        choice("notify_rec", "Opnames", "Gestart, klaar, mislukt en nieuwe afleveringen van series",
+               ONOFF, st["notify_rec"], s("notify_rec")),
+        choice("notify_disk", "Schijfruimte", "Waarschuwing als de schijf van de server bijna vol is",
+               ONOFF, st["notify_disk"], s("notify_disk")),
+        choice("notify_server", "Server", "Als tvheadend niet bereikbaar is, en weer terug",
+               ONOFF, st["notify_server"], s("notify_server")),
+        action("notify_test", "Testmelding", "OK om te zien hoe een melding eruitziet",
+               lambda: app.notice("done", "Zo ziet een melding eruit", "Wysevision · testmelding"), ""),
+    ]
+
     updates = [
         info("Versie", "Wysevision " + VERSION),
         info("Bron", (up.get("source") or default_source() or "niet ingesteld").replace("https://", ""),
@@ -363,7 +377,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

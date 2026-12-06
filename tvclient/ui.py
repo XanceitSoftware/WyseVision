@@ -254,9 +254,15 @@ class Painter:
     # -- hoofdroutine -------------------------------------------------------
     def render(self, vm):
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
+        img = self._render(vm)
+        if img is not None and vm.get("notices"):
+            self.draw_notices(vm["notices"])      # meldingen altijd bovenop
+        return img
+
+    def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -1360,6 +1366,46 @@ class AppScreens:
         if wf["msg"]:
             self.text(x, 640, wf["msg"], 16, 600, self.accent if wf["busy"] else WARN, maxw=1100)
         self.text(x, 684, wf.get("hint", ""), 14, 400, TEXT3)
+
+    def _notice_icon(self, kind, cx, cy):
+        d, S = self.d, self.S
+        P = lambda a, b: (S(cx + a), S(cy + b))  # noqa: E731
+        lw = max(1, S(2.5))
+        col = {"rec": REC, "fail": REC, "warn": WARN, "disk": WARN, "server": WARN}.get(kind, self.accent)
+        d.ellipse([P(-17, -17), P(17, 17)], fill=col[:3] + (60,))
+        if kind == "rec":
+            d.ellipse([P(-7, -7), P(7, 7)], fill=col)
+        elif kind in ("done", "server-ok"):
+            d.line([P(-7, 0), P(-2, 6), P(8, -6)], fill=col, width=lw, joint="curve")
+        elif kind == "fail":
+            d.line([P(-6, -6), P(6, 6)], fill=col, width=lw)
+            d.line([P(-6, 6), P(6, -6)], fill=col, width=lw)
+        elif kind == "series":
+            for i, dy in enumerate((-6, 0, 6)):
+                d.rounded_rectangle([P(-8 + i * 2, dy - 2), P(8, dy + 2)], radius=S(1), fill=col)
+        elif kind == "disk":
+            d.rounded_rectangle([P(-9, -6), P(9, 6)], radius=S(2), outline=col, width=lw)
+            d.ellipse([P(3, -1.5), P(6, 1.5)], fill=col)
+        elif kind == "server":
+            d.line([P(-8, 8), P(8, -8)], fill=col, width=lw)
+            d.rounded_rectangle([P(-8, -5), P(8, 5)], radius=S(2), outline=col, width=lw)
+        else:  # warn
+            d.polygon([P(0, -8), P(8, 7), P(-8, 7)], outline=col, width=lw)
+            d.line([P(0, -2), P(0, 2)], fill=col, width=lw)
+
+    def draw_notices(self, notes):
+        w, h, gap = 430, 72, 10
+        x, y = 1280 - 48 - w, 100
+        for kind, title, sub in notes:
+            self.rect(x, y, w, h, BG + (245,), r=14)
+            self.outline(x, y, w, h, r=14, color=BORDER)
+            self._notice_icon(kind, x + 38, y + h / 2)
+            if sub:
+                self.text(x + 70, y + 16, title, 16, 600, maxw=w - 90)
+                self.text(x + 70, y + 42, sub, 14, 400, TEXT2, maxw=w - 90)
+            else:
+                self.text(x + 70, y + h / 2, title, 16, 600, maxw=w - 90, anchor="lm")
+            y += h + gap
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None

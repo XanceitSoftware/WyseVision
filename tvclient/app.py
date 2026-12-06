@@ -1095,9 +1095,17 @@ class App(ExtrasMixin, SetupMixin):
         self._last_vm = None
         self.dirty = True
 
+    def screen_vm(self):
+        """Alles wat op het scherm hoort, inclusief meldingen bovenop."""
+        vm = self.build_vm()
+        notes = self._vm_notices(time.time())
+        if notes and not self.standby and not self.booting:
+            vm["notices"] = notes
+        return vm
+
     def draw(self):
         self.dirty = False
-        vm = self.build_vm()
+        vm = self.screen_vm()
         key = repr(vm)
         if key == getattr(self, "_last_vm", None):
             return                    # er verandert niets op het scherm
@@ -1304,7 +1312,7 @@ class App(ExtrasMixin, SetupMixin):
             self.refresh_recordings()
             self.refresh_server()
         now = time.time()
-        timers = {"epg": now, "recs": now, "chan": now, "min": int(now // 60)}
+        timers = {"epg": now, "recs": now, "chan": now, "min": int(now // 60), "notify": now - 20}
         while True:
             try:
                 kind, data = self.events.get(timeout=0.2)
@@ -1321,6 +1329,9 @@ class App(ExtrasMixin, SetupMixin):
             if t - timers["recs"] > 30:
                 timers["recs"] = t
                 self.refresh_recordings()
+            if t - timers["notify"] > 30:
+                timers["notify"] = t
+                self.refresh_notify()
             if t - timers["chan"] > 3600:
                 timers["chan"] = t
                 self.refresh_channels()

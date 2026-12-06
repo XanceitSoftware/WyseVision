@@ -7,6 +7,7 @@ from datetime import datetime
 
 from .apps import AppsMixin
 from .minigids import MinigidsMixin
+from .notify import NotifyMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -55,7 +56,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin):
+class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -96,6 +97,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin):
         # startmenu
         self.home_sel = 0
         self._init_apps(saved)
+        self._init_notify()
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -831,7 +833,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin):
 
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
-        if self.handle_apps(kind, data) or self.handle_wifi(kind, data):
+        if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -877,6 +879,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin):
         return True
 
     def tick_extra(self, t):
+        if self.notices and any(n["until"] <= t for n in self.notices):
+            self.dirty = True
         pd = getattr(self, "power_down", None)
         if pd and t - pd[1] >= POWER_HOLD:
             self.power_down = None            # nog steeds vast: menu meteen tonen

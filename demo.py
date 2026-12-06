@@ -123,7 +123,7 @@ def video_bg(w, h, guide=False):
 def shot(app, painter, name, out, guide=False):
     if not name.startswith(("12", "21")):
         app.until.pop("toast", None)
-    img = painter.render(app.build_vm())
+    img = painter.render(app.screen_vm())
     to_bgra_premultiplied(img)
     bg = video_bg(painter.W, painter.H, guide)
     bg.alpha_composite(img)
@@ -484,6 +484,20 @@ def main(out):
     key("KEY_UP")
     assert app.current != "u4" and app.mg is None
     app.change_setting("arrows", "minigids")
+
+    # meldingen van tvheadend
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
+    import test_notify
+    app.overlay = None
+    app.until.clear()
+    app._init_notify()
+    app.handle_notify("notify-snap", test_notify.snap(rec=[("r1", "Journaal")]))
+    app.handle_notify("notify-snap", test_notify.snap(
+        rec=[("r1", "Journaal"), ("r2", "Boer zoekt vrouw")], fin=[("f1", "Wie is de Mol?", True, 0)],
+        fail=[("x1", "Studio Sport", "No input detected")]))
+    assert len(app.notices) == 3
+    shot(app, p, "70-meldingen.png", out)
+    app.notices = []
 
     # thema's
     from tvclient.themes import THEMES
