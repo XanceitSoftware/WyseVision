@@ -469,9 +469,11 @@ def main(out):
     e2 = app.mg_event()
     assert app.mg["uuid"] == "u3" and e2.start <= e.start < e2.stop, (app.mg, e.start, e2.start, e2.stop)
     if e2.start > time.time() + 60:
-        key("KEY_ENTER")                               # toekomstig programma: herinnering
-        assert str(e2.id) in app.reminders
-        app.reminders.pop(str(e2.id))
+        had = str(e2.id) in app.reminders
+        key("KEY_ENTER")                               # toekomstig programma: herinnering aan/uit
+        assert (str(e2.id) in app.reminders) != had
+        if not had:
+            app.reminders.pop(str(e2.id))
     for _ in range(6):
         key("KEY_LEFT")
     key("KEY_UP")
