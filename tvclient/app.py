@@ -946,16 +946,7 @@ class App(ExtrasMixin, SetupMixin):
 
     def _vm_infobar(self, cur, t):
         now, nxt = self.now_next(cur.uuid, t)
-        badges = []
-        if self.video_h:
-            badges += ["HD" if self.video_h >= 720 else "SD", f"{self.video_h}"]
-        if self.audio_ch:
-            badges.append({1: "Mono", 2: "Stereo", 6: "5.1", 8: "7.1"}.get(self.audio_ch, f"{self.audio_ch} kan."))
-        if len([x for x in self.tracks if x.get("type") == "sub"]):
-            badges.append("ONDERTITELS")
-        src = self.source or (cur.sources[0] if len(cur.sources) == 1 else "")
-        if src:
-            badges.append("@" + src)
+        badges = self.stream_badges(cur)
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name, "badges": badges,
                 "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)}}
 

@@ -337,17 +337,99 @@ class Painter:
             self.text(mx, y + 112, "Straks " + nxt["time"], 16, 600)
             off = self.width("Straks " + nxt["time"], 16, 600) + 14
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
-        bx = x + w - 28
-        for b in reversed(ib.get("badges", [])):
-            accent = b.startswith("@")
-            b = b.lstrip("@")
-            bw = self.width(b, 13, 600) + 22
-            bx -= bw
-            self.outline(bx, y + 24, bw, 26, color=self.accent if accent else BORDER)
-            self.text(bx + bw / 2, y + 37, b, 13, 600, self.accent if accent else TEXT, anchor="mm")
-            bx -= 8
+        self.draw_badges(x + w - 28, y + 22, ib.get("badges", []))
         for i, hint in enumerate(("OK  zenderlijst", "G  tv-gids", "S  instellingen")):
             self.text(x + w - 28, y + 76 + i * 22, hint, 13, 400, TEXT3, anchor="ra")
+
+    # -- badges (HD, 1080, stereo, ondertitels, bron) ---------------------------
+    def _badge_icon(self, kind, x, y, color):
+        """Klein icoon (ca. 18x14) met linkerbovenhoek op x, y."""
+        d, S = self.d, self.S
+        lw = max(1, S(2))
+        P = lambda a, b: (S(x + a), S(y + b))  # noqa: E731
+        if kind in ("mono", "stereo", "surround-spk"):
+            d.rectangle([P(0, 5), P(4, 10)], fill=color)
+            d.polygon([P(4, 5), P(9, 1), P(9, 14), P(4, 10)], fill=color)
+            if kind != "mono":
+                d.arc([P(7, 3), P(14, 12)], 300, 60, fill=color, width=lw)
+            if kind == "stereo":
+                d.arc([P(9, 0), P(18, 15)], 300, 60, fill=color, width=lw)
+        elif kind == "surround":
+            import math
+            for i in range(5):
+                a = math.pi * (0.95 + i * 0.275)
+                cx, cy = 9 + 8 * math.cos(a), 9 + 7 * math.sin(a)
+                d.ellipse([P(cx - 2, cy - 2), P(cx + 2, cy + 2)], fill=color)
+            d.ellipse([P(6, 7), P(12, 13)], outline=color, width=lw)
+        elif kind == "subs":
+            d.rounded_rectangle([P(0, 1), P(18, 14)], radius=S(3), outline=color, width=lw)
+            d.line([P(4, 7), P(9, 7)], fill=color, width=lw)
+            d.line([P(11, 7), P(14, 7)], fill=color, width=lw)
+            d.line([P(4, 10.5), P(14, 10.5)], fill=color, width=lw)
+        elif kind == "langs":
+            d.rounded_rectangle([P(0, 0), P(16, 11)], radius=S(3), outline=color, width=lw)
+            d.polygon([P(4, 11), P(4, 15), P(8, 11)], fill=color)
+        elif kind == "cable":
+            d.ellipse([P(1, 1), P(13, 13)], outline=color, width=lw)
+            d.ellipse([P(5.5, 5.5), P(8.5, 8.5)], fill=color)
+            d.line([P(13, 7), P(18, 7)], fill=color, width=lw)
+        elif kind == "ip":
+            d.ellipse([P(1, 0), P(15, 14)], outline=color, width=lw)
+            d.ellipse([P(5, 0), P(11, 14)], outline=color, width=max(1, S(1.5)))
+            d.line([P(1, 7), P(15, 7)], fill=color, width=max(1, S(1.5)))
+        elif kind == "rec":
+            d.ellipse([P(2, 2), P(13, 13)], fill=REC)
+
+    def _badge_width(self, b):
+        k = b[0]
+        if k == "video":
+            return self.width(b[1], 13, 700) + 16 + self.width(b[2], 13, 600) + 14
+        if k == "audio":
+            extra = (self.width(b[3], 11, 600) + 8) if b[3] else 0
+            return 10 + 25 + self.width(b[2], 13, 600) + extra + 12
+        if k in ("subs", "langs"):
+            return 10 + 25 + (self.width(b[1], 13, 600) + 4 if b[1] else 0) + 8
+        if k == "src":
+            return 10 + 22 + self.width(b[1], 13, 600) + 12
+        if k == "rec":
+            return 10 + 16 + self.width("REC", 13, 700) + 12
+        return 0
+
+    def draw_badges(self, right, y, badges, h=28):
+        """Badges rechts uitgelijnd tekenen; geeft de linkerrand terug."""
+        bx = right
+        for b in reversed(badges):
+            bw = self._badge_width(b)
+            if not bw:
+                continue
+            bx -= bw
+            k = b[0]
+            mid = y + h / 2
+            if k == "video":
+                lw = self.width(b[1], 13, 700) + 16
+                self.rect(bx, y, bw, h, TEXT, r=6)
+                self.rect(bx + lw, y + 2, bw - lw - 2, h - 4, PANEL[:3] + (255,), r=5)
+                self.text(bx + lw / 2, mid, b[1], 13, 700, PANEL[:3] + (255,), anchor="mm")
+                self.text(bx + lw + (bw - lw) / 2 - 1, mid, b[2], 13, 600, TEXT, anchor="mm")
+            elif k == "rec":
+                self.outline(bx, y, bw, h, r=6, color=REC)
+                self._badge_icon("rec", bx + 8, mid - 7.5, REC)
+                self.text(bx + 26, mid, "REC", 13, 700, REC, anchor="lm")
+            else:
+                col = self.accent if k == "src" else TEXT
+                self.outline(bx, y, bw, h, r=6, color=self.accent if k == "src" else BORDER)
+                icon = {"audio": b[1] if k == "audio" else "", "subs": "subs", "langs": "langs",
+                        "src": b[2] if k == "src" else ""}[k]
+                self._badge_icon(icon, bx + 9, mid - 7.5, col)
+                tx = bx + 10 + (22 if k == "src" else 25)
+                label = b[2] if k == "audio" else b[1]
+                if label:
+                    self.text(tx, mid, label, 13, 600, col, anchor="lm")
+                if k == "audio" and b[3]:
+                    cx = tx + self.width(label, 13, 600) + 6
+                    self.text(cx, mid + 1, b[3], 11, 600, TEXT3, anchor="lm")
+            bx -= 8
+        return bx
 
     def _ambient_bg(self, color):
         """Zachte kleurgloed op de achtergrond, op basis van hoesje of logo (gecachet)."""

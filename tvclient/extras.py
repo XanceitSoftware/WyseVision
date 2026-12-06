@@ -50,6 +50,10 @@ def clock(seconds, sign=False):
     return ("−" + txt) if sign else txt
 
 
+LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ger": "DE", "deu": "DE",
+              "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
+
+
 class ExtrasMixin(AppsMixin, WifiMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -94,6 +98,46 @@ class ExtrasMixin(AppsMixin, WifiMixin):
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
+
+    def stream_badges(self, cur):
+        """Kenmerken van de uitzending als badges: (soort, ...) – tuples zodat het beeldmodel vergelijkbaar blijft."""
+        out = []
+        h = self.video_h
+        if h:
+            if h >= 2000:
+                out.append(("video", "4K", "UHD"))
+            elif h >= 1000:
+                out.append(("video", "FULL HD", "1080"))
+            elif h >= 700:
+                out.append(("video", "HD", "720"))
+            else:
+                out.append(("video", "SD", str(h)))
+        audio = [x for x in self.tracks if x.get("type") == "audio"]
+        cur_a = next((x for x in audio if x.get("id") == self.aid), audio[0] if audio else {})
+        codec = {"ac3": "AC-3", "eac3": "E-AC-3", "aac": "AAC", "mp2": "", "mp3": "", "aac_latm": "AAC",
+                 "opus": "Opus", "dts": "DTS"}.get((cur_a.get("codec") or "").lower(), "")
+        ch = self.audio_ch
+        if ch:
+            if ch == 1:
+                out.append(("audio", "mono", "Mono", ""))
+            elif ch == 2:
+                out.append(("audio", "stereo", "Stereo", ""))
+            else:
+                out.append(("audio", "surround", {6: "5.1", 8: "7.1"}.get(ch, f"{ch} kan."), codec))
+        langs = {(x.get("lang") or "").lower() for x in audio if x.get("lang")}
+        if len(langs) > 1:
+            out.append(("langs", f"{len(langs)} talen"))
+        subs = [x for x in self.tracks if x.get("type") == "sub"]
+        if subs:
+            lang = (subs[0].get("lang") or "").lower()
+            out.append(("subs", LANG_SHORT.get(lang, lang[:2].upper() if lang else "")))
+        if cur and cur.uuid in getattr(self, "rec_channels", ()):
+            out.append(("rec",))
+        src = self.source or (cur.sources[0] if cur and len(cur.sources) == 1 else "")
+        if src:
+            ip = "iptv" in src.lower() or src.lower().startswith("ip")
+            out.append(("src", src, "ip" if ip else "cable"))
+        return out
 
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
