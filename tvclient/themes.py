@@ -43,6 +43,13 @@ THEMES = {
         "chip": (235, 238, 242), "border": (186, 194, 205), "cell_text": (36, 44, 54), "on_accent": (255, 255, 255),
         "accent": "#16788a",
     },
+    "zand": {
+        "name": "Zand", "desc": "Warm en licht, crème met terracotta",
+        "bg": (245, 236, 224), "panel_alpha": 244, "text": (38, 28, 20), "text2": (96, 78, 62),
+        "text3": (128, 110, 94), "line": (224, 210, 194), "row_sel": (236, 220, 202), "cell": (238, 226, 212),
+        "chip": (240, 230, 218), "border": (206, 186, 164), "cell_text": (56, 42, 30), "on_accent": (255, 255, 255),
+        "accent": "#c2662d",
+    },
     "contrast": {
         "name": "Hoog contrast", "desc": "Zwart, wit en geel; extra goed leesbaar",
         "bg": (0, 0, 0), "panel_alpha": 250, "text": (255, 255, 255), "text2": (238, 238, 238),
