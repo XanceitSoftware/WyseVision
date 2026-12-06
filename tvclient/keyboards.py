@@ -12,12 +12,17 @@ SCREENS = {
     "search": ("-'", [" ", "⌫", "WIS", "▸"]),
     "youtube": ("-'.", ["SPATIE", "←", "WIS", "ZOEK"]),
     "setup": (".-_:", ["⇧", "/", "@", "←", "WIS", "KLAAR"]),
+    "wifi": (".-_@", ["⇧", "#+=", "SPATIE", "←", "WIS", "VERBIND"]),
 }
 
+SYMBOLS = ["1234567890", "!@#$%&*()?", "-_=+/\\:;'\"", ",.<>[]{}~^"]
 
-def layout(screen, style="qwerty"):
+
+def layout(screen, style="qwerty", sym=False):
     extra, specials = SCREENS[screen]
-    lower = screen == "setup"
+    lower = screen in ("setup", "wifi")
+    if sym:
+        return [list(r) for r in SYMBOLS] + [["ABC" if k == "#+=" else k for k in specials]]
     if style == "abc":
         rows = ["1234567890", "ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ" + extra]
     else:

@@ -238,7 +238,7 @@ class Painter:
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube")
+                 "search", "teletext", "power", "apps", "youtube", "wifi")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -249,6 +249,11 @@ class Painter:
         clock = vm.get("clock", "")
         if vm.get("standby"):
             self.draw_standby(vm["standby"], clock)
+            return self.img
+        if vm.get("wifi"):
+            self.draw_wifi(vm["wifi"], clock)
+            if vm.get("toast"):
+                self.draw_toast(vm["toast"])
             return self.img
         if vm.get("setup"):
             self.draw_setup(vm["setup"])
@@ -1127,6 +1132,68 @@ class AppScreens:
                 self.text(xx + wdt / 2, yy + kh / 2, label, 18 if single else 14, 700 if single else 600,
                           ON_ACCENT if sel else TEXT, anchor="mm")
         return y + len(rows) * (kh + gap)
+
+    def _signal(self, x, y, pct, color):
+        """Vier oplopende streepjes voor de signaalsterkte."""
+        bars = 1 + (pct >= 35) + (pct >= 55) + (pct >= 75)
+        for i in range(4):
+            h = 6 + i * 5
+            self.rect(x + i * 8, y + 22 - h, 5, h, color if i < bars else LINE, r=2)
+
+    def draw_wifi(self, wf, clock):
+        self.rect(0, 0, 1280, 720, BGA)
+        if clock:
+            self.text(1200, 64, clock, 22, 600, TEXT2, anchor="ra")
+        x, w = 80, 760
+        if wf["step"] == "pass":
+            self.text(x, 60, "Wachtwoord", 34, 700)
+            self.text(x, 112, "voor " + wf["ssid"], 18, 500, TEXT2, maxw=1000)
+            self.rect(x, 150, 720, 60, CHIP, r=12)
+            self.outline(x, 150, 720, 60, r=12, color=self.accent, width=2)
+            self.text(x + 22, 180, wf["text"] or "", 22, 600, anchor="lm", maxw=660)
+            cx = x + 22 + min(660, self.width(wf["text"], 22, 600)) + 3
+            self.rect(cx, 165, 2, 30, self.accent)
+            self.draw_keys(x, 234, wf["keyboard"], wf["kx"], wf["ky"], 64, 50, 8,
+                           labels={"⇧": "Aa", "#+=": "#+=", "ABC": "abc", "SPATIE": "spatie", "WIS": "wis",
+                                   "VERBIND": "verbinden"},
+                           active=("⇧",) if wf.get("shift") else ())
+            if wf["msg"]:
+                self.text(x, 600, wf["msg"], 17, 600, self.accent if wf["busy"] else WARN, maxw=1100)
+            self.text(x, 680, "Pijltjes en OK om te typen, of typ op een toetsenbord   ·   Terug  andere netwerken",
+                      14, 400, TEXT3)
+            return
+        self.text(x, 60, "Wifi", 34, 700)
+        if wf.get("status"):
+            self.text(x, 112, "Nu: " + wf["status"], 17, 500, TEXT2, maxw=1000)
+        y = 160
+        for row in wf.get("rows", []):
+            sel = row["sel"]
+            self.rect(x, y, w, 58, ROW_SEL if sel else CHIP, r=12)
+            if sel:
+                self.rect(x, y, 4, 58, self.accent)
+            lx = x + 24
+            if row["signal"] is not None:
+                self._signal(lx, y + 17, row["signal"], self.accent if row.get("in_use") or sel else TEXT2)
+                lx += 50
+            label = ("🔒 " if False else "") + row["label"]
+            self.text(lx, y + 29, label, 18, 600 if sel or row.get("in_use") else 500, anchor="lm", maxw=420)
+            right = x + w - 24
+            if row.get("lock"):
+                # slotje
+                self.rect(right - 14, y + 25, 14, 13, TEXT3, r=2)
+                self.d.arc([self.S(right - 12), self.S(y + 18), self.S(right - 2), self.S(y + 32)], 180, 360,
+                           fill=TEXT3, width=max(1, self.S(2)))
+                right -= 28
+            if row.get("band"):
+                self.text(right, y + 29, row["band"], 13, 500, TEXT3, anchor="rm")
+                right -= self.width(row["band"], 13, 500) + 18
+            if row["sub"]:
+                self.text(right, y + 29, row["sub"], 14, 600, self.accent if row.get("in_use") else TEXT2,
+                          anchor="rm")
+            y += 66
+        if wf["msg"]:
+            self.text(x, 640, wf["msg"], 16, 600, self.accent if wf["busy"] else WARN, maxw=1100)
+        self.text(x, 684, wf.get("hint", ""), 14, 400, TEXT3)
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None

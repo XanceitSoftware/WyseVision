@@ -4,6 +4,7 @@ import os
 import socket
 import time
 
+from . import wifi
 from .keys import ACTIONS, DEFAULT_MAP
 
 def _read_version():
@@ -119,6 +120,11 @@ def ip_address():
         return ip
     except OSError:
         return "geen netwerk"
+
+
+@cached(5)
+def wifi_status():
+    return wifi.status().get("text", "")
 
 
 @cached(5)
@@ -327,6 +333,18 @@ def build_menu(app):
         action("poweroff", "Uitschakelen", "Druk twee keer op OK om te bevestigen", app.poweroff),
     ]
 
+    ws = wifi_status()
+    netwerk = [
+        info("Verbinding", ws or "kabel", "Een kabel heeft altijd voorrang op wifi"),
+        info("IP-adres", ip_address()),
+    ]
+    if wifi.available():
+        netwerk.append(action("wifi", "Wifi", "OK om netwerken te zoeken en te verbinden",
+                              lambda: app.open_wifi(return_to="settings"),
+                              "aanwezig" if wifi.has_wifi() else "geen wifi gevonden"))
+    else:
+        netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
+
     up = update_status()
     updates = [
         info("Versie", "Wysevision " + VERSION),
@@ -342,7 +360,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

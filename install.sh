@@ -14,7 +14,9 @@ PACKAGES="mpv python3 python3-pil python3-requests python3-evdev sudo git \
     fonts-inter fonts-dejavu-core fontconfig \
     i965-va-driver-shaders vainfo alsa-utils \
     firmware-misc-nonfree firmware-intel-sound \
-    plymouth initramfs-tools quickjs python3-venv"
+    plymouth initramfs-tools quickjs python3-venv \
+    network-manager polkitd iw wireless-regdb \
+    firmware-libertas firmware-realtek firmware-atheros firmware-mediatek"
 
 missing=""
 for p in $PACKAGES; do
@@ -35,6 +37,25 @@ if [ -n "$missing" ] || [ $UPDATE -eq 0 ]; then
     # shellcheck disable=SC2086
     apt-get install -y --no-install-recommends $PACKAGES
 fi
+
+echo "==> Wifi (NetworkManager)"
+# De kabel blijft via ifupdown lopen; NetworkManager doet alleen wifi (en neemt een kabel over als die er niet is)
+mkdir -p /etc/NetworkManager/conf.d /etc/polkit-1/rules.d
+cat > /etc/NetworkManager/conf.d/50-wysevision.conf <<'NMEOF'
+[connection]
+# geen energiebesparing op wifi: die geeft haperend beeld
+wifi.powersave=2
+NMEOF
+cat > /etc/polkit-1/rules.d/50-wysevision-wifi.rules <<PKEOF
+// Wysevision (gebruiker $TVUSER) mag wifi-netwerken kiezen, toevoegen en vergeten
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.user == "$TVUSER") {
+        return polkit.Result.YES;
+    }
+});
+PKEOF
+systemctl enable NetworkManager >/dev/null 2>&1 || true
+systemctl try-restart polkit >/dev/null 2>&1 || true
 
 echo "==> YouTube-ondersteuning (yt-dlp)"
 YTDIR=/opt/wysevision-ytdlp

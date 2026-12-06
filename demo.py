@@ -421,6 +421,37 @@ def main(out):
     assert app.overlay == "home"
     key("KEY_ESC")
 
+    # wifi (nep-nmcli)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
+    import test_wifi
+    from tvclient import wifi
+    wifi._run = test_wifi.fake
+    wifi.available = lambda: True
+    wifi._dev_cache = (0.0, None)
+    app.open_settings()
+    app.open_wifi(return_to="settings")
+    drain(app)
+    assert app.wf["nets"] and app.wf["device"] == "wlan0", app.wf
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    shot(app, p, "50-wifi.png", out)
+    key("KEY_ENTER")
+    assert app.wf["step"] == "pass" and app.wf["ssid"] == "Buren", app.wf
+    for k in ("KEY_F", "KEY_O", "KEY_U", "KEY_T", "KEY_J", "KEY_E", "KEY_1", "KEY_2"):
+        key(k)
+    key("KEY_ENTER")
+    drain(app)
+    assert app.wf["step"] == "pass" and app.wf["msg"] == "Wachtwoord klopt niet", app.wf
+    shot(app, p, "51-wifi-wachtwoord.png", out)
+    app.wf["text"] = "goedwachtwoord"
+    app.wf["typed"] = True
+    key("KEY_ENTER")
+    drain(app)
+    assert app.wf["step"] == "list", app.wf
+    key("KEY_ESC")
+    assert app.overlay == "settings", app.overlay
+    key("KEY_ESC")
+
     # thema's
     from tvclient.themes import THEMES
     app.overlay = None

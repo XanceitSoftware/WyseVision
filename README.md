@@ -20,6 +20,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
   van geplande opnames, serie-opnames en herinneringen
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
+- **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
 - **Apps** in het startmenu, met als eerste app **YouTube** (zoeken, kanalen volgen, verder kijken)
 - **Teletekst** met subpagina's, gekleurde snelkoppelingen en mix-modus
 - **Gids:** zoeken met een schermtoetsenbord, herinneringen, hele series
@@ -175,6 +176,19 @@ JavaScript-runtime, die YouTube sinds eind 2025 nodig heeft. yt-dlp wordt elke
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Wifi
+
+Instellingen → **Netwerk** → **Wifi**: kies een netwerk, typ het wachtwoord
+(het toetsenbord heeft ook een pagina met tekens: `#+=`) en Wysevision verbindt.
+Het netwerk wordt onthouden. Rode toets op een opgeslagen netwerk = vergeten.
+Vindt het welkomstscherm geen netwerk, dan staat daar ook **Wifi instellen**.
+
+- Werkt met de ingebouwde wifikaart van de 3040 (Marvell, als die in de fabriek is
+  ingebouwd) en met gangbare USB-wifisticks (MediaTek, Realtek, Atheros).
+- Zit er ook een kabel in, dan gaat het verkeer via de kabel.
+- Installeren met de installatiestick gaat nog via de kabel; daarna kan hij eruit.
+- Kies bij voorkeur 5 GHz: een HD-zender is 8–15 Mbit/s.
+
 ## Opstartscherm
 
 Na het aanzetten zie je alleen het Dell-logo van de Wyse zelf (dat zit in
@@ -267,6 +281,7 @@ installatieprogramma (`overlay/preseed.cfg`) en het opstartmenu van de stick.
 - `tvclient/ui.py`: tekent de schermen
 - `tvclient/extras.py`: pauzeren, opnames, teletekst, zoeken, herinneringen, startmenu
 - `tvclient/radio.py`: hoesjes (iTunes-zoekdienst), sfeerkleur en nummerherkenning voor radio
+- `tvclient/wifi.py`, `tvclient/wifiscreen.py`: wifi via NetworkManager en het wifi-scherm
 - `tvclient/apps.py`: het Apps-scherm en de YouTube-app
 - `tvclient/teletext.py`: eigen teletekstdecoder (MPEG-TS → pagina's)
 - `tvclient/setup.py`: welkomstscherm, tvheadend zoeken en koppelen

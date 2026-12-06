@@ -12,7 +12,8 @@ from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 
 from .keys import TYPE_KEYS
 from .keyboards import at as kbd_at, move as kbd_move
-from .settings import ip_address
+from . import wifi
+from .settings import ip_address, wifi_status
 from .tvh import Tvheadend
 
 EXTRA_TYPE = {"KEY_DOT": ".", "KEY_MINUS": "-", "KEY_SLASH": "/", "KEY_KPDOT": ".", "KEY_SEMICOLON": ":"}
@@ -105,6 +106,8 @@ class SetupMixin:
             sub = "wachtwoord nodig" if info.get("auth") else ("tvheadend " + info.get("version", "")).strip()
             items.append({"label": url.replace("http://", ""), "sub": sub, "action": ("pick", url)})
         items.append({"label": "Opnieuw zoeken", "sub": "", "action": ("rescan", None)})
+        if wifi.has_wifi():
+            items.append({"label": "Wifi instellen", "sub": wifi_status() or "", "action": ("wifi", None)})
         items.append({"label": "Adres zelf invullen", "sub": "bijvoorbeeld 192.168.1.10", "action": ("manual", None)})
         if not su["first"]:
             items.append({"label": "Annuleren", "sub": "huidige server houden", "action": ("cancel", None)})
@@ -209,6 +212,8 @@ class SetupMixin:
                 elif act == "manual":
                     su["msg"] = ""
                     self.setup_input("manual")
+                elif act == "wifi":
+                    self.open_wifi(return_to="setup")
                 elif act == "cancel":
                     self.close_overlay()
             elif key == "BACK" and not su["first"]:
@@ -235,6 +240,9 @@ class SetupMixin:
             if su:
                 su["found"], su["busy"], su["sel"] = data, False, 0
                 su["msg"] = "" if data else "Geen tvheadend gevonden op je netwerk"
+                if not data and ip_address() == "geen netwerk":
+                    su["msg"] = ("Geen netwerk. Sluit een kabel aan of kies Wifi instellen" if wifi.has_wifi()
+                                 else "Geen netwerk. Sluit een netwerkkabel aan")
         elif kind == "setup-scan-error":
             if su:
                 su["found"], su["busy"] = [], False

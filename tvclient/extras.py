@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .apps import AppsMixin
+from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
@@ -49,7 +50,7 @@ def clock(seconds, sign=False):
     return ("−" + txt) if sign else txt
 
 
-class ExtrasMixin(AppsMixin):
+class ExtrasMixin(AppsMixin, WifiMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -101,7 +102,7 @@ class ExtrasMixin(AppsMixin):
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
         """Geeft True als de toets door het huidige scherm is afgehandeld."""
-        if self.yt_raw(name):
+        if self.yt_raw(name) or self.wifi_raw(name):
             return True
         if self.overlay == "search" and self.s_focus == "kbd":
             if name == "KEY_BACKSPACE":
@@ -757,7 +758,7 @@ class ExtrasMixin(AppsMixin):
 
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
-        if self.handle_apps(kind, data):
+        if self.handle_apps(kind, data) or self.handle_wifi(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":

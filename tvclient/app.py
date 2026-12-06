@@ -511,6 +511,10 @@ class App(ExtrasMixin, SetupMixin):
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return self.key_volume(key)
             return self.key_setup(key)
+        if self.overlay == "wifi":
+            if key in ("VOLUP", "VOLDOWN", "MUTE"):
+                return self.key_volume(key)
+            return self.key_wifi(key)
         if key == "STANDBY":
             return self.enter_standby()
         if key == "POWER":
@@ -871,6 +875,11 @@ class App(ExtrasMixin, SetupMixin):
             return vm
         if self.standby:
             vm["standby"] = {"text": "Stand-by · druk op een toets om verder te kijken"}
+            return vm
+        if self.overlay == "wifi":
+            vm["wifi"] = self._vm_wifi()
+            if self.toast and self.visible("toast"):
+                vm["toast"] = self.toast
             return vm
         if self.overlay == "setup":
             vm["setup"] = self._vm_setup()
