@@ -1,6 +1,6 @@
 # Wysevision
 
-**Tv kijken op een Dell Wyse 3040, met tvheadend als bron.** Versie 1.5.
+**Tv kijken op een Dell Wyse 3040, met tvheadend als bron.** Versie 1.5.1.
 
 Zet de Wyse aan en je kijkt meteen tv of luistert radio uit tvheadend. Er
 draait geen desktop en geen Kodi. mpv speelt direct af op het scherm (DRM) met
@@ -210,6 +210,9 @@ Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
 - Menu's worden op 720p getekend en door de grafische chip naar het scherm
   vergroot. Dat is veel sneller op de Atom. Liever extra scherp? Kies in
   Instellingen → Weergave → Menu's tekenen → Scherp.
+- Bij het zappen bouwt mpv eerst 1,5 seconde buffer op. Zonder die buffer
+  bevriest het beeld vaak een paar seconden na het starten even. Instelbaar
+  onder Instellingen → Kijken → Startbuffer bij zappen.
 - Bevriest het beeld of valt het geluid weg zonder foutmelding, dan merkt
   Wysevision dat binnen ongeveer 10 seconden en verbindt hij zelf opnieuw.
 

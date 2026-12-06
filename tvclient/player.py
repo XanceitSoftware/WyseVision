@@ -38,6 +38,10 @@ class Player:
             "--osc=no",
             "--really-quiet",
             "--cache=yes",
+            # eerst een kleine voorraad opbouwen, dan pas afspelen: anders bevriest het
+            # beeld een paar seconden na het zappen even om bij te vullen
+            "--cache-pause-initial=yes",
+            "--cache-pause-wait=1.5",
             "--force-seekable=yes",
             "--hr-seek=no",
             "--demuxer-max-bytes=40MiB",

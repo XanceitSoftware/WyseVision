@@ -359,7 +359,8 @@ class App(ExtrasMixin, SetupMixin):
                 self.painter.accent = hex_rgba(accent)
         elif key == "accent" and self.painter:
             self.painter.accent = hex_rgba(value)
-        elif key in ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode"):
+        elif key in ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode",
+                     "start_buffer"):
             self.apply_player(key)
         elif key == "profile" and self.current:
             self.tune(self.current, show_info=False)
@@ -373,7 +374,8 @@ class App(ExtrasMixin, SetupMixin):
         if not self.player:
             return
         st = self.settings
-        todo = only or ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode")
+        todo = only or ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode",
+                        "start_buffer")
         for k in todo:
             v = st[k]
             if k == "hwdec":
@@ -388,6 +390,9 @@ class App(ExtrasMixin, SetupMixin):
                 self.player.set("audio-device", v)
             elif k == "audio_delay":
                 self.player.set("audio-delay", v / 1000)
+            elif k == "start_buffer":
+                self.player.set("cache-pause-initial", bool(v))
+                self.player.set("cache-pause-wait", float(v or 1))
             elif k == "night_mode":
                 self.player.set("af", "lavfi=[acompressor=threshold=0.1:ratio=4:makeup=2]" if v else "")
 
