@@ -7,6 +7,8 @@ import subprocess
 import threading
 import time
 
+from .apps import QJS, YTDLP
+
 
 class Player:
     def __init__(self, cfg, events: queue.Queue, base_dir, terminal_input=False):
@@ -51,6 +53,12 @@ class Player:
             # haperende http-stream van tvheadend: zelf opnieuw verbinden
             "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=3",
             "--volume-max=100",
+            # YouTube via yt-dlp: H.264 tot 1080p, want dat decodeert de Wyse in hardware
+            "--ytdl=yes",
+            "--script-opts=ytdl_hook-ytdl_path=" + YTDLP,
+            "--ytdl-format=bestvideo[vcodec^=avc1][height<=1080][fps<=30]+bestaudio[acodec^=mp4a]/"
+            "bestvideo[vcodec^=avc1][height<=1080]+bestaudio/best[vcodec^=avc1][height<=1080]/best[height<=1080]/best",
+            "--ytdl-raw-options=js-runtimes=quickjs:" + QJS,
             "--background=color",
             "--background-color=#000000",
         ]

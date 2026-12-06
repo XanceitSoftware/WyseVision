@@ -18,6 +18,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Pauzeren en terugspoelen** van live tv (tot ca. 1 uur met de schijfbuffer)
 - **Opnames terugkijken**, verder kijken waar je was, wissen; plus overzicht
   van geplande opnames, serie-opnames en herinneringen
+- **Apps** in het startmenu, met als eerste app **YouTube** (zoeken, kanalen volgen, verder kijken)
 - **Teletekst** met subpagina's, gekleurde snelkoppelingen en mix-modus
 - **Gids:** zoeken met een schermtoetsenbord, herinneringen, hele series
   opnemen, een dag vooruit of terug, en een tabblad "Recent"
@@ -150,6 +151,28 @@ hoeveel: in het geheugen (ca. 5 minuten) of op de eMMC (2 of 4 GB, ca. 30
 minuten of een uur). Bij zappen begint de buffer opnieuw. Kijk je
 uitgesteld, dan staat linksboven hoeveel je achterloopt.
 
+## Apps en YouTube
+
+In het startmenu staat de tegel **Apps** (teletekst blijft gewoon onder de
+Text-toets, of X op een toetsenbord). Daarin zit nu YouTube; er is ruimte voor
+meer apps.
+
+- **Zoeken**: met het schermtoetsenbord, of typ op een USB-toetsenbord.
+- **Kanalen volgen**: groene toets op een video. Zo'n kanaal komt in
+  *Gevolgd* (nieuwste video's) en *Kanalen*. Rode toets in *Kanalen* = niet meer volgen.
+- **Verder kijken**: wat je bekeek, met een balkje tot waar je was. Rode toets haalt
+  een video uit de lijst.
+- Afspelen werkt als bij opnames: pauze, ◀ ▶ 30 s, ▲ ▼ 10 min, Terug = stoppen.
+
+Er is geen Google-account nodig: gevolgde kanalen en de kijkgeschiedenis staan
+alleen op de Wyse. Video's komen in H.264 tot 1080p, zodat de Wyse ze in
+hardware decodeert.
+
+Onder de motorkap: `yt-dlp` (van PyPI, in `/opt/wysevision-ytdlp`) met QuickJS als
+JavaScript-runtime, die YouTube sinds eind 2025 nodig heeft. yt-dlp wordt elke
+nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
+Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
+
 ## Opstartscherm
 
 Na het aanzetten zie je alleen het Dell-logo van de Wyse zelf (dat zit in
@@ -241,6 +264,7 @@ installatieprogramma (`overlay/preseed.cfg`) en het opstartmenu van de stick.
 - `tvclient/settings.py`: instellingen en het instellingenmenu
 - `tvclient/ui.py`: tekent de schermen
 - `tvclient/extras.py`: pauzeren, opnames, teletekst, zoeken, herinneringen, startmenu
+- `tvclient/apps.py`: het Apps-scherm en de YouTube-app
 - `tvclient/teletext.py`: eigen teletekstdecoder (MPEG-TS → pagina's)
 - `tvclient/setup.py`: welkomstscherm, tvheadend zoeken en koppelen
 - `tvclient/app.py`: de logica

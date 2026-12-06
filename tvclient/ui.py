@@ -202,7 +202,7 @@ class Painter:
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power")
+                 "search", "teletext", "power", "apps", "youtube")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -239,6 +239,10 @@ class Painter:
             self.draw_search(vm["search"], clock)
         if vm.get("teletext"):
             self.draw_teletext(vm["teletext"])
+        if vm.get("apps"):
+            self.draw_apps(vm["apps"], clock)
+        if vm.get("youtube"):
+            self.draw_youtube(vm["youtube"], clock)
         if vm.get("power"):
             self.draw_power(vm["power"])
         if vm.get("seekbar"):
@@ -784,6 +788,15 @@ class ExtraScreens:
                 a = i * math.pi / 4
                 d.line([P(cx + 17 * math.cos(a), cy + 17 * math.sin(a)), P(cx + 25 * math.cos(a), cy + 25 * math.sin(a))],
                        fill=color, width=lw + 1)
+        elif kind == "APPS":
+            for dx in (-1, 1):
+                for dy in (-1, 1):
+                    x, y = cx + dx * 13, cy + dy * 13
+                    d.rounded_rectangle([P(x - 10, y - 10), P(x + 10, y + 10)], radius=self.S(4),
+                                        outline=color, width=lw)
+        elif kind == "PLAY":
+            d.rounded_rectangle([P(cx - 30, cy - 22), P(cx + 30, cy + 22)], radius=self.S(11), outline=color, width=lw)
+            d.polygon([P(cx - 8, cy - 11), P(cx - 8, cy + 11), P(cx + 13, cy)], fill=color)
         elif kind in ("STANDBY", "POWER"):
             d.arc([P(cx - 22, cy - 20), P(cx + 22, cy + 24)], 300, 240, fill=color, width=lw)
             d.line([P(cx, cy - 26), P(cx, cy + 2)], fill=color, width=lw)
@@ -950,9 +963,131 @@ class ExtraScreens:
             self.text(x0 + 40 * cw, y0 + 25 * ch + 2, "Subpagina " + tt["subs"] + "  ◀ ▶", 12, 500, TEXT3, anchor="ra")
 
 
-for _name, _val in list(vars(ExtraScreens).items()):
-    if not _name.startswith("__"):
-        setattr(Painter, _name, _val)
+
+class AppScreens:
+    """Tekenfuncties voor Apps en YouTube (mixin voor Painter)."""
+
+    thumbs = None
+
+    def draw_apps(self, a, clock):
+        self.rect(0, 0, 1280, 720, BG + (235,))
+        self.text(96, 92, "Apps", 34, 700)
+        if clock:
+            self.text(1184, 104, clock, 22, 600, TEXT2, anchor="ra")
+        tw, th, gap = 254, 170, 22
+        for i, (label, icon, desc) in enumerate(a["apps"]):
+            x = 96 + (i % 4) * (tw + gap)
+            y = 200 + (i // 4) * (th + 70)
+            sel = i == a["sel"]
+            self.rect(x, y, tw, th, ROW_SEL if sel else CHIP, r=18)
+            if sel:
+                self.outline(x, y, tw, th, r=18, color=self.accent, width=3)
+            self._icon(icon, x + tw / 2, y + 66, self.accent if sel else TEXT2)
+            self.text(x + tw / 2, y + 132, label, 18, 600, TEXT if sel else TEXT2, anchor="mm")
+            if sel and desc:
+                self.text(x, y + th + 18, desc, 15, 400, TEXT2, maxw=600)
+        self.text(96, 680, "◀ ▶  kiezen   ·   OK  openen   ·   Terug  startmenu", 14, 400, TEXT3)
+
+    def _yt_thumb(self, vid, x, y, w, h):
+        img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None
+        if img is None:
+            self.rect(x, y, w, h, CELL, r=10)
+            self._icon("PLAY", x + w / 2, y + h / 2, TEXT3)
+            return
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, img.width - 1, img.height - 1], radius=self.S(10), fill=255)
+        self.img.paste(img, (self.S(x), self.S(y)), mask)
+
+    def draw_youtube(self, y, clock):
+        self.rect(0, 0, 1280, 720, BGA)
+        self._icon("PLAY", 98, 58, self.accent)
+        self.text(144, 58, y["title"], 28, 700, anchor="lm", maxw=700)
+        if clock:
+            self.text(1210, 58, clock, 22, 600, TEXT2, anchor="rm")
+        tx = 70
+        for i, tab in enumerate(y["tabs"]):
+            act = i == y["tab"]
+            tw = self.width(tab, 15, 600) + 22
+            if act:
+                self.rect(tx - 10, 96, tw, 32, ROW_SEL, r=9)
+            self.text(tx + 1, 112, tab, 15, 600 if act else 400, self.accent if act else TEXT3, anchor="lm")
+            tx += tw + 8
+        if y["count"]:
+            self.text(1210, 112, f"{y['sel'] + 1} / {y['count']}", 14, 500, TEXT3, anchor="rm")
+        cw, gap, th = 270, 20, 152
+        for i, c in enumerate(y["cards"]):
+            x = 70 + (i % 4) * (cw + gap)
+            yy = 150 + (i // 4) * (th + 100)
+            if c["sel"]:
+                self.rect(x - 8, yy - 8, cw + 16, th + 96, ROW_SEL, r=14)
+                self.outline(x - 8, yy - 8, cw + 16, th + 96, r=14, color=self.accent, width=3)
+            if c["channel"]:
+                self.rect(x, yy, cw, th, CELL, r=10)
+                r = 44
+                self.d.ellipse([self.S(x + cw / 2 - r), self.S(yy + th / 2 - r),
+                                self.S(x + cw / 2 + r), self.S(yy + th / 2 + r)], fill=self.accent)
+                self.text(x + cw / 2, yy + th / 2, (c["title"][:1] or "?").upper(), 36, 700, ON_ACCENT, anchor="mm")
+            else:
+                self._yt_thumb(c["id"], x, yy, cw, th)
+                if c["duration"]:
+                    dw = self.width(c["duration"], 13, 700) + 14
+                    self.rect(x + cw - dw - 8, yy + th - 30, dw, 22, (0, 0, 0, 200), r=6)
+                    self.text(x + cw - 8 - dw / 2, yy + th - 19, c["duration"], 13, 700, (255, 255, 255, 255), anchor="mm")
+                if c["pct"] is not None:
+                    self.bar(x + 6, yy + th - 6, cw - 12, 4, c["pct"])
+            title_lines = 2
+            self.wrap(x, yy + th + 8, c["title"], 15, cw, title_lines, weight=600, fill=TEXT if c["sel"] else TEXT2, lh=1.35)
+            meta = ("★ " if c["followed"] and not c["channel"] else "") + c["meta"]
+            self.text(x, yy + th + 62, meta, 13, 400, TEXT3, maxw=cw)
+        if y["busy"]:
+            self.text(640, 400, y["busy"], 18, 500, TEXT2, anchor="mm")
+        elif y["error"]:
+            self.text(640, 400, y["error"], 17, 500, (255, 122, 144, 255), anchor="mm", maxw=1100)
+        elif not y["cards"] and not y["kbd"]:
+            self.text(640, 400, y["empty"], 17, 400, TEXT2, anchor="mm", maxw=1100)
+        if y["kbd"]:
+            self._yt_keyboard(y)
+        else:
+            self.text(70, 684, y["hint"], 13, 400, TEXT3, maxw=1140)
+
+    def _yt_keyboard(self, y):
+        kw, kh, gap = 64, 52, 8
+        rows = y["keyboard"]
+        w = 10 * kw + 9 * gap + 64
+        x0 = (1280 - w) / 2
+        h = 92 + len(rows) * (kh + gap) + 40
+        y0 = 150
+        self.rect(0, 140, 1280, 580, BGA)
+        self.rect(x0, y0, w, h, CHIP, r=18)
+        self.rect(x0 + 32, y0 + 24, w - 64, 52, CELL, r=12)
+        self.outline(x0 + 32, y0 + 24, w - 64, 52, r=12, color=self.accent, width=2)
+        q = y["query"] or ""
+        self.text(x0 + 50, y0 + 50, q or "Zoek op YouTube", 22, 600, TEXT if q else TEXT3, anchor="lm", maxw=w - 110)
+        if q:
+            cx = x0 + 50 + min(w - 110, self.width(q, 22, 600)) + 3
+            self.rect(cx, y0 + 36, 2, 28, self.accent)
+        for ry, row in enumerate(rows):
+            yy = y0 + 92 + ry * (kh + gap)
+            if len(row) == 10:
+                widths = [kw] * 10
+            else:
+                total = 10 * kw + 9 * gap
+                widths = [(total - gap * (len(row) - 1)) / len(row)] * len(row)
+            xx = x0 + 32
+            for rx, key in enumerate(row):
+                sel = rx == y["kx"] and ry == y["ky"]
+                self.rect(xx, yy, widths[rx], kh, self.accent if sel else CELL, r=10)
+                label = {"SPATIE": "spatie", "WIS": "wis alles", "ZOEK": "zoeken", "←": "← wis"}.get(key, key)
+                self.text(xx + widths[rx] / 2, yy + kh / 2, label, 18 if len(label) == 1 else 15,
+                          700 if len(label) == 1 else 600, ON_ACCENT if sel else TEXT, anchor="mm")
+                xx += widths[rx] + gap
+        self.text(640, y0 + h + 24, "Kies letters met de pijltjes en OK, of typ op een toetsenbord   ·   Terug  sluiten",
+                  13, 400, TEXT3, anchor="mm")
+
+for _cls in (ExtraScreens, AppScreens):
+    for _name, _val in list(vars(_cls).items()):
+        if not _name.startswith("__"):
+            setattr(Painter, _name, _val)
 
 
 def to_bgra_premultiplied(img):

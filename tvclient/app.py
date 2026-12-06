@@ -516,7 +516,7 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
             return self.key_teletext(key)
-        if key.isdigit() and self.overlay not in ("settings", "search"):
+        if key.isdigit() and self.overlay not in ("settings", "search", "youtube"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
             return self.key_digit(key)
@@ -539,12 +539,14 @@ class App(ExtrasMixin, SetupMixin):
             return self.open_recordings()
         if key == "TELETEXT":
             return self.open_teletext()
-        if key == "SEARCH" and self.overlay not in ("search", "guide"):
+        if key == "APPS":
+            return self.close_overlay() if self.overlay == "apps" else self.open_apps()
+        if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube"):
             return self.open_search()
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
-                   "power": self.key_power}[self.overlay]
+                   "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -881,7 +883,7 @@ class App(ExtrasMixin, SetupMixin):
             cur = None
             if not self.overlay and (self.visible("seekbar") or self.paused):
                 vm["seekbar"] = self._vm_seekbar()
-        if self.svc == "radio" and not self.rec_play and self.overlay not in ("guide", "settings", "teletext"):
+        if self.svc == "radio" and not self.rec_play and self.overlay not in ("guide", "settings", "teletext", "youtube"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
@@ -912,6 +914,10 @@ class App(ExtrasMixin, SetupMixin):
             vm["teletext"] = self._vm_teletext()
         elif self.overlay == "power":
             vm["power"] = self._vm_power()
+        elif self.overlay == "apps":
+            vm["apps"] = self._vm_apps()
+        elif self.overlay == "youtube":
+            vm["youtube"] = self._vm_youtube(t)
         if self.digits and self.visible("digits"):
             c = self.find_number(int(self.digits))
             vm["digits"] = {"digits": self.digits, "name": c.name if c else ""}
@@ -1148,10 +1154,11 @@ class App(ExtrasMixin, SetupMixin):
         ev = msg.get("event")
         if self.rec_play and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             title = self.rec_play["title"]
+            yt = self.rec_play.get("kind") == "youtube"
             if msg.get("reason") == "eof":
-                self.flash("Einde van de opname", title)
+                self.flash("Einde van de video" if yt else "Einde van de opname", title)
             else:
-                self.flash("Opname kan niet worden afgespeeld", title)
+                self.flash("Video kan niet worden afgespeeld" if yt else "Opname kan niet worden afgespeeld", title)
             self.stop_recording_playback(finished=msg.get("reason") == "eof")
             return
         if ev == "file-loaded" and self.pending_seek:

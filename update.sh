@@ -66,6 +66,11 @@ fi
     fi
 } >>"$LOG" 2>&1 || { status "Kon de updatebron niet bereiken"; exit 1; }
 
+# yt-dlp elke nacht bijwerken: YouTube verandert vaak
+if [ -x /opt/wysevision-ytdlp/bin/pip ]; then
+    /opt/wysevision-ytdlp/bin/pip install -q -U --disable-pip-version-check "yt-dlp[default]" >>"$LOG" 2>&1 || true
+fi
+
 NEW="$(git -C "$SRC" rev-parse HEAD)"
 OLD="$(cat /opt/tvclient/.commit 2>/dev/null || true)"
 if [ "$NEW" = "$OLD" ]; then

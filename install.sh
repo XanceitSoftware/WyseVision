@@ -14,7 +14,7 @@ PACKAGES="mpv python3 python3-pil python3-requests python3-evdev sudo git \
     fonts-inter fonts-dejavu-core fontconfig \
     i965-va-driver-shaders vainfo alsa-utils \
     firmware-misc-nonfree firmware-intel-sound \
-    plymouth initramfs-tools"
+    plymouth initramfs-tools quickjs python3-venv"
 
 missing=""
 for p in $PACKAGES; do
@@ -34,6 +34,15 @@ if [ -n "$missing" ] || [ $UPDATE -eq 0 ]; then
     echo "==> Pakketten installeren"
     # shellcheck disable=SC2086
     apt-get install -y --no-install-recommends $PACKAGES
+fi
+
+echo "==> YouTube-ondersteuning (yt-dlp)"
+YTDIR=/opt/wysevision-ytdlp
+if [ ! -x "$YTDIR/bin/yt-dlp" ]; then
+    # yt-dlp uit Debian is te oud voor YouTube; de versie van PyPI bevat ook yt-dlp-ejs
+    rm -rf "$YTDIR"
+    python3 -m venv "$YTDIR" && "$YTDIR/bin/pip" install -q --disable-pip-version-check "yt-dlp[default]" \
+        || echo "!! yt-dlp kon niet worden geïnstalleerd; YouTube werkt pas na de volgende update"
 fi
 
 echo "==> Gebruiker $TVUSER"

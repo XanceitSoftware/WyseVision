@@ -333,6 +333,80 @@ def main(out):
     shot(app, p, "24-opstarten.png", out)
     app.booting = False
 
+    # apps en YouTube (nep-gegevens, geen netwerk)
+    import tvclient.apps as apps_mod
+    now = time.time()
+    fake = [{"id": f"vid{i:02d}", "title": t, "channel": ch, "channel_id": f"UC{i % 3}",
+             "duration": d, "published": now - age, "views": 1000}
+            for i, (t, ch, d, age) in enumerate([
+                ("Rondje Friesland: de mooiste dorpen langs het IJsselmeer", "Fryslân Ferhalen", 1312, 7200),
+                ("Zelf een tv-ontvanger bouwen met een thin client", "Techtafel", 845, 86400 * 2),
+                ("Elfstedentocht 1997 in 20 minuten", "Schaatsarchief", 1210, 86400 * 40),
+                ("Wat is DVB-C eigenlijk?", "Techtafel", 432, 86400 * 9),
+                ("Live: zonsondergang boven het Sneekermeer", "Fryslân Ferhalen", None, 3000),
+                ("Radio maken in je zolderkamer", "Studio Noord", 3720, 86400 * 400),
+                ("Skûtsjesilen: de laatste dag", "Fryslân Ferhalen", 2400, 86400 * 3),
+                ("Gitaarles voor beginners, deel 1", "Studio Noord", 598, 86400 * 15),
+                ("Extra video", "Studio Noord", 100, 86400)])]
+    apps_mod.ytdlp_available = lambda: True
+    apps_mod.yt_search = lambda q, limit=24: [dict(v) for v in fake]
+    apps_mod.yt_feed = lambda cid: ("Kanaal", [dict(v) for v in fake if v["channel_id"] == cid])
+    key("KEY_H")
+    app.home_sel = 5
+    shot(app, p, "40-startmenu-apps.png", out)
+    key("KEY_ENTER")
+    assert app.overlay == "apps"
+    shot(app, p, "41-apps.png", out)
+    key("KEY_ENTER")
+    assert app.overlay == "youtube" and app.yt["kbd"]
+    for k in ("KEY_F", "KEY_R", "KEY_Y", "KEY_S"):
+        key(k)
+    assert app.yt["query"] == "frys", app.yt["query"]
+    shot(app, p, "42-youtube-zoeken.png", out)
+    th = app.thumbs
+    from PIL import ImageDraw as _D
+    for i, v in enumerate(fake):
+        im = Image.new("RGB", (320, 180), ((40 + i * 37) % 255, (90 + i * 53) % 255, (140 + i * 29) % 255))
+        _D.Draw(im).ellipse([110, 40, 210, 140], fill=(240, 240, 240))
+        im.save(os.path.join(th.dir, v["id"] + ".jpg"))
+    key("KEY_ENTER")
+    drain(app)
+    assert len(app.yt["lists"]["Zoeken"]) == 9 and not app.yt["kbd"]
+    key("KEY_RIGHT")
+    key("KEY_GREEN")
+    assert "UC1" in app.yt_follow, app.yt_follow
+    shot(app, p, "43-youtube-resultaten.png", out)
+    key("KEY_DOWN")
+    key("KEY_DOWN")
+    assert app.yt["sel"] == 8 and app.yt["top"] == 1, app.yt
+    key("KEY_UP")
+    key("KEY_UP")
+    key("KEY_ENTER")
+    assert app.rec_play and app.rec_play["kind"] == "youtube"
+    assert app.player.log[-1] == ("play", ("https://www.youtube.com/watch?v=vid00",)), app.player.log[-1]
+    app.pos, app.duration = 300, 845
+    app.show("seekbar", 5)
+    shot(app, p, "44-youtube-afspelen.png", out)
+    key("KEY_ESC")
+    assert app.overlay == "youtube" and app.rec_play is None and app.resume["yt:vid00"] == 300
+    app.yt_tab(1)
+    shot(app, p, "45-youtube-verder-kijken.png", out)
+    app.yt_tab(0)
+    drain(app)
+    shot(app, p, "46-youtube-gevolgd.png", out)
+    app.yt_tab(3)
+    shot(app, p, "47-youtube-kanalen.png", out)
+    key("KEY_ENTER")
+    drain(app)
+    assert app.yt["channel"] == "UC1"
+    key("KEY_ESC")
+    assert app.yt["channel"] is None
+    key("KEY_ESC")
+    assert app.overlay == "apps"
+    key("KEY_ESC")
+    assert app.overlay == "home"
+    key("KEY_ESC")
+
     # thema's
     from tvclient.themes import THEMES
     app.overlay = None

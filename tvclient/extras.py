@@ -5,6 +5,7 @@ import subprocess
 import time
 from datetime import datetime
 
+from .apps import AppsMixin
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
 from .teletext import TeletextReader, page_label, render, valid_page
@@ -17,7 +18,7 @@ SEARCH_ROWS = 8
 KEYBOARD = [list("ABCDEFG"), list("HIJKLMN"), list("OPQRSTU"), list("VWXYZ01"), list("2345678"),
             ["9", " ", "⌫", "WIS", "▸"]]
 HOME_TILES = [("Tv kijken", "TV"), ("Radio", "RADIO"), ("Tv-gids", "GUIDE"), ("Opnames", "RECORDINGS"),
-              ("Zoeken", "SEARCH"), ("Teletekst", "TELETEXT"), ("Instellingen", "MENU"), ("Aan/uit", "POWER")]
+              ("Zoeken", "SEARCH"), ("Apps", "APPS"), ("Instellingen", "MENU"), ("Aan/uit", "POWER")]
 POWER_ITEMS = [("standby", "Stand-by", "Beeld en geluid uit, snel weer aan met een toets"),
                ("poweroff", "Uitschakelen", "De Wyse gaat helemaal uit; aanzetten met de knop op de Wyse"),
                ("reboot", "Opnieuw opstarten", "De Wyse herstart"),
@@ -49,7 +50,7 @@ def clock(seconds, sign=False):
     return ("−" + txt) if sign else txt
 
 
-class ExtrasMixin:
+class ExtrasMixin(AppsMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -89,14 +90,17 @@ class ExtrasMixin:
         self.s_busy = False
         # startmenu
         self.home_sel = 0
+        self._init_apps(saved)
 
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
-                "resume": self.resume, "recent": self.recent[:12]}
+                "resume": self.resume, "recent": self.recent[:12], **self._apps_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
         """Geeft True als de toets door het huidige scherm is afgehandeld."""
+        if self.yt_raw(name):
+            return True
         if self.overlay == "search" and self.s_focus == "kbd":
             if name == "KEY_BACKSPACE":
                 self.search_type("⌫")
@@ -198,16 +202,18 @@ class ExtrasMixin:
             return
         started = getattr(self, "tune_time", t)
         stuck = t - getattr(self, "last_progress", t)
-        if t - started < 15 or stuck < 10:
+        grace = 45 if (self.rec_play or {}).get("kind") == "youtube" else 15
+        if t - started < grace or stuck < 10:
             return
         self.last_progress = t
         if self.rec_play:
             rec, pos = self.rec_play, self.pos or 0
-            self.flash("Opname hapert, opnieuw laden…", seconds=3)
+            self.flash("Video hapert, opnieuw laden…" if rec.get("kind") == "youtube"
+                       else "Opname hapert, opnieuw laden…", seconds=3)
             self.pending_seek = pos
             self.tune_time = t
             self.player.set("pause", False)
-            self.player.play(self.tvh.recording_url(rec))
+            self.player.play(self.rec_url(rec))
         else:
             what = "Radiozender" if self.svc == "radio" else "Zender"
             self.flash(f"{what} hapert, opnieuw verbinden…", seconds=3)
@@ -319,15 +325,23 @@ class ExtrasMixin:
         self.pending_seek = pos if pos > 30 and (not dur or pos < dur - 60) else None
         self.last_progress = self.tune_time = time.time()
         self.player.set("pause", False)
-        self.player.play(self.tvh.recording_url(rec))
+        self.player.play(self.rec_url(rec))
         self.show("seekbar", 5)
         if self.pending_seek:
             self.flash("Verder vanaf " + clock(self.pending_seek), seconds=2.5, color=self.painter_accent())
+
+    def rec_url(self, rec):
+        return rec.get("play_url") or self.tvh.recording_url(rec)
 
     def stop_recording_playback(self, finished=False, reopen=True):
         rec = self.rec_play
         if not rec:
             return
+        if rec.get("kind") == "youtube" and self.duration:
+            vid = rec["uuid"][3:]
+            for h in self.yt_history:
+                if h["id"] == vid and not h.get("duration"):
+                    h["duration"] = int(self.duration)
         if finished:
             self.resume.pop(rec["uuid"], None)
         elif self.pos:
@@ -338,7 +352,9 @@ class ExtrasMixin:
         self.current = None
         if target:
             self.tune(target, show_info=False)
-        if reopen:
+        if reopen and rec.get("kind") == "youtube":
+            self.overlay = "youtube"
+        elif reopen:
             self.overlay = "recordings"
             self.refresh_recording_lists()
 
@@ -745,6 +761,8 @@ class ExtrasMixin:
 
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
+        if self.handle_apps(kind, data):
+            return True
         if kind == "prop":
             self.on_prop(*data)
         elif kind == "reclists":

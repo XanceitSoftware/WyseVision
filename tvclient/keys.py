@@ -20,7 +20,7 @@ ACTIONS = [
     ("HOME", "Startmenu"), ("PLAYPAUSE", "Pauze / afspelen"), ("REW", "Terugspoelen"),
     ("FF", "Vooruitspoelen"), ("LIVE", "Naar live / stop"), ("RECORDINGS", "Opnames"),
     ("TELETEXT", "Teletekst"), ("SEARCH", "Zoeken"), ("REMIND", "Herinnering"),
-    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"),
+    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"), ("APPS", "Apps"),
 ] + [(str(i), f"Cijfer {i}") for i in range(10)]
 
 DEFAULT_MAP = {
@@ -64,6 +64,7 @@ REPEATABLE = {"UP", "DOWN", "LEFT", "RIGHT", "VOLUP", "VOLDOWN", "CHUP", "CHDN",
 # Gekleurde toetsen hangen af van het scherm (zoals bij een gewone ontvanger)
 COLOR_KEYS = {"KEY_RED": 0, "KEY_GREEN": 1, "KEY_YELLOW": 2, "KEY_BLUE": 3}
 COLOR_CONTEXT = {
+    "youtube": ["REC", "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
     "search": ["REC", "REMIND", "SERIES", None],
     "recordings": ["DELETE", None, None, None],
