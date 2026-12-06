@@ -1367,44 +1367,69 @@ class AppScreens:
             self.text(x, 640, wf["msg"], 16, 600, self.accent if wf["busy"] else WARN, maxw=1100)
         self.text(x, 684, wf.get("hint", ""), 14, 400, TEXT3)
 
-    def _notice_icon(self, kind, cx, cy):
+    NOTICE_KINDS = {
+        "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
+        "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
+        "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
+    }
+
+    def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
         d, S = self.d, self.S
-        P = lambda a, b: (S(cx + a), S(cy + b))  # noqa: E731
-        lw = max(1, S(2.5))
-        col = {"rec": REC, "fail": REC, "warn": WARN, "disk": WARN, "server": WARN}.get(kind, self.accent)
-        d.ellipse([P(-17, -17), P(17, 17)], fill=col[:3] + (60,))
+        P = lambda a, b: (S(cx + a * scale), S(cy + b * scale))  # noqa: E731
+        lw = max(1, S(2.5 * scale))
         if kind == "rec":
-            d.ellipse([P(-7, -7), P(7, 7)], fill=col)
+            d.ellipse([P(-6, -6), P(6, 6)], fill=col)
         elif kind in ("done", "server-ok"):
-            d.line([P(-7, 0), P(-2, 6), P(8, -6)], fill=col, width=lw, joint="curve")
+            d.line([P(-6, 0), P(-2, 5), P(7, -5)], fill=col, width=lw, joint="curve")
         elif kind == "fail":
-            d.line([P(-6, -6), P(6, 6)], fill=col, width=lw)
-            d.line([P(-6, 6), P(6, -6)], fill=col, width=lw)
+            d.line([P(-5, -5), P(5, 5)], fill=col, width=lw)
+            d.line([P(-5, 5), P(5, -5)], fill=col, width=lw)
         elif kind == "series":
-            for i, dy in enumerate((-6, 0, 6)):
-                d.rounded_rectangle([P(-8 + i * 2, dy - 2), P(8, dy + 2)], radius=S(1), fill=col)
+            for i, dy in enumerate((-5, 0, 5)):
+                d.rounded_rectangle([P(-7 + i * 2, dy - 1.5), P(7, dy + 1.5)], radius=S(1), fill=col)
         elif kind == "disk":
-            d.rounded_rectangle([P(-9, -6), P(9, 6)], radius=S(2), outline=col, width=lw)
-            d.ellipse([P(3, -1.5), P(6, 1.5)], fill=col)
-        elif kind == "server":
-            d.line([P(-8, 8), P(8, -8)], fill=col, width=lw)
             d.rounded_rectangle([P(-8, -5), P(8, 5)], radius=S(2), outline=col, width=lw)
-        else:  # warn
-            d.polygon([P(0, -8), P(8, 7), P(-8, 7)], outline=col, width=lw)
+            d.ellipse([P(2.5, -1.5), P(5.5, 1.5)], fill=col)
+        elif kind == "server":
+            d.rounded_rectangle([P(-7, -4), P(7, 4)], radius=S(2), outline=col, width=lw)
+            d.line([P(-8, 8), P(8, -8)], fill=col, width=lw)
+        else:
+            d.polygon([P(0, -7), P(7, 6), P(-7, 6)], outline=col, width=lw)
             d.line([P(0, -2), P(0, 2)], fill=col, width=lw)
 
     def draw_notices(self, notes):
-        w, h, gap = 430, 72, 10
-        x, y = 1280 - 48 - w, 100
-        for kind, title, sub in notes:
-            self.rect(x, y, w, h, BG + (245,), r=14)
-            self.outline(x, y, w, h, r=14, color=BORDER)
-            self._notice_icon(kind, x + 38, y + h / 2)
-            if sub:
-                self.text(x + 70, y + 16, title, 16, 600, maxw=w - 90)
-                self.text(x + 70, y + 42, sub, 14, 400, TEXT2, maxw=w - 90)
+        w, h, gap = 470, 96, 12
+        x, y = 1280 - 48 - w, 104
+        for kind, title, sub, at, uuid in notes:
+            label, tone = self.NOTICE_KINDS.get(kind, ("MELDING", "ok"))
+            col = {"rec": REC, "warn": WARN}.get(tone, self.accent)
+            solid = lambda c, t: tuple(int(BG[i] * (1 - t) + c[i] * t) for i in range(3)) + (255,)  # noqa: E731
+            # kaart met schaduw en gekleurde rand links
+            self.rect(x, y + 4, w, h, (0, 0, 0, 55), r=20)
+            self.rect(x, y, w, h, solid(col, 0.10), r=20)
+            # tegel: zenderlogo met klein statusrondje, of een groot statusicoon
+            tx, ty, ts = x + 22, y + 18, 60
+            if uuid and self.icons and self.icons.get(uuid, 52, 40) is not None:
+                self.rect(tx, ty, ts, ts, solid(col, 0.20), r=14)
+                self.logo(uuid, tx + 6, ty + 10, ts - 12, ts - 20)
+                bx, by = tx + ts - 4, ty + ts - 4
+                self.d.ellipse([self.S(bx - 13), self.S(by - 13), self.S(bx + 13), self.S(by + 13)],
+                               fill=solid(col, 0.10))
+                self.d.ellipse([self.S(bx - 10), self.S(by - 10), self.S(bx + 10), self.S(by + 10)], fill=col)
+                self._notice_glyph(kind, bx, by, ON_ACCENT if tone == "ok" else (255, 255, 255, 255), 0.7)
             else:
-                self.text(x + 70, y + h / 2, title, 16, 600, maxw=w - 90, anchor="lm")
+                self.rect(tx, ty, ts, ts, col, r=14)
+                self._notice_glyph(kind, tx + ts / 2, ty + ts / 2, ON_ACCENT if tone == "ok" else (255, 255, 255, 255),
+                                   1.4)
+            cx = tx + ts + 18
+            mw = x + w - 22 - cx
+            dark = sum(BG) < 384
+            lcol = col if dark else tuple(int(col[i] * 0.7 + TEXT[i] * 0.3) for i in range(3)) + (255,)
+            self.text(cx, y + 17, label, 11, 700, lcol, maxw=mw - 50)
+            self.text(x + w - 22, y + 17, at, 12, 500, TEXT3, anchor="ra")
+            self.text(cx, y + 34, title, 19, 700, maxw=mw)
+            if sub:
+                self.text(cx, y + 64, sub, 14, 400, TEXT2, maxw=mw)
             y += h + gap
 
     def _yt_thumb(self, vid, x, y, w, h):

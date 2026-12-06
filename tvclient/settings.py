@@ -360,7 +360,7 @@ def build_menu(app):
         choice("notify_server", "Server", "Als tvheadend niet bereikbaar is, en weer terug",
                ONOFF, st["notify_server"], s("notify_server")),
         action("notify_test", "Testmelding", "OK om te zien hoe een melding eruitziet",
-               lambda: app.notice("done", "Zo ziet een melding eruit", "Wysevision · testmelding"), ""),
+               lambda: app.notice("series", "Zo ziet een melding eruit", "Wysevision · testmelding"), ""),
     ]
 
     updates = [

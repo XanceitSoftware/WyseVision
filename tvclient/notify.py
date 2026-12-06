@@ -74,27 +74,27 @@ class NotifyMixin:
         if getattr(self, "tvh", None) and self.tvh_config().get("url"):
             self._bg(lambda: dvr_snapshot(self.tvh), "notify-snap")
 
-    def notice(self, kind, title, sub="", setting=None):
+    def notice(self, kind, title, sub="", setting=None, channel=""):
         if setting and not self.settings[setting]:
             return
         t = time.time()
         self.notices = [n for n in self.notices if n["until"] > t][-(MAX_NOTICES - 1):]
-        self.notices.append({"kind": kind, "title": title, "sub": sub, "until": t + NOTICE_SECONDS})
+        self.notices.append({"kind": kind, "title": title, "sub": sub, "until": t + NOTICE_SECONDS,
+                             "at": time.strftime("%H:%M", time.localtime(t)), "channel": channel})
         self.dirty = True
 
     def handle_notify(self, kind, data):
         if kind == "notify-snap":
             if self._server_down:
                 self._server_down = False
-                self.notice("server-ok", "Server weer bereikbaar", "tvheadend reageert weer", "notify_server")
+                self.notice("server-ok", "Weer verbonden", "tvheadend is weer bereikbaar", "notify_server")
             self._nfail = 0
             self.compare_snapshot(data)
         elif kind == "notify-snap-error":
             self._nfail += 1
             if self._nfail == 2 and not self._server_down:
                 self._server_down = True
-                self.notice("server", "Server niet bereikbaar", "tvheadend reageert niet · " + str(data)[:60],
-                            "notify_server")
+                self.notice("server", "Geen verbinding", "tvheadend reageert niet", "notify_server")
         else:
             return False
         return True
@@ -105,31 +105,30 @@ class NotifyMixin:
             return
         for uuid, r in snap["recording"].items():
             if uuid not in old["recording"]:
-                self.notice("rec", "Opname gestart: " + r["title"], r["channel"], "notify_rec")
+                self.notice("rec", r["title"], r["channel"], "notify_rec", r["channel"])
         for uuid, r in snap["finished"].items():
             if uuid in old["finished"] or r["stop"] < old["t"] - 3600:
                 continue
-            what = (r["title"] + (" · " + r["subtitle"] if r["subtitle"] else ""))
+            sub = r["channel"] + (" · " + r["subtitle"] if r["subtitle"] else "")
             if r["errors"] > 50:
-                self.notice("warn", "Opname klaar, met haperingen: " + r["title"],
-                            f"{r['channel']} · {r['errors']} fouten in het signaal", "notify_rec")
+                self.notice("warn", r["title"], f"{r['channel']} · {r['errors']} haperingen in het signaal",
+                            "notify_rec", r["channel"])
             elif r["series"]:
-                self.notice("series", "Nieuwe aflevering opgenomen", what, "notify_rec")
+                self.notice("series", r["title"], sub, "notify_rec", r["channel"])
             else:
-                self.notice("done", "Opname klaar: " + r["title"], r["channel"], "notify_rec")
+                self.notice("done", r["title"], sub, "notify_rec", r["channel"])
         for uuid, r in snap["failed"].items():
             if uuid in old["failed"] or r["stop"] < old["t"] - 3600:
                 continue
-            self.notice("fail", "Opname mislukt: " + r["title"],
-                        f"{r['channel']} · {reason_nl(r['status'])}", "notify_rec")
+            self.notice("fail", r["title"], f"{r['channel']} · {reason_nl(r['status'])}", "notify_rec",
+                        r["channel"])
         disk = snap.get("disk")
         if disk and disk[1]:
             free, total = disk
             low = free < DISK_WARN_GB * 1e9 or free < total * DISK_WARN_FRACTION
             if low and time.time() - self._disk_warned > 6 * 3600:
                 self._disk_warned = time.time()
-                self.notice("disk", "Schijf van de server is bijna vol",
-                            f"nog {gb(free)} vrij van {gb(total)}", "notify_disk")
+                self.notice("disk", "Schijf bijna vol", f"nog {gb(free)} vrij van {gb(total)}", "notify_disk")
             elif not low:
                 self._disk_warned = 0
 
@@ -137,4 +136,5 @@ class NotifyMixin:
         live = [n for n in self.notices if n["until"] > t]
         if len(live) != len(self.notices):
             self.notices = live
-        return [(n["kind"], n["title"], n["sub"]) for n in live]
+        uuids = {c.name: c.uuid for c in getattr(self, "channels", [])}
+        return [(n["kind"], n["title"], n["sub"], n["at"], uuids.get(n.get("channel"), "")) for n in live]

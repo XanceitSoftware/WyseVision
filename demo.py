@@ -496,7 +496,16 @@ def main(out):
         rec=[("r1", "Journaal"), ("r2", "Boer zoekt vrouw")], fin=[("f1", "Wie is de Mol?", True, 0)],
         fail=[("x1", "Studio Sport", "No input detected")]))
     assert len(app.notices) == 3
+    app.notices[0]["channel"] = "RTL 4"
+    app.notices[1]["channel"] = "NPO 1"
     shot(app, p, "70-meldingen.png", out)
+    app.notices = []
+    for k, ti, su in (("disk", "Schijf bijna vol", "nog 14 GB vrij van 2 TB"),
+                      ("server", "Geen verbinding", "tvheadend reageert niet")):
+        app.notice(k, ti, su)
+    app.change_setting("theme", "zand")
+    shot(app, p, "71-meldingen-zand.png", out)
+    app.change_setting("theme", "nacht")
     app.notices = []
 
     # thema's
