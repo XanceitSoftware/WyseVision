@@ -66,6 +66,10 @@ fi
     fi
 } >>"$LOG" 2>&1 || { status "Kon de updatebron niet bereiken"; exit 1; }
 
+# go-librespot (Spotify Connect) bijwerken als er een nieuwe versie is
+[ -x "$SRC/tools/spotify-update.sh" ] && [ -x /opt/wysevision-spotify/go-librespot ] \
+    && bash "$SRC/tools/spotify-update.sh" >>"$LOG" 2>&1 || true
+
 # yt-dlp elke nacht bijwerken: YouTube verandert vaak
 if [ -x /opt/wysevision-ytdlp/bin/pip ]; then
     /opt/wysevision-ytdlp/bin/pip install -q -U --disable-pip-version-check "yt-dlp[default]" >>"$LOG" 2>&1 || true

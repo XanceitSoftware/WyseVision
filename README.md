@@ -21,6 +21,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
 - **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
+- **Spotify Connect**: kies ‘Wysevision’ in de Spotify-app (Premium); tv maakt plaats voor een Spotify-scherm met hoes, OK = pauze, ◀ ▶ = vorige/volgende, Terug = tv
 - **Programma-info** (twee keer Info, of Info in gids/minigids): titel, aflevering, genre, leeftijd, beschrijving, afbeelding, herhalingen, knoppen voor kijken/opnemen/serie/herinnering
 - **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Afstandsbediening)
 - **Snelmenu** (Opties-toets of Q): audiotaal, ondertitels, beeld vullen/zoomen/rekken (per zender onthouden), slaaptimer ook ‘na dit programma’, opnemen, favoriet
@@ -184,6 +185,21 @@ JavaScript-runtime, die YouTube sinds eind 2025 nodig heeft. yt-dlp wordt elke
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Spotify Connect
+
+De Wyse verschijnt als speaker in de Spotify-app (Spotify Premium nodig). Kies hem
+en de tv maakt plaats voor een Spotify-scherm: hoes, titel, artiest, tijdbalk en het
+volgende nummer. OK = pauze, ◀ ▶ = vorige/volgende, volume werkt gewoon, Terug of
+een zendertoets = terug naar tv.
+
+Onder de motorkap: [go-librespot](https://github.com/devgianlu/go-librespot) als
+dienst `wysevision-spotify`. Het geluid gaat als ruwe PCM via een FIFO naar de mpv van
+Wysevision (geen gevecht om de HDMI-uitgang), de status komt van de lokale API op
+poort 3678. go-librespot wordt elke nacht bijgewerkt.
+
+Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
+overschakelt of eerst vraagt.
+
 ## Wifi
 
 Instellingen → **Netwerk** → **Wifi**: kies een netwerk, typ het wachtwoord
@@ -290,6 +306,7 @@ installatieprogramma (`overlay/preseed.cfg`) en het opstartmenu van de stick.
 - `tvclient/extras.py`: pauzeren, opnames, teletekst, zoeken, herinneringen, startmenu
 - `tvclient/radio.py`: hoesjes (iTunes-zoekdienst), sfeerkleur en nummerherkenning voor radio
 - `tvclient/wifi.py`, `tvclient/wifiscreen.py`: wifi via NetworkManager en het wifi-scherm
+- `tvclient/spotify.py`: Spotify Connect (go-librespot) en het Spotify-scherm
 - `tvclient/apps.py`: het Apps-scherm en de YouTube-app
 - `tvclient/teletext.py`: eigen teletekstdecoder (MPEG-TS → pagina's)
 - `tvclient/setup.py`: welkomstscherm, tvheadend zoeken en koppelen

@@ -266,6 +266,10 @@ class App(ExtrasMixin, SetupMixin):
             self.rec_play = None
         if self.ttx and self.ttx_channel != uuid:
             self.stop_teletext()
+        if self.sp_on:                      # zappen tijdens Spotify: Spotify pauzeren
+            self.sp_on = False
+            from .spotify import call
+            call("/player/pause")
         self.reset_playback()
         if uuid != self.current:
             self.prev = self.current
@@ -525,6 +529,11 @@ class App(ExtrasMixin, SetupMixin):
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return self.key_volume(key)
             return self.key_wifi(key)
+        if key == "OK" and self.overlay is None and self.sp_offer and time.time() - self.sp_offer < 20 \
+                and self.sp_playing():
+            return self.spotify_take_over()
+        if self.sp_on and self.overlay is None and key not in ("STANDBY", "POWER"):
+            return self.key_spotify(key)
         if key == "STANDBY":
             return self.enter_standby()
         if key == "POWER":
@@ -919,7 +928,17 @@ class App(ExtrasMixin, SetupMixin):
             cur = None
             if not self.overlay and (self.visible("seekbar") or self.paused):
                 vm["seekbar"] = self._vm_seekbar()
-        if self.svc == "radio" and not self.rec_play and self.overlay not in ("guide", "settings", "teletext", "youtube"):
+        if self.sp_on:
+            if not self.overlay:
+                vm["spotify"] = self._vm_spotify(t)
+                if self.visible("volume"):
+                    vm["volume"] = {"value": self.volume, "muted": self.muted}
+                if self.toast and self.visible("toast"):
+                    vm["toast"] = self.toast
+                return vm
+            cur = None
+        if self.svc == "radio" and not self.rec_play and not self.sp_on \
+                and self.overlay not in ("guide", "settings", "teletext", "youtube"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
@@ -1231,6 +1250,9 @@ class App(ExtrasMixin, SetupMixin):
 
     def on_mpv(self, msg):
         ev = msg.get("event")
+        if self.sp_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
+            self.on_spotify_end_file()
+            return
         if self.rec_play and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             title = self.rec_play["title"]
             yt = self.rec_play.get("kind") == "youtube"
@@ -1325,6 +1347,7 @@ class App(ExtrasMixin, SetupMixin):
         self.player.start()
         self.player.get("mpv-version")
         wifi.start_poller()
+        self.start_spotify_poller()
         self.player.set("volume", self.volume)
         self.apply_player()
         if not self.tvh_config().get("url"):

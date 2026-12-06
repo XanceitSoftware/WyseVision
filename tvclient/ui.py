@@ -263,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -306,6 +306,8 @@ class Painter:
             self.draw_search(vm["search"], clock)
         if vm.get("teletext"):
             self.draw_teletext(vm["teletext"])
+        if vm.get("spotify"):
+            self.draw_spotify(vm["spotify"], clock)
         if vm.get("pinfo"):
             self.draw_pinfo(vm["pinfo"], clock)
         if vm.get("quick"):
@@ -1376,6 +1378,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
+        "spotify": ("SPOTIFY", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1398,6 +1401,9 @@ class AppScreens:
         elif kind == "server":
             d.rounded_rectangle([P(-7, -4), P(7, 4)], radius=S(2), outline=col, width=lw)
             d.line([P(-8, 8), P(8, -8)], fill=col, width=lw)
+        elif kind == "spotify":
+            for r in (3, 7, 11):
+                d.arc([P(-6 - r, -r), P(-6 + r, r)], 300, 60, fill=col, width=lw)
         else:
             d.polygon([P(0, -7), P(7, 6), P(-7, 6)], outline=col, width=lw)
             d.line([P(0, -2), P(0, 2)], fill=col, width=lw)
@@ -1617,6 +1623,92 @@ class AppScreens:
             mask = Image.new("L", pic.size, 0)
             ImageDraw.Draw(mask).rounded_rectangle([0, 0, pic.width - 1, pic.height - 1], radius=self.S(16), fill=255)
             self.img.paste(pic, (px, py), mask)
+
+    def draw_spotify(self, sp, clock):
+        import colorsys
+        self.rect(0, 0, 1280, 720, BGA)
+        cover = (getattr(self, "sp_covers", None) or {}).get(sp["cover"]) if sp["cover"] else None
+        key = ("sp", sp["cover"])
+        cache = self.__dict__.setdefault("_radiocol", {})
+        if key not in cache:
+            from .radio import ambient_color
+            cache[key] = (ambient_color(cover) if cover is not None else None) or tuple(self.accent[:3])
+        col = cache[key]
+        self._ambient_bg(col)
+        dark = sum(BG) < 384
+        h, l, sat = colorsys.rgb_to_hls(*(v / 255 for v in col))
+        lift = tuple(int(v * 255) for v in colorsys.hls_to_rgb(h, max(l, 0.62) if dark else min(l, 0.40),
+                                                                 max(sat, 0.5))) + (255,)
+        # bovenbalk
+        lum = (col[0] * 299 + col[1] * 587 + col[2] * 114) / 1000
+        label = "SPOTIFY CONNECT"
+        tw = self.width(label, 13, 700) + 52
+        self.rect(64, 40, tw, 30, col + (255,), r=15)
+        tc = (12, 14, 18, 255) if lum > 140 else (255, 255, 255, 255)
+        for r in (4, 8, 12):
+            self.d.arc([self.S(82 - r), self.S(55 - r), self.S(82 + r), self.S(55 + r)], 300, 60, fill=tc,
+                       width=max(1, self.S(2)))
+        self.text(100, 55, label, 13, 700, tc, anchor="lm")
+        if sp["context"]:
+            self.text(64 + tw + 16, 55, "uit " + sp["context"], 15, 500, TEXT2, anchor="lm", maxw=700)
+        if clock:
+            self.text(1216, 55, clock, 26, 600, anchor="rm")
+        # hoes
+        ax, ay, asz = 96, 112, 400
+        self.rect(ax + 6, ay + 12, asz, asz, (0, 0, 0, 255) if dark else (200, 190, 180, 255), r=26)
+        if cover is not None:
+            c = cover.resize((self.S(asz), self.S(asz)), Image.LANCZOS)
+            mask = Image.new("L", c.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, c.width - 1, c.height - 1], radius=self.S(22), fill=255)
+            self.img.paste(c, (self.S(ax), self.S(ay)), mask)
+        else:
+            self.rect(ax, ay, asz, asz, CHIP, r=22)
+            for r in (30, 60, 90):
+                self.d.arc([self.S(ax + asz / 2 - 40 - r), self.S(ay + asz / 2 - r),
+                            self.S(ax + asz / 2 - 40 + r), self.S(ay + asz / 2 + r)], 300, 60,
+                           fill=lift, width=self.S(8))
+        # tekst
+        x, w = 560, 624
+        self.text(x, 150, "GEPAUZEERD" if sp["paused"] else "NU OP SPOTIFY", 13, 700, lift)
+        n = self.wrap(x, 176, sp["name"], 44, w, 2, 700, TEXT, lh=1.15)
+        y = 176 + n * 51 + 8
+        self.text(x, y, sp["artists"], 26, 600, TEXT2, maxw=w)
+        if sp["album"]:
+            self.text(x, y + 40, "Album · " + sp["album"] + (f" ({sp['year']})" if sp["year"] else ""), 16, 400,
+                      TEXT3, maxw=w)
+        y += 104
+        # tijdbalk
+        self.rect(x, y, w, 6, LINE, r=3)
+        self.rect(x, y, max(6, w * sp["pct"]), 6, lift, r=3)
+        kx = x + w * sp["pct"]
+        self.d.ellipse([self.S(kx - 8), self.S(y - 5), self.S(kx + 8), self.S(y + 11)], fill=TEXT)
+        self.text(x, y + 20, sp["pos"], 14, 500, TEXT3)
+        self.text(x + w, y + 20, sp["dur"], 14, 500, TEXT3, anchor="ra")
+        # knoppen
+        cy, cxm = y + 92, x + 150
+
+        def tri(cx, cyy, sz, flip=False):
+            sg = -1 if flip else 1
+            return [(self.S(cx - sz * sg), self.S(cyy - sz)), (self.S(cx - sz * sg), self.S(cyy + sz)),
+                    (self.S(cx + sz * sg), self.S(cyy))]
+        self.d.polygon(tri(cxm - 110, cy, 11, True), fill=TEXT2)
+        self.rect(cxm - 128, cy - 11, 4, 22, TEXT2)
+        self.d.ellipse([self.S(cxm - 38), self.S(cy - 38), self.S(cxm + 38), self.S(cy + 38)], fill=TEXT)
+        if sp["paused"]:
+            self.d.polygon(tri(cxm + 3, cy, 14), fill=BG + (255,))
+        else:
+            self.rect(cxm - 11, cy - 14, 7, 28, BG + (255,))
+            self.rect(cxm + 4, cy - 14, 7, 28, BG + (255,))
+        self.d.polygon(tri(cxm + 110, cy, 11), fill=TEXT2)
+        self.rect(cxm + 124, cy - 11, 4, 22, TEXT2)
+        for dx, lab in ((-116, "◀"), (0, "OK"), (116, "▶")):
+            self.text(cxm + dx, cy + 52, lab, 12, 600, TEXT3, anchor="mm")
+        if sp["next"]:
+            self.text(x + 330, cy - 22, "HIERNA", 11, 700, TEXT3)
+            self.text(x + 330, cy, sp["next"]["name"], 16, 600, TEXT2, maxw=290)
+            self.text(x + 330, cy + 22, sp["next"]["artists"], 14, 400, TEXT3, maxw=290)
+        self.text(640, 676, "OK  pauze   ·   ◀ ▶  vorige / volgende   ·   Terug  naar tv   ·   Volume werkt gewoon",
+                  13, 400, TEXT3, anchor="mm")
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None

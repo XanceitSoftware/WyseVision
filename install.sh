@@ -15,7 +15,7 @@ PACKAGES="mpv python3 python3-pil python3-requests python3-evdev sudo git \
     i965-va-driver-shaders vainfo alsa-utils \
     firmware-misc-nonfree firmware-intel-sound \
     plymouth initramfs-tools quickjs python3-venv \
-    network-manager polkitd iw wireless-regdb \
+    network-manager polkitd iw wireless-regdb curl \
     firmware-libertas firmware-realtek firmware-atheros firmware-mediatek"
 
 missing=""
@@ -67,6 +67,66 @@ if [ ! -x "$YTDIR/bin/yt-dlp" ]; then
         || echo "!! yt-dlp kon niet worden geïnstalleerd; YouTube werkt pas na de volgende update"
 fi
 
+echo "==> Spotify Connect (go-librespot)"
+SPDIR=/opt/wysevision-spotify
+SPSTATE=/var/lib/tvclient/spotify
+mkdir -p "$SPDIR" "$SPSTATE"
+if [ ! -x "$SPDIR/go-librespot" ]; then
+    bash "$SRC/tools/spotify-update.sh" || echo "!! go-librespot kon niet worden opgehaald; Spotify werkt pas na de volgende update"
+fi
+if [ ! -f "$SPSTATE/config.yml" ]; then
+    cat > "$SPSTATE/config.yml" <<'SPEOF'
+device_name: Wysevision
+device_type: tv
+# het geluid gaat als ruwe PCM naar Wysevision, dat het met mpv afspeelt
+audio_backend: pipe
+audio_output_pipe: /run/wysevision-spotify/audio.pcm
+audio_output_pipe_format: s16le
+audio_output_pipe_wait_for_reader: true
+bitrate: 320
+zeroconf_enabled: true
+credentials:
+  type: zeroconf
+  zeroconf:
+    persist_credentials: true
+server:
+  enabled: true
+  address: localhost
+  port: 3678
+log_level: info
+SPEOF
+fi
+cat > /etc/systemd/system/wysevision-spotify.service <<SVCEOF
+[Unit]
+Description=Wysevision Spotify Connect
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=$TVUSER
+RuntimeDirectory=wysevision-spotify
+RuntimeDirectoryMode=0755
+ExecStartPre=/usr/bin/mkfifo -m 660 /run/wysevision-spotify/audio.pcm
+ExecStart=$SPDIR/go-librespot -config_dir $SPSTATE
+Restart=on-failure
+RestartSec=10
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+id "$TVUSER" >/dev/null 2>&1 && chown -R "$TVUSER:$TVUSER" "$SPSTATE"
+systemctl daemon-reload || true
+if [ -x "$SPDIR/go-librespot" ] && id "$TVUSER" >/dev/null 2>&1; then
+    # bij een update de keuze van de gebruiker (aan/uit) laten staan
+    if [ $UPDATE -eq 0 ] || [ ! -e /var/lib/tvclient/.spotify-seen ]; then
+        systemctl enable wysevision-spotify >/dev/null 2>&1 || true
+        touch /var/lib/tvclient/.spotify-seen
+    fi
+    systemctl try-restart wysevision-spotify >/dev/null 2>&1 || true
+    systemctl is-enabled -q wysevision-spotify 2>/dev/null && systemctl start wysevision-spotify >/dev/null 2>&1 || true
+fi
+
 echo "==> Gebruiker $TVUSER"
 id "$TVUSER" >/dev/null 2>&1 || adduser --disabled-password --gecos "TV" "$TVUSER"
 usermod -aG video,render,audio,input "$TVUSER"
@@ -105,6 +165,11 @@ ExecStart=-/sbin/agetty --autologin $TVUSER --noclear --skip-login --nonewline -
 EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
+chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify 2>/dev/null || true
+if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then
+    systemctl enable wysevision-spotify >/dev/null 2>&1 || true      # eerste installatie: gebruiker bestond nog niet
+    touch /var/lib/tvclient/.spotify-seen
+fi
 PROFILE="/home/$TVUSER/.bash_profile"
 if ! grep -q tvclient "$PROFILE" 2>/dev/null; then
     cat >> "$PROFILE" <<'EOF'
@@ -118,7 +183,7 @@ fi
 
 echo "==> Rechten voor herstarten, uitschakelen en bijwerken"
 cat > /etc/sudoers.d/tvclient <<EOF
-$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service
+$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify
 EOF
 chmod 440 /etc/sudoers.d/tvclient
 visudo -cf /etc/sudoers.d/tvclient

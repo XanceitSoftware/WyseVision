@@ -580,6 +580,55 @@ def main(out):
     app.close_overlay()
     app.keyreader = None
 
+    # Spotify Connect (nep-status van go-librespot)
+    import tvclient.spotify as spm
+    calls = []
+    spm.call = lambda path, body=None: calls.append(path)
+    import tvclient.app as appmod
+    app.overlay = None
+    app.tune("u3")
+    st = {"username": "anna", "device_name": "Wysevision", "stopped": False, "paused": False,
+          "context_name": "Lange Avonden", "volume": 80,
+          "track": {"uri": "spotify:track:1", "name": "Zomernachtsdroom (Live in Ahoy)",
+                    "artist_names": ["De Noordzeekust"], "album_name": "Lange Avonden",
+                    "album_cover_url": "", "position": 102000, "duration": 245000, "release_date": "2026-05-01"},
+          "next_track": {"name": "Stad aan het water", "artist_names": ["De Noordzeekust"]}}
+    app.handle("spotify", st)
+    assert app.sp_on, "Spotify neemt het over"
+    assert app.player.log[-1][0] == "command" and app.player.log[-1][1][1] == spm.FIFO, app.player.log[-1]
+    cov = Image.new("RGBA", (600, 600), (28, 52, 96, 255))
+    from PIL import ImageDraw as _D2
+    dd = _D2.Draw(cov)
+    for i in range(12):
+        r = 500 - i * 36
+        dd.ellipse([300 - r // 2, 330 - r // 2, 300 + r // 2, 330 + r // 2], outline=(60 + i * 12, 90, 170), width=10)
+    dd.rectangle([0, 470, 600, 600], fill=(230, 120, 60))
+    st2 = dict(st, track=dict(st["track"], album_cover_url="demo-cover"))
+    app.handle("sp-cover", ("demo-cover", cov))
+    app.handle("spotify", st2)
+    shot(app, p, "95-spotify.png", out)
+    key("KEY_ENTER")
+    assert calls[-1] == "/player/playpause"
+    key("KEY_RIGHT")
+    assert calls[-1] == "/player/next"
+    app.handle("spotify", dict(st2, paused=True))
+    app.change_setting("theme", "zand")
+    shot(app, p, "96-spotify-zand.png", out)
+    app.change_setting("theme", "nacht")
+    key("KEY_ESC")
+    assert not app.sp_on and app.current == "u3" and calls[-1] == "/player/pause"
+    # vraag-stand: eerst een melding, OK wisselt
+    app.settings.data["spotify_switch"] = "ask"
+    app.handle("spotify", None)
+    app.handle("spotify", st)
+    assert not app.sp_on and app.notices and app.notices[-1]["kind"] == "spotify"
+    key("KEY_ENTER")
+    assert app.sp_on
+    app.handle("spotify", {"stopped": True, "track": None})
+    assert not app.sp_on and app.current == "u3"
+    app.settings.data["spotify_switch"] = "auto"
+    app.notices = []
+
     # meldingen van tvheadend
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
     import test_notify

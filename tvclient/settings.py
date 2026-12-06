@@ -27,6 +27,9 @@ DEFAULTS = {
     "arrows": "minigids",
     "notify_rec": True,
     "long_press": True,
+    "spotify": True,
+    "spotify_name": "Wysevision",
+    "spotify_switch": "auto",
     "long_press_time": 0.7,
     "long_keys": {},
     "notify_disk": True,
@@ -375,6 +378,24 @@ def build_menu(app):
         netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
 
     up = update_status()
+    from . import spotify as sp
+    if sp.installed():
+        spot = [
+            choice("spotify", "Spotify Connect", "Wysevision verschijnt als speaker in de Spotify-app (Premium nodig)",
+                   ONOFF, st["spotify"], lambda v: (app.change_setting("spotify", v), sp.service("on" if v else "off"))),
+            choice("spotify_name", "Naam in Spotify", "Zo heet de Wyse in de lijst met apparaten",
+                   [(n, n) for n in sp.NAMES], st["spotify_name"],
+                   lambda v: (app.change_setting("spotify_name", v), sp.set_device_name(v))),
+            choice("spotify_switch", "Als iemand Spotify start", "Meteen overschakelen, of eerst vragen",
+                   [("auto", "Meteen overschakelen"), ("ask", "Eerst vragen")], st["spotify_switch"],
+                   s("spotify_switch")),
+            info("Status", ("speelt nu" if app.sp_playing() else "klaar, kies de Wyse in de Spotify-app")
+                 if app.sp is not None else ("uit" if not st["spotify"] else "start op…"),
+                 ("Gekoppeld aan " + app.sp["username"]) if app.sp and app.sp.get("username") else ""),
+        ]
+    else:
+        spot = [info("Spotify Connect", "nog niet geïnstalleerd", "Werk Wysevision bij om Spotify te gebruiken")]
+
     meldingen = [
         choice("notify_rec", "Opnames", "Gestart, klaar, mislukt en nieuwe afleveringen van series",
                ONOFF, st["notify_rec"], s("notify_rec")),
@@ -400,7 +421,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):
