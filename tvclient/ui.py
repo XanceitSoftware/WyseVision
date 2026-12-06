@@ -326,16 +326,39 @@ class Painter:
         self.rect(x + 186, y + 24, 1, h - 48, LINE)
         mx, mw = x + 218, 680
         now, nxt = ib.get("now"), ib.get("next")
+        browse = ib.get("browse")
         if now:
-            self.text(mx, y + 24, "NU", 13, 600, self.accent)
-            self.text(mx + 34, y + 23, now["time"], 15, 400, TEXT2)
-            self.text(mx, y + 46, now["title"], 30, 600, maxw=mw)
-            self.bar(mx, y + 92, mw, 6, now["pct"])
+            label = ib.get("label", "NU")
+            if label:
+                self.text(mx, y + 24, label, 13, 600, self.accent)
+            lx = mx + (self.width(label, 13, 600) + 12 if label else 0)
+            self.text(lx, y + 23, now["time"], 15, 400, TEXT2)
+            tx = lx + self.width(now["time"], 15, 400) + 14
+            if ib.get("rec"):
+                self.text(tx, y + 23, "● opname gepland", 15, 600, REC)
+                tx += self.width("● opname gepland", 15, 600) + 14
+            if ib.get("remind"):
+                self.text(tx, y + 23, "• herinnering", 15, 600, self.accent)
+            tmaxw = mw - (40 if browse else 0)
+            self.text(mx, y + 46, now["title"], 30, 600, maxw=tmaxw)
+            if now.get("pct") is not None:
+                self.bar(mx, y + 92, mw, 6, now["pct"])
+            elif browse:
+                self.rect(mx, y + 94, mw, 2, LINE)
+            if browse:
+                # pijltjes: kan ik nog terug of verder in de tijd?
+                for side, ok in ((-1, ib.get("can_left")), (1, ib.get("can_right"))):
+                    col = self.accent if ok else LINE
+                    cx = mx + mw - 26 + (side + 1) * 10
+                    cy = y + 64
+                    pts = [(cx + 5 * side, cy), (cx - 3 * side, cy - 7), (cx - 3 * side, cy + 7)]
+                    self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=col)
         else:
             self.text(mx, y + 46, "Geen programma-informatie", 30, 600, TEXT2)
         if nxt:
-            self.text(mx, y + 112, "Straks " + nxt["time"], 16, 600)
-            off = self.width("Straks " + nxt["time"], 16, 600) + 14
+            word = "Daarna " if browse and now and now.get("pct") is None else "Straks "
+            self.text(mx, y + 112, word + nxt["time"], 16, 600)
+            off = self.width(word + nxt["time"], 16, 600) + 14
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
         # badges: past niet alles, dan vallen de minst belangrijke weg
         badges = list(ib.get("badges", []))
@@ -343,8 +366,15 @@ class Painter:
         room = (x + w - 28) - (mx + 200)
         while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
             badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
-        self.draw_badges(x + w - 28, y + 22, badges)
-        for i, hint in enumerate(("OK  zenderlijst", "G  tv-gids", "S  instellingen")):
+        if browse:
+            if not ib.get("watching") and ib.get("watching_name"):
+                self.text(x + w - 28, y + 30, "Je kijkt: " + ib["watching_name"], 14, 500, TEXT2, anchor="ra",
+                          maxw=330)
+            hints = ("▲ ▼  zenders", "◀ ▶  programma's", ib.get("ok", "OK  kijken"))
+        else:
+            self.draw_badges(x + w - 28, y + 22, badges)
+            hints = ("OK  zenderlijst", "G  tv-gids", "S  instellingen")
+        for i, hint in enumerate(hints):
             self.text(x + w - 28, y + 76 + i * 22, hint, 13, 400, TEXT3, anchor="ra")
 
     # -- badges (HD, 1080, stereo, ondertitels, bron) ---------------------------

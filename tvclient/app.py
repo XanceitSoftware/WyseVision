@@ -608,6 +608,8 @@ class App(ExtrasMixin, SetupMixin):
             elif not self.key_media(key) and key == "GUIDE":
                 self.open_guide()
             return
+        if self.minigids_key(key):
+            return
         if key in ("LEFT", "RIGHT", "PLAYPAUSE", "REW", "FF", "LIVE"):
             self.key_media(key)
             return
@@ -901,7 +903,10 @@ class App(ExtrasMixin, SetupMixin):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
-            if self.visible("infobar"):
+            if self.mg and self.visible("infobar"):
+                vm["infobar"] = self._vm_minigids(t) or self._vm_infobar(cur, t)
+            elif self.visible("infobar"):
+                self.mg = None
                 vm["infobar"] = self._vm_infobar(cur, t)
                 if cur.uuid in self.rec_channels:
                     vm["rec"] = cur.name + " wordt opgenomen"

@@ -24,6 +24,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 DEFAULTS = {
     "theme": "nacht",
     "keyboard": "qwerty",
+    "arrows": "minigids",
     "logo_accent": True,
     "ui_quality": "fast",
     "accent": "#4fd1c5",
@@ -240,6 +241,9 @@ def build_menu(app):
     ]
 
     kijken = [
+        choice("arrows", "Pijltjestoetsen", "Minigids: ▲ ▼ bladert door zenders en ◀ ▶ door programma's, "
+                                            "OK kijkt. Zappen: ▲ ▼ zapt meteen",
+               [("minigids", "Minigids"), ("zappen", "Zappen")], st["arrows"], s("arrows")),
         choice("timeshift", "Pauzeren en terugspoelen", "Buffer voor live tv; geldt vanaf de volgende zender",
                [("off", "Uit"), ("mem", "Geheugen · ca. 5 min"), ("disk2", "Schijf 2 GB · ca. 30 min"),
                 ("disk4", "Schijf 4 GB · ca. 1 uur")], st["timeshift"], s("timeshift")),

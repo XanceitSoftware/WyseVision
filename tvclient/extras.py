@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .apps import AppsMixin
+from .minigids import MinigidsMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -54,7 +55,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin):
+class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
