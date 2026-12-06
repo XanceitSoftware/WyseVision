@@ -21,6 +21,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
 - **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
+- **Internetradio** (Apps): tienduizenden zenders via radio-browser.info, tabbladen Favorieten/Nederland/Populair/Genres/Zoeken, afspelen in het radioscherm met hoesjes en radiotekst (DLS)
 - **Spotify Connect**: kies ‘Wysevision’ in de Spotify-app (Premium); tv maakt plaats voor een Spotify-scherm met hoes, OK = pauze, ◀ ▶ = vorige/volgende, Terug = tv
 - **Programma-info** (twee keer Info, of Info in gids/minigids): titel, aflevering, genre, leeftijd, beschrijving, afbeelding, herhalingen, knoppen voor kijken/opnemen/serie/herinnering
 - **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Afstandsbediening)

@@ -263,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -308,6 +308,8 @@ class Painter:
             self.draw_teletext(vm["teletext"])
         if vm.get("spotify"):
             self.draw_spotify(vm["spotify"], clock)
+        if vm.get("iradio"):
+            self.draw_iradio(vm["iradio"], clock)
         if vm.get("pinfo"):
             self.draw_pinfo(vm["pinfo"], clock)
         if vm.get("quick"):
@@ -573,11 +575,14 @@ class Painter:
         # alles hieronder dekkend tekenen: halfdoorzichtig over de gloed laat het mpv-beeld doorschijnen
         mixc = lambda a, b, t: tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)  # noqa: E731
         base = mixc(BG, col, 0.18 if dark else 0.12)
-        tw = self.width("RADIO", 13, 700) + 24
+        pill = "INTERNETRADIO" if r.get("internet") else "RADIO"
+        tw = self.width(pill, 13, 700) + 24
         self.rect(64, 40, tw, 28, col + (255,), r=14)
         lum = (col[0] * 299 + col[1] * 587 + col[2] * 114) / 1000
-        self.text(64 + tw / 2, 54, "RADIO", 13, 700, (12, 14, 18, 255) if lum > 140 else (255, 255, 255, 255),
+        self.text(64 + tw / 2, 54, pill, 13, 700, (12, 14, 18, 255) if lum > 140 else (255, 255, 255, 255),
                   anchor="mm")
+        if r.get("fav"):
+            self.text(64 + tw + 14, 54, "★ favoriet", 13, 600, TEXT2, anchor="lm")
         if clock:
             self.text(1216, 54, clock, 26, 600, anchor="rm")
         # hoesje of zendervlak
@@ -613,6 +618,11 @@ class Painter:
             y += 26 + n * 51 + 6
             self.text(x, y, song[0], 24, 500, TEXT2, maxw=w)
             y += 58
+            if not now and r.get("subtitle"):
+                self.rect(x, y, w, 1, LINE)
+                y += 18
+                self.text(x, y, r["subtitle"], 15, 500, TEXT3, maxw=w)
+                y += 34
             if now:
                 self.rect(x, y, w, 1, LINE)
                 y += 18
@@ -631,11 +641,21 @@ class Painter:
                 self.text(x, y, r["playing"], 17, 500, TEXT2, maxw=w)
                 y += 34
         else:
-            self.text(x, y + 26, r["name"], 44, 700, maxw=w)
-            y += 96
-            if r.get("playing"):
+            if r.get("internet"):
+                self.text(x, y, "LIVE  ·  INTERNETRADIO", 13, 700, col + (255,) if lum > 60 else self.accent)
+            n = self.wrap(x, y + 26, r["name"], 44, w, 2, 700, TEXT, lh=1.15)
+            y += 26 + n * 51 + 10
+            if r.get("subtitle"):
+                self.text(x, y, r["subtitle"], 16, 500, TEXT3, maxw=w)
+                y += 34
+            if r.get("playing") and r["playing"] != r.get("dls"):
                 self.text(x, y, r["playing"], 18, 500, TEXT2, maxw=w)
                 y += 36
+        if r.get("dls") and y < 470:
+            # radiotekst (DLS/RDS): berichten van de zender zelf, zoals de presentator of een actie
+            self.text(x, y + 4, "RADIOTEKST", 10, 700, TEXT3)
+            n = self.wrap(x + 92, y, r["dls"], 15, w - 92, 2, 500, TEXT2, lh=1.35)
+            y += max(1, n) * 21 + 16
         if nxt and y < 470:
             self.text(x, y, "Straks " + nxt["time"], 15, 600, TEXT2)
             off = self.width("Straks " + nxt["time"], 15, 600) + 12
@@ -671,7 +691,9 @@ class Painter:
         if r.get("list_open"):
             return
         hints = "▲ ▼  zender   ·   OK  lijst   ·   G  radiogids   ·   T  naar tv"
-        if r.get("source"):
+        if r.get("internet"):
+            hints = "▲ ▼  volgende zender   ·   OK  alle zenders   ·   ● groen  favoriet   ·   T  naar tv"
+        elif r.get("source"):
             hints += "   ·   via " + r["source"]
         self.text(640, 676, hints, 13, 400, TEXT3, anchor="mm")
 
@@ -1710,6 +1732,79 @@ class AppScreens:
         self.text(640, 676, "OK  pauze   ·   ◀ ▶  vorige / volgende   ·   Terug  naar tv   ·   Volume werkt gewoon",
                   13, 400, TEXT3, anchor="mm")
 
+    def draw_iradio(self, r, clock):
+        self.rect(0, 0, 1280, 720, BGA)
+        self.text(72, 56, r["title"], 30, 700, anchor="lm", maxw=900)
+        if clock:
+            self.text(1208, 56, clock, 22, 600, TEXT2, anchor="rm")
+        tx = 72
+        for i, tab in enumerate(r["tabs"]):
+            act = i == r["tab"]
+            self.text(tx, 116, tab, 16, 600 if act else 500, TEXT if act else TEXT3)
+            tw = self.width(tab, 16, 600)
+            if act:
+                self.rect(tx, 144, tw, 3, self.accent, r=1)
+            tx += tw + 36
+        self.rect(72, 154, 1136, 1, LINE)
+        if r["count"]:
+            self.text(1208, 124, f"{r['count']} zender{'s' if r['count'] != 1 else ''}" if not
+                      (r["cards"] and r["cards"][0]["genre"]) else f"{r['count']} genres", 13, 500, TEXT3, anchor="ra")
+        cw, ch, gx, gy = 208, 196, 24, 24
+        for i, c in enumerate(r["cards"]):
+            x = 72 + (i % 5) * (cw + gx)
+            y = 182 + (i // 5) * (ch + gy)
+            if c["sel"]:
+                self.outline(x - 6, y - 6, cw + 12, ch + 12, r=20, color=self.accent, width=3)
+            if c["genre"]:
+                self.rect(x, y, cw, 128, CHIP, r=14)
+                self.text(x + cw / 2, y + 64, c["name"], 22, 700, TEXT, anchor="mm", maxw=cw - 24)
+            else:
+                drawn = False
+                if c["logo"]:
+                    self.rect(x, y, cw, 128, (255, 255, 255, 255) if sum(BG) < 384 else CHIP, r=14)
+                    drawn = self.logo(c["logo"], x + 20, y + 14, cw - 40, 100)
+                if not drawn:
+                    h = (sum(ord(ch_) for ch_ in c["name"]) % 360) / 360
+                    import colorsys
+                    rgb = tuple(int(v * 255) for v in colorsys.hls_to_rgb(h, 0.42, 0.5))
+                    self.rect(x, y, cw, 128, rgb + (255,), r=14)
+                    ini = "".join(w_[0] for w_ in c["name"].split()[:2] if w_[0].isalnum()).upper() or "?"
+                    self.text(x + cw / 2, y + 64, ini, 40, 700, (255, 255, 255, 235), anchor="mm")
+                if c["fav"]:
+                    self.d.ellipse([self.S(x + cw - 34), self.S(y + 8), self.S(x + cw - 8), self.S(y + 34)],
+                                   fill=(0, 0, 0, 120))
+                    self.text(x + cw - 21, y + 21, "★", 14, 700, (255, 220, 120, 255), anchor="mm")
+                if c.get("playing"):
+                    self.d.ellipse([self.S(x + 10), self.S(y + 10), self.S(x + 22), self.S(y + 22)], fill=REC)
+            self.text(x, y + 142, c["name"], 16, 700 if c["sel"] else 600, TEXT if c["sel"] else TEXT2,
+                      maxw=cw - (8 if c["genre"] else 0))
+            self.text(x, y + 166, c["sub"], 13, 400, TEXT3, maxw=cw - (52 if c["br"] else 0))
+            if c["br"]:
+                self.text(x + cw, y + 166, c["br"], 12, 600, TEXT3, anchor="ra")
+        if r["busy"]:
+            self.text(640, 400, r["busy"], 18, 500, TEXT2, anchor="mm")
+        elif r["error"]:
+            self.text(640, 400, r["error"], 17, 500, WARN, anchor="mm", maxw=1100)
+        elif not r["cards"] and not r["kbd"]:
+            self.text(640, 400, r["empty"], 17, 400, TEXT2, anchor="mm", maxw=1100)
+        if r["kbd"]:
+            self._yt_keyboard({"keyboard": r["keyboard"], "kx": r["kx"], "ky": r["ky"], "query": r["query"],
+                               "placeholder": "Zoek een zender"})
+            return
+        by = 628
+        self.rect(72, by - 12, 1136, 1, LINE)
+        now = r.get("now")
+        if now:
+            if not self.logo(now["logo"], 72, by + 8, 52, 52):
+                self.rect(72, by + 8, 52, 52, CHIP, r=10)
+            self.d.ellipse([self.S(140), self.S(by + 14), self.S(150), self.S(by + 24)], fill=REC)
+            self.text(158, by + 19, "LIVE  ·  " + now["name"], 12, 700, TEXT3, anchor="lm", maxw=500)
+            self.text(140, by + 44, now["text"] or "Internetradio", 18, 600, anchor="lm", maxw=560)
+            hint = "OK  afspelen   ·   ● groen  favoriet   ·   ▶▶  nu speelt"
+        else:
+            hint = "OK  afspelen   ·   ● groen  favoriet   ·   ● blauw  zoeken   ·   ◀ ▶  tabblad"
+        self.text(1208, by + 34, hint, 13, 400, TEXT3, anchor="rm")
+
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None
         if img is None:
@@ -1784,7 +1879,7 @@ class AppScreens:
         self.rect(x0 + 32, y0 + 24, w - 64, 52, CELL, r=12)
         self.outline(x0 + 32, y0 + 24, w - 64, 52, r=12, color=self.accent, width=2)
         q = y["query"] or ""
-        self.text(x0 + 50, y0 + 50, q or "Zoek op YouTube", 22, 600, TEXT if q else TEXT3, anchor="lm", maxw=w - 110)
+        self.text(x0 + 50, y0 + 50, q or y.get("placeholder", "Zoek op YouTube"), 22, 600, TEXT if q else TEXT3, anchor="lm", maxw=w - 110)
         if q:
             cx = x0 + 50 + min(w - 110, self.width(q, 22, 600)) + 3
             self.rect(cx, y0 + 36, 2, 28, self.accent)

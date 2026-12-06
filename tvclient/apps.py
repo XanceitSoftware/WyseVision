@@ -99,7 +99,8 @@ class Resolver:
         if self.alive():
             self.proc.terminate()
         self.proc = None
-APPS = [("youtube", "YouTube", "PLAY", "Video's zoeken en kanalen volgen")]
+APPS = [("youtube", "YouTube", "PLAY", "Video's zoeken en kanalen volgen"),
+        ("iradio", "Internetradio", "RADIO", "Duizenden zenders van over de hele wereld")]
 YT_TABS = ["Gevolgd", "Verder kijken", "Zoeken", "Kanalen"]
 YT_COLS, YT_ROWS = 4, 2
 
@@ -293,6 +294,8 @@ class AppsMixin:
         elif key == "OK":
             if APPS[self.apps_sel][0] == "youtube":
                 self.open_youtube()
+            elif APPS[self.apps_sel][0] == "iradio":
+                self.open_iradio()
         elif key in ("BACK", "HOME"):
             self.close_overlay()
             if key == "BACK":

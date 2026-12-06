@@ -12,6 +12,7 @@ from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
 from .proginfo import ProgInfoMixin
 from .spotify import SpotifyMixin
+from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
@@ -61,7 +62,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
 
 
 class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
-                  ProgInfoMixin, SpotifyMixin):
+                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -106,6 +107,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self._init_apps(saved)
         self._init_notify()
         self._init_spotify()
+        self._init_iradio(saved)
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -173,12 +175,12 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
                 "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
-                **self._apps_state()}
+                **self._apps_state(), **self._iradio_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
         """Geeft True als de toets door het huidige scherm is afgehandeld."""
-        if self.yt_raw(name) or self.wifi_raw(name):
+        if self.yt_raw(name) or self.wifi_raw(name) or self.ir_raw(name):
             return True
         if self.overlay == "search" and self.s_focus == "kbd":
             if name == "KEY_BACKSPACE":
@@ -285,7 +287,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
 
     def watchdog(self, t):
         """Staat het beeld (of geluid) stil terwijl het zou moeten lopen? Dan opnieuw verbinden."""
-        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on:
+        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on or self.ir_on:
             return
         started = getattr(self, "tune_time", t)
         stuck = t - getattr(self, "last_progress", t)
@@ -846,7 +848,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
-                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data):
+                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
+                or self.handle_iradio(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -894,6 +897,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     def tick_extra(self, t):
         self.hold_tick(t)
         self.yt_tick(t)
+        self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)
         if self.notices and any(n["until"] <= t for n in self.notices):

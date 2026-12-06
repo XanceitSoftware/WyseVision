@@ -64,6 +64,7 @@ REPEATABLE = {"UP", "DOWN", "LEFT", "RIGHT", "VOLUP", "VOLDOWN", "CHUP", "CHDN",
 # Gekleurde toetsen hangen af van het scherm (zoals bij een gewone ontvanger)
 COLOR_KEYS = {"KEY_RED": 0, "KEY_GREEN": 1, "KEY_YELLOW": 2, "KEY_BLUE": 3}
 COLOR_CONTEXT = {
+    "iradio": [None, "FAV", None, "SEARCH"],
     "wifi": ["DELETE", None, None, None],
     "youtube": ["REC", "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],

@@ -658,6 +658,64 @@ def main(out):
     app.settings.data["spotify_switch"] = "auto"
     app.notices = []
 
+    # internetradio (nep-radio-browser)
+    import tvclient.iradio as irm
+    fake_st = [{"id": f"st{i}", "name": n, "url": f"https://stream.example/{i}", "logo": "", "tags": [t],
+                "country": "NL", "state": st_, "bitrate": br, "codec": "MP3"}
+               for i, (n, t, st_, br) in enumerate([("Radio Noord", "pop", "Groningen", 128),
+                                                    ("Kustzender FM", "hits", "Zeeland", 192),
+                                                    ("Jazzcafé", "jazz", "Amsterdam", 256),
+                                                    ("Studio Fryslân", "local", "Ljouwert", 128),
+                                                    ("Klassiek 24", "classical", "", 320),
+                                                    ("Lounge Lijn", "lounge", "", 128),
+                                                    ("Rock Radio NL", "rock", "", 192),
+                                                    ("Polderpop", "dutch", "", 128),
+                                                    ("Dance Dek", "dance", "", 320),
+                                                    ("Nachtvlucht", "ambient", "", 96),
+                                                    ("Extra FM", "pop", "", 128)])]
+
+    class FakeRB:
+        def stations(self, kind, arg=""):
+            return [dict(x) for x in fake_st]
+
+        def tags(self):
+            return [{"tag": "pop", "name": "Pop", "count": 812}, {"tag": "jazz", "name": "Jazz", "count": 240}]
+
+        def click(self, uuid):
+            pass
+    app.rb = FakeRB()
+    app.overlay = None
+    app.tune("u3")
+    app.open_apps()
+    key("KEY_RIGHT")
+    key("KEY_ENTER")
+    assert app.overlay == "iradio", app.overlay
+    drain(app)
+    assert len(app.ir_items()) == 11, len(app.ir_items())
+    key("KEY_RIGHT")
+    key("KEY_GREEN")
+    assert app.ir_is_fav(fake_st[1])
+    key("KEY_LEFT")
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    key("KEY_RIGHT")
+    shot(app, p, "100-internetradio.png", out)
+    key("KEY_ENTER")
+    assert app.ir_on and app.overlay is None and app.player.log[-1] == ("play", ("https://stream.example/3",))
+    app.on_mpv({"event": "property-change", "name": "metadata",
+                "data": {"icy-title": "Je luistert naar Studio Fryslân · app ons: 058-1234567"}})
+    app.on_mpv({"event": "property-change", "name": "metadata", "data": {"icy-title": "De Kast - In de wolken"}})
+    shot(app, p, "101-internetradio-speelt.png", out)
+    assert app.dls_text().startswith("Je luistert"), app.dls_text()
+    key("KEY_UP")
+    assert app.ir_play["id"] == "st4", app.ir_play
+    key("KEY_ENTER")
+    assert app.overlay == "iradio"
+    key("KEY_ESC")
+    assert app.overlay is None and app.ir_on
+    app.switch_svc("tv")
+    assert not app.ir_on and app.svc == "tv"
+
     # meldingen van tvheadend
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests"))
     import test_notify

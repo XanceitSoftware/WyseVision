@@ -19,6 +19,7 @@ from .icons import Icons
 from .keys import DEFAULT_MAP, REPEATABLE
 from .settings import Settings, build_menu
 from . import wifi
+from .iradio import LogoCache, MixedIcons
 from .radio import Covers, split_song
 from .tvh import Tvheadend
 from .ui import GUIDE_PREVIEW, REC, WARN, Painter, apply_theme, hex_rgba, to_bgra_premultiplied
@@ -266,6 +267,7 @@ class App(ExtrasMixin, SetupMixin):
             self.rec_play = None
         if self.ttx and self.ttx_channel != uuid:
             self.stop_teletext()
+        self.ir_on = False                  # internetradio stopt bij gewoon afstemmen
         if self.sp_on:                      # zappen tijdens Spotify: Spotify pauzeren
             self.sp_on = False
             from .spotify import call
@@ -534,6 +536,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.spotify_take_over()
         if self.sp_on and self.overlay is None and key not in ("STANDBY", "POWER"):
             return self.key_spotify(key)
+        if self.ir_on and self.overlay is None and not self.rec_play and key not in ("STANDBY", "POWER"):
+            return self.key_ir_playing(key)
         if key == "STANDBY":
             return self.enter_standby()
         if key == "POWER":
@@ -579,7 +583,8 @@ class App(ExtrasMixin, SetupMixin):
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube,
-                   "quick": self.key_quick, "pinfo": self.key_pinfo}[self.overlay]
+                   "quick": self.key_quick, "pinfo": self.key_pinfo,
+                   "iradio": self.key_iradio}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -937,8 +942,12 @@ class App(ExtrasMixin, SetupMixin):
                     vm["toast"] = self.toast
                 return vm
             cur = None
-        if self.svc == "radio" and not self.rec_play and not self.sp_on \
-                and self.overlay not in ("guide", "settings", "teletext", "youtube"):
+        if self.ir_on and self.ir_play and not self.rec_play \
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio"):
+            vm["radio"] = self._vm_ir_playing(t)
+            vm["radio"]["list_open"] = False
+        elif self.svc == "radio" and not self.rec_play and not self.sp_on \
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
@@ -976,6 +985,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["quick"] = self._vm_quick(t)
         elif self.overlay == "pinfo":
             vm["pinfo"] = self._vm_pinfo(t)
+        elif self.overlay == "iradio":
+            vm["iradio"] = self._vm_iradio()
         elif self.overlay == "apps":
             vm["apps"] = self._vm_apps()
         elif self.overlay == "youtube":
@@ -1002,13 +1013,22 @@ class App(ExtrasMixin, SetupMixin):
     def note_played(self, meta):
         """Een nummer dat net klaar is in ‘eerder gedraaid’ zetten."""
         song = split_song(meta)
-        if not song or not self.current:
+        key = ("ir:" + self.ir_play["id"]) if self.ir_on and self.ir_play else self.current
+        if not song or not key:
             return
-        hist = self.radio_hist.setdefault(self.current, [])
+        hist = self.radio_hist.setdefault(key, [])
         if hist and hist[0][1] == song:
             return
         hist.insert(0, (time.time(), song))
         del hist[4:]
+
+    def dls_text(self):
+        """Laatste radiotekst die geen nummer was, als hij niet te oud is en niet al groot in beeld staat."""
+        d = getattr(self, "dls", None)
+        if not d or time.time() - d[1] > 15 * 60:
+            return ""
+        text = d[0].strip()
+        return "" if text == (self.playing_meta or "").strip() and not split_song(self.playing_meta) else text
 
     def _vm_radio(self, cur, t):
         if not cur:
@@ -1034,7 +1054,7 @@ class App(ExtrasMixin, SetupMixin):
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name,
                 "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)},
                 "playing": "" if song else self.playing_meta, "song": song, "cover": cover,
-                "strip": strip, "history": hist, "source": src}
+                "strip": strip, "history": hist, "source": src, "dls": self.dls_text()}
 
     def _vm_list(self, t):
         chans = self.tab_channels()
@@ -1253,6 +1273,11 @@ class App(ExtrasMixin, SetupMixin):
         if self.sp_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             self.on_spotify_end_file()
             return
+        if self.ir_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
+            self.on_ir_end_file()
+            return
+        if self.ir_on and ev == "playback-restart":
+            self.ir_fail = 0
         if self.rec_play and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             title = self.rec_play["title"]
             yt = self.rec_play.get("kind") == "youtube"
@@ -1314,6 +1339,8 @@ class App(ExtrasMixin, SetupMixin):
                 meta = (md.get("icy-title") or md.get("streamtitle") or "").strip()
                 if meta != self.playing_meta:
                     self.note_played(self.playing_meta)
+                    if meta and not split_song(meta):
+                        self.dls = (meta, time.time())      # radiotekst (DLS/RDS-achtig): geen nummer
                 self.playing_meta = meta
                 self.dirty = True
             if self.overlay == "settings":
@@ -1433,6 +1460,8 @@ def main():
     w, h = screen_size(cfg)
     app = App(cfg, state_dir, screen=(w, h))
     app.icons = Icons(app.tvh, os.path.expanduser("~/.cache/tvclient/icons"), app.events)
+    app.ir_logos = LogoCache(os.path.expanduser("~/.cache/tvclient/radiologos"), app.events)
+    app.icons = MixedIcons(app.icons, app.ir_logos)
     app.painter = Painter(w, h, app.settings["accent"], app.icons)
     use_evdev = cfg.get("input", "evdev") == "evdev" and device_available()
     if use_evdev:
