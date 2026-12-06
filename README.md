@@ -206,6 +206,13 @@ Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
   alle schermen met nepgegevens.
 - Logboek van Wysevision: `~tv/.local/state/tvclient/tvclient.log`.
 
+## Installatie-ISO bouwen
+
+`./iso/bouw-iso.sh` (Linux of WSL) maakt `iso/wysevision-<versie>-amd64.iso`
+uit de officiële Debian-netinst-ISO, met de versie van Wysevision uit deze
+repository erin. In `iso/` staan ook de antwoorden voor het
+installatieprogramma (`overlay/preseed.cfg`) en het opstartmenu van de stick.
+
 ## Bestanden
 
 - `tvclient/tvh.py`: API van tvheadend (zenders, tags, bronnen, EPG, opnames, logo's)
@@ -222,6 +229,7 @@ Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
 - `tvclient/brand.py`: het Wysevision-logo, getekend in de themakleuren
 - `tvclient/themes.py`: de thema's
 - `boot/`, `tools/`: het opstartscherm
+- `iso/`: de installatie-ISO bouwen
 - `input.conf`: toetsen voor de terugval zonder evdev
 - `config.example.toml`: voorbeeld-instellingen
 

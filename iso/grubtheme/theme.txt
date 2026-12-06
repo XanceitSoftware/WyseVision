@@ -1,0 +1,29 @@
+# Opstartmenu van de Wysevision-installatiestick
+desktop-image: "background.png"
+desktop-color: "#080b10"
+title-text: ""
+message-color: "#a7b4c4"
+
++ boot_menu {
+    left = 18%
+    top = 50%
+    width = 64%
+    height = 34%
+    item_color = "#c9d3de"
+    selected_item_color = "#080b10"
+    item_height = 34
+    item_padding = 10
+    item_spacing = 8
+    selected_item_pixmap_style = "select_*.png"
+    item_font = "Unifont Regular 16"
+}
+
++ label {
+    left = 0
+    top = 90%
+    width = 100%
+    align = "center"
+    color = "#8796a8"
+    font = "Unifont Regular 16"
+    text = "Pijltjes en Enter. Let op: installeren wist de interne schijf van deze computer."
+}
