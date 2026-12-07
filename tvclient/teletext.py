@@ -123,6 +123,24 @@ class TeletextDecoder:
                 return subs[sub], keys
             return max(subs.values(), key=lambda p: p.time), keys
 
+    def sub_total(self, number):
+        """Hoeveel subpagina's heeft deze pagina? Zenders zetten dat vaak zelf op de pagina
+        ("2/5" bovenin of onderaan). Subpagina's komen langzaam voorbij (vaak om de 15 à 30 s),
+        dus wat al binnen is, is vaak nog niet alles."""
+        import re
+        with self.lock:
+            subs = list(self.pages.get(number, {}).values())
+        best = len(subs)
+        for p in subs:
+            for r in (1, 2, 3, 22, 23, 24):
+                txt = bytes(p.rows[r]).decode("latin-1", "replace")
+                # alleen rechts op de regel (zoals " 2/5"), zodat een datum of uitslag niet meetelt
+                for m in re.finditer(r"(?<![\d/.])(\d{1,2})\s?/\s?(\d{1,2})(?![\d/.])", txt):
+                    a, b = int(m.group(1)), int(m.group(2))
+                    if m.start() >= 28 and 1 <= a <= b <= 60 and b >= 2:
+                        best = max(best, b)
+        return best
+
     def numbers(self):
         with self.lock:
             return sorted(n for n in self.pages if valid_page(n))
@@ -249,6 +267,19 @@ class TeletextReader:
 
 
 # == weergave ================================================================
+def sub_index(code):
+    """Subcode (0x0001, 0x0002 … 0x0010) naar volgnummer 1, 2 … 10; anders None."""
+    try:
+        n = int(f"{code:X}")
+    except ValueError:
+        return None
+    return n if 1 <= n <= 99 else None
+
+
+def sub_code(index):
+    return int(str(index), 16)
+
+
 def render(page, header=None, label="", national=False):
     """Zet een pagina om in cellen: lijst van rijen met (teken, voorgrond, achtergrond,
     mozaïek-bits of None, gescheiden, dubbele hoogte)."""

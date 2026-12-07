@@ -748,8 +748,9 @@ class App(ExtrasMixin, SetupMixin):
         return (x / 1280, y / 720, (1280 - x - w) / 1280, (720 - y - h) / 720)
 
     def close_overlay(self):
-        if self.overlay == "teletext":
-            self.stop_teletext()
+        if self.overlay == "teletext" and self.ttx:
+            # nog twee minuten doorlezen: dan staan de subpagina's klaar als je teletekst weer opent
+            self.ttx_stop_at = time.time() + 120
         if self.overlay == "settings" and getattr(self, "boot_theme_dirty", False):
             self.boot_theme_dirty = False
             try:   # opstartscherm in de nieuwe kleuren zetten (op de achtergrond)

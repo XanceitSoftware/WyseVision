@@ -20,7 +20,7 @@ from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
-from .teletext import TeletextReader, page_label, render, valid_page
+from .teletext import sub_code, sub_index, TeletextReader, page_label, render, valid_page
 
 DAYS_SHORT = ["ma", "di", "wo", "do", "vr", "za", "zo"]
 MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
@@ -618,6 +618,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             self.flash("Geen teletekst beschikbaar", seconds=2)
             return
         self.close_overlay()
+        self.ttx_stop_at = None
         self.overlay = "teletext"
         self.ttx_input = ""
         self.ttx_sub = None
@@ -677,11 +678,18 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         elif key in ("DOWN", "CHDN"):
             self.ttx_step(-1)
         elif key in ("LEFT", "RIGHT") and self.ttx:
+            step = 1 if key == "RIGHT" else -1
             page, subs = self.ttx.decoder.get(self.ttx_page, self.ttx_sub)
-            if subs:
-                cur = page.sub if page else subs[0]
+            total = self.ttx.decoder.sub_total(self.ttx_page)
+            numbered = subs and all(sub_index(c) for c in subs)
+            if numbered and total >= len(subs):
+                # genummerde subpagina's: ook naar een subpagina die nog niet voorbij is gekomen
+                cur = sub_index(self.ttx_sub if self.ttx_sub is not None else (page.sub if page else subs[0])) or 1
+                self.ttx_sub = sub_code((cur - 1 + step) % total + 1)
+            elif subs:
+                cur = self.ttx_sub if self.ttx_sub in subs else (page.sub if page else subs[0])
                 i = subs.index(cur) if cur in subs else 0
-                self.ttx_sub = subs[(i + (1 if key == "RIGHT" else -1)) % len(subs)]
+                self.ttx_sub = subs[(i + step) % len(subs)]
         elif key in ("TELETEXT", "OK"):
             if self.ttx_mix and key == "TELETEXT":
                 self.close_overlay()
@@ -700,9 +708,20 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         if page:
             header = self.ttx.decoder.header
             vm["rows"] = render(page, header, label, national=self.settings["ttx_national"])
-            if len(subs) > 1:
-                i = subs.index(page.sub) + 1 if page.sub in subs else 1
-                vm["subs"] = f"{i}/{len(subs)}" + ("" if self.ttx_sub is not None else " (wisselt)")
+            total = self.ttx.decoder.sub_total(self.ttx_page)
+            if len(subs) > 1 or total > 1:
+                want = self.ttx_sub if self.ttx_sub is not None else page.sub
+                i = sub_index(want) if all(sub_index(c) for c in subs) else None
+                if i is None:
+                    i = subs.index(want) + 1 if want in subs else 1
+                label = f"{i}/{max(total, len(subs))}"
+                if self.ttx_sub is None:
+                    label += " (wisselt)"
+                elif self.ttx_sub not in subs:
+                    label += " · komt eraan…"      # nog niet voorbijgekomen; verschijnt vanzelf
+                elif len(subs) < total:
+                    label += f" · {len(subs)} binnen"
+                vm["subs"] = label
         elif self.ttx_error:
             vm["status"] = "Teletekst niet beschikbaar: " + self.ttx_error
         elif self.ttx and self.ttx.demux.pmt_pid and self.ttx.demux.ttx_pid is None:
@@ -955,6 +974,11 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         return True
 
     def tick_extra(self, t):
+        due = getattr(self, "ttx_stop_at", None)
+        if due and t >= due:
+            self.ttx_stop_at = None
+            if self.overlay != "teletext":
+                self.stop_teletext()
         self.anim_tick(t)
         self.reconnect_tick(t)
         self.hold_tick(t)
