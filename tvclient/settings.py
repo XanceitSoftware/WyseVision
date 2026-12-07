@@ -71,6 +71,7 @@ DEFAULTS = {
     "show_logos": True,
     "hwdec": "vaapi",
     "deinterlace": True,
+    "render": "licht",
     "aspect": "auto",
     "zoom": 0,
     "audio_device": "auto",
@@ -267,8 +268,11 @@ def build_menu(app):
         choice("hwdec", "Hardwaredecoding", "VAAPI ontlast de Atom; uit alleen bij problemen",
                [("vaapi", "VAAPI"), ("vaapi-copy", "VAAPI (kopie)"), ("no", "Uit (software)")],
                st["hwdec"], s("hwdec")),
-        choice("deinterlace", "Deinterlacing", "Nodig voor 1080i/576i van Ziggo",
-               ONOFF, st["deinterlace"], s("deinterlace")),
+        choice("deinterlace", "Deinterlacing", "Nodig voor 1080i/576i; Licht hapert minder bij HD",
+               [(False, "Uit"), (True, "Beste kwaliteit"), ("bob", "Licht (bob)")],
+               st["deinterlace"], s("deinterlace")),
+        choice("render", "Beeldverwerking", "Licht: eenvoudiger schalen, geeft de Atom lucht bij 1080",
+               [("licht", "Licht"), ("mooi", "Mooi")], st["render"], s("render")),
         choice("aspect", "Beeldverhouding", "Forceer als een zender verkeerd wordt weergegeven",
                [("auto", "Automatisch"), ("16:9", "16:9"), ("4:3", "4:3")], st["aspect"], s("aspect")),
         choice("zoom", "Inzoomen", "Zwarte randen wegwerken",
@@ -276,6 +280,8 @@ def build_menu(app):
         info("Decoder nu", app.hwdec_current or "–", "Wat mpv op dit moment gebruikt"),
         info("Beeld", app.video_desc() or "–"),
         info("Schermresolutie", f"{app.screen[0]} × {app.screen[1]}"),
+        info("Schermfrequentie", f"{app.display_fps:.2f} Hz".replace(".", ",") if app.display_fps else "–",
+             "Zenders zenden 50 beelden per seconde; 60 Hz geeft schokjes"),
     ]
 
     a_tracks = [(t["id"], app.track_label(t)) for t in app.tracks if t.get("type") == "audio"]

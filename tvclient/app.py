@@ -56,6 +56,16 @@ def screen_size(cfg):
     return 1920, 1080
 
 
+
+# Beeldverwerking in mpv's gpu-uitvoer. Mooi = mpv's standaard (lanczos, lineair verkleinen);
+# Licht = mpv's profiel "fast": op de Atom scheelt dat veel GPU-tijd per beeld bij 1080/50.
+RENDER = {
+    "licht": {"scale": "bilinear", "cscale": "bilinear", "dscale": "bilinear", "dither-depth": "no",
+              "correct-downscaling": False, "linear-downscaling": False, "sigmoid-upscaling": False},
+    "mooi": {"scale": "lanczos", "cscale": "", "dscale": "hermite", "dither-depth": "auto",
+             "correct-downscaling": True, "linear-downscaling": True, "sigmoid-upscaling": True},
+}
+
 class App(ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
@@ -110,6 +120,7 @@ class App(ExtrasMixin, SetupMixin):
         self.tracks, self.aid, self.sid = [], None, None
         self.audio_devices = []
         self.hwdec_current = ""
+        self.display_fps = 0.0
         self.playing_meta = ""
         self.source = ""
         self.last_raw_key = ""
@@ -387,7 +398,7 @@ class App(ExtrasMixin, SetupMixin):
                 self.painter.accent = hex_rgba(accent)
         elif key == "accent" and self.painter:
             self.painter.accent = hex_rgba(value)
-        elif key in ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode",
+        elif key in ("hwdec", "deinterlace", "render", "aspect", "zoom", "audio_device", "audio_delay", "night_mode",
                      "start_buffer"):
             self.apply_player(key)
         elif key == "profile" and self.current:
@@ -405,14 +416,17 @@ class App(ExtrasMixin, SetupMixin):
         if not self.player:
             return
         st = self.settings
-        todo = only or ("hwdec", "deinterlace", "aspect", "zoom", "audio_device", "audio_delay", "night_mode",
-                        "start_buffer")
+        todo = only or ("hwdec", "deinterlace", "render", "aspect", "zoom", "audio_device", "audio_delay",
+                        "night_mode", "start_buffer")
         for k in todo:
             v = st[k]
             if k == "hwdec":
                 self.player.set("hwdec", v)
             elif k == "deinterlace":
-                self.player.set("deinterlace", "yes" if v else "no")
+                self.apply_deint()
+            elif k == "render":
+                for prop, val in RENDER[v if v in RENDER else "licht"].items():
+                    self.player.set(prop, val)
             elif k == "aspect":
                 self.player.set("video-aspect-override", "-1" if v == "auto" else v)
             elif k == "zoom":
@@ -426,6 +440,20 @@ class App(ExtrasMixin, SetupMixin):
                 self.player.set("cache-pause-wait", float(v or 1))
             elif k == "night_mode":
                 self.player.set("af", "lavfi=[acompressor=threshold=0.1:ratio=4:makeup=2]" if v else "")
+
+    def apply_deint(self):
+        """Uit, mpv's beste deinterlacer (op de Wyse: VAAPI motion-adaptive) of de lichte
+        bob-variant. Bob gaat via vavpp en dat werkt alleen op VAAPI-beelden zonder kopie;
+        anders valt hij terug op mpv's eigen keuze."""
+        if not self.player:
+            return
+        v = self.settings["deinterlace"]
+        if v == "bob" and self.hwdec_current == "vaapi":
+            self.player.set("deinterlace", "no")
+            self.player.command("vf", "set", "@deint:vavpp=deint=bob:interlaced-only=yes")
+        else:
+            self.player.command("vf", "set", "")
+            self.player.set("deinterlace", "yes" if v else "no")
 
     def player_set(self, prop, value):
         if self.player and value is not None:
@@ -1390,7 +1418,11 @@ class App(ExtrasMixin, SetupMixin):
             elif name == "audio-device-list":
                 self.audio_devices = val or []
             elif name == "hwdec-current":
-                self.hwdec_current = val or ""
+                if (val or "") != self.hwdec_current:
+                    self.hwdec_current = val or ""
+                    self.apply_deint()          # bob via vavpp kan alleen met VAAPI-beelden
+            elif name == "display-fps":
+                self.display_fps = float(val or 0)
             elif name == "video-params":
                 self.video_params = val or {}
             elif name == "metadata":

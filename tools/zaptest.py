@@ -5,13 +5,20 @@ Gebruik (via SSH of Ctrl+Alt+F2, als beheer):
     sudo -u tv python3 /opt/tvclient/tools/zaptest.py
 Zap daarna een paar keer met de afstandsbediening. Per zap komt er één
 samenvatting; met Ctrl+C stop je. Wysevision zelf merkt hier niets van.
+
+Haperend beeld tijdens het kijken meten:
+    sudo -u tv python3 /opt/tvclient/tools/zaptest.py kijk
+Elke 10 seconden een regel met weggegooide en te late beelden, plus wat mpv
+op dat moment doet (decoder, deinterlacer, beeld- en schermfrequentie).
 """
 import json
 import socket
 import sys
 import time
 
-SOCK = sys.argv[1] if len(sys.argv) > 1 else "/tmp/tvclient-mpv.sock"
+ARGS = [a for a in sys.argv[1:] if a != "kijk"]
+WATCH = "kijk" in sys.argv[1:]
+SOCK = ARGS[0] if ARGS else "/tmp/tvclient-mpv.sock"
 WINDOW = 12.0          # zoveel seconden na het zappen meten
 STEP = 0.1
 PROPS = ("time-pos", "audio-pts", "avsync", "paused-for-cache", "demuxer-cache-duration",
@@ -100,11 +107,50 @@ def measure(m, t0):
     return rows, restart, freezes, cache_pauses, False
 
 
+WPROPS = ("frame-drop-count", "decoder-frame-drop-count", "vo-delayed-frame-count", "mistimed-frame-count",
+          "hwdec-current", "video-params/w", "video-params/h", "container-fps", "estimated-vf-fps",
+          "display-fps", "deinterlace", "vf", "video-sync", "dscale", "avsync", "demuxer-cache-duration",
+          "media-title", "video-out-params/w", "video-out-params/h")
+
+
+def watch(m):
+    print("Kijkmeting: elke 10 s een regel (Ctrl+C om te stoppen).\n")
+    prev, shown = None, None
+    while True:
+        v = m.get_many(WPROPS)
+        key = (v["media-title"], v["video-params/h"], v["hwdec-current"], json.dumps(v["vf"]), v["deinterlace"],
+               v["display-fps"], v["dscale"])
+        if key != shown:
+            shown = key
+            vf = ",".join(f["name"] + ("=" + ":".join(f"{k}={x}" for k, x in (f.get("params") or {}).items())
+                                       if f.get("params") else "") for f in (v["vf"] or [])) or "-"
+            print(f"── {(v['media-title'] or '')[:40]}")
+            print(f"   bron {fmt(v['video-params/w'])}x{fmt(v['video-params/h'])} @ {fmt(v['container-fps'])} fps"
+                  f"  → scherm {fmt(v['video-out-params/w'])}x{fmt(v['video-out-params/h'])}"
+                  f" @ {fmt(v['display-fps'])} Hz")
+            print(f"   hwdec={fmt(v['hwdec-current'])}  deinterlace={fmt(v['deinterlace'])}  vf={vf}"
+                  f"  dscale={fmt(v['dscale'])}  sync={fmt(v['video-sync'])}")
+        cur = {k: v[k] or 0 for k in ("frame-drop-count", "decoder-frame-drop-count",
+                                       "vo-delayed-frame-count", "mistimed-frame-count")}
+        if prev is not None:
+            d = {k: cur[k] - prev[k] for k in cur}
+            if min(d.values()) < 0:          # nieuwe zender: tellers opnieuw
+                d = cur
+            print(f"   {time.strftime('%H:%M:%S')}  uitvoer {fmt(v['estimated-vf-fps'], 1)} fps  "
+                  f"weg: scherm {d['frame-drop-count']}, decoder {d['decoder-frame-drop-count']}  "
+                  f"te laat {d['vo-delayed-frame-count']}  scheef {d['mistimed-frame-count']}  "
+                  f"buf {fmt(v['demuxer-cache-duration'], 1)} s")
+        prev = cur
+        time.sleep(10)
+
+
 def main():
     try:
         m = Mpv(SOCK)
     except OSError as e:
         sys.exit(f"Kan mpv niet bereiken op {SOCK}: {e}\n(Start met: sudo -u tv python3 {sys.argv[0]})")
+    if WATCH:
+        return watch(m)
     print("Klaar. Zap nu met de afstandsbediening (Ctrl+C om te stoppen).\n")
     n = 0
     pending = None

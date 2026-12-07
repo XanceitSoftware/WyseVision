@@ -81,7 +81,7 @@ class Player:
         threading.Thread(target=self._reader, daemon=True).start()
         for i, prop in enumerate(("volume", "mute", "height", "audio-params/channel-count",
                                   "track-list", "aid", "sid", "audio-device-list",
-                                  "hwdec-current", "metadata", "video-params"), start=1):
+                                  "hwdec-current", "metadata", "video-params", "display-fps"), start=1):
             self.command("observe_property", i, prop)
 
     def _reader(self):
