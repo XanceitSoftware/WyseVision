@@ -25,6 +25,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Spotify Connect**: kies ‘Wysevision’ in de Spotify-app (Premium); tv maakt plaats voor een Spotify-scherm met hoes, OK = pauze, ◀ ▶ = vorige/volgende, Terug = tv
 - **Programma-info** (twee keer Info, of Info in gids/minigids): titel, aflevering, genre, leeftijd, beschrijving, afbeelding, herhalingen, knoppen voor kijken/opnemen/serie/herinnering
 - **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Afstandsbediening)
+- **Handmatig opnemen**: zelf zender, dag, begin en einde kiezen (tijd intypen kan: 2030 = 20:30), eenmalig of elke dag, werkdagen, weekend of elke week. Via Opnames → Gepland → ＋, het snelmenu (Opnemen → Handmatig…), of Opnemen op een zender zonder gids
 - **Snelmenu** (Opties-toets of Q): audiotaal, ondertitels, beeld vullen/zoomen/rekken (per zender onthouden), slaaptimer ook ‘na dit programma’, opnemen, favoriet
 - **Meldingen** van tvheadend rechtsboven: opname gestart/klaar/mislukt, nieuwe aflevering, schijf bijna vol, server weg (Instellingen → Meldingen)
 - **Minigids** in de infobalk: ▲ ▼ bladert door zenders, ◀ ▶ door hun programma's, OK kijkt of zet een herinnering

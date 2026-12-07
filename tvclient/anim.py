@@ -23,8 +23,8 @@ COMMON = ("clock", "logos", "numbers", "logo_accent")
 FULL = ("standby", "settings", "guide", "home", "apps", "youtube", "iradio", "recordings", "search",
         "pinfo", "power", "spotify", "radio", "wifi")
 # panelen die vanaf een rand schuiven: richting waar ze vandaan komen
-EDGE = {"quick": "right", "list": "left", "infobar": "bottom", "notices": "right", "volume": "right"}
-ORDER = FULL + ("quick", "list", "infobar", "notices", "volume")
+EDGE = {"quick": "right", "mrec": "right", "list": "left", "infobar": "bottom", "notices": "right", "volume": "right"}
+ORDER = FULL + ("quick", "mrec", "list", "infobar", "notices", "volume")
 NOT_OUT = ("standby", "radio", "spotify")   # bij weggaan hiervan begint er iets nieuws: niet uitfaden
 
 

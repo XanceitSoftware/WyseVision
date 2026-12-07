@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .anim import AnimMixin
+from .manualrec import NEW_ITEM_UUID, ManualRecMixin
 from .apps import AppsMixin
 from .minigids import MinigidsMixin
 from .notify import NotifyMixin
@@ -63,7 +64,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
 
 
 class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
-                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin):
+                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -338,14 +339,29 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self.refresh_recording_lists()
 
     def refresh_recording_lists(self):
-        self._bg(lambda: (self.tvh.recordings(), self.tvh.upcoming(), self.tvh.autorecs()), "reclists")
+        def load():
+            series = self.tvh.autorecs()
+            try:
+                series += self.tvh.timerecs()
+            except Exception:
+                pass
+            for it in series:                       # tvheadend geeft hier de uuid van de zender
+                c = self.chan(it.get("channel"))
+                if c:
+                    it["channel"] = c.name
+            return self.tvh.recordings(), self.tvh.upcoming(), series
+        self._bg(load, "reclists")
 
     def rec_items(self):
         tab = REC_TABS[self.rec_tab]
         if tab == "Opnames":
             return self.rec_data["done"]
         if tab == "Gepland":
-            return self.rec_data["upcoming"]
+            up = self.rec_data["upcoming"]
+            new = {"uuid": NEW_ITEM_UUID, "title": "＋  Handmatig opnemen", "new": True,
+                   "text": "Zelf zender, dag en tijd kiezen, eenmalig of elke dag/week. "
+                           "Handig voor zenders zonder gids of een programma dat uitloopt."}
+            return None if up is None else [new] + up
         if tab == "Series":
             return self.rec_data["series"]
         items = []
@@ -365,6 +381,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             self.rec_tab = (self.rec_tab + (1 if key == "RIGHT" else -1)) % len(REC_TABS)
             self.rec_sel = 0
             self.rec_confirm = None
+        elif key == "OK" and n and items[self.rec_sel].get("new"):
+            self.open_mrec(back="recordings")
         elif key == "OK" and n:
             it = items[self.rec_sel]
             if REC_TABS[self.rec_tab] == "Opnames":
@@ -374,7 +392,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
                 if c:
                     self.close_overlay()
                     self.tune(c.uuid)
-        elif key in ("DELETE", "REC") and n:
+        elif key in ("DELETE", "REC") and n and not items[self.rec_sel].get("new"):
             it = items[self.rec_sel]
             if not self.rec_confirm or self.rec_confirm[0] != it["uuid"] or time.time() - self.rec_confirm[1] > 4:
                 self.rec_confirm = (it["uuid"], time.time())
@@ -469,6 +487,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
                 pct = None
                 if tab == "Opnames" and it["uuid"] in self.resume and it.get("duration"):
                     pct = self.resume[it["uuid"]] / it["duration"]
+                if it.get("new"):
+                    sub = ["Zender, dag en tijd zelf kiezen"]
                 rows.append({"title": it["title"] + (" – " + it["subtitle"] if it.get("subtitle") else ""),
                              "sub": " · ".join(sub), "pct": pct, "sel": i == self.rec_sel,
                              "live": bool(it.get("recording")),
@@ -478,7 +498,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             it = items[self.rec_sel]
             detail = {"title": it["title"], "sub": it.get("subtitle", ""), "text": it.get("text", "")}
         hints = {"Opnames": "OK  afspelen   ·   Rood / Delete  wissen",
-                 "Gepland": "Rood / Delete  annuleren",
+                 "Gepland": "OK op ＋  handmatig opnemen   ·   Rood / Delete  annuleren",
                  "Series": "Rood / Delete  serie stoppen",
                  "Herinneringen": "Rood / Delete  verwijderen"}[tab]
         empty = "Laden…" if items is None else {

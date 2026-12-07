@@ -551,7 +551,7 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
             return self.key_teletext(key)
-        if key.isdigit() and self.overlay not in ("settings", "search", "youtube"):
+        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
             return self.key_digit(key)
@@ -589,7 +589,7 @@ class App(ExtrasMixin, SetupMixin):
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
-                   "iradio": self.key_iradio}[self.overlay]
+                   "iradio": self.key_iradio, "mrec": self.key_mrec}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -668,7 +668,10 @@ class App(ExtrasMixin, SetupMixin):
                 self.tune(self.prev)
         elif key == "REC":
             now, _ = self.now_next(self.current)
-            self.record(now)
+            if now:
+                self.record(now)
+            else:
+                self.open_mrec(self.current)          # geen gids: zelf de tijd kiezen
 
     # -- zenderlijst --
     def open_list(self):
@@ -990,6 +993,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["quick"] = self._vm_quick(t)
         elif self.overlay == "pinfo":
             vm["pinfo"] = self._vm_pinfo(t)
+        elif self.overlay == "mrec" and self.mrec:
+            vm["mrec"] = self._vm_mrec(t)
         elif self.overlay == "iradio":
             vm["iradio"] = self._vm_iradio()
         elif self.overlay == "apps":

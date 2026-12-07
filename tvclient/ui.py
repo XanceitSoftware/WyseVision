@@ -263,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -314,6 +314,8 @@ class Painter:
             self.draw_pinfo(vm["pinfo"], clock)
         if vm.get("quick"):
             self.draw_quick(vm["quick"])
+        if vm.get("mrec"):
+            self.draw_mrec(vm["mrec"])
         if vm.get("apps"):
             self.draw_apps(vm["apps"], clock)
         if vm.get("youtube"):
@@ -1563,6 +1565,52 @@ class AppScreens:
                    "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
             self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
         self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
+
+    def draw_mrec(self, m):
+        w = 520
+        x = 1280 - w
+        for i in range(16):                       # zachte schaduw naar links
+            self.rect(x - 64 + i * 4, 0, 4, 720, (0, 0, 0, int(8 + i * 7)))
+        self.rect(x, 0, w, 720, BG + (250,))
+        self.d.ellipse([self.S(x + 36), self.S(48), self.S(x + 52), self.S(64)], fill=REC)
+        self.text(x + 62, 56, "OPNEMEN", 13, 700, REC, anchor="lm")
+        self.text(x + 36, 100, "Handmatig opnemen", 30, 700)
+        y, h = 150, 62
+        for r in m["rows"]:
+            s = r["sel"]
+            if r["key"] == "go":
+                y += 10
+                self.rect(x + 20, y, w - 40, 58, REC if s else CHIP, r=29)
+                self.text(x + w / 2, y + 29, "●  " + r["value"], 18, 700, ON_ACCENT if s else TEXT2, anchor="mm")
+                y += 58 + 8
+                continue
+            if s:
+                self.rect(x + 20, y, w - 40, h, ROW_SEL, r=14)
+                self.outline(x + 20, y, w - 40, h, r=14, color=self.accent, width=2)
+            tx = x + 40
+            if r["key"] == "chan" and r.get("uuid") and self.logo(r["uuid"], x + 40, y + 12, 76, 38, align="left"):
+                tx = x + 130
+            self.text(tx, y + 13, r["label"], 13, 500, TEXT3)
+            self.text(tx, y + 33, r["value"], 20 if r["key"] in ("start", "stop") else 18,
+                      700 if s else 600, TEXT if s else TEXT2, maxw=w - (tx - x) - 120)
+            if r["hint"]:
+                self.text(x + w - 80, y + h / 2, r["hint"], 13, 500, TEXT3, anchor="rm")
+            if s:
+                for side in (-1, 1):
+                    ax = x + w - 48 + (side + 1) * 7 - 7
+                    pts = [(ax + 5 * side, y + h / 2), (ax - 3 * side, y + h / 2 - 7), (ax - 3 * side, y + h / 2 + 7)]
+                    self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=self.accent)
+            y += h + 8
+        y += 14
+        self.rect(x + 36, y, w - 72, 1, LINE)
+        self.text(x + 36, y + 22, m["summary"], 16, 600, TEXT2)
+        if m.get("past"):
+            self.text(x + 36, y + 48, "Die tijd is al voorbij", 14, 600, WARN)
+        elif m.get("prog"):
+            self.text(x + 36, y + 48, "Volgens de gids: " + m["prog"], 14, 400, TEXT3, maxw=w - 72)
+        if m.get("hint"):
+            self.text(x + 36, 652, m["hint"], 13, 400, TEXT3, maxw=w - 72)
+        self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wijzigen   ·   Terug  annuleren", 13, 400, TEXT3)
 
     def draw_pinfo(self, p, clock):
         self.rect(0, 0, 1280, 720, BGA)

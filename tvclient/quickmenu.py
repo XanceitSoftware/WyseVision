@@ -6,7 +6,7 @@ ASPECT_MODES = [("orig", "Origineel"), ("fill", "Vullen"), ("zoom", "Zoomen"), (
 ASPECT_HINT = {"orig": "zoals uitgezonden", "fill": "scherm vol, randen vallen weg",
                "zoom": "voor 4:3 met balken", "stretch": "uitrekken tot schermvullend"}
 SLEEP_CHOICES = [0, 15, 30, 60, 90, "prog"]
-REC_CHOICES = [("one", "Dit programma"), ("series", "Hele serie")]
+REC_CHOICES = [("one", "Dit programma"), ("series", "Hele serie"), ("manual", "Handmatig…")]
 QM_ROWS = ["audio", "subs", "aspect", "sleep", "rec", "fav"]
 LANGS = {"dut": "Nederlands", "nld": "Nederlands", "nl": "Nederlands", "eng": "Engels", "en": "Engels",
          "ger": "Duits", "deu": "Duits", "de": "Duits", "fre": "Frans", "fra": "Frans", "fr": "Frans",
@@ -112,7 +112,9 @@ class QuickMenuMixin:
             row = QM_ROWS[qm["row"]]
             if row == "rec":
                 now, _ = self.now_next(self.current)
-                if qm["rec"] == 1:
+                if qm["rec"] == 2 or not now:
+                    self.open_mrec(self.current, event=now)
+                elif qm["rec"] == 1:
                     self.record_series(now)
                 else:
                     self.record(now)

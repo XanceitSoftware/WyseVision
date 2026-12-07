@@ -238,6 +238,32 @@ class Tvheadend:
         self._post("/api/dvr/autorec/create", {"conf": json.dumps(conf)})
         return "titel"
 
+    def record_manual(self, channel_uuid, title, start, stop):
+        """Eenmalige opname op tijd (ook voor zenders zonder gids)."""
+        conf = {"enabled": True, "channel": channel_uuid, "start": int(start), "stop": int(stop),
+                "title": {"dut": title, "eng": title}, "comment": "Wysevision · handmatig"}
+        return self._post("/api/dvr/entry/create", {"conf": json.dumps(conf)})
+
+    def record_timer(self, channel_uuid, title, start_hm, stop_hm, weekdays):
+        """Herhalende tijdopname: elke gekozen weekdag (1 = maandag) van start tot stop."""
+        conf = {"enabled": True, "name": title, "title": title + " %F", "channel": channel_uuid,
+                "start": start_hm, "stop": stop_hm, "weekdays": list(weekdays),
+                "comment": "Wysevision · handmatig"}
+        return self._post("/api/dvr/timerec/create", {"conf": json.dumps(conf)})
+
+    def timerecs(self):
+        out = []
+        names = {1: "ma", 2: "di", 3: "wo", 4: "do", 5: "vr", 6: "za", 7: "zo"}
+        for e in self._get("/api/dvr/timerec/grid", limit=1000).get("entries", []):
+            days = sorted(int(d) for d in (e.get("weekdays") or []))
+            when = ("elke dag" if days == [1, 2, 3, 4, 5, 6, 7] else "werkdagen" if days == [1, 2, 3, 4, 5]
+                    else "weekend" if days == [6, 7] else ", ".join(names.get(d, "?") for d in days))
+            out.append({"uuid": e.get("uuid"), "title": e.get("name") or e.get("title") or "Tijdopname",
+                        "channel": e.get("channel") or "", "enabled": e.get("enabled", True),
+                        "text": f"Neemt {when} op van {e.get('start', '')} tot {e.get('stop', '')}"
+                                + (" (uit)" if not e.get("enabled", True) else "")})
+        return out
+
     def recording_url(self, rec):
         return f"{self._with_auth(self.base)}/{rec['url'].lstrip('/')}"
 
