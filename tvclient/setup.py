@@ -113,6 +113,46 @@ class SetupMixin:
             items.append({"label": "Annuleren", "sub": "huidige server houden", "action": ("cancel", None)})
         return items
 
+    # -- naam van dit apparaat (kamer) --
+    def room_items(self):
+        from .devname import ROOMS
+        items = [{"label": r, "sub": "wysevision-" + r.lower(), "action": ("room", r)} for r in ROOMS]
+        items.append({"label": "Eigen naam…", "sub": "zelf typen", "action": ("roomtype", None)})
+        items.append({"label": "Overslaan", "sub": "blijft wysevision; later te wijzigen in Instellingen → Systeem",
+                      "action": ("room", "")})
+        return items
+
+    def open_devname_input(self):
+        """Vanuit Instellingen: eigen naam typen met het schermtoetsenbord."""
+        self.close_overlay()
+        self.overlay = "setup"
+        self.su = {"step": "roomname", "first": False, "found": [], "sel": 0, "url": "", "user": "",
+                   "pass": "", "text": self.settings["device_name"], "shift": True, "kx": 0, "ky": 1,
+                   "msg": "", "busy": False, "from_settings": True}
+        self.dirty = True
+
+    def finish_room(self, label):
+        su = self.su
+        if label is not None:
+            self.set_device_name(label)
+        done = su.pop("done", None)
+        if done:
+            self.setup_done(*done)
+        else:
+            self.close_overlay()
+
+    def set_device_name(self, label):
+        label = (label or "").strip()[:40]
+        self.settings.set("device_name", label)
+        from . import spotify as sp
+        if self.settings["spotify_name"] == "Wysevision" or self.settings["spotify_name"].startswith("Wysevision "):
+            name = ("Wysevision " + label) if label else "Wysevision"
+            self.settings.set("spotify_name", name)
+            self._bg(lambda: sp.set_device_name(name), "spname")
+        from .devname import apply
+        self._bg(lambda: apply(label), "devname")
+        self.dirty = True
+
     def setup_input(self, step, preset=""):
         self.su.update(step=step, text=preset, kx=0, ky=1, msg=self.su.get("msg", ""), typed=False)
 
@@ -152,6 +192,8 @@ class SetupMixin:
             self.setup_submit()
         elif len(su["text"]) < 64:
             su["text"] += ch.upper() if su["shift"] and ch.isalpha() else ch
+            if su["step"] == "roomname" and ch.isalpha():
+                su["shift"] = False          # alleen de eerste letter een hoofdletter
         self.dirty = True
 
     def setup_submit(self):
@@ -171,6 +213,9 @@ class SetupMixin:
         elif su["step"] == "pass":
             su["pass"] = su["text"]
             self.setup_try()
+        elif su["step"] == "roomname":
+            if txt:
+                self.finish_room(txt)
 
     def setup_raw(self, name):
         """Typen op een echt toetsenbord in de invulstappen."""
@@ -197,6 +242,18 @@ class SetupMixin:
     def key_setup(self, key):
         su = self.su
         if su["busy"] and key != "BACK":
+            return
+        if su["step"] == "room":
+            items = self.room_items()
+            if key in ("UP", "DOWN"):
+                su["sel"] = (su["sel"] + (1 if key == "DOWN" else -1)) % len(items)
+            elif key == "OK":
+                act, val = items[su["sel"]]["action"]
+                if act == "roomtype":
+                    self.setup_input("roomname")
+                    su["shift"] = True
+                else:
+                    self.finish_room(val)
             return
         if su["step"] == "scan":
             items = self.setup_items()
@@ -228,6 +285,11 @@ class SetupMixin:
             self.setup_type(kbd_at(rows, su["kx"], su["ky"]))
         elif key.isdigit():
             self.setup_type(key)
+        elif key == "BACK" and su["step"] == "roomname":
+            if su.get("from_settings"):
+                self.close_overlay()
+            else:
+                su["step"] = "room"
         elif key == "BACK":
             su["msg"] = ""
             su["step"] = "scan" if su["step"] != "pass" else "user"
@@ -250,7 +312,10 @@ class SetupMixin:
         elif kind == "setup-test":
             url, user, pw, ok, info = data
             su["busy"] = False
-            if ok:
+            if ok and su["first"] and not self.settings["device_name"]:
+                su["done"] = (url, user, pw, info)      # eerst nog de kamer vragen
+                su.update(step="room", sel=0, msg="")
+            elif ok:
                 self.setup_done(url, user, pw, info)
             elif info == "auth":
                 su["msg"] = "Deze server vraagt om een gebruikersnaam en wachtwoord"
@@ -259,6 +324,15 @@ class SetupMixin:
                 su["msg"] = info
                 if su["step"] == "pass":
                     self.setup_input("pass")
+        elif kind == "devname":
+            ok, msg = data
+            if ok:
+                self.flash("Naam ingesteld", f"Dit apparaat heet nu {msg}", seconds=3.5)
+            else:
+                self.flash("Naam wijzigen lukte niet", msg, seconds=4)
+            return True
+        elif kind in ("devname-error", "spname", "spname-error"):
+            return True
         elif kind == "setup-test-error":
             su["busy"] = False
             su["msg"] = str(data)[:80]
@@ -270,18 +344,24 @@ class SetupMixin:
     def _vm_setup(self):
         su = self.su
         vm = {"step": su["step"], "first": su["first"], "msg": su["msg"], "busy": su["busy"]}
-        if su["step"] == "scan":
+        if su["step"] == "room":
+            vm["items"], vm["sel"] = self.room_items(), su["sel"]
+            vm["title"] = "In welke kamer staat deze Wyse?"
+            vm["text"] = "Zo kun je meerdere Wyses in huis uit elkaar houden (inloggen, WinSCP, apps)"
+        elif su["step"] == "scan":
             vm["items"] = self.setup_items() if su["found"] is not None else []
             vm["sel"] = su["sel"]
             vm["title"] = "Tvheadend zoeken"
             vm["text"] = ("Zoeken op je netwerk…" if su["found"] is None else
                           "Kies je tvheadend-server")
         else:
-            titles = {"manual": "Adres van tvheadend", "user": "Gebruikersnaam", "pass": "Wachtwoord"}
+            titles = {"manual": "Adres van tvheadend", "user": "Gebruikersnaam", "pass": "Wachtwoord",
+                      "roomname": "Naam van dit apparaat"}
             vm["title"] = titles[su["step"]]
             vm["text"] = {"manual": "IP-adres of naam, bijvoorbeeld 192.168.1.10",
                           "user": "Zoals ingesteld in tvheadend",
-                          "pass": "Wordt alleen op deze Wyse bewaard"}[su["step"]]
+                          "pass": "Wordt alleen op deze Wyse bewaard",
+                          "roomname": "Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…"}[su["step"]]
             shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]

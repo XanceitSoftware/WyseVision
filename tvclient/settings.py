@@ -5,7 +5,13 @@ import socket
 import time
 
 from . import apps, wifi
+from . import devname
 from .keys import ACTIONS, DEFAULT_MAP
+
+
+def device_desc():
+    h = devname.current_hostname()
+    return f"In het netwerk: {h}  ·  inloggen: beheer@{h}.local"
 
 
 def font_choices(current):
@@ -52,6 +58,7 @@ DEFAULTS = {
     "logo_accent": True,
     "animations": "vol",
     "font": "inter",
+    "device_name": "",
     "anim_speed": "normaal",
     "ui_quality": "fast",
     "accent": "#4fd1c5",
@@ -396,6 +403,10 @@ def build_menu(app):
         action("standby", "Stand-by", "Beeld en geluid uit; druk op een toets om verder te kijken",
                app.enter_standby),
         info("Aan/uit-knop", "kort: stand-by · vasthouden: menu", "Ook via het startmenu → Aan/uit"),
+        choice("device_name", "Naam van dit apparaat", device_desc(), devname.choices(st["device_name"]),
+               st["device_name"], app.set_device_name),
+        action("device_name_custom", "Eigen naam typen", "Voor een kamer die niet in de lijst staat",
+               lambda: app.open_devname_input()),
         info("IP-adres", ip_address()),
         info("Temperatuur", cpu_temp()),
         info("Geheugen", memory()),
@@ -431,7 +442,8 @@ def build_menu(app):
             choice("spotify", "Spotify Connect", "Wysevision verschijnt als speaker in de Spotify-app (Premium nodig)",
                    ONOFF, st["spotify"], lambda v: (app.change_setting("spotify", v), sp.service("on" if v else "off"))),
             choice("spotify_name", "Naam in Spotify", "Zo heet de Wyse in de lijst met apparaten",
-                   [(n, n) for n in sp.NAMES], st["spotify_name"],
+                   [(n, n) for n in sp.NAMES] + ([] if st["spotify_name"] in sp.NAMES
+                                                 else [(st["spotify_name"], st["spotify_name"])]), st["spotify_name"],
                    lambda v: (app.change_setting("spotify_name", v), sp.set_device_name(v))),
             choice("spotify_switch", "Als iemand Spotify start", "Meteen overschakelen, of eerst vragen",
                    [("auto", "Meteen overschakelen"), ("ask", "Eerst vragen")], st["spotify_switch"],

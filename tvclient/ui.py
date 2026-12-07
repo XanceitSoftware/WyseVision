@@ -1088,14 +1088,23 @@ class ExtraScreens:
         self.text(80, y, su["title"], 26, 700)
         self.text(80, y + 38, su["text"], 16, 400, TEXT2, maxw=1100)
         y += 82
-        if su["step"] == "scan":
+        if su["step"] in ("scan", "room"):
             if not su["items"]:
                 # wachtanimatie: drie puntjes
                 phase = int(__import__("time").time() * 3) % 3
                 for i in range(3):
                     col = self.accent if i == phase else BORDER
                     self.d.ellipse([self.S(80 + i * 26), self.S(y + 8), self.S(94 + i * 26), self.S(y + 22)], fill=col)
-            for i, it in enumerate(su["items"]):
+            items = su["items"]
+            fit = max(3, int((650 - y) // 66))
+            first = 0
+            if len(items) > fit:                     # lange lijst: meeschuiven met de selectie
+                first = min(max(0, su["sel"] - fit // 2), len(items) - fit)
+                if first > 0:
+                    self.text(440, y - 12, "▲", 12, 400, TEXT3, anchor="mm")
+                if first + fit < len(items):
+                    self.text(440, y + fit * 66 - 2, "▼", 12, 400, TEXT3, anchor="mm")
+            for i, it in list(enumerate(items))[first:first + fit]:
                 sel = i == su["sel"]
                 self.rect(80, y, 720, 58, ROW_SEL if sel else CHIP, r=12)
                 if sel:
@@ -1104,7 +1113,7 @@ class ExtraScreens:
                 if it["sub"]:
                     self.text(780, y + 29, it["sub"], 14, 500, self.accent if sel else TEXT3, anchor="rm", maxw=280)
                 y += 66
-            hints = "▲ ▼  kiezen   ·   OK  verbinden"
+            hints = "▲ ▼  kiezen   ·   OK  " + ("bevestigen" if su["step"] == "room" else "verbinden")
         else:
             self.rect(80, y, 720, 60, CHIP, r=12)
             self.outline(80, y, 720, 60, r=12, color=self.accent, width=2)

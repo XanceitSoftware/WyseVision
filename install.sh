@@ -10,7 +10,7 @@ UPDATE=0
 [ "${1:-}" = "--update" ] && UPDATE=1
 export DEBIAN_FRONTEND=noninteractive
 
-PACKAGES="mpv python3 python3-pil python3-fonttools python3-requests python3-evdev sudo git \
+PACKAGES="mpv avahi-daemon libnss-mdns python3 python3-pil python3-fonttools python3-requests python3-evdev sudo git \
     fonts-inter fonts-dejavu-core fontconfig \
     i965-va-driver-shaders vainfo alsa-utils \
     firmware-misc-nonfree firmware-intel-sound \
@@ -197,10 +197,12 @@ fi
 
 echo "==> Rechten voor herstarten, uitschakelen en bijwerken"
 cat > /etc/sudoers.d/tvclient <<EOF
-$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify
+$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify, /usr/local/sbin/wysevision-hostname
 EOF
 chmod 440 /etc/sudoers.d/tvclient
 visudo -cf /etc/sudoers.d/tvclient
+
+install -m 755 "$SRC/tools/set-hostname.sh" /usr/local/sbin/wysevision-hostname
 
 echo "==> Aan/uit-knop: stand-by in plaats van uitschakelen"
 mkdir -p /etc/systemd/logind.conf.d

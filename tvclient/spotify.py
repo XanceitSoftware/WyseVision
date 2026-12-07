@@ -47,9 +47,10 @@ def set_device_name(name):
     """Naam in config.yml aanpassen (geldt na een herstart) en meteen via de API doorgeven."""
     try:
         lines = open(CONFIG).read().splitlines()
-        lines = [f"device_name: {name}" if l.startswith("device_name:") else l for l in lines]
+        q = '"' + str(name).replace('"', "") + '"'      # aanhalingstekens: spaties en : mogen erin
+        lines = [f"device_name: {q}" if l.startswith("device_name:") else l for l in lines]
         if not any(l.startswith("device_name:") for l in lines):
-            lines.insert(0, f"device_name: {name}")
+            lines.insert(0, f"device_name: {q}")
         with open(CONFIG, "w") as f:
             f.write("\n".join(lines) + "\n")
     except OSError:

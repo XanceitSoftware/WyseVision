@@ -191,6 +191,13 @@ alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Meerdere Wyses in huis
+
+Elke Wyse krijgt een eigen netwerknaam: Instellingen → Systeem → Naam van dit apparaat
+(kamer kiezen of zelf typen). De Wyse heet dan bijvoorbeeld `wysevision-woonkamer`:
+inloggen en WinSCP via `wysevision-woonkamer` of `wysevision-woonkamer.local` (avahi), en in
+Spotify heet hij "Wysevision Woonkamer". Een nieuwe Wyse vraagt de kamer bij de eerste installatie.
+
 ## Lettertype
 
 Instellingen → Weergave → Lettertype: Inter (standaard), Open Sans, IBM Plex Sans,
