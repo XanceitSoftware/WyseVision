@@ -21,7 +21,7 @@ COMMON = ("clock", "logos", "numbers", "logo_accent")
 
 # schermvullende onderdelen: komen op met een kleine beweging omhoog (en vervagen bij "vol")
 FULL = ("standby", "settings", "guide", "home", "apps", "youtube", "iradio", "recordings", "search",
-        "pinfo", "power", "spotify", "radio", "wifi", "evpop")
+        "pinfo", "power", "spotify", "radio", "wifi", "evpop", "twitch")
 # panelen die vanaf een rand schuiven: richting waar ze vandaan komen
 EDGE = {"quick": "right", "mrec": "right", "list": "left", "infobar": "bottom", "notices": "right", "volume": "right"}
 ORDER = FULL + ("quick", "mrec", "list", "infobar", "notices", "volume")

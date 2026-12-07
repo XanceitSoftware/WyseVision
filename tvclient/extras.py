@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .anim import AnimMixin
+from .twitch import TwitchMixin
 from .proginfo import EventPopupMixin
 from .manualrec import NEW_ITEM_UUID, ManualRecMixin
 from .apps import AppsMixin
@@ -65,7 +66,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
 
 
 class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
-                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin):
+                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -111,6 +112,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self._init_notify()
         self._init_spotify()
         self._init_iradio(saved)
+        self._init_twitch(saved)
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -178,12 +180,12 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
                 "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
-                **self._apps_state(), **self._iradio_state()}
+                **self._apps_state(), **self._iradio_state(), **self._twitch_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
         """Geeft True als de toets door het huidige scherm is afgehandeld."""
-        if self.yt_raw(name) or self.wifi_raw(name) or self.ir_raw(name):
+        if self.yt_raw(name) or self.wifi_raw(name) or self.ir_raw(name) or self.tw_raw(name):
             return True
         if self.overlay == "search" and self.s_focus == "kbd":
             if name == "KEY_BACKSPACE":
@@ -493,12 +495,14 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         rec = self.rec_play
         if not rec:
             return
+        if rec.get("kind") == "twitch":
+            self.tw_leave()
         if rec.get("kind") == "youtube" and self.duration:
             vid = rec["uuid"][3:]
             for h in self.yt_history:
                 if h["id"] == vid and not h.get("duration"):
                     h["duration"] = int(self.duration)
-        if finished:
+        if finished or rec.get("kind") == "twitch":     # live: nooit 'verder kijken'
             self.resume.pop(rec["uuid"], None)
         elif self.pos:
             self.resume[rec["uuid"]] = int(self.pos)
@@ -510,6 +514,9 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             self.tune(target, show_info=False)
         if reopen and rec.get("kind") == "youtube":
             self.overlay = "youtube"
+        elif reopen and rec.get("kind") == "twitch":
+            self.overlay = "twitch"
+            self.tw_check_live(quiet=True)
         elif reopen:
             self.overlay = "recordings"
             self.refresh_recording_lists()
@@ -928,7 +935,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
                 or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
-                or self.handle_iradio(kind, data) or self.handle_recstop(kind, data):
+                or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
+                or self.handle_twitch(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -983,6 +991,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self.reconnect_tick(t)
         self.hold_tick(t)
         self.yt_tick(t)
+        self.tw_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

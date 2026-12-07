@@ -74,6 +74,7 @@ for f in fonts-open-sans fonts-atkinson-hyperlegible fonts-montserrat fonts-robo
         || echo "   ($f niet beschikbaar, wordt overgeslagen)"
 done
 mkdir -p /var/lib/tvclient/fonts      # eigen lettertypes (.ttf/.otf) hierin zetten
+mkdir -p /var/lib/tvclient/twitch     # eigen Twitch-sleutel (sleutel.json), optioneel
 
 echo "==> Spotify Connect (go-librespot)"
 SPDIR=/opt/wysevision-spotify
@@ -175,9 +176,9 @@ ExecStart=-/sbin/agetty --autologin $TVUSER --noclear --skip-login --nonewline -
 EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
-chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/fonts 2>/dev/null || true
+chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/fonts /var/lib/tvclient/twitch 2>/dev/null || true
 # eigen lettertypes: beheer mag er direct bestanden in zetten (bijv. met WinSCP)
-chmod 2775 /var/lib/tvclient/fonts 2>/dev/null || true
+chmod 2775 /var/lib/tvclient/fonts /var/lib/tvclient/twitch 2>/dev/null || true
 id beheer >/dev/null 2>&1 && usermod -aG "$TVUSER" beheer 2>/dev/null || true
 usermod -aG systemd-journal "$TVUSER" 2>/dev/null || true      # zodat Wysevision foutmeldingen kan tonen
 if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then

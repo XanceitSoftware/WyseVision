@@ -49,6 +49,9 @@ DEFAULTS = {
     "long_press": True,
     "spotify": True,
     "yt_quality": 1080,
+    "tw_quality": 720,
+    "tw_chat": True,
+    "tw_notify": True,
     "spotify_name": "Wysevision",
     "spotify_switch": "auto",
     "long_press_time": 0.7,
@@ -436,6 +439,18 @@ def build_menu(app):
         info("Rekenhulp", "Deno (snel)" if apps.js_runtime().startswith("deno") else "QuickJS (traag)",
              "Lost de puzzel van YouTube op; Deno wordt bij de update geïnstalleerd"),
     ]
+    from . import twitch as tw
+    twitch = [
+        choice("tw_quality", "Kwaliteit", "720p is lichter voor de Wyse; 1080p60 is scherper maar zwaarder",
+               [(480, "480p"), (720, "720p"), (1080, "1080p")], st["tw_quality"], s("tw_quality")),
+        choice("tw_chat", "Chat naast het beeld", "Anoniem meelezen; tijdens het kijken zet ◀ ▶ de chat aan of uit",
+               ONOFF, st["tw_chat"], s("tw_chat")),
+        choice("tw_notify", "Melding als een kanaal live gaat", "Wysevision kijkt elke 5 minuten naar je gevolgde kanalen",
+               ONOFF, st["tw_notify"], s("tw_notify")),
+        info("Gevolgde kanalen", str(len(app.tw_follow)), "Volgen en ontvolgen met groen in de Twitch-app"),
+        info("Twitch-sleutel", "ingevuld" if app.tw_api() else "niet ingevuld",
+             "Nodig voor Populair, Categorieën en zoeken; zet hem in " + tw.KEYFILE),
+    ]
     from . import spotify as sp
     if sp.installed():
         spot = [
@@ -480,7 +495,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("YouTube", youtube), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

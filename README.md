@@ -230,6 +230,14 @@ toets breekt hem af, en haalt de Wyse een stapje niet, dan springt hij naar het 
 Schuiven kost bijna niets: het paneel wordt één keer getekend en mpv krijgt daarna
 alleen een nieuwe positie.
 
+## Twitch
+
+Startmenu → Apps → Twitch: gevolgde kanalen (live bovenaan, met voorbeeldbeeld), kijken met de
+chat ernaast (anoniem meelezen; ◀ ▶ zet de chat aan/uit, ▲ ▼ naar het volgende live kanaal) en een
+melding als een gevolgd kanaal live gaat. Werkt zonder account via yt-dlp (tools/twitchtool.py).
+Voor Populair, Categorieën en zoeken in heel Twitch: een gratis sleutel van dev.twitch.tv in
+`/var/lib/tvclient/twitch/sleutel.json` (`{"client_id": "…", "client_secret": "…"}`).
+
 ## Spotify Connect
 
 De Wyse verschijnt als speaker in de Spotify-app (Spotify Premium nodig). Let op: bij

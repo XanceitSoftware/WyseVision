@@ -340,7 +340,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -397,6 +397,10 @@ class Painter:
             self.draw_apps(vm["apps"], clock)
         if vm.get("youtube"):
             self.draw_youtube(vm["youtube"], clock)
+        if vm.get("twitch"):
+            self.draw_twitch(vm["twitch"], clock)
+        if vm.get("twplay"):
+            self.draw_twplay(vm["twplay"])
         if vm.get("power"):
             self.draw_power(vm["power"])
         if vm.get("seekbar"):
@@ -1504,7 +1508,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "twitch": ("TWITCH · LIVE", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1527,6 +1531,9 @@ class AppScreens:
         elif kind == "server":
             d.rounded_rectangle([P(-7, -4), P(7, 4)], radius=S(2), outline=col, width=lw)
             d.line([P(-8, 8), P(8, -8)], fill=col, width=lw)
+        elif kind == "twitch":
+            d.rounded_rectangle([P(-8, -6), P(8, 6)], radius=S(2), outline=col, width=lw)
+            d.polygon([P(-2, -3), P(-2, 3), P(3, 0)], fill=col)
         elif kind == "spotify":
             for r in (3, 7, 11):
                 d.arc([P(-6 - r, -r), P(-6 + r, r)], 300, 60, fill=col, width=lw)
@@ -2003,6 +2010,176 @@ class AppScreens:
         else:
             hint = "OK  afspelen   ·   ● groen  favoriet   ·   ● blauw  zoeken   ·   ◀ ▶  tabblad"
         self.text(1208, by + 34, hint, 13, 400, TEXT3, anchor="rm")
+
+    # -- Twitch ------------------------------------------------------------------
+    def _tw_pic(self, url, x, y, w, h, r=10):
+        pics = getattr(self, "tw_pics", None)
+        path = pics.get(url) if (pics and url) else None
+        if not path:
+            return False
+        cache = self.__dict__.setdefault("_twpic", {})
+        key = (path, self.S(w), self.S(h))
+        img = cache.get(key)
+        if img is None:
+            try:
+                img = Image.open(path).convert("RGB")
+            except OSError:
+                return False
+            iw, ih = img.size
+            tw, th = self.S(w), self.S(h)
+            sc = max(tw / iw, th / ih)
+            img = img.resize((max(1, round(iw * sc)), max(1, round(ih * sc))))
+            l, t = (img.width - tw) // 2, (img.height - th) // 2
+            img = img.crop((l, t, l + tw, t + th)).convert("RGBA")
+            if len(cache) > 60:
+                cache.clear()
+            cache[key] = img
+        mask = Image.new("L", img.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, img.width - 1, img.height - 1], radius=self.S(r), fill=255)
+        self.img.paste(img, (self.S(x), self.S(y)), mask)
+        return True
+
+    def _tw_avatar(self, x, y, r, name, col):
+        self.d.ellipse([self.S(x - r), self.S(y - r), self.S(x + r), self.S(y + r)], fill=col)
+        self.text(x, y, (name[:1] or "?").upper(), int(r * 0.9), 700, ON_ACCENT, anchor="mm")
+
+    def _tw_live(self, x, y):
+        self.rect(x, y, 44, 20, REC, r=5)
+        self.text(x + 22, y + 10, "LIVE", 11, 700, (255, 255, 255, 255), anchor="mm")
+
+    def draw_twitch(self, v, clock):
+        self.rect(0, 0, 1280, 720, BGA)
+        self.rect(70, 40, 36, 36, self.accent, r=8)
+        self._icon("PLAY", 88, 58, ON_ACCENT)
+        self.text(120, 58, "Twitch" + ("  ·  " + v["game"] if v["game"] else ""), 28, 700, anchor="lm", maxw=900)
+        if clock:
+            self.text(1210, 58, clock, 22, 600, TEXT2, anchor="rm")
+        tx = 70
+        for i, tab in enumerate(v["tabs"]):
+            act = i == v["tab"]
+            tw = self.width(tab, 15, 600) + 22
+            if act:
+                self.rect(tx - 10, 96, tw, 32, ROW_SEL, r=9)
+            self.text(tx + 1, 112, tab, 15, 600 if act else 400, self.accent if act else TEXT3, anchor="lm")
+            tx += tw + 8
+        if v["count"]:
+            self.text(1210, 112, v["count"], 14, 500, TEXT3, anchor="rm")
+        cw, gap, th = 270, 20, 152
+        live = [c for c in v["cards"] if c["kind"] in ("live", "unknown", "game")]
+        off = [c for c in v["cards"] if c["kind"] == "off"]
+        yy0 = 150
+        for i, c in enumerate(live):
+            x = 70 + (i % 4) * (cw + gap)
+            yy = yy0 + (i // 4) * (th + 112)
+            if c["sel"]:
+                self.rect(x - 8, yy - 8, cw + 16, th + 104, ROW_SEL, r=14)
+                self.outline(x - 8, yy - 8, cw + 16, th + 104, r=14, color=self.accent, width=3)
+            if c["kind"] == "game":
+                if not self._tw_pic(c["pic"], x + (cw - 114) / 2, yy, 114, th):
+                    self.rect(x, yy, cw, th, CELL, r=10)
+                self.wrap(x, yy + th + 10, c["title"], 15, cw, 2, weight=600, fill=TEXT if c["sel"] else TEXT2, lh=1.3)
+                continue
+            if not self._tw_pic(c["pic"], x, yy, cw, th):
+                self.rect(x, yy, cw, th, CELL, r=10)
+                self._icon("PLAY", x + cw / 2, yy + th / 2, TEXT3)
+            if c["kind"] == "live":
+                self._tw_live(x + 8, yy + 8)
+            if c["viewers"]:
+                label = c["viewers"] + " kijkers"
+                vw = self.width(label, 12, 600) + 14
+                self.rect(x + 8, yy + th - 28, vw, 20, (0, 0, 0, 190), r=5)
+                self.text(x + 15, yy + th - 18, label, 12, 600, (255, 255, 255, 255), anchor="lm")
+            self._tw_avatar(x + 16, yy + th + 26, 15, c["name"], self.accent)
+            self.wrap(x + 40, yy + th + 12, c["title"] or c["name"], 14, cw - 40, 2, weight=600,
+                      fill=TEXT if c["sel"] else TEXT2, lh=1.3)
+            self.text(x + 40, yy + th + 56, ("★ " if c["followed"] else "") + c["name"], 13, 500, TEXT2, maxw=cw - 40)
+            if c["game"]:
+                self.text(x + 40, yy + th + 74, c["game"], 12, 400, TEXT3, maxw=cw - 40)
+        if off:
+            oy = yy0 + ((len(live) + 3) // 4) * (th + 112) if live else yy0
+            self.text(70, oy, "Offline", 16, 700, TEXT2)
+            for i, c in enumerate(off[:8]):
+                x = 70 + (i % 4) * (cw + gap)
+                y = oy + 26 + (i // 4) * 76
+                self.rect(x, y, cw, 64, ROW_SEL if c["sel"] else CHIP, r=12)
+                if c["sel"]:
+                    self.outline(x, y, cw, 64, r=12, color=self.accent, width=3)
+                self._tw_avatar(x + 34, y + 32, 18, c["name"], (90, 96, 110, 255))
+                self.text(x + 64, y + 22, c["name"], 15, 600, TEXT if c["sel"] else TEXT2, maxw=cw - 74)
+                self.text(x + 64, y + 42, c["seen"] or "Offline", 12, 400, TEXT3, maxw=cw - 74)
+        if v["busy"]:
+            self.text(640, 400, v["busy"], 18, 500, TEXT2, anchor="mm")
+        elif v["error"]:
+            self.text(640, 400, v["error"], 17, 500, (255, 122, 144, 255), anchor="mm", maxw=1100)
+        elif v["empty"] and not v["cards"] and not v["kbd"]:
+            self.wrap(240, 360, v["empty"], 17, 800, 3, weight=400, fill=TEXT2, lh=1.4)
+        if v["kbd"]:
+            self._yt_keyboard({"keyboard": v["keyboard"], "kx": v["kx"], "ky": v["ky"], "query": v["query"],
+                               "placeholder": v["search_hint"]})
+        else:
+            self.text(70, 684, v["hint"], 13, 400, TEXT3, maxw=1140)
+
+    def draw_twplay(self, v):
+        chat = v["chat"] is not None
+        if chat:
+            self.rect(920, 0, 360, 720, (16, 18, 26, 250))
+            self.rect(920, 0, 1, 720, (40, 44, 58, 255))
+            self.text(940, 30, "Chat", 16, 700)
+            self.text(1260, 32, "alleen lezen", 12, 500, TEXT3, anchor="rm")
+            # nieuwste onderaan; van onder naar boven vullen tot de ruimte op is
+            y, lines = 650, []
+            for name, col, text in reversed(v["chat"]):
+                nw = self.width(name + ":", 13, 700) + 6
+                rows = self._wrap_lines(text, 13, 320 - nw, 3)
+                h = 20 * len(rows) + 8
+                if y - h < 52:
+                    break
+                y -= h
+                lines.append((y, name, col, nw, rows))
+            for y, name, col, nw, rows in lines:
+                self.text(940, y, name + ":", 13, 700, tuple(col) + (255,))
+                for j, r in enumerate(rows):
+                    self.text(940 + (nw if j == 0 else 0), y + j * 20, r, 13, 400, TEXT)
+            if not v["chat"]:
+                self.text(1100, 360, "Chat wordt geladen…", 13, 400, TEXT3, anchor="mm")
+            self.rect(932, 668, 336, 36, CHIP, r=10)
+            self.text(948, 686, "Meelezen zonder account · ◀ ▶ verbergt de chat", 12, 400, TEXT3, anchor="lm")
+        if v["info"]:
+            if chat:
+                self.rect(0, 518, 920, 202, (10, 12, 18, 250))
+                y0, w = 518, 880
+            else:
+                self.rect(0, 560, 1280, 160, (8, 11, 16, 220))
+                y0, w = 560, 1240
+            self._tw_avatar(44, y0 + 48, 22, v["name"], self.accent)
+            nw = self.width(v["name"], 18, 700)
+            self.text(78, y0 + 34, v["name"], 18, 700)
+            self._tw_live(78 + nw + 12, y0 + 25)
+            if v["followed"]:
+                self.text(78 + nw + 66, y0 + 35, "★ gevolgd", 12, 500, TEXT3)
+            self.text(78, y0 + 60, v["title"], 14, 500, TEXT2, maxw=w - 78)
+            self.text(78, y0 + 84, v["meta"], 13, 400, TEXT3, maxw=w - 78)
+            hint = ("OK  pauze   ·   ◀ ▶  chat " + ("uit" if chat else "aan") + "   ·   ▲ ▼  ander live kanaal   ·   "
+                    "● groen  " + ("ontvolgen" if v["followed"] else "volgen") + "   ·   Terug  lijst")
+            self.text(24, 684 if chat else 700, hint, 13, 400, TEXT3, maxw=w)
+        if v["paused"]:
+            self.rect(380, 230, 160, 56, (0, 0, 0, 170), r=14)
+            self.text(460, 258, "Gepauzeerd", 16, 600, (255, 255, 255, 255), anchor="mm")
+
+    def _wrap_lines(self, text, size, maxw, maxlines):
+        words, rows, cur = text.split(), [], ""
+        for wd in words:
+            t = (cur + " " + wd).strip()
+            if self.width(t, size, 400) <= maxw or not cur:
+                cur = t
+            else:
+                rows.append(cur)
+                cur = wd
+                if len(rows) == maxlines:
+                    break
+        if cur and len(rows) < maxlines:
+            rows.append(cur)
+        return [self.fit(r, size, 400, maxw) for r in rows] or [""]
 
     def _yt_thumb(self, vid, x, y, w, h):
         img = self.thumbs.get(vid, self.S(w), self.S(h)) if (self.thumbs and vid) else None

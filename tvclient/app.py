@@ -563,6 +563,11 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
             return self.key_teletext(key)
+        if self.overlay is None and self.rec_play and self.rec_play.get("kind") == "twitch" \
+                and self.key_tw_playing(key):
+            return
+        if self.overlay == "twitch" and self.tw["kbd"] and key.isdigit():
+            return self.key_twitch(key)
         if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
@@ -603,7 +608,7 @@ class App(ExtrasMixin, SetupMixin):
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
-                   "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube,
+                   "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
                    "iradio": self.key_iradio, "mrec": self.key_mrec}[self.overlay]
         handler(key)
@@ -957,7 +962,7 @@ class App(ExtrasMixin, SetupMixin):
         cur = self.chan(self.current)
         if self.rec_play:
             cur = None
-            if not self.overlay and (self.visible("seekbar") or self.paused):
+            if not self.overlay and (self.visible("seekbar") or self.paused) and self.rec_play.get("kind") != "twitch":
                 vm["seekbar"] = self._vm_seekbar()
         if self.sp_on:
             if not self.overlay:
@@ -1021,6 +1026,10 @@ class App(ExtrasMixin, SetupMixin):
             vm["apps"] = self._vm_apps()
         elif self.overlay == "youtube":
             vm["youtube"] = self._vm_youtube(t)
+        elif self.overlay == "twitch":
+            vm["twitch"] = self._vm_twitch(t)
+        if self.overlay is None and self.rec_play and self.rec_play.get("kind") == "twitch":
+            vm["twplay"] = self._vm_twplay(t)
         if self.digits and self.visible("digits"):
             c = self.find_number(int(self.digits))
             vm["digits"] = {"digits": self.digits, "name": c.name if c else ""}

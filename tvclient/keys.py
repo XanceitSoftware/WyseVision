@@ -67,6 +67,7 @@ COLOR_CONTEXT = {
     "iradio": [None, "FAV", None, "SEARCH"],
     "wifi": ["DELETE", None, None, None],
     "youtube": ["REC", "FAV", None, "SEARCH"],
+    "twitch": [None, "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
     "search": ["REC", "REMIND", "SERIES", None],
     "recordings": ["DELETE", None, None, None],
