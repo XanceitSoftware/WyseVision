@@ -238,6 +238,11 @@ class App(ExtrasMixin, SetupMixin):
         hours = self.settings["epg_hours"]
         self._bg(lambda: self.tvh.epg(hours), "epg")
 
+    def epg_retry(self):
+        """Gids ophalen mislukt: opnieuw na 10, 20, 40 en daarna elke 60 seconden."""
+        self.epg_wait = min(60, (getattr(self, "epg_wait", 0) or 5) * 2)
+        self.epg_retry_at = time.time() + self.epg_wait
+
     def refresh_recordings(self):
         self._bg(self.tvh.recordings_active, "recs")
 
@@ -1251,6 +1256,8 @@ class App(ExtrasMixin, SetupMixin):
             raise SystemExit(0)
         elif kind == "channels":
             self.channels, self.tags = data
+            if not self.epg:
+                self.refresh_epg()                # zenders zijn er (weer): de gids er meteen bij
             if self.icons:
                 self.icons.set_channels(self.channels)
             self.server_status = "verbonden"
@@ -1272,8 +1279,16 @@ class App(ExtrasMixin, SetupMixin):
             self.server_status = "geen verbinding"
             self.dirty = True
         elif kind == "epg":
-            self.epg, self.epg_time = data, time.time()
+            if not data and not self.epg:
+                self.epg_retry()                  # leeg (tvheadend nog niet klaar): zo opnieuw
+            else:
+                self.epg_wait = 0
+                self.epg_retry_at = None
+            if data or not self.epg:
+                self.epg, self.epg_time = data, time.time()
             self.dirty = True
+        elif kind == "epg-error":
+            self.epg_retry()                      # bijv. netwerk nog niet klaar na het opstarten
         elif kind == "recs":
             self.rec_channels, self.planned = data
             self.dirty = True
@@ -1382,6 +1397,9 @@ class App(ExtrasMixin, SetupMixin):
 
     def tick(self):
         t = time.time()
+        if getattr(self, "epg_retry_at", None) and t >= self.epg_retry_at:
+            self.epg_retry_at = None
+            self.refresh_epg()
         if self.digits and not self.visible("digits"):
             self.commit_digits()
         if self.learning and t > self.learn_until:
