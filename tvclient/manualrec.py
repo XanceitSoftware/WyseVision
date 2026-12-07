@@ -171,6 +171,48 @@ class ManualRecMixin:
             self.open_recordings()
             self.rec_tab = 1
 
+    def current_recording(self):
+        """Wordt de zender waar je naar kijkt nu opgenomen? (rec_channels: uuid's uit tvheadend)"""
+        return bool(self.current and self.current in getattr(self, "rec_channels", set()))
+
+    # -- opname stoppen (losse knop) --
+    def rec_stop_key(self):
+        """Eerste druk: zoeken wat er loopt en vragen; tweede druk binnen 4 s: stoppen."""
+        cf = getattr(self, "recstop_confirm", None)
+        if cf and time.time() - cf[2] < 4:
+            self.recstop_confirm = None
+            uuid, title = cf[0], cf[1]
+            self.flash("Opname gestopt", title, color=self.rec_color(), seconds=3)
+            self._bg(lambda: self.tvh.stop_recording(uuid), "recstopped")
+            return
+        self._bg(self.tvh.upcoming, "recstop-list")
+
+    def handle_recstop(self, kind, data):
+        if kind == "recstopped":
+            self.refresh_recordings()
+            return True
+        if kind == "recstop-list-error":
+            self.flash("Geen verbinding met tvheadend", seconds=2.5)
+            return True
+        if kind != "recstop-list":
+            return False
+        running = [r for r in (data or []) if r.get("recording")]
+        if not running:
+            self.flash("Er loopt nu geen opname", seconds=2.5)
+            return True
+        c = self.chan(self.current)
+        mine = [r for r in running if c and r.get("channel") == c.name]
+        pick = mine[0] if mine else (running[0] if len(running) == 1 else None)
+        if pick is None:                         # meerdere opnames elders: laat de lijst zien
+            self.open_recordings()
+            self.rec_tab = 1
+            self.flash("Er lopen meerdere opnames", "Kies er een en druk op Rood / Delete", seconds=3.5)
+            return True
+        self.recstop_confirm = (pick["uuid"], pick["title"], time.time())
+        self.flash("Opname stoppen? Druk nogmaals", f"{pick['title']} · {pick.get('channel', '')}",
+                   color=self.rec_color(), seconds=4)
+        return True
+
     def rec_color(self):
         from .ui import REC
         return REC

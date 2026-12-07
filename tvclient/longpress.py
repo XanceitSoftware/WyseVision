@@ -10,7 +10,7 @@ LONG_ACTIONS = [("", "Niets"), ("OPTIONS", "Snelmenu"), ("HOME", "Startmenu"), (
                 ("LIST", "Zenderlijst"), ("RECORDINGS", "Opnames"), ("SEARCH", "Zoeken"), ("APPS", "Apps"),
                 ("TVRADIO", "Tv ↔ radio"), ("PREV", "Vorige zender"), ("SUBS", "Ondertitels wisselen"),
                 ("AUDIO", "Audiotaal wisselen"), ("TELETEXT", "Teletekst"), ("SLEEP", "Slaaptimer +15 min"),
-                ("SERIES", "Serie opnemen"), ("MENU", "Instellingen"), ("STANDBY", "Stand-by")]
+                ("SERIES", "Serie opnemen"), ("RECSTOP", "Opname stoppen"), ("MENU", "Instellingen"), ("STANDBY", "Stand-by")]
 LONG_KEYS = [("OK", "OK"), ("BACK", "Terug"), ("INFO", "Info"), ("MUTE", "Geluid uit"), ("GUIDE", "Gids"),
              ("REC", "Opnemen (rood)"), ("0", "Toets 0")]
 LONG_DEFAULTS = {"OK": "OPTIONS", "BACK": "HOME", "INFO": "SUBS", "MUTE": "SLEEP", "GUIDE": "RECORDINGS",

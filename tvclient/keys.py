@@ -20,7 +20,7 @@ ACTIONS = [
     ("HOME", "Startmenu"), ("PLAYPAUSE", "Pauze / afspelen"), ("REW", "Terugspoelen"),
     ("FF", "Vooruitspoelen"), ("LIVE", "Naar live / stop"), ("RECORDINGS", "Opnames"),
     ("TELETEXT", "Teletekst"), ("SEARCH", "Zoeken"), ("REMIND", "Herinnering"),
-    ("SERIES", "Serie opnemen"), ("POWER", "Aan/uit-menu"), ("APPS", "Apps"), ("OPTIONS", "Snelmenu (opties)"),
+    ("SERIES", "Serie opnemen"), ("RECSTOP", "Opname stoppen"), ("POWER", "Aan/uit-menu"), ("APPS", "Apps"), ("OPTIONS", "Snelmenu (opties)"),
 ] + [(str(i), f"Cijfer {i}") for i in range(10)]
 
 DEFAULT_MAP = {

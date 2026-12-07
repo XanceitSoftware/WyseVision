@@ -19,7 +19,7 @@ class FakeTvh:
 def run():
     app = demo.fake_app()
     app.tvh = FakeTvh()
-    app._bg = lambda fn, kind: fn()
+    app._bg = lambda fn, kind: app.events.put((kind, fn()))
     # REC zonder gids opent het formulier
     app.epg = {}
     app.on_key("REC")
@@ -65,6 +65,32 @@ def run():
     assert app.overlay == "mrec"
     app.on_key("BACK")
     assert app.overlay == "recordings" and app.rec_tab == 1
+    # losse knop: opname stoppen (twee keer drukken)
+    app.close_overlay()
+    c = app.chan(cur)
+    running = [{"uuid": "d1", "title": "Journaal", "channel": c.name, "recording": True},
+               {"uuid": "d2", "title": "Film", "channel": "Andere", "recording": True}]
+    app.tvh.upcoming = lambda: running
+    app.tvh.recordings_active = lambda: (set(), set())
+    app.on_key("RECSTOP")
+    while not app.events.empty():
+        app.handle(*app.events.get_nowait())
+    assert app.recstop_confirm and app.recstop_confirm[0] == "d1", app.recstop_confirm
+    app.on_key("RECSTOP")
+    assert app.tvh.calls[-1] == ("stop_recording", ("d1",)), app.tvh.calls[-1]
+    # elders meerdere opnames: lijst openen
+    app.tvh.upcoming = lambda: running[1:] + [dict(running[1], uuid="d3")]
+    app.on_key("RECSTOP")
+    while not app.events.empty():
+        app.handle(*app.events.get_nowait())
+    assert app.overlay == "recordings" and app.rec_tab == 1
+    # niets loopt
+    app.close_overlay()
+    app.tvh.upcoming = lambda: []
+    app.on_key("RECSTOP")
+    while not app.events.empty():
+        app.handle(*app.events.get_nowait())
+    assert "geen opname" in app.toast["title"]
     print("handmatig opnemen ok")
 
 

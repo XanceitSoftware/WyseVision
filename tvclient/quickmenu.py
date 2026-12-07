@@ -87,7 +87,10 @@ class QuickMenuMixin:
         rows.append(("sleep", "Slaaptimer", labels[SLEEP_CHOICES.index(sv)], hint, labels, SLEEP_CHOICES.index(sv)))
         now, _ = self.now_next(self.current)
         planned = bool(now and now.id in self.planned)
-        rec_label = "Wordt opgenomen" if planned else REC_CHOICES[self.qm["rec"]][1]
+        if self.current_recording():
+            rec_label = "Neemt nu op · OK = stoppen"
+        else:
+            rec_label = "Wordt opgenomen" if planned else REC_CHOICES[self.qm["rec"]][1]
         rows.append(("rec", "Opnemen", rec_label, now.title if now else "geen programma-informatie",
                      [n for _, n in REC_CHOICES], self.qm["rec"]))
         c = self.chan(self.current)
@@ -112,7 +115,9 @@ class QuickMenuMixin:
             row = QM_ROWS[qm["row"]]
             if row == "rec":
                 now, _ = self.now_next(self.current)
-                if qm["rec"] == 2 or not now:
+                if self.current_recording():
+                    self.rec_stop_key()                  # loopt al: OK (twee keer) stopt de opname
+                elif qm["rec"] == 2 or not now:
                     self.open_mrec(self.current, event=now)
                 elif qm["rec"] == 1:
                     self.record_series(now)

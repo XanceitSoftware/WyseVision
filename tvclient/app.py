@@ -570,6 +570,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.open_settings()
         if key == "HOME":
             return self.close_overlay() if self.overlay == "home" else self.open_home()
+        if key == "RECSTOP" and self.overlay not in ("settings", "search", "youtube", "mrec"):
+            return self.rec_stop_key()
         if key == "RECORDINGS" and self.overlay != "recordings":
             return self.open_recordings()
         if key == "TELETEXT":

@@ -870,7 +870,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
                 or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
-                or self.handle_iradio(kind, data):
+                or self.handle_iradio(kind, data) or self.handle_recstop(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
