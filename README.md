@@ -42,7 +42,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
   tvheadend even weg is
 
 
-**Handleiding:** [docs/Wysevision-handleiding.pdf](docs/Wysevision-handleiding.pdf), 66 pagina's over installeren, bedienen, opnemen, instellingen en problemen oplossen.
+**Handleiding:** [docs/Wysevision-handleiding.pdf](docs/Wysevision-handleiding.pdf), 46 pagina's over installeren, bedienen, opnemen, instellingen en problemen oplossen.
 
 ## Installeren met de installatiestick (makkelijkst)
 

@@ -47,7 +47,7 @@ h3 = ParagraphStyle("h3", fontName="Inter-SemiBold", fontSize=11.5, leading=16, 
 cap = ParagraphStyle("cap", fontName="Inter-Italic", fontSize=8.5, leading=12, textColor=GREY, spaceBefore=3,
                      spaceAfter=12)
 bullet = ParagraphStyle("bul", parent=body, leftIndent=14, bulletIndent=2, spaceAfter=3)
-cell = ParagraphStyle("cell", fontName="Inter", fontSize=9, leading=12.5, textColor=INK)
+cell = ParagraphStyle("cell", fontName="Inter", fontSize=8.8, leading=12, textColor=INK)
 cellh = ParagraphStyle("cellh", fontName="Inter-SemiBold", fontSize=9, leading=12.5, textColor=colors.white)
 code = ParagraphStyle("code", fontName="Courier", fontSize=9, leading=12.5, textColor=INK)
 box = ParagraphStyle("box", parent=body, fontSize=10, leading=14.5, spaceAfter=0)
@@ -175,8 +175,8 @@ def table(rows, widths=None):
     t = Table(data, colWidths=widths, repeatRows=1)
     st = [("BACKGROUND", (0, 0), (-1, 0), INK), ("VALIGN", (0, 0), (-1, -1), "TOP"),
           ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 6),
-          ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("TOPPADDING", (0, 0), (-1, -1), 5),
-          ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]
+          ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("TOPPADDING", (0, 0), (-1, -1), 4),
+          ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]
     for i in range(1, len(data)):
         if i % 2 == 0:
             st.append(("BACKGROUND", (0, i), (-1, i), ROW))
@@ -184,7 +184,7 @@ def table(rows, widths=None):
     return [Spacer(1, 4), t, Spacer(1, 10)]
 
 
-def shot(name, caption, width=1.0):
+def shot(name, caption, width=0.62, flat=False):
     path = os.path.join(HERE, "img", name + (".jpg" if "." not in name else ""))
     from PIL import Image as PI
     iw, ih = PI.open(path).size
@@ -195,8 +195,10 @@ def shot(name, caption, width=1.0):
     t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                            ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-    t.hAlign = "LEFT"
-    return [KeepTogether([Spacer(1, 4), t, Paragraph(rich(caption), cap)])]
+    t.hAlign = "CENTER"
+    c = ParagraphStyle("capc", parent=cap, alignment=1)
+    parts = [Spacer(1, 4), t, Paragraph(rich(caption), c)]
+    return parts if flat else [KeepTogether(parts)]
 
 
 def codeblock(lines):
@@ -209,20 +211,35 @@ def codeblock(lines):
 
 
 def render(items):
+    return _render(items)
+
+
+def _render(items):
     out = []
-    for it in items:
+    skip = False
+    for n, it in enumerate(items):
+        if skip:
+            skip = False
+            continue
+        nxt = items[n + 1][0] if n + 1 < len(items) else None
+        if it[0] in ("h2", "h3") and nxt == "img":     # kop nooit los onderaan een pagina boven een afbeelding
+            im = items[n + 1]
+            out.append(KeepTogether([Paragraph(esc(it[1]), h2 if it[0] == "h2" else h3)]
+                                    + shot(im[1], im[2], im[3] if len(im) > 3 else 0.62, flat=True)))
+            skip = True
+            continue
         kind = it[0]
         if kind == "p":
-            out.append(Paragraph(rich(it[1]), body))
+            st = ParagraphStyle("bodyk", parent=body, keepWithNext=1) if nxt in ("img", "table", "code") else body
+            out.append(Paragraph(rich(it[1]), st))
         elif kind == "lead":
             out.append(Paragraph(rich(it[1]), lead))
         elif kind == "h2":
-            out += [CondPageBreak(60 * mm), Paragraph(esc(it[1]), h2)]
+            out += [CondPageBreak(24 * mm), Paragraph(esc(it[1]), h2)]
         elif kind == "h3":
-            out += [CondPageBreak(30 * mm), Paragraph(esc(it[1]), h3)]
+            out += [CondPageBreak(25 * mm), Paragraph(esc(it[1]), h3)]
         elif kind == "ul":
-            out += [Paragraph(rich(x), bullet, bulletText="•") for x in it[1]]
-            out.append(Spacer(1, 6))
+            out += [Paragraph(rich(x), bullet, bulletText="•") for x in it[1]] + [Spacer(1, 6)]
         elif kind == "ol":
             start = it[2] if len(it) > 2 else 1
             out += [Paragraph(rich(x), bullet, bulletText=f"{i}.") for i, x in enumerate(it[1], start)]
@@ -232,7 +249,7 @@ def render(items):
         elif kind in ("tip", "let", "info"):
             out += callout(kind, it[1])
         elif kind == "img":
-            out += shot(it[1], it[2], it[3] if len(it) > 3 else 1.0)
+            out += shot(it[1], it[2], it[3] if len(it) > 3 else 0.62)
         elif kind == "code":
             out += codeblock(it[1])
     return out
