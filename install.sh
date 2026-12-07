@@ -10,7 +10,7 @@ UPDATE=0
 [ "${1:-}" = "--update" ] && UPDATE=1
 export DEBIAN_FRONTEND=noninteractive
 
-PACKAGES="mpv python3 python3-pil python3-requests python3-evdev sudo git \
+PACKAGES="mpv python3 python3-pil python3-fonttools python3-requests python3-evdev sudo git \
     fonts-inter fonts-dejavu-core fontconfig \
     i965-va-driver-shaders vainfo alsa-utils \
     firmware-misc-nonfree firmware-intel-sound \
@@ -67,6 +67,13 @@ if [ ! -x "$YTDIR/bin/yt-dlp" ]; then
         || echo "!! yt-dlp kon niet worden geïnstalleerd; YouTube werkt pas na de volgende update"
 fi
 bash "$SRC/tools/deno-update.sh" || echo "!! Deno kon niet worden opgehaald; YouTube gebruikt QuickJS (trager)"
+
+echo "==> Lettertypes (keuze onder Instellingen > Weergave)"
+for f in fonts-open-sans fonts-atkinson-hyperlegible fonts-montserrat fonts-roboto-unhinted fonts-ibm-plex; do
+    apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 "$f" >/dev/null 2>&1 \
+        || echo "   ($f niet beschikbaar, wordt overgeslagen)"
+done
+mkdir -p /var/lib/tvclient/fonts      # eigen lettertypes (.ttf/.otf) hierin zetten
 
 echo "==> Spotify Connect (go-librespot)"
 SPDIR=/opt/wysevision-spotify
@@ -168,7 +175,7 @@ ExecStart=-/sbin/agetty --autologin $TVUSER --noclear --skip-login --nonewline -
 EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
-chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify 2>/dev/null || true
+chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/fonts 2>/dev/null || true
 usermod -aG systemd-journal "$TVUSER" 2>/dev/null || true      # zodat Wysevision foutmeldingen kan tonen
 if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then
     systemctl enable wysevision-spotify >/dev/null 2>&1 || true      # eerste installatie: gebruiker bestond nog niet

@@ -7,6 +7,20 @@ import time
 from . import apps, wifi
 from .keys import ACTIONS, DEFAULT_MAP
 
+
+def font_choices(current):
+    from .fonts import choices
+    ch = choices()
+    if not any(k == current for k, _ in ch):
+        ch.append((current, current.replace("user:", "") + " (niet gevonden)"))
+    return ch
+
+
+def font_desc(current):
+    from .fonts import USER_DIR, describe
+    d = describe(current)
+    return (d + " · " if d else "") + "Eigen lettertype: zet het in " + USER_DIR
+
 def _read_version():
     try:
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +51,7 @@ DEFAULTS = {
     "notify_server": True,
     "logo_accent": True,
     "animations": "vol",
+    "font": "inter",
     "anim_speed": "normaal",
     "ui_quality": "fast",
     "accent": "#4fd1c5",
@@ -229,6 +244,7 @@ def build_menu(app):
                ONOFF, st["show_numbers"], s("show_numbers")),
         choice("logo_accent", "Kleur van de zender", "Infobalk en zenderlijst kleuren mee met het zenderlogo",
                ONOFF, st["logo_accent"], s("logo_accent")),
+        choice("font", "Lettertype", font_desc(st["font"]), font_choices(st["font"]), st["font"], s("font")),
         choice("animations", "Animaties", "Menu's schuiven in beeld; Vol laat schermen ook vervagen",
                [("uit", "Uit"), ("subtiel", "Subtiel (schuiven)"), ("vol", "Vol")], st["animations"], s("animations")),
         choice("anim_speed", "Snelheid animaties", "Hoe vlot menu's in en uit beeld komen",

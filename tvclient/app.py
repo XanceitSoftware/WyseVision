@@ -387,6 +387,9 @@ class App(ExtrasMixin, SetupMixin):
             self.refresh_epg()
         elif key == "ui_quality" and self.painter:
             self.apply_ui_quality()
+        elif key == "font" and self.painter:
+            self.painter.set_font(value)
+            self._last_vm = None
         self.dirty = True
 
     def apply_player(self, *only):
@@ -1490,6 +1493,8 @@ def main():
     app.ir_logos = LogoCache(os.path.expanduser("~/.cache/tvclient/radiologos"), app.events)
     app.icons = MixedIcons(app.icons, app.ir_logos)
     app.painter = Painter(w, h, app.settings["accent"], app.icons)
+    if app.settings["font"] != "inter":
+        app.painter.set_font(app.settings["font"])
     use_evdev = cfg.get("input", "evdev") == "evdev" and device_available()
     if use_evdev:
         app.keyreader = KeyReader(app.events)

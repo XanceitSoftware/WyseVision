@@ -4,6 +4,7 @@ Alle maten staan in een 1280x720-raster en worden geschaald naar de
 echte schermresolutie.
 """
 import math
+import os
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
@@ -63,6 +64,9 @@ class Painter:
         self.accent = hex_rgba(accent)
         self.icons = icons
         self._paths = {w: _find_font(n) for w, n in self.WEIGHTS.items()}
+        self._bold = {}
+        self._cmap = None
+        self.font_key = "inter"
         self._fonts = {}
         self.logos = True
         self.numbers = True
@@ -74,6 +78,7 @@ class Painter:
             self.W, self.H = width, height
             self.s = width / 1280.0
             self._fonts = {}
+            self.__dict__.pop("_maskcache", None)
             self.__dict__.pop("_fitcache", None)
             self.__dict__.pop("_widthcache", None)
             self.__dict__.pop("_wrapcache", None)
@@ -82,11 +87,49 @@ class Painter:
             if self.icons is not None and hasattr(self.icons, "fitted"):
                 self.icons.fitted.clear()
 
+    def set_font(self, key):
+        """Ander lettertype voor alle menu's (zie fonts.py). Onbekend of niet gevonden: Inter."""
+        from .fonts import resolve
+        res = resolve(key) if key and key != "inter" else None
+        if res:
+            self._paths = {w: res[w][0] for w in self.WEIGHTS}
+            self._bold = {w: res[w][1] for w in self.WEIGHTS if res[w][1]}
+        else:
+            self._paths = {w: _find_font(n) for w, n in self.WEIGHTS.items()}
+            self._bold = {}
+            key = "inter"
+        self.font_key = key
+        self._cmap = None
+        if key != "inter":
+            try:   # welke tekens heeft dit lettertype? De rest (▲ ▼ ◀ ▶ ● ✓) komt uit Inter
+                from fontTools.ttLib import TTFont
+                self._cmap = set(TTFont(self._paths[400], lazy=True, fontNumber=0)["cmap"].getBestCmap())
+            except Exception:
+                self._cmap = None
+        self._fonts = {}
+        for c in ("_fitcache", "_widthcache", "_wrapcache", "_maskcache"):
+            self.__dict__.pop(c, None)
+        return key
+
     # -- basis --------------------------------------------------------------
-    def font(self, size, weight=400):
-        key = (size, weight)
+    def font(self, size, weight=400, fallback=False):
+        key = (size, weight, fallback)
         if key not in self._fonts:
-            self._fonts[key] = ImageFont.truetype(self._paths[weight], max(6, round(size * self.s)))
+            path = _find_font(self.WEIGHTS[weight]) if fallback else self._paths[weight]
+            if fallback:
+                f = ImageFont.truetype(path, max(6, round(size * self.s)))
+                self._fonts[key] = f
+                return f
+            f = ImageFont.truetype(self._paths[weight], max(6, round(size * self.s)))
+            if "[" in os.path.basename(self._paths[weight]):     # variabel lettertype: gewicht instellen
+                try:
+                    axes = f.get_variation_axes()
+                    vals = [weight if (a.get("name") in (b"Weight", "Weight")) else a.get("default", 100)
+                            for a in axes]
+                    f.set_variation_by_axes(vals)
+                except Exception:
+                    pass
+            self._fonts[key] = f
         return self._fonts[key]
 
     def S(self, v):
@@ -104,6 +147,27 @@ class Painter:
         self.d.rounded_rectangle([self.S(x), self.S(y), self.S(x + w), self.S(y + h)],
                                  radius=self.S(r), outline=color, width=max(1, self.S(width)))
 
+    def runs(self, s, size, weight):
+        """Tekst opdelen in stukken per lettertype: tekens die het gekozen lettertype mist uit Inter."""
+        cm = self._cmap
+        if not cm or all(ord(ch) in cm for ch in s):
+            return [(self.font(size, weight), s)]
+        out, cur, cur_fb = [], "", None
+        for ch in s:
+            fb = ord(ch) not in cm and not ch.isspace()
+            if cur and fb != cur_fb:
+                out.append((self.font(size, weight, cur_fb), cur))
+                cur = ""
+            cur += ch
+            cur_fb = fb
+        if cur:
+            out.append((self.font(size, weight, cur_fb), cur))
+        return out
+
+    def length(self, s, size, weight):
+        """Breedte in pixels, rekening houdend met tekens uit het reservelettertype."""
+        return sum(f.getlength(t) for f, t in self.runs(s, size, weight))
+
     def fit(self, text, size, weight, maxw):
         """Tekst inkorten met … tot hij past. Uitkomsten worden onthouden."""
         if maxw is None:
@@ -113,15 +177,14 @@ class Painter:
         hit = cache.get(key)
         if hit is not None:
             return hit
-        f = self.font(size, weight)
         limit = self.S(maxw)
-        if f.getlength(text) <= limit:
+        if self.length(text, size, weight) <= limit:
             out = text
         else:
             lo, hi = 0, len(text)          # binair zoeken naar de langste beginreeks die past
             while lo < hi:
                 mid = (lo + hi + 1) // 2
-                if f.getlength(text[:mid].rstrip() + "…") <= limit:
+                if self.length(text[:mid].rstrip() + "…", size, weight) <= limit:
                     lo = mid
                 else:
                     hi = mid - 1
@@ -141,16 +204,30 @@ class Painter:
         key = (s, size, weight, anchor, self.W)
         cache = self.__dict__.setdefault("_maskcache", {})
         hit = cache.get(key)
+        bold = self._bold.get(weight)
+        # ontbrekend dik gewicht: de letter een pixel naar rechts nog eens zetten (houdt de vormen open)
+        shift = int(size * self.s * bold + 0.35) if bold else 0
         try:
             if hit is None:
-                mask, off = self.font(size, weight).getmask2(s, "L", anchor=anchor)
-                hit = (mask, off)
+                parts = self.runs(s, size, weight)
+                if len(parts) == 1:
+                    hit = [(parts[0][0].getmask2(s, "L", anchor=anchor), 0)]
+                else:
+                    total = sum(f.getlength(t) for f, t in parts)
+                    h = anchor[0]
+                    x0 = -total if h == "r" else (-total / 2 if h == "m" else 0)
+                    hit = []
+                    for f, t in parts:
+                        mask, off = f.getmask2(t, "L", anchor="l" + anchor[1])
+                        hit.append(((mask, (off[0] + round(x0), off[1])), 0))
+                        x0 += f.getlength(t)
                 if len(cache) > 3000:
                     cache.clear()
                 cache[key] = hit
-            mask, off = hit
             ink = self.d._getink(fill)[0]
-            self.d.draw.draw_bitmap((self.S(x) + off[0], self.S(y) + off[1]), mask, ink)
+            for (mask, off), _ in hit:
+                for dx in range(shift + 1):
+                    self.d.draw.draw_bitmap((self.S(x) + off[0] + dx, self.S(y) + off[1]), mask, ink)
         except Exception:  # andere Pillow-versie: gewoon de normale weg
             self.d.text((self.S(x), self.S(y)), s, font=self.font(size, weight), fill=fill, anchor=anchor)
 
@@ -160,7 +237,7 @@ class Painter:
         if key not in cache:
             if len(cache) > 6000:
                 cache.clear()
-            cache[key] = self.font(size, weight).getlength(str(s)) / self.s
+            cache[key] = self.length(str(s), size, weight) / self.s
         return cache[key]
 
     def wrap(self, x, y, s, size, maxw, lines, weight=400, fill=None, lh=1.5):

@@ -191,6 +191,19 @@ alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Lettertype
+
+Instellingen → Weergave → Lettertype: Inter (standaard), Open Sans, IBM Plex Sans,
+Atkinson Hyperlegible (extra leesbaar van afstand), Montserrat of Roboto. Alleen
+lettertypes die op de Wyse geïnstalleerd zijn verschijnen in de lijst.
+
+**Eigen lettertype**: zet de .ttf- of .otf-bestanden in `/var/lib/tvclient/fonts`, bijvoorbeeld
+`scp MijnFont-*.otf beheer@wysevision:/tmp/` en dan `sudo cp /tmp/MijnFont-*.otf /var/lib/tvclient/fonts/`.
+Binnen een halve minuut staat de familie in de lijst. Heeft het lettertype alleen
+Regular, dan worden vette teksten iets aangedikt; tekens die het mist (▲ ▼ ◀ ▶ ✓)
+komen uit Inter. Let op: Wysevision levert geen lettertypes mee waarvan de licentie
+dat niet toestaat; zorg zelf dat je het lettertype mag gebruiken.
+
 ## Animaties
 
 Instellingen → Weergave → Animaties:
