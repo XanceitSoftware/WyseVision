@@ -245,8 +245,6 @@ class App(ExtrasMixin, SetupMixin):
         self._bg(lambda: (self.tvh.server_info(), self.tvh.profiles()), "server")
 
     def refresh_all(self):
-        self._bg(self.tvh.trigger_epg, "epg-trigger")
-        self.epg_boost = [time.time() + 120, time.time() + 420]
         self.refresh_channels()
         self.refresh_epg()
         self.refresh_recordings()
@@ -346,9 +344,6 @@ class App(ExtrasMixin, SetupMixin):
 
     def leave_standby(self):
         self.standby = False
-        if self.tvh_config().get("url"):        # na een nacht stand-by: lijsten en gids bijwerken
-            self.refresh_channels()
-            self.refresh_epg()
         self.standby_stop_at = None
         self.bright_prepare()
         target = self.last.get(self.svc) or (self.svc_channels()[0].uuid if self.svc_channels() else None)
@@ -1423,10 +1418,6 @@ class App(ExtrasMixin, SetupMixin):
             self.refresh_epg()
             self.refresh_recordings()
             self.refresh_server()
-            if self.settings["epg_boot"]:
-                # tvheadend de gids laten ophalen; die komt binnen een paar minuten binnen
-                self._bg(self.tvh.trigger_epg, "epg-trigger")
-                self.epg_boost = [time.time() + 180, time.time() + 480]
         now = time.time()
         timers = {"epg": now, "recs": now, "chan": now, "min": int(now // 60), "notify": now - 20}
         while True:

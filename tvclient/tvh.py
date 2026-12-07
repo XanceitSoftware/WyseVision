@@ -285,19 +285,6 @@ class Tvheadend:
         prof = urllib.parse.quote(profile or self.profile)
         return f"{self._with_auth(self.base)}/stream/channel/{channel.uuid}?profile={prof}"
 
-    def trigger_epg(self):
-        """tvheadend vragen de gids nu op te halen: via de kabel (OTA) en via de interne grabbers.
-        Kan mislukken als de tvheadend-gebruiker geen beheerrechten heeft; dat is niet erg."""
-        done = []
-        for path, data in (("/api/epggrab/ota/trigger", {"trigger": 1}),
-                           ("/api/epggrab/internal/rerun", {"rerun": 1})):
-            try:
-                self._post(path, data)
-                done.append(path.split("/")[3])
-            except Exception:
-                pass
-        return done
-
     def service_url(self, service_uuid, profile=None):
         """Eén bepaalde bron van een zender (bijv. de kabel- of juist de IPTV-versie)."""
         prof = urllib.parse.quote(profile or self.profile)
