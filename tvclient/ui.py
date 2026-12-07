@@ -263,7 +263,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -336,6 +336,8 @@ class Painter:
             self.draw_digits(vm["digits"])
         if vm.get("volume"):
             self.draw_volume(vm["volume"])
+        if vm.get("evpop"):
+            self.draw_evpop(vm["evpop"])
         if vm.get("toast"):
             self.draw_toast(vm["toast"])
         return self.img
@@ -1565,6 +1567,55 @@ class AppScreens:
                    "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
             self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
         self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
+
+    def draw_evpop(self, p):
+        # dimmen bovenop het scherm eronder (rect zou de pixels vervangen in plaats van mengen)
+        self.img.alpha_composite(Image.new("RGBA", self.img.size, (0, 0, 0, 150)))
+        w, rowh = 600, 66
+        h = 150 + rowh * len(p["items"]) + 52
+        x, y = (1280 - w) / 2, (720 - h) / 2
+        self.rect(x, y, w, h, BGA, r=22)
+        self.outline(x, y, w, h, r=22, color=BORDER)
+        tx = x + 32
+        if self.logo(p.get("uuid"), x + 32, y + 30, 96, 44, align="left"):
+            tx = x + 144
+        if p.get("live"):
+            self.rect(x + w - 92, y + 34, 60, 24, REC, r=12)
+            self.text(x + w - 62, y + 46, "NU", 12, 700, ON_ACCENT, anchor="mm")
+        self.text(tx, y + 36, p["title"], 24, 700, maxw=x + w - (130 if p.get("live") else 40) - tx)
+        self.text(tx, y + 72, p["sub"], 15, 500, TEXT2, maxw=x + w - 40 - tx)
+        self.rect(x + 32, y + 110, w - 64, 1, LINE)
+        yy = y + 126
+        for it in p["items"]:
+            sel = it["sel"]
+            self.rect(x + 18, yy, w - 36, rowh - 8, ROW_SEL if sel else BGA, r=14)
+            if sel:
+                self.outline(x + 18, yy, w - 36, rowh - 8, r=14, color=self.accent, width=2)
+            dot = REC if it["key"] in ("rec", "series") else self.accent
+            cy = yy + (rowh - 8) / 2
+            if it["key"] in ("rec", "series", "remind", "watch", "info"):
+                r = 6
+                fill = dot if (sel or it["on"]) else TEXT3
+                if it["key"] == "info":
+                    self.text(x + 48, cy, "i", 16, 700, fill, anchor="mm")
+                elif it["key"] == "watch":
+                    pts = [(x + 44, cy - 7), (x + 44, cy + 7), (x + 55, cy)]
+                    self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=fill)
+                elif it["key"] == "remind":
+                    self.d.ellipse([self.S(x + 42), self.S(cy - 7), self.S(x + 56), self.S(cy + 7)],
+                                   outline=fill, width=max(1, int(self.S(2))))
+                    self.rect(x + 48, cy - 4, 2, 5, fill)
+                else:
+                    self.d.ellipse([self.S(x + 49 - r), self.S(cy - r), self.S(x + 49 + r), self.S(cy + r)], fill=fill)
+                    if it["key"] == "series":
+                        self.d.ellipse([self.S(x + 49 + r - 1), self.S(cy - r), self.S(x + 49 + 3 * r - 1),
+                                        self.S(cy + r)], outline=fill, width=max(1, int(self.S(2))))
+            self.text(x + 78, yy + 14, it["label"] + ("  ✓" if it["on"] else ""), 18, 700 if sel else 600,
+                      TEXT if sel else TEXT2)
+            self.text(x + 78, yy + 38, it["desc"], 13, 400, TEXT3, maxw=w - 120)
+            yy += rowh
+        self.text(x + w / 2, y + h - 30, "▲ ▼  kiezen   ·   OK  uitvoeren   ·   Terug  sluiten", 13, 400,
+                  TEXT3, anchor="mm")
 
     def draw_mrec(self, m):
         w = 520

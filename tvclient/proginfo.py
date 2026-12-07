@@ -160,3 +160,83 @@ class ProgInfoMixin:
                 "text": ev.text or ev.summary or "", "repeats": self.pi_repeats(ev, t),
                 "planned": ev.id in self.planned, "remind": str(ev.id) in self.reminders,
                 "img": pi.get("img"), "buttons": [b[1] for b in btns], "btn": min(pi["btn"], len(btns) - 1)}
+
+
+class EventPopupMixin:
+    """Keuzevenster voor een programma (uit zoeken): kijken, opnemen, serie, herinnering, info."""
+    evpop = None
+
+    def open_evpop(self, event, back=None):
+        if not event:
+            return
+        self.evpop = {"ev": event, "sel": 0, "back": back or self.overlay}
+        self.dirty = True
+
+    def evpop_items(self):
+        ev = self.evpop["ev"]
+        t = time.time()
+        items = []
+        if ev.start <= t + 60 and ev.stop > t:
+            items.append(("watch", "Nu kijken", "Naar " + self._ev_channel_name(ev)))
+        if ev.stop > t:
+            if ev.id in self.planned:
+                items.append(("rec", "Opname gepland", "Staat al klaar in Opnames"))
+            else:
+                items.append(("rec", "Opnemen", "Alleen deze uitzending"))
+            items.append(("series", "Hele serie opnemen", "Alle afleveringen op deze zender"))
+        if ev.start > t + 60:
+            if str(ev.id) in self.reminders:
+                items.append(("remind", "Herinnering weghalen", "Je krijgt nu een melding vooraf"))
+            else:
+                items.append(("remind", "Herinnering", "Melding voordat het begint"))
+        items.append(("info", "Programma-info", "Beschrijving, afleveringen en herhalingen"))
+        return items
+
+    def _ev_channel_name(self, ev):
+        c = self.chan(ev.channel)
+        return c.name if c else ""
+
+    def key_evpop(self, key):
+        pop = self.evpop
+        items = self.evpop_items()
+        pop["sel"] = min(pop["sel"], len(items) - 1)
+        ev = pop["ev"]
+        shortcut = {"REC": "rec", "REMIND": "remind", "SERIES": "series", "INFO": "info"}.get(key)
+        if key == "BACK":
+            self.evpop = None
+        elif key == "UP":
+            pop["sel"] = (pop["sel"] - 1) % len(items)
+        elif key == "DOWN":
+            pop["sel"] = (pop["sel"] + 1) % len(items)
+        elif key == "OK" or shortcut:
+            act = shortcut or items[pop["sel"]][0]
+            self.evpop = None
+            if act == "watch":
+                self.close_overlay()
+                self.tune(ev.channel)
+            elif act == "rec":
+                self.record(ev)
+            elif act == "series":
+                self.record_series(ev)
+            elif act == "remind":
+                self.toggle_reminder(ev)
+            elif act == "info":
+                self.open_proginfo(ev, ev.channel, back=pop["back"])
+        elif key in ("VOLUP", "VOLDOWN", "MUTE"):
+            self.key_volume(key)
+        self.dirty = True
+
+    def _vm_evpop(self, t):
+        pop = self.evpop
+        ev = pop["ev"]
+        items = self.evpop_items()
+        sel = min(pop["sel"], len(items) - 1)
+        when = time.strftime("%H:%M", time.localtime(ev.start)) + " – " + \
+            time.strftime("%H:%M", time.localtime(ev.stop))
+        from .extras import day_label
+        return {"title": ev.title, "sub": f"{day_label(ev.start, t)} {when}  ·  {self._ev_channel_name(ev)}",
+                "uuid": ev.channel, "live": ev.start <= t < ev.stop,
+                "items": [{"key": k, "label": lb, "desc": d, "sel": i == sel,
+                           "on": (k == "rec" and ev.id in self.planned) or
+                                 (k == "remind" and str(ev.id) in self.reminders)}
+                          for i, (k, lb, d) in enumerate(items)]}

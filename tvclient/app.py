@@ -586,6 +586,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.close_overlay() if self.overlay == "apps" else self.open_apps()
         if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube"):
             return self.open_search()
+        if self.evpop:
+            return self.key_evpop(key)
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
@@ -749,6 +751,7 @@ class App(ExtrasMixin, SetupMixin):
         self.overlay = None
         self.learning = None
         self.confirm = None
+        self.evpop = None
         self.dirty = True
 
     def guide_event(self):
@@ -997,6 +1000,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["pinfo"] = self._vm_pinfo(t)
         elif self.overlay == "mrec" and self.mrec:
             vm["mrec"] = self._vm_mrec(t)
+        if self.evpop and self.overlay == self.evpop.get("back"):
+            vm["evpop"] = self._vm_evpop(t)
         elif self.overlay == "iradio":
             vm["iradio"] = self._vm_iradio()
         elif self.overlay == "apps":

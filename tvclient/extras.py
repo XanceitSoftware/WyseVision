@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 
 from .anim import AnimMixin
+from .proginfo import EventPopupMixin
 from .manualrec import NEW_ITEM_UUID, ManualRecMixin
 from .apps import AppsMixin
 from .minigids import MinigidsMixin
@@ -64,7 +65,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
 
 
 class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
-                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin):
+                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -733,12 +734,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         elif key in ("LEFT", "BACK"):
             self.s_focus = "kbd"
         elif key == "OK" and n:
-            e = self.search_event()
-            if e.start <= time.time() + 60:
-                self.close_overlay()
-                self.tune(e.channel)
-            else:
-                self.toggle_reminder(e)
+            self.open_evpop(self.search_event(), back="search")
         elif key == "REC":
             self.record(self.search_event())
         elif key == "REMIND":
@@ -770,8 +766,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             status = f"{len(res)} gevonden"
         return {"text": self.s_text, "keyboard": self.kbd_rows("search"), "kx": self.s_kx, "ky": self.s_ky,
                 "focus": self.s_focus, "rows": rows, "status": status,
-                "hint": ("OK  " + ("kijken" if e and e.start <= t + 60 else "herinnering")
-                         + "   ·   ● rood opnemen   ·   ● geel serie") if e else
+                "hint": "OK  kijken, opnemen, herinnering, info   ·   ● rood opnemen   ·   ● geel serie" if e else
                 "Kies letters met de pijltjes en OK, of typ op een toetsenbord"}
 
     # == startmenu ============================================================
