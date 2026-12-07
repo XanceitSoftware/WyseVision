@@ -433,7 +433,7 @@ CHAPTERS = [
 
 ("Teletekst", [
 ("lead", "Druk op de Teletekst-toets tijdens het kijken. Wysevision opent pagina 100 van de zender waar je naar kijkt."),
-("img", "22-teletekst", "Teletekst schermvullend."),
+("img", "22-teletekst", "Teletekst schermvullend.", 0.5),
 ("table", [["Toets", "Wat er gebeurt"],
 ["Cijfers", "Paginanummer intoetsen, bijvoorbeeld 1 0 1"],
 ["▲ ▼ of Zender + / −", "Volgende of vorige pagina"],
@@ -441,7 +441,7 @@ CHAPTERS = [
 ["OK", "Wisselen tussen schermvullend en half over het beeld"],
 ["Teletekst", "Half over het beeld zetten, nog eens drukken sluit teletekst"],
 ["Terug", "Ingetoetst nummer wissen of teletekst sluiten"]], [0.3, 0.7]),
-("img", "23-teletekst-mix", "Teletekst half over het beeld."),
+("img", "23-teletekst-mix", "Teletekst half over het beeld.", 0.5),
 ("p", "Zenders sturen subpagina's één voor één, vaak om de 15 tot 30 seconden. Onderaan zie je bijvoorbeeld *Subpagina 3/5 · komt eraan…* tot die pagina binnen is. Sluit je teletekst, dan leest de Wyse nog twee minuten door, zodat de subpagina's klaarstaan als je teruggaat."),
 ("p", "Laat een pagina vreemde tekens zien, zet dan **Instellingen → Kijken → Teletekst-tekens** op Nationaal of juist Standaard."),
 ]),
