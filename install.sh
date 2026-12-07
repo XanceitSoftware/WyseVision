@@ -176,6 +176,9 @@ EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
 chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/fonts 2>/dev/null || true
+# eigen lettertypes: beheer mag er direct bestanden in zetten (bijv. met WinSCP)
+chmod 2775 /var/lib/tvclient/fonts 2>/dev/null || true
+id beheer >/dev/null 2>&1 && usermod -aG "$TVUSER" beheer 2>/dev/null || true
 usermod -aG systemd-journal "$TVUSER" 2>/dev/null || true      # zodat Wysevision foutmeldingen kan tonen
 if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then
     systemctl enable wysevision-spotify >/dev/null 2>&1 || true      # eerste installatie: gebruiker bestond nog niet

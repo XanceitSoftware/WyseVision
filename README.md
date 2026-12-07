@@ -198,7 +198,7 @@ Atkinson Hyperlegible (extra leesbaar van afstand), Montserrat of Roboto. Alleen
 lettertypes die op de Wyse geïnstalleerd zijn verschijnen in de lijst.
 
 **Eigen lettertype**: zet de .ttf- of .otf-bestanden in `/var/lib/tvclient/fonts`, bijvoorbeeld
-`scp MijnFont-*.otf beheer@wysevision:/tmp/` en dan `sudo cp /tmp/MijnFont-*.otf /var/lib/tvclient/fonts/`.
+met WinSCP (SFTP, gebruiker beheer, host wysevision) of `scp MijnFont-*.otf beheer@wysevision:/var/lib/tvclient/fonts/`.
 Binnen een halve minuut staat de familie in de lijst. Heeft het lettertype alleen
 Regular, dan worden vette teksten iets aangedikt; tekens die het mist (▲ ▼ ◀ ▶ ✓)
 komen uit Inter. Let op: Wysevision levert geen lettertypes mee waarvan de licentie
