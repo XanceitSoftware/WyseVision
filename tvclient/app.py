@@ -284,6 +284,10 @@ class App(ExtrasMixin, SetupMixin):
         self.video_h, self.playing_meta, self.source = 0, "", ""
         self.frame_info, self.fps = {}, None
         self.last_progress = self.tune_time = time.time()
+        self.reconnect = None                     # zelf gezapt: geen uitgestelde herverbinding meer
+        st = getattr(self, "stall", None)
+        if not st or st.get("uuid") != uuid:
+            self.stall = None                     # andere zender: opnieuw tellen
         if self.player:
             self.player.set("pause", False)       # een gepauzeerde zender mag nooit blijven hangen
             self.player.play(self.tvh.stream_url(c, self.settings["profile"]))

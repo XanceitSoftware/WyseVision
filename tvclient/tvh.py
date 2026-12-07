@@ -285,6 +285,11 @@ class Tvheadend:
         prof = urllib.parse.quote(profile or self.profile)
         return f"{self._with_auth(self.base)}/stream/channel/{channel.uuid}?profile={prof}"
 
+    def service_url(self, service_uuid, profile=None):
+        """Eén bepaalde bron van een zender (bijv. de kabel- of juist de IPTV-versie)."""
+        prof = urllib.parse.quote(profile or self.profile)
+        return f"{self._with_auth(self.base)}/stream/service/{service_uuid}?profile={prof}"
+
     def fetch_icon(self, icon):
         """Haalt de bytes van een zenderlogo (pad van tvheadend of volledige url)."""
         if icon.startswith(("http://", "https://")):

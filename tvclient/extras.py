@@ -307,9 +307,53 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
             self.player.set("pause", False)
             self.player.play(self.rec_url(rec), rec.get("mpv_opts"), getattr(self, "mpv_scale", True))
         else:
-            what = "Radiozender" if self.svc == "radio" else "Zender"
+            self.recover_live(t)
+
+    # -- vastgelopen zender herstellen ---------------------------------------
+    def recover_live(self, t):
+        """Steeds een stap zwaarder, want hetzelfde adres opnieuw openen hielp niet altijd:
+        1) stoppen, tvheadend de oude verbinding laten opruimen, dan opnieuw (zoals weg- en terugzappen);
+        2) een andere bron van dezelfde zender proberen (kabel <-> IPTV), als die er is;
+        3) daarna rustiger blijven proberen en het duidelijk melden."""
+        c = self.chan(self.current)
+        if not c:
+            return
+        st = self.__dict__.get("stall")
+        if not st or st["uuid"] != c.uuid or t - st["at"] > 120:
+            st = {"uuid": c.uuid, "n": 0, "at": t}
+        st["n"] += 1
+        st["at"] = t
+        self.stall = st
+        what = "Radiozender" if self.svc == "radio" else "Zender"
+        url = self.tvh.stream_url(c, self.settings["profile"])
+        wait = 1.5
+        if st["n"] == 2 and len(c.services) > 1:
+            alt = c.services[(st.get("svc_i", 0) + 1) % len(c.services)]
+            st["svc_i"] = c.services.index(alt)
+            url = self.tvh.service_url(alt, self.settings["profile"])
+            self.flash(f"{what} hapert, andere bron proberen…", seconds=3)
+        elif st["n"] >= 3:
+            wait = 4
+            self.flash(f"{what} geeft nog geen beeld", "Wysevision blijft het proberen · of kies een andere zender",
+                       seconds=5)
+        else:
             self.flash(f"{what} hapert, opnieuw verbinden…", seconds=3)
-            self.tune(self.current, show_info=False)
+        # eerst echt loslaten: zo ruimt tvheadend de oude (vastgelopen) aansluiting op
+        self.player.command("stop")
+        self.reset_playback()
+        self.reconnect = (t + wait, c.uuid, url)
+        self.tune_time = self.last_progress = t + wait + (15 if st["n"] >= 3 else 0)
+
+    def reconnect_tick(self, t):
+        rc = self.__dict__.get("reconnect")
+        if not rc or t < rc[0]:
+            return
+        self.reconnect = None
+        if self.current != rc[1] or self.standby or self.rec_play or self.sp_on or self.ir_on:
+            return                       # intussen gezapt of iets anders gestart
+        self.player.set("pause", False)
+        self.player.play(rc[2])
+        self.apply_aspect()
 
     def reset_playback(self):
         self.paused = False
@@ -912,6 +956,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
 
     def tick_extra(self, t):
         self.anim_tick(t)
+        self.reconnect_tick(t)
         self.hold_tick(t)
         self.yt_tick(t)
         self.ir_tick(t)
