@@ -178,6 +178,8 @@ class EventPopupMixin:
         items = []
         if ev.start <= t + 60 and ev.stop > t:
             items.append(("watch", "Nu kijken", "Naar " + self._ev_channel_name(ev)))
+        elif self.evpop.get("back") == "guide" and ev.channel != self.current:
+            items.append(("watch", "Naar deze zender", "Gids sluiten en " + self._ev_channel_name(ev) + " kijken"))
         if ev.stop > t:
             if ev.id in self.planned:
                 items.append(("rec", "Opname gepland", "Staat al klaar in Opnames"))
@@ -212,6 +214,8 @@ class EventPopupMixin:
             act = shortcut or items[pop["sel"]][0]
             self.evpop = None
             if act == "watch":
+                if getattr(self, "rec_play", None):
+                    self.stop_recording_playback(reopen=False)
                 self.close_overlay()
                 self.tune(ev.channel)
             elif act == "rec":

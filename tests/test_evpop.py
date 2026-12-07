@@ -50,6 +50,21 @@ def run():
     app.open_evpop(later, back="search")
     app.on_key("BACK")
     assert app.evpop is None and app.overlay == "search"
+    # tv-gids: OK opent hetzelfde venster, Terug blijft in de gids
+    app.open_guide()
+    c, e = app.guide_event()
+    if e:
+        app.on_key("OK")
+        assert app.evpop and app.overlay == "guide"
+        vm = app.screen_vm()
+        assert "evpop" in vm and "guide" in vm
+        app.on_key("BACK")
+        assert app.evpop is None and app.overlay == "guide"
+        app.on_key("OK")
+        app.on_key("INFO")
+        assert app.overlay == "pinfo"
+        app.on_key("BACK")
+        assert app.overlay == "guide"
     print("keuzevenster ok")
 
 

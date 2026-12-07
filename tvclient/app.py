@@ -796,9 +796,9 @@ class App(ExtrasMixin, SetupMixin):
                 self.g_cursor = max(now, self.g_cursor - 86400)
         elif key == "OK":
             c, e = self.guide_event()
-            if e and e.start > time.time() + 60:
-                self.toggle_reminder(e)
-            else:
+            if e:
+                self.open_evpop(e, back="guide")       # kijken, opnemen, serie, herinnering, info
+            elif c:
                 if self.rec_play:
                     self.stop_recording_playback(reopen=False)
                 self.close_overlay()
@@ -1114,7 +1114,7 @@ class App(ExtrasMixin, SetupMixin):
             "date": f"{DAYS[d.weekday()].capitalize()} {d.day} {MONTHS[d.month - 1]}",
             "times": [hm(self.g_start + i * STEP) for i in range(GUIDE_SPAN // STEP)],
             "now_frac": round((t - self.g_start) / GUIDE_SPAN, 3),
-            "hints": ["OK  " + ("herinnering" if e and e.start > t + 60 else "kijken"), "◀ ▶  tijd", "« »  dag"],
+            "hints": ["OK  " + ("keuzes" if e else "kijken"), "◀ ▶  tijd", "« »  dag"],
             "legend": [((255, 90, 90, 255), "opnemen"), ((90, 200, 110, 255), "herinnering"),
                        ((240, 200, 60, 255), "serie"), ((90, 140, 255, 255), "zoeken")],
             "rows": [],
