@@ -911,6 +911,8 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
                 or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data):
             return True
+        if kind in ("epg-trigger", "epg-trigger-error"):
+            return True
         if kind == "cover":
             if self.svc == "radio":
                 self.dirty = True
@@ -955,6 +957,10 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         return True
 
     def tick_extra(self, t):
+        boost = getattr(self, "epg_boost", None)
+        if boost and t >= boost[0]:
+            boost.pop(0)
+            self.refresh_epg()
         self.anim_tick(t)
         self.reconnect_tick(t)
         self.hold_tick(t)

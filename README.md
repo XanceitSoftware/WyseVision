@@ -191,6 +191,14 @@ alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Gids en zenderlijst bijwerken
+
+Bij het opstarten haalt Wysevision de zenderlijst en gids op, vraagt tvheadend de gids
+meteen opnieuw op te halen (via de kabel en de interne grabbers) en laadt hem na 3 en
+8 minuten nog eens. Daarna: gids elke 10 minuten, zenders elk uur, en ook na stand-by.
+Uitzetten: Instellingen → Zenders & gids → Gids verversen bij opstarten. Voor het
+opnieuw ophalen in tvheadend heeft de tvheadend-gebruiker beheerrechten nodig.
+
 ## Lettertype
 
 Instellingen → Weergave → Lettertype: Inter (standaard), Open Sans, IBM Plex Sans,

@@ -52,6 +52,7 @@ DEFAULTS = {
     "logo_accent": True,
     "animations": "vol",
     "font": "inter",
+    "epg_boot": True,
     "anim_speed": "normaal",
     "ui_quality": "fast",
     "accent": "#4fd1c5",
@@ -329,6 +330,8 @@ def build_menu(app):
                               t["uuid"] not in st["hidden_tags"],
                               lambda v, u=t["uuid"]: app.toggle_tag(u, v)))
     zenders += [
+        choice("epg_boot", "Gids verversen bij opstarten", "tvheadend laat de gids meteen ophalen "
+               "en Wysevision haalt hem daarna nog twee keer op", ONOFF, st["epg_boot"], s("epg_boot")),
         action("refresh", "Zenders en gids verversen", "Haalt alles opnieuw op bij tvheadend",
                app.refresh_all),
         action("clear_favs", "Favorieten wissen", "Druk twee keer op OK om te bevestigen",
