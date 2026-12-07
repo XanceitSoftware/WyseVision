@@ -3,3 +3,7 @@ __pycache__/
 demo-out/
 iso/*.iso
 iso/*.iso.sha256
+docs/handleiding/fonts/
+iso/*.part
+iso/*.iso
+iso/*.sha256

@@ -41,6 +41,9 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - Zender intikken, volume, slaaptimer, stand-by, herverbinden als
   tvheadend even weg is
 
+
+**Handleiding:** [docs/Wysevision-handleiding.pdf](docs/Wysevision-handleiding.pdf), 66 pagina's over installeren, bedienen, opnemen, instellingen en problemen oplossen.
+
 ## Installeren met de installatiestick (makkelijkst)
 
 1. Zet `wysevision-1.4-amd64.iso` op een USB-stick met **balenaEtcher** of
