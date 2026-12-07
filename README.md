@@ -318,6 +318,11 @@ Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
 
 ## Controleren en problemen oplossen
 
+- **Herstarten blijft op zwart hangen**: bekend probleem van de Wyse 3040 (DMA-driver van de
+  HS-UART). install.sh zet daarom `dw_dmac`/`dw_dmac_core` uit in
+  `/etc/modprobe.d/wysevision-wyse3040.conf`. Na het plaatsen nog één keer de stekker eruit;
+  daarna werken herstarten en uitzetten gewoon.
+
 - Hardwaredecoder: `LIBVA_DRIVER_NAME=i965 vainfo` moet H264 en MPEG2 tonen.
 - Handmatig starten via SSH: `sudo systemctl stop getty@tty1`, dan
   `sudo -u tv /opt/tvclient/run.sh`.

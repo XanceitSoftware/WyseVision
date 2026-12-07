@@ -227,6 +227,21 @@ ExecStart=
 ExecStart=-/usr/bin/plymouth quit --retain-splash
 EOF
 
+echo "==> Herstarten en uitzetten op de Wyse 3040"
+# Bekend probleem: de DMA-driver van de HS-UART laat de 3040 hangen bij herstarten/uitzetten
+# (zwart beeld, er gebeurt niets meer). Oplossing uit de Debian-wiki: die modules niet laden.
+if grep -qi "3040" /sys/class/dmi/id/product_name 2>/dev/null; then
+    WANT='# Wysevision: Wyse 3040 hangt anders bij herstarten/uitzetten
+blacklist dw_dmac_core
+install dw_dmac /bin/true
+install dw_dmac_core /bin/true'
+    if [ "$(cat /etc/modprobe.d/wysevision-wyse3040.conf 2>/dev/null)" != "$WANT" ]; then
+        printf '%s\n' "$WANT" > /etc/modprobe.d/wysevision-wyse3040.conf
+        update-initramfs -u >/dev/null 2>&1 || echo "    let op: update-initramfs lukte niet"
+        echo "    herstart-fix geplaatst; werkt na de eerstvolgende koude start"
+    fi
+fi
+
 echo "==> Geen Linux-tekst bij het opstarten"
 if [ -f /etc/default/grub ]; then
     set_grub() {
