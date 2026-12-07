@@ -180,8 +180,15 @@ class Player:
         else:
             self.command("overlay-add", oid, x, y, path, 0, "bgra", w, h, w * 4)
 
+    def overlay_part(self, path, x, y, w, h, offset, stride, dw=None, dh=None, oid=0):
+        """Een uitsnede van een groter BGRA-bestand tonen (voor animaties: niets opnieuw tekenen)."""
+        if dw and dh and (dw != w or dh != h):
+            self.command("overlay-add", oid, x, y, path, offset, "bgra", w, h, stride, dw, dh)
+        else:
+            self.command("overlay-add", oid, x, y, path, offset, "bgra", w, h, stride)
+
     def overlay_off(self, oid=None):
-        for i in ([oid] if oid is not None else range(3)):
+        for i in ([oid] if oid is not None else range(4)):
             self.command("overlay-remove", i)
 
     def stop(self):

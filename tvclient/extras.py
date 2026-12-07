@@ -5,6 +5,7 @@ import subprocess
 import time
 from datetime import datetime
 
+from .anim import AnimMixin
 from .apps import AppsMixin
 from .minigids import MinigidsMixin
 from .notify import NotifyMixin
@@ -62,7 +63,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
 
 
 class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
-                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin):
+                  ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
         self.booting = True
@@ -895,6 +896,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         return True
 
     def tick_extra(self, t):
+        self.anim_tick(t)
         self.hold_tick(t)
         self.yt_tick(t)
         self.ir_tick(t)

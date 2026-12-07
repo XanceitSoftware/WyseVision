@@ -188,9 +188,27 @@ alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Animaties
+
+Instellingen → Weergave → Animaties:
+
+- **Subtiel**: panelen schuiven in en uit beeld: de infobalk van onderen, de zenderlijst
+  van links, het snelmenu, meldingen en het volume van rechts. Schermvullende menu's
+  komen met een klein beetje beweging op.
+- **Vol** (standaard): daarnaast vervagen schermvullende menu's in en uit, valt
+  stand-by langzaam in het zwart en komt het beeld daarna rustig terug.
+- **Uit**: alles staat er meteen.
+
+De snelheid (Rustig, Normaal, Vlot) staat eronder. Een animatie houdt nooit iets op: een
+toets breekt hem af, en haalt de Wyse een stapje niet, dan springt hij naar het eindbeeld.
+Schuiven kost bijna niets: het paneel wordt één keer getekend en mpv krijgt daarna
+alleen een nieuwe positie.
+
 ## Spotify Connect
 
-De Wyse verschijnt als speaker in de Spotify-app (Spotify Premium nodig). Kies hem
+De Wyse verschijnt als speaker in de Spotify-app (Spotify Premium nodig). Let op: bij
+sommige accounts weigert Spotify zelf de afspeelsleutel voor librespot ("refused the
+audio key (code 1)"); dan slaat hij elk nummer over en is er geen omweg. Kies hem
 en de tv maakt plaats voor een Spotify-scherm: hoes, titel, artiest, tijdbalk en het
 volgende nummer. OK = pauze, ◀ ▶ = vorige/volgende, volume werkt gewoon, Terug of
 een zendertoets = terug naar tv.

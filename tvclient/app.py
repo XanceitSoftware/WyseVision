@@ -332,11 +332,16 @@ class App(ExtrasMixin, SetupMixin):
         self.sleep_at = None
         self.settings.data["sleep"] = 0
         if self.player:
-            self.player.command("stop")
+            if self.anim_level() == "vol":
+                self.standby_stop_at = time.time() + 0.5 * self.anim_mult()   # eerst het zwart laten invallen
+            else:
+                self.player.command("stop")
         self.dirty = True
 
     def leave_standby(self):
         self.standby = False
+        self.standby_stop_at = None
+        self.bright_prepare()
         target = self.last.get(self.svc) or (self.svc_channels()[0].uuid if self.svc_channels() else None)
         if target:
             self.tune(target)
@@ -1169,11 +1174,20 @@ class App(ExtrasMixin, SetupMixin):
         key = repr(vm)
         if key == getattr(self, "_last_vm", None):
             return                    # er verandert niets op het scherm
-        self._last_vm = key
-        img = self.painter.render(vm)
+        prev = getattr(self, "_prev_vm", None)
+        self._last_vm, self._prev_vm = key, vm
+        self.anim_cancel()            # het scherm verandert: een lopende animatie meteen afbreken
+        plan = self.anim_plan(prev, vm)
+        if plan and self.anim_start(plan[0], plan[1], prev, vm):
+            return
+        if not self.anim:
+            self._present(self.painter.render(vm))
+
+    def _present(self, img):
         if img is None:
             if self._osd_shown:
-                self.player.overlay_off()
+                for oid in range(getattr(self, "_osd_ids", 3)):
+                    self.player.overlay_off(oid)
                 self._osd_shown = False
                 self._osd_ids = 0
             return
@@ -1306,6 +1320,7 @@ class App(ExtrasMixin, SetupMixin):
                 self.toast, self.retry_at = None, None
                 self.dirty = True
             if ev == "playback-restart":
+                self.bright_go()
                 self.frame_probe_at = time.time() + 2.5     # beeldsnelheid en interlace even later uitlezen
             if ev == "playback-restart" and self.current and not self.rec_play:
                 cur = self.chan(self.current)
@@ -1388,7 +1403,7 @@ class App(ExtrasMixin, SetupMixin):
         timers = {"epg": now, "recs": now, "chan": now, "min": int(now // 60), "notify": now - 20}
         while True:
             try:
-                kind, data = self.events.get(timeout=0.2)
+                kind, data = self.events.get(timeout=0.016 if self.anim_active() else 0.2)
                 self.handle(kind, data)
                 while not self.events.empty():
                     self.handle(*self.events.get_nowait())
