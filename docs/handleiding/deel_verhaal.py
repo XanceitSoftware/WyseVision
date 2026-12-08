@@ -57,7 +57,9 @@ DAG3 = [
                       "de telefoon als afstandsbediening en HDMI-CEC", True),
     ("15:51", "", "Zenderlogo's op de telefoon", False),
     ("15:59", "", "De tv-gids op de telefoon: opnemen vanuit bed", False),
-    ("16:10", "", "Dit nawoord", False),
+    ("16:10", "", "Dit nawoord, met de tijdlijn", False),
+    ("16:35", "1.29", "Meekijken met andere kamers, verder kijken waar je daar was, en een leeftijdslabel in de "
+                      "infobalk", True),
 ]
 
 CHAPTERS = [

@@ -8,6 +8,7 @@ from datetime import datetime
 from .anim import AnimMixin
 from .twitch import TwitchMixin
 from .remote import RemoteMixin
+from .samen import SamenMixin
 from .onderweg import OnderwegMixin
 from .proginfo import EventPopupMixin
 from .manualrec import NEW_ITEM_UUID, ManualRecMixin
@@ -69,7 +70,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -120,6 +121,7 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
         self._init_twitch(saved)
         self._init_onderweg()
         self._init_remote()
+        self._init_samen(saved)
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -127,6 +129,9 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
     def stream_badges(self, cur):
         """Kenmerken van de uitzending als badges: (soort, ...) – tuples zodat het beeldmodel vergelijkbaar blijft."""
         out = []
+        now = self.now_next(cur.uuid)[0] if cur else None
+        if now and now.age:                  # leeftijd uit de gids (ageRating van tvheadend)
+            out.append(("age", f"{now.age}+"))
         h = self.video_h
         fi = getattr(self, "frame_info", None) or {}
         scan = ("i" if fi.get("interlaced") else "p") if "interlaced" in fi else ""
@@ -188,7 +193,7 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
                 "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
-                **self._apps_state(), **self._iradio_state(), **self._twitch_state()}
+                **self._apps_state(), **self._iradio_state(), **self._twitch_state(), **self._samen_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
@@ -396,6 +401,7 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
     # == opnames ==============================================================
     def open_recordings(self):
         self.close_overlay()
+        self.house_fetch_positions()           # waar was je in een andere kamer?
         self.overlay = "recordings"
         self.rec_sel = 0
         self.rec_confirm = None
@@ -494,6 +500,9 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
         self.apply_aspect("orig")
         self.reset_playback()
         self.rec_play = rec
+        self.rec_started = time.time()
+        if not rec.get("kind"):
+            self.house_fetch_positions()
         pos = self.resume.get(rec["uuid"], 0)
         dur = rec.get("duration") or 0
         self.pending_seek = pos if pos > 30 and (not dur or pos < dur - 60) else None
@@ -502,7 +511,9 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
         self.player.play(self.rec_url(rec), rec.get("mpv_opts"), getattr(self, "mpv_scale", True))
         self.show("seekbar", 5)
         if self.pending_seek:
-            self.flash("Verder vanaf " + clock(self.pending_seek), seconds=2.5, color=self.painter_accent())
+            room = self.resume_from.get(rec["uuid"], "")
+            self.flash("Verder vanaf " + clock(self.pending_seek), f"Waar je in de {room} was" if room else "",
+                       seconds=2.5, color=self.painter_accent())
         if not rec.get("kind"):                         # alleen tvheadend-opnames, niet YouTube of Twitch
             uuid = rec.get("uuid")
             self._bg(lambda: (uuid, self.tvh.cutpoints(rec)), "cutpoints")
@@ -559,8 +570,10 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
                     h["duration"] = int(self.duration)
         if finished or rec.get("kind") == "twitch":     # live: nooit 'verder kijken'
             self.resume.pop(rec["uuid"], None)
+            self.note_resume(rec["uuid"], None)
         elif self.pos:
             self.resume[rec["uuid"]] = int(self.pos)
+            self.note_resume(rec["uuid"], self.pos)
         self.rec_play = None
         self._save_state()
         target = self.last.get(self.svc) or self.current
@@ -898,13 +911,36 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
     def open_home(self):
         self.close_overlay()
         self.overlay = "home"
+        self.home_sel = min(getattr(self, "home_sel", 0), len(HOME_TILES) - 1)
+        self.house_refresh(force=True)
 
     def key_home(self, key):
         n = len(HOME_TILES)
+        k = len(self.house_cards()) if self.house else 0
+        sel = self.home_sel
+        if sel >= n:                                   # in de strook "In huis"
+            i = sel - n
+            if key == "LEFT":
+                self.home_sel = n + (i - 1) % k
+            elif key == "RIGHT":
+                self.home_sel = n + (i + 1) % k
+            elif key == "UP":
+                self.home_sel = 4 + min(i, 3)
+            elif key == "DOWN":
+                self.home_sel = min(i, 3)
+            elif key == "OK":
+                self.house_take(i)
+            elif key in ("BACK", "HOME"):
+                self.close_overlay()
+            return
         if key == "LEFT":
             self.home_sel = (self.home_sel - 1) % n
         elif key == "RIGHT":
             self.home_sel = (self.home_sel + 1) % n
+        elif key == "DOWN" and sel >= 4 and k:
+            self.home_sel = n + min(sel - 4, k - 1)
+        elif key == "UP" and sel < 4 and k:
+            self.home_sel = n + min(sel, k - 1)
         elif key in ("UP", "DOWN"):
             self.home_sel = (self.home_sel + 4) % n
         elif key == "OK":
@@ -921,7 +957,8 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
         now = self.now_next(cur.uuid, t)[0] if cur else None
         return {"tiles": [x[0] for x in HOME_TILES], "icons": [x[1] for x in HOME_TILES], "sel": self.home_sel,
                 "now": (f"{cur.name} · {now.title}" if now else cur.name) if cur else "",
-                "version": "Wysevision " + VERSION}
+                "version": "Wysevision " + VERSION,
+                "house": self.house_cards() if self.house else []}
 
     # == aan/uit ==============================================================
     def power_press(self, name):
@@ -992,7 +1029,7 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
                 or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
                 or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data) \
-                or self.handle_remote(kind, data):
+                or self.handle_remote(kind, data) or self.handle_samen(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -1062,6 +1099,7 @@ class ExtrasMixin(RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixi
         self.tw_tick(t)
         self.onderweg_tick(t)
         self.remote_tick(t)
+        self.samen_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

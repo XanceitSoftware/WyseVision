@@ -676,7 +676,7 @@ class Painter:
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
         # badges: past niet alles, dan vallen de minst belangrijke weg
         badges = list(ib.get("badges", []))
-        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video", "away"]
+        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video", "age", "away"]
         room = (x + w - 28) - (mx + 200)
         while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
             badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
@@ -755,8 +755,8 @@ class Painter:
             return 10 + 22 + self.width(b[1], 13, 600) + 12
         if k == "rec":
             return 10 + 16 + self.width("REC", 13, 700) + 12
-        if k in ("fps", "away"):
-            return self.width(b[1], 13, 700 if k == "away" else 600) + 20
+        if k in ("fps", "away", "age"):
+            return self.width(b[1], 13, 700 if k in ("away", "age") else 600) + 20
         if k == "aspect":
             return 10 + 25 + self.width(b[1], 13, 600) + 10
         if k == "txt":
@@ -787,6 +787,9 @@ class Painter:
             elif k == "away":
                 self.outline(bx, y, bw, h, r=6, color=self.accent)
                 self.text(bx + bw / 2, mid, b[1], 13, 700, self.accent, anchor="mm")
+            elif k == "age":                  # leeftijd: wit vlak met donkere cijfers, valt op zonder te schreeuwen
+                self.rect(bx, y, bw, h, TEXT, r=6)
+                self.text(bx + bw / 2, mid, b[1], 13, 700, PANEL[:3] + (255,), anchor="mm")
             elif k in ("aspect", "txt", "ad"):
                 self.outline(bx, y, bw, h, r=6, color=BORDER)
                 self._asp_wide = k == "aspect" and b[2] > 1.5
@@ -1463,19 +1466,40 @@ class ExtraScreens:
             self.text(1184, 104, clock, 22, 600, TEXT2, anchor="ra")
         if h.get("now"):
             self.text(96, 156, "Nu op tv: " + h["now"], 16, 400, TEXT2, maxw=900)
-        tw, th, gap = 254, 170, 22
+        cards = h.get("house") or []
+        tw, th, gap = 254, (142 if cards else 170), 22
+        ty = 200 if cards else 220
         x0 = (1280 - (4 * tw + 3 * gap)) / 2
         for i, (label, icon) in enumerate(zip(h["tiles"], h["icons"])):
             x = x0 + (i % 4) * (tw + gap)
-            y = 220 + (i // 4) * (th + gap)
+            y = ty + (i // 4) * (th + gap)
             sel = i == h["sel"]
             self.rect(x, y, tw, th, ROW_SEL if sel else CHIP, r=18)
             if sel:
                 self.outline(x, y, tw, th, r=18, color=self.accent, width=3)
-            self._icon(icon, x + tw / 2, y + 66, self.accent if sel else TEXT2)
-            self.text(x + tw / 2, y + 132, label, 18, 600, TEXT if sel else TEXT2, anchor="mm")
-        self.text(96, 680, "◀ ▶ ▲ ▼  kiezen   ·   OK  openen   ·   Terug  sluiten", 14, 400, TEXT3)
-        self.text(1184, 680, h.get("version", ""), 13, 400, TEXT3, anchor="ra")
+            self._icon(icon, x + tw / 2, y + th * 0.39, self.accent if sel else TEXT2)
+            self.text(x + tw / 2, y + th * 0.78, label, 18, 600, TEXT if sel else TEXT2, anchor="mm")
+        if cards:                                      # in de andere kamers
+            sy = ty + 2 * th + gap + 34
+            self.text(x0, sy - 20, "In huis", 13, 700, TEXT3)
+            cw, ch_ = tw, 84
+            for i, c in enumerate(cards[:4]):
+                x = x0 + i * (tw + gap)
+                sel = h["sel"] == 8 + i
+                self.rect(x, sy, cw, ch_, ROW_SEL if sel else CHIP, r=12)
+                if sel:
+                    self.outline(x, sy, cw, ch_, r=12, color=self.accent, width=3)
+                dot = self.accent if c["kind"] in ("tv", "rec", "youtube", "twitch") else TEXT3
+                self.d.ellipse([self.S(x + 16), self.S(sy + 17), self.S(x + 24), self.S(sy + 25)], fill=dot)
+                self.text(x + 32, sy + 21, c["room"], 14, 700, TEXT if sel else TEXT2, anchor="lm", maxw=cw - 46)
+                self.text(x + 16, sy + 46, c["line"], 13, 600, TEXT2 if sel else TEXT3, anchor="lm", maxw=cw - 30)
+                if c["sub"]:
+                    self.text(x + 16, sy + 66, c["sub"], 12, 400, TEXT3, anchor="lm", maxw=cw - 30)
+        hint = "◀ ▶ ▲ ▼  kiezen   ·   OK  openen   ·   Terug  sluiten"
+        if h["sel"] >= 8:
+            hint = "OK  meekijken   ·   ◀ ▶  andere kamer   ·   Terug  sluiten"
+        self.text(96, 694 if cards else 680, hint, 14, 400, TEXT3)
+        self.text(1184, 694 if cards else 680, h.get("version", ""), 13, 400, TEXT3, anchor="ra")
 
     def draw_recordings(self, r):
         self.rect(0, 0, 560, 720, PANEL)

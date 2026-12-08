@@ -4329,3 +4329,69 @@ fy: Ynstellingen iepene
 nl: Hier zet je Eenvoudige bediening uit
 en: Turn off Simple controls here
 fy: Hjir setsto Ienfâldige betsjinning út
+
+# == Samen met andere Wyses (1.29) ============================================
+
+nl: In huis
+en: At home
+fy: Yn hûs
+
+nl: Samen met andere Wyses
+en: Together with other Wyses
+fy: Tegearre mei oare Wyses
+
+nl: Meekijken met andere kamers en verder kijken waar je daar was in een opname
+en: Watch along with other rooms and continue recordings where you left off there
+fy: Meisjen mei oare keamers en fierder sjen wêrst dêr wiest yn in opname
+
+nl: Je kijkt mee met de {a}
+en: You're watching along with the {a}
+fy: Do sjochst mei mei de {a}
+
+nl: In de {a} speelt niets om over te nemen
+en: Nothing is playing in the {a} to take over
+fy: Yn de {a} spilet neat om oer te nimmen
+
+nl: Die zender is hier niet bekend
+en: That channel isn't known here
+fy: Dy stjoerder is hjir net bekend
+
+nl: Opname ophalen…
+en: Fetching recording…
+fy: Opname ophelje…
+
+nl: Die opname staat niet (meer) op de server
+en: That recording isn't on the server (any more)
+fy: Dy opname stiet net (mear) op de tsjinner
+
+nl: Opname ophalen mislukt
+en: Fetching recording failed
+fy: Opname ophelje mislearre
+
+nl: Waar je in de {a} was
+en: Where you were in the {a}
+fy: Wêrst yn de {a} wiest
+
+nl: meekijken
+en: watch along
+fy: meisjen
+
+nl: andere kamer
+en: other room
+fy: oare keamer
+
+nl: {a} van {b}
+en: {a} of {b}
+fy: {a} fan {b}
+
+nl: Niets aan
+en: Nothing on
+fy: Neat oan
+
+nl: YouTube: {a}
+en: YouTube: {a}
+fy: YouTube: {a}
+
+nl: Twitch: {a}
+en: Twitch: {a}
+fy: Twitch: {a}

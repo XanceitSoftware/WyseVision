@@ -110,6 +110,8 @@ CHAPTERS = [
 ["De wizard verschijnt vanzelf", "Je drukte drie keer op knoppen die Wysevision niet kent", "Wil je niet, druk dan op Terug op het eerste scherm. Doorlopen kost een minuut en helpt vaak."],
 ["Bijna alle knoppen doen niets", "Eenvoudige bediening staat aan", "Houd Terug vijf seconden vast en zet Bediening op Volledig."],
 ["Telefoon: pagina laadt niet", "Niet hetzelfde netwerk, of een gastnetwerk", "Zie [[Je telefoon als afstandsbediening]]."],
+["Geen strook In huis in het startmenu", "Geen andere Wyse gevonden", "Kijk of Samen met andere Wyses op beide Wyses aan staat en of ze in hetzelfde netwerk zitten (geen gastnetwerk)."],
+["Opname begint niet waar je in een andere kamer was", "Die Wyse stond uit of was niet bereikbaar toen je stopte", "Open het opnamescherm opnieuw: dan vraagt de Wyse de plek alsnog na, zolang de andere Wyse aan staat."],
 ["Tv-afstandsbediening doet niets", "HDMI-CEC uit op de tv, of geen adapter", "Kijk bij Instellingen → Afstandsbediening → HDMI-CEC. Zie [[De afstandsbediening van je tv]]."]], [0.27, 0.3, 0.43]),
 ("h2", "Apps"),
 ("table", [["Symptoom", "Oorzaak", "Oplossing"],

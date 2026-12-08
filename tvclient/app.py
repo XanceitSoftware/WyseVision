@@ -282,6 +282,7 @@ class App(ExtrasMixin, SetupMixin):
         if self.rec_play:
             if self.pos:
                 self.resume[self.rec_play["uuid"]] = int(self.pos)
+                self.note_resume(self.rec_play["uuid"], self.pos)
             self.rec_play = None
         if self.ttx and self.ttx_channel != uuid:
             self.stop_teletext()
@@ -415,6 +416,8 @@ class App(ExtrasMixin, SetupMixin):
             self.apply_player("language")
         elif key == "phone_remote":
             self.phone_apply()
+        elif key == "share_house":
+            self.house_apply()
         elif key == "cec":
             self.cec_apply()
         elif key == "font" and self.painter:
@@ -1601,6 +1604,7 @@ def main():
     app.player = Player(cfg.get("player", {}), app.events, base, terminal_input=not use_evdev)
     app.phone_apply()
     app.cec_apply()
+    app.house_apply()
     try:
         app.run()
     finally:

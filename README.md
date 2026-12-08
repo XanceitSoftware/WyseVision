@@ -165,6 +165,10 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Leeftijdslabel
+
+Stuurt de zender een leeftijd mee in de gids, dan staat die als label (12+, 16+) in de infobalk.
+
 ## Pauzeren en terugspoelen
 
 Live tv wordt gebufferd terwijl je kijkt. Kies in Instellingen → Kijken
@@ -232,6 +236,11 @@ Elke Wyse krijgt een eigen netwerknaam: Instellingen → Systeem → Naam van di
 (kamer kiezen of zelf typen). De Wyse heet dan bijvoorbeeld `wysevision-woonkamer`:
 inloggen en WinSCP via `wysevision-woonkamer` of `wysevision-woonkamer.local` (avahi), en in
 Spotify heet hij "Wysevision Woonkamer". Een nieuwe Wyse vraagt de kamer bij de eerste installatie.
+
+**Samen met andere Wyses** (Instellingen → Systeem, standaard aan): onderaan het startmenu staat
+*In huis* met wat er in de andere kamers speelt; OK neemt het over (zender, of opname op dezelfde plek).
+Stop je een opname, dan horen de andere Wyses waar je was, zodat je in een andere kamer verder kijkt.
+Alleen in het eigen netwerk, UDP-poort 8340, alleen lezen.
 
 ## Lettertype
 

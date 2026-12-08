@@ -123,7 +123,7 @@ def video_bg(w, h, guide=False):
 
 
 def shot(app, painter, name, out, guide=False):
-    if not name.startswith(("12", "21", "17a", "10i")):
+    if not name.startswith(("12", "21", "17a", "17b", "10i")):
         app.until.pop("toast", None)
     img = painter.render(app.screen_vm())
     to_bgra_premultiplied(img)
@@ -182,6 +182,10 @@ def main(out):
     app.rec_channels = {"u3"}
     shot(app, p, "01-infobalk.png", out)
     app.rec_channels = set()
+    _now = app.now_next(app.current)[0]
+    _now.age = 12                                   # leeftijd uit de gids
+    shot(app, p, "01a-leeftijd.png", out)
+    _now.age = 0
 
     key("KEY_ENTER")
     for _ in range(5):
@@ -381,6 +385,17 @@ def main(out):
     app.on_prop("time-pos", 1681.0)
     shot(app, p, "17a-reclame.png", out)
     key("KEY_ESC")
+    # verder kijken waar je in een andere kamer was
+    _rec = app.rec_play or {"uuid": "r1", "title": "Opname 2", "duration": 3300, "url": "dvrfile/r1"}
+    app.close_overlay()
+    app.resume["r1"], app.resume_from["r1"] = 1840, "Slaapkamer"
+    app.play_recording(next((r for r in (app.rec_data or {}).get("done") or [] if r["uuid"] == "r1"), _rec))
+    app.on_prop("time-pos", 1841.0)
+    app.on_prop("duration", 3300.0)
+    shot(app, p, "17b-andere-kamer.png", out)
+    app.stop_recording_playback(reopen=True)
+    app.resume["r1"] = 1260
+    drain(app)
     if False: assert app.rec_play is None and app.overlay == "recordings" and app.resume["r1"] == 1260
     drain(app)
     key("KEY_ESC")
@@ -392,6 +407,24 @@ def main(out):
     key("KEY_DOWN")
     shot(app, p, "18-menu.png", out)
     key("KEY_ESC")
+    # startmenu met "In huis"
+    import types as _types
+    _others = [{"type": "status", "id": "a", "room": "Slaapkamer",
+                "watch": {"kind": "tv", "uuid": "u4", "channel": app.chan("u4").name, "number": 5,
+                          "title": app.now_next("u4")[0].title}},
+               {"type": "status", "id": "b", "room": "Zolder",
+                "watch": {"kind": "rec", "uuid": "r2", "title": "Het Grote Raadsel", "pos": 1265, "dur": 3300}},
+               {"type": "status", "id": "c", "room": "Keuken", "watch": {"kind": "standby"}}]
+    app.house = _types.SimpleNamespace(ask_status=lambda **k: _others, ask_positions=lambda **k: [],
+                                       tell_pos=lambda *a, **k: None)
+    key("KEY_H")
+    drain(app)
+    for _ in range(5):
+        key("KEY_RIGHT")
+    key("KEY_DOWN")                            # naar de strook "In huis"
+    shot(app, p, "18a-menu-in-huis.png", out)
+    key("KEY_ESC")
+    app.house = None
 
     app.tvh.search = lambda q: [e for evs in app.epg.values() for e in evs if q.lower() in e.title.lower()][:20]
     key("KEY_Z")

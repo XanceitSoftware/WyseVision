@@ -108,6 +108,8 @@ INDEX_TERMS = [
 ("Eenvoudige bediening", r"eenvoudige bediening|bediening op eenvoudig|\beenvoudig\b"),
 ("Wat doet deze knop?", r"wat doet deze knop|testscherm"),
 ("FLIRC", r"flirc"),
+("Meekijken", r"meekijk|in huis\b"),
+("Leeftijdslabel", r"leeftijdslabel|leeftijd uit de gids"),
 ("Comskip", r"comskip"),
 ("EPG", r"\bepg\b|gidsbron|xmltv|\beit\b"),
 ("Favorieten", r"favoriet"),
