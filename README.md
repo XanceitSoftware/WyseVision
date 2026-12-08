@@ -172,6 +172,15 @@ hoeveel: in het geheugen (ca. 5 minuten) of op de eMMC (2 of 4 GB, ca. 30
 minuten of een uur). Bij zappen begint de buffer opnieuw. Kijk je
 uitgesteld, dan staat linksboven hoeveel je achterloopt.
 
+## Reclame overslaan in opnames
+
+Laat tvheadend na elke opname Comskip draaien (Post-processor command,
+bijvoorbeeld `/usr/bin/comskip --ini=/config/comskip/comskip.ini "%f"` in het
+linuxserver.io-image). Wysevision haalt de gemarkeerde blokken via HTSP op,
+toont ze oranje op de voortgangsbalk en springt er vanzelf overheen. Met ◀
+ga je terug als hij te veel oversloeg. Instellingen → Kijken → Reclame in
+opnames: Automatisch overslaan, Vragen (OK slaat over) of Uit.
+
 ## Apps en YouTube
 
 In het startmenu staat de tegel **Apps** (teletekst blijft gewoon onder de

@@ -123,7 +123,7 @@ def video_bg(w, h, guide=False):
 
 
 def shot(app, painter, name, out, guide=False):
-    if not name.startswith(("12", "21")):
+    if not name.startswith(("12", "21", "17a")):
         app.until.pop("toast", None)
     img = painter.render(app.screen_vm())
     to_bgra_premultiplied(img)
@@ -262,6 +262,11 @@ def main(out):
     app.on_prop("time-pos", 1260.0)
     app.on_prop("duration", 3300.0)
     shot(app, p, "17-opname-afspelen.png", out)
+    # reclame overslaan: blokken op de balk, net over een blok heen gesprongen
+    app.ads, app.ads_done = [(540.0, 720.0), (1500.0, 1680.0), (2460.0, 2640.0)], set()
+    app.on_prop("time-pos", 1502.0)
+    app.on_prop("time-pos", 1681.0)
+    shot(app, p, "17a-reclame.png", out)
     key("KEY_ESC")
     if False: assert app.rec_play is None and app.overlay == "recordings" and app.resume["r1"] == 1260
     drain(app)

@@ -359,7 +359,7 @@ class Painter:
         if vm.get("wifi"):
             self.draw_wifi(vm["wifi"], clock)
             if vm.get("toast"):
-                self.draw_toast(vm["toast"])
+                self.draw_toast(vm["toast"], up=bool(vm.get("seekbar")))
             return self.img
         if vm.get("setup"):
             self.draw_setup(vm["setup"])
@@ -369,7 +369,7 @@ class Painter:
         if vm.get("boot"):
             self.draw_boot(vm["boot"])
             if vm.get("toast"):
-                self.draw_toast(vm["toast"])
+                self.draw_toast(vm["toast"], up=bool(vm.get("seekbar")))
             return self.img
         if vm.get("radio"):
             self.draw_radio(vm["radio"], clock)
@@ -426,7 +426,7 @@ class Painter:
         if vm.get("evpop"):
             self.draw_evpop(vm["evpop"])
         if vm.get("toast"):
-            self.draw_toast(vm["toast"])
+            self.draw_toast(vm["toast"], up=bool(vm.get("seekbar")))
         return self.img
 
     # -- schermen -----------------------------------------------------------
@@ -1013,9 +1013,11 @@ class Painter:
         else:
             self.d.arc([(cx + 1) * k, (cy - 8) * k, (cx + 13) * k, (cy + 8) * k], -60, 60, fill=col, width=lw)
 
-    def draw_toast(self, t):
+    def draw_toast(self, t, up=False):
         w, h = 620, 76
         x, y = (1280 - w) / 2, 720 - 48 - h
+        if up:                                  # tijdbalk in beeld: melding erboven, niet eroverheen
+            y = 720 - 40 - 110 - 16 - h
         self.rect(x, y, w, h, BG + (240,), r=14)
         self.d.ellipse([self.S(x + 22), self.S(y + 32), self.S(x + 34), self.S(y + 44)], fill=t.get("color") or WARN)
         if t.get("sub"):
@@ -1183,6 +1185,9 @@ class ExtraScreens:
             frac = (sb["pos"] / sb["dur"]) if sb["dur"] else 0
             self.text(bx, y + 22, sb["title"], 18, 600, maxw=bw)
             self.bar(bx, y + 62, bw, 8, frac)
+            for a, b in sb.get("ads") or []:              # reclameblokken (als de server ze kent)
+                a, b = max(0.0, min(1.0, a)), max(0.0, min(1.0, b))
+                self.rect(bx + bw * a, y + 60, max(3, bw * (b - a)), 12, WARN, r=3)
             self.text(bx, y + 80, sb["left"], 14, 500, TEXT2)
             self.text(bx + bw, y + 80, sb["right"], 14, 500, TEXT2, anchor="ra")
             self.text(x + w - 28, y + 34, "◀ ▶  30 s", 13, 400, TEXT3, anchor="ra")

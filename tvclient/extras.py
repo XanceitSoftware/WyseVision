@@ -62,6 +62,8 @@ def clock(seconds, sign=False):
     return ("−" + txt) if sign else txt
 
 
+WARN_COLOR = (245, 165, 36, 255)
+
 LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ger": "DE", "deu": "DE",
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
@@ -84,6 +86,7 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
         self.duration = None
         self.rec_play = None
         self.pending_seek = None
+        self.ads, self.ads_done, self.ad_prompt = [], set(), None
         self.last_poll = 0
         # opnames
         self.rec_tab = 0
@@ -226,6 +229,10 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
         steps = {"LEFT": -30, "RIGHT": 30, "REW": -120, "FF": 120}
         if self.rec_play:
             steps.update({"UP": 600, "DOWN": -600})
+        if key == "OK" and self.rec_play and self.ad_prompt is not None:
+            self.skip_ad(self.ad_prompt)
+            self.poll_position(force=True)
+            return True
         if key == "PLAYPAUSE" or (key == "OK" and self.rec_play):
             self.paused = not self.paused
             self.player.set("pause", self.paused)
@@ -276,6 +283,8 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
             if data is not None and data != self.pos:
                 self.last_progress = time.time()
             self.pos = data
+            if self.rec_play and self.ads:
+                self.ad_check()
         elif name == "duration":
             self.duration = data
         elif name == "demuxer-cache-state" and isinstance(data, dict):
@@ -364,12 +373,14 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
         self.paused = False
         self.pos = self.cache_start = self.cache_end = self.duration = None
         self.until.pop("seekbar", None)
+        self.ads, self.ads_done, self.ad_prompt = [], set(), None
 
     def _vm_seekbar(self):
         if self.rec_play:
             dur = self.duration or self.rec_play.get("duration") or 0
             return {"mode": "rec", "title": self.rec_play["title"], "paused": self.paused,
-                    "pos": self.pos or 0, "dur": dur, "left": clock(self.pos or 0), "right": clock(dur)}
+                    "pos": self.pos or 0, "dur": dur, "left": clock(self.pos or 0), "right": clock(dur),
+                    "ads": [(a / dur, b / dur) for a, b in self.ads] if dur else []}
         if self.cache_end is None or self.pos is None:
             return {"mode": "live", "paused": self.paused, "frac0": 0, "frac": 1, "label": "LIVE",
                     "left": "", "right": "nu"}
@@ -490,6 +501,45 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
         self.show("seekbar", 5)
         if self.pending_seek:
             self.flash("Verder vanaf " + clock(self.pending_seek), seconds=2.5, color=self.painter_accent())
+        if not rec.get("kind"):                         # alleen tvheadend-opnames, niet YouTube of Twitch
+            uuid = rec.get("uuid")
+            self._bg(lambda: (uuid, self.tvh.cutpoints(rec)), "cutpoints")
+
+    # -- reclame in opnames ----------------------------------------------------
+    def ad_at(self, pos):
+        for i, (a, b) in enumerate(self.ads):
+            if a <= pos < b - 2:
+                return i
+        return None
+
+    def ad_check(self):
+        """Bij elke nieuwe afspeelpositie: zitten we in een reclameblok?"""
+        mode = self.settings["skip_ads"]
+        if not (self.rec_play and self.ads) or self.pos is None or self.paused or mode == "off":
+            self.ad_prompt = None
+            return
+        i = self.ad_at(self.pos)
+        if i is None:
+            self.ad_prompt = None
+            return
+        if i in self.ads_done:                          # al overgeslagen en bewust teruggegaan: gewoon laten spelen
+            return
+        a, b = self.ads[i]
+        if mode == "auto":
+            self.skip_ad(i)
+        elif self.ad_prompt != i:
+            self.ad_prompt = i
+            self.flash("Reclame", "OK slaat over · " + clock(b - a), seconds=min(8, max(3, b - self.pos)),
+                       color=WARN_COLOR)
+
+    def skip_ad(self, i):
+        a, b = self.ads[i]
+        self.ads_done.add(i)
+        self.ad_prompt = None
+        self.player.seek(b, "absolute")
+        self.flash("Reclame overgeslagen", clock(b - a) + " · ◀ gaat terug", seconds=3,
+                   color=self.painter_accent())
+        self.show("seekbar", 4)
 
     def rec_url(self, rec):
         return rec.get("play_url") or self.tvh.recording_url(rec)
@@ -947,6 +997,18 @@ class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixi
             return True
         if kind == "prop":
             self.on_prop(*data)
+        elif kind == "cutpoints":
+            uuid, segs = data
+            if self.rec_play and self.rec_play.get("uuid") == uuid and segs:
+                self.ads = segs
+                n = len(segs)
+                if self.settings["skip_ads"] != "off":
+                    self.flash(f"{n} reclameblok" if n == 1 else f"{n} reclameblokken",
+                               "worden overgeslagen" if self.settings["skip_ads"] == "auto"
+                               else "OK slaat over", seconds=3)
+                self.dirty = True
+        elif kind == "cutpoints-error":
+            pass                                        # geen HTSP of geen rechten: gewoon zonder
         elif kind == "reclists":
             done, upcoming, series = data
             self.rec_data = {"done": done, "upcoming": upcoming, "series": series}

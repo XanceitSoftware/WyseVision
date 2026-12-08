@@ -264,6 +264,13 @@ class Tvheadend:
                                 + (" (uit)" if not e.get("enabled", True) else "")})
         return out
 
+    def cutpoints(self, rec):
+        """Reclameblokken van een opname (via HTSP), of [] als de server ze niet kent."""
+        from .htsp import dvr_cutpoints
+        host = urllib.parse.urlsplit(self.base).hostname or "localhost"
+        return dvr_cutpoints(host, self.htsp_port, self.user, self.password,
+                             rec.get("uuid") or "", rec.get("title") or "", rec.get("start") or 0)
+
     def recording_url(self, rec):
         return f"{self._with_auth(self.base)}/{rec['url'].lstrip('/')}"
 

@@ -163,3 +163,61 @@ def channel_types(host, port=9982, username="", password=""):
         return out
     finally:
         c.close()
+
+
+# -- reclame in opnames ---------------------------------------------------------
+# tvheadend leest markeringen uit bestanden naast de opname (Comskip .txt, .edl, VDR-marks) en geeft ze
+# via HTSP door. Soort 0 = knippen (zo schrijft Comskip een .edl), 3 = reclame; 1 en 2 (dempen, scène)
+# laten we staan.
+SKIP_TYPES = (0, 3)
+
+
+def short_id(uuid):
+    """HTSP-nummer van een opname: de eerste 4 bytes van de uuid (zoals tvheadend's idnode_get_short_uuid)."""
+    return int.from_bytes(bytes.fromhex(uuid[:8]), "little") & 0x7FFFFFFF
+
+
+def _segments(reply, min_len=5.0):
+    segs = []
+    for cp in reply.get("cutpoints") or []:
+        if not isinstance(cp, dict) or int(cp.get("type", 0)) not in SKIP_TYPES:
+            continue
+        a, b = int(cp.get("start", 0)) / 1000.0, int(cp.get("end", 0)) / 1000.0
+        if b - a >= min_len:
+            segs.append([a, b])
+    segs.sort()
+    out = []
+    for a, b in segs:                       # overlappende of aansluitende blokken samenvoegen
+        if out and a <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return [tuple(x) for x in out]
+
+
+def dvr_cutpoints(host, port=9982, username="", password="", uuid="", title="", start=0):
+    """Reclameblokken van een opname als [(begin, eind), ...] in seconden; [] als er geen zijn."""
+    c = HTSPClient(host, port)
+    try:
+        c.login(username, password)
+        if uuid and len(uuid) >= 8:
+            try:
+                return _segments(c.call({"method": "getDvrCutpoints", "id": short_id(uuid)}))
+            except PermissionError:
+                pass                        # onbekend nummer: zoek de opname op naam en begintijd
+        c.send({"method": "enableAsyncMetadata", "epg": 0})
+        best = None
+        while True:
+            m = c.recv()
+            method = m.get("method")
+            if method in ("dvrEntryAdd", "dvrEntryUpdate") and m.get("title") == title:
+                d = abs(int(m.get("start", 0)) - int(start or 0))
+                if d < 1800 and (best is None or d < best[0]):
+                    best = (d, m.get("id"))
+            elif method == "initialSyncCompleted":
+                break
+        if best is None:
+            return []
+        return _segments(c.call({"method": "getDvrCutpoints", "id": best[1]}))
+    finally:
+        c.close()

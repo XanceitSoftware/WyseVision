@@ -58,6 +58,7 @@ CHAPTERS = [
 ("table", [["Instelling", "Keuzes", "Uitleg"],
 ["Pijltjestoetsen", "Minigids, Zappen", "Wat ▲ ▼ tijdens het kijken doet"],
 ["Pauzeren en terugspoelen", "Uit, Geheugen, Schijf 2 GB, Schijf 4 GB", "Zie [[Pauzeren en terugspoelen]]"],
+["Reclame in opnames", "Automatisch overslaan, Vragen, Uit", "Zie [[Opnames bekijken en beheren]]"],
 ["Startbuffer bij zappen", "Uit tot 3 seconden", "Standaard 1,5 seconde"],
 ["Herinnering vooraf", "Bij het begin tot 10 minuten", "Standaard 2 minuten"],
 ["Teletekst-tekens", "Standaard, Nationaal", "Voor pagina's met vreemde tekens"]], [0.25, 0.35, 0.4]),

@@ -3873,3 +3873,49 @@ fy: Bygelyks Studio of Keamer Anna · wurdt wysevision-…
 nl: later
 en: later
 fy: letter
+
+# == Reclame in opnames ======================================================
+
+nl: Reclame in opnames
+en: Ads in recordings
+fy: Reklame yn opnames
+
+nl: Als de server reclame markeert (Comskip, zie het handboek)
+en: If the server marks ads (Comskip, see the handbook)
+fy: As de tsjinner reklame markearret (Comskip, sjoch it hânboek)
+
+nl: Automatisch overslaan
+en: Skip automatically
+fy: Automatysk oerslaan
+
+nl: Vragen
+en: Ask
+fy: Freegje
+
+nl: Reclame
+en: Ads
+fy: Reklame
+
+nl: OK slaat over
+en: OK skips
+fy: OK slacht oer
+
+nl: Reclame overgeslagen
+en: Ads skipped
+fy: Reklame oerslein
+
+nl: ◀ gaat terug
+en: ◀ goes back
+fy: ◀ giet werom
+
+nl: {a} reclameblok
+en: {a} ad break
+fy: {a} reklameblok
+
+nl: {a} reclameblokken
+en: {a} ad breaks
+fy: {a} reklameblokken
+
+nl: worden overgeslagen
+en: will be skipped
+fy: wurde oerslein
