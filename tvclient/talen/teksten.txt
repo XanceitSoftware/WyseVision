@@ -4395,3 +4395,125 @@ fy: YouTube: {a}
 nl: Twitch: {a}
 en: Twitch: {a}
 fy: Twitch: {a}
+
+# == Back-up naar USB-stick (1.30) =============================================
+
+nl: Back-up naar USB-stick
+en: Back up to USB stick
+fy: Reservekopy nei USB-stick
+
+nl: Instellingen, favorieten en toetsen op een stick zetten
+en: Put settings, favourites and buttons on a stick
+fy: Ynstellingen, favoriten en toetsen op in stick sette
+
+nl: Terugzetten van USB-stick
+en: Restore from USB stick
+fy: Weromsette fan USB-stick
+
+nl: Een back-up terugzetten; Wysevision start daarna opnieuw
+en: Restore a backup; Wysevision restarts afterwards
+fy: In reservekopy weromsette; Wysevision start dêrnei opnij
+
+nl: Back-up maken…
+en: Making backup…
+fy: Reservekopy meitsje…
+
+nl: Laat de stick erin zitten
+en: Leave the stick in
+fy: Lit de stick deryn sitte
+
+nl: USB-stick lezen…
+en: Reading USB stick…
+fy: USB-stick lêze…
+
+nl: Back-up gemaakt op {a}
+en: Backup made on {a}
+fy: Reservekopy makke op {a}
+
+nl: de stick mag eruit
+en: you can remove the stick
+fy: de stick mei der út
+
+nl: Geen USB-stick gevonden
+en: No USB stick found
+fy: Gjin USB-stick fûn
+
+nl: Steek een stick in de Wyse (FAT32, exFAT of NTFS)
+en: Insert a stick into the Wyse (FAT32, exFAT or NTFS)
+fy: Stek in stick yn de Wyse (FAT32, exFAT of NTFS)
+
+nl: Back-up mislukt
+en: Backup failed
+fy: Reservekopy mislearre
+
+nl: Stick lezen mislukt
+en: Reading the stick failed
+fy: Stick lêze mislearre
+
+nl: Geen back-up op de stick
+en: No backup on the stick
+fy: Gjin reservekopy op de stick
+
+nl: Wysevision zoekt in de map {a}
+en: Wysevision looks in the folder {a}
+fy: Wysevision siket yn de map {a}
+
+nl: Terugzetten mislukt
+en: Restore failed
+fy: Weromsette mislearre
+
+nl: Back-up teruggezet
+en: Backup restored
+fy: Reservekopy weromset
+
+nl: Wysevision start opnieuw…
+en: Wysevision is restarting…
+fy: Wysevision start opnij…
+
+nl: Deze back-up terugzetten?
+en: Restore this backup?
+fy: Dizze reservekopy weromsette?
+
+nl: alle instellingen worden vervangen
+en: all settings will be replaced
+fy: alle ynstellingen wurde ferfongen
+
+nl: Ja, terugzetten
+en: Yes, restore
+fy: Ja, weromsette
+
+nl: Wysevision start daarna opnieuw
+en: Wysevision restarts afterwards
+fy: Wysevision start dêrnei opnij
+
+nl: Back-ups op {a}
+en: Backups on {a}
+fy: Reservekopyen op {a}
+
+nl: Back-up gevonden
+en: Backup found
+fy: Reservekopy fûn
+
+nl: Op je USB-stick ({a}) staat een back-up. Terugzetten, of opnieuw instellen?
+en: There's a backup on your USB stick ({a}). Restore it, or set up from scratch?
+fy: Op dyn USB-stick ({a}) stiet in reservekopy. Weromsette, of opnij ynstelle?
+
+nl: Nee, opnieuw instellen
+en: No, set up from scratch
+fy: Nee, opnij ynstelle
+
+nl: Back-up teruggezet. Nog één vraag:
+en: Backup restored. One more question:
+fy: Reservekopy weromset. Noch ien fraach:
+
+nl: Klaar
+en: Done
+fy: Klear
+
+nl: Wysevision start opnieuw met je oude instellingen
+en: Wysevision restarts with your old settings
+fy: Wysevision start opnij mei dyn âlde ynstellingen
+
+nl: Wysevision {a}
+en: Wysevision {a}
+fy: Wysevision {a}

@@ -144,6 +144,8 @@ class App(ExtrasMixin, SetupMixin):
             return {}
 
     def _save_state(self):
+        if getattr(self, "restoring", False):
+            return                          # er is net een back-up teruggezet: die niet overschrijven
         data = {"svc": self.svc, "last": self.last, "favs": sorted(self.favs)}
         data.update(self._extra_state())
         tmp = os.path.join(self.state_dir, "state.json.tmp")

@@ -77,6 +77,8 @@ CHAPTERS = [
 ("table", [["Instelling", "Uitleg"],
 ["Slaaptimer, Stand-by", "Zie [[Startmenu, stand-by en aan/uit]]"],
 ["Naam van dit apparaat, Eigen naam typen", "De kamernaam; zie [[Meerdere Wyses in huis]]"],
+["Back-up naar USB-stick", "Instellingen, favorieten en toetsen op een stick zetten; zie [[Back-up en herstel]]"],
+["Terugzetten van USB-stick", "Een back-up van een stick terugzetten; Wysevision start daarna opnieuw"],
 ["Samen met andere Wyses", "Meekijken met andere kamers en verder kijken waar je daar was; standaard aan"],
 ["IP-adres, Temperatuur, Geheugen, Aan sinds, Versie", "Informatie over de Wyse"],
 ["Wysevision herstarten", "Alleen het programma opnieuw starten; duurt een paar seconden"],

@@ -96,6 +96,7 @@ class SetupMixin:
                    "pass": "", "text": "", "shift": False, "kx": 0, "ky": 1, "msg": "", "busy": False}
         if first:                       # eerste start: eerst de taal, dan de server zoeken
             self.su["step"] = "lang"
+            self.setup_usb_probe()      # zit er een stick met een back-up in? dan bieden we die aan
             self.su["sel"] = [c for c, _ in taal.LANGS].index(taal.language())
             return
         self.start_scan()
@@ -144,6 +145,11 @@ class SetupMixin:
         su = self.su
         if label is not None:
             self.set_device_name(label)
+        if su.pop("after", None) == "restart":       # na een teruggezette back-up
+            self.flash("Klaar", "Wysevision start opnieuw met je oude instellingen", color=self.painter_accent(),
+                       seconds=4)
+            self.restart_at = time.time() + 3        # even tijd voor de nieuwe netwerknaam
+            return
         done = su.pop("done", None)
         if done:
             self.setup_done(*done)
@@ -259,8 +265,13 @@ class SetupMixin:
                 self.settings.set("language", items[su["sel"]]["action"][1])    # meteen zien
                 taal.set_language(self.settings["language"])
             elif key == "OK":
-                self.start_scan()
+                if su.get("usb"):
+                    su.update(step="restore", sel=0, msg="")
+                else:
+                    self.start_scan()
             return
+        if su["step"] == "restore":
+            return self.key_setup_restore(key)
         if su["step"] == "room":
             items = self.room_items()
             if key in ("UP", "DOWN"):
@@ -367,6 +378,10 @@ class SetupMixin:
             vm["title"] = "Taal"
             vm["text"] = "Taal van de menu's"
             vm["lang"] = taal.language()
+        elif su["step"] == "restore":
+            vm["items"], vm["sel"] = self.setup_restore_items(), su["sel"]
+            vm["title"] = "Back-up gevonden"
+            vm["text"] = f"Op je USB-stick ({su['usb'][0]}) staat een back-up. Terugzetten, of opnieuw instellen?"
         elif su["step"] == "room":
             vm["items"], vm["sel"] = self.room_items(), su["sel"]
             vm["title"] = "In welke kamer staat deze Wyse?"

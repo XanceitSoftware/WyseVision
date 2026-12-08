@@ -123,13 +123,56 @@ def video_bg(w, h, guide=False):
 
 
 def shot(app, painter, name, out, guide=False):
-    if not name.startswith(("12", "21", "17a", "17b", "10i")):
+    if not name.startswith(("12", "21", "17a", "17b", "10i", "11c")):
         app.until.pop("toast", None)
     img = painter.render(app.screen_vm())
     to_bgra_premultiplied(img)
     bg = video_bg(painter.W, painter.H, guide)
     bg.alpha_composite(img)
     bg.convert("RGB").save(os.path.join(out, name))
+
+
+def backup_shots(app, p, out):
+    """Back-up naar USB-stick: Instellingen → Systeem, de vraag bij terugzetten, en het welkomstscherm."""
+    import tvclient.backup as bk
+    from tvclient.app import App
+    stick = tempfile.mkdtemp()
+    extra = tempfile.mkdtemp()
+    for d in bk.EXTRA_DIRS:
+        os.makedirs(os.path.join(extra, d))
+    bk.EXTRA_ROOT = extra
+    bk.find_sticks = lambda: [{"dev": "/dev/sda1", "label": "SANDISK", "size": "14,9G", "fs": "vfat"}]
+    bk.mount = lambda dev: stick
+    bk.umount = lambda: None
+    app.close_overlay()
+    app.settings.set("device_name", "Woonkamer")
+    app.open_settings()
+    app.set_sec = [m[0] for m in app.menu()].index("Systeem")
+    items = app.menu()[app.set_sec][1]
+    app.set_focus = "items"
+    app.set_item = next(i for i, it in enumerate(items) if it["id"] == "backup_usb")
+    app.set_top = max(0, app.set_item - 3)
+    app.on_key("OK")
+    drain(app)
+    shot(app, p, "11c-backup.png", out)
+    app.until.pop("toast", None)
+    app.set_item += 1
+    app.on_key("OK")                                   # terugzetten: keuze en de vraag
+    drain(app)
+    app.on_key("OK")
+    shot(app, p, "11d-terugzetten.png", out)
+    app.close_overlay()
+    # een nieuwe Wyse in het welkomstscherm
+    app.settings.set("tvh_url", "http://192.168.1.10:9981")
+    app.backup_to_usb()
+    drain(app)
+    new = App({"tvheadend": {}}, tempfile.mkdtemp())
+    new.player = FakePlayer()
+    new.booting = False
+    new.open_setup(first=True)
+    drain(new)
+    new.on_key("OK")
+    shot(new, p, "23b-welkom-backup.png", out)
 
 
 def phone_shots(app, out):
@@ -909,6 +952,7 @@ def main(out):
         shot(app, p, f"32-thema-{name}-lijst.png", out)
         key("KEY_ESC")
     app.change_setting("theme", "nacht")
+    backup_shots(app, p, out)
     print("alles ok")
 
 

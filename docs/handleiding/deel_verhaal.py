@@ -60,6 +60,7 @@ DAG3 = [
     ("16:10", "", "Dit nawoord, met de tijdlijn", False),
     ("16:23", "1.29", "Meekijken met andere kamers, verder kijken waar je daar was, en een leeftijdslabel in de "
                       "infobalk", True),
+    ("16:36", "1.30", "Back-up naar een USB-stick, terugzetten, en het welkomstscherm vindt een back-up zelf", True),
 ]
 
 CHAPTERS = [

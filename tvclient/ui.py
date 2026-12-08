@@ -557,7 +557,7 @@ class Painter:
                            fill=col)
 
     def draw_picker(self, v):
-        rows = 8
+        rows = max(2, min(8, len(v["items"])))     # het venster groeit mee met het aantal keuzes
         rowh = 54
         w, h = 760, 150 + rows * rowh
         x, y = self._panel(w, h, v["title"], v.get("sub", ""))
@@ -1288,7 +1288,7 @@ class ExtraScreens:
         w = self.brand_image("word", self.S(26))
         self.img.alpha_composite(w, (self.S(140), self.S(56) + (m.height - w.height) // 2 - self.S(4)))
         y = 150
-        if su["first"] and su["step"] in ("lang", "scan"):
+        if su["first"] and su["step"] in ("lang", "scan", "restore"):
             self.text(80, y, "Welkom", 40, 700)
             self.text(80, y + 56, "We koppelen Wysevision aan je tvheadend-server. Daarna kun je meteen kijken.",
                       17, 400, TEXT2, maxw=1100)
@@ -1296,7 +1296,7 @@ class ExtraScreens:
         self.text(80, y, su["title"], 26, 700)
         self.text(80, y + 38, su["text"], 16, 400, TEXT2, maxw=1100)
         y += 82
-        if su["step"] in ("scan", "room", "lang"):
+        if su["step"] in ("scan", "room", "lang", "restore"):
             if not su["items"]:
                 # wachtanimatie: drie puntjes
                 phase = int(__import__("time").time() * 3) % 3

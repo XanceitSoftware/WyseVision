@@ -267,12 +267,13 @@ fi
 
 stap "Rechten voor herstarten, uitschakelen en bijwerken"
 cat > /etc/sudoers.d/tvclient <<EOF
-$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify, /usr/local/sbin/wysevision-hostname
+$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify, /usr/local/sbin/wysevision-hostname, /usr/local/sbin/wysevision-usb
 EOF
 chmod 440 /etc/sudoers.d/tvclient
 visudo -cf /etc/sudoers.d/tvclient
 
 install -m 755 "$SRC/tools/set-hostname.sh" /usr/local/sbin/wysevision-hostname
+install -m 755 "$SRC/tools/usb-stick.sh" /usr/local/sbin/wysevision-usb      # back-up naar USB-stick
 
 stap "Aan/uit-knop: stand-by in plaats van uitschakelen"
 mkdir -p /etc/systemd/logind.conf.d

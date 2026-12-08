@@ -165,6 +165,16 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Back-up naar USB-stick
+
+Instellingen → Systeem → **Back-up naar USB-stick** zet één bestand in de map `Wysevision-backup`
+op de stick (FAT32, exFAT, NTFS of ext4): instellingen, server, toetsen, favorieten, herinneringen,
+eigen lettertypes, Twitch-sleutel en vertalingen. Niet mee: kamernaam, Tailscale, Spotify-inlog,
+telefoon-koppelcode. **Terugzetten van USB-stick** kiest een back-up en start Wysevision opnieuw.
+Zit er bij de eerste start een stick met een back-up in, dan biedt het welkomstscherm die direct na
+de taal aan. Koppelen gaat via `/usr/local/sbin/wysevision-usb` (sudo, alleen USB, noexec).
+Let op: het wachtwoord voor tvheadend staat in de back-up.
+
 ## Leeftijdslabel
 
 Stuurt de zender een leeftijd mee in de gids, dan staat die als label (12+, 16+) in de infobalk.
