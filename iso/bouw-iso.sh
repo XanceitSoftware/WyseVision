@@ -1,9 +1,10 @@
 #!/bin/bash
 # Bouwt de Wysevision-installatie-ISO uit de officiële Debian-netinst-ISO,
 # met de Wysevision-versie uit deze repository erin.
-# Nodig: Linux (of WSL op Windows) met git, curl, xorriso, cpio en gzip.
-#   sudo apt install git xorriso cpio curl
-#   ./iso/bouw-iso.sh
+# Nodig: Linux (of WSL op Windows) met git, curl, xorriso, cpio, gzip, dpkg-dev en pip.
+#   sudo apt install git xorriso cpio curl dpkg-dev python3-pip
+#   ./iso/bouw-iso.sh                 met pakketten op de stick (aanbevolen, ±1,2 GB)
+#   ZONDER_PAKKETTEN=1 ./iso/bouw-iso.sh   alles van internet tijdens het installeren (±0,8 GB)
 set -euo pipefail
 ISODIR="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ISODIR/.." && pwd)"
@@ -25,6 +26,16 @@ if [ ! -f "$ISO" ]; then
 fi
 echo "$SHA  $ISO" | sha256sum -c -
 
+PAKKETTEN=()
+if [ "${ZONDER_PAKKETTEN:-0}" != "1" ]; then
+    # opnieuw ophalen als install.sh nieuwer is dan de vorige keer, of na een week
+    if [ ! -f pakketten/Packages ] || [ "$REPO/install.sh" -nt pakketten/Packages ] \
+            || [ -n "$(find pakketten/Packages -mtime +7)" ]; then
+        bash "$ISODIR/bouw-pakketten.sh" "$ISO"
+    fi
+    PAKKETTEN=(-map pakketten /pakketten)
+fi
+
 echo "==> Wysevision $VERSIE klaarzetten"
 WERK="$(mktemp -d)"
 trap 'rm -rf "$WERK"' EXIT
@@ -41,6 +52,7 @@ xorriso -indev "$ISO" -outdev "$UIT" -volid "WYSEVISION" \
   -map isolinux.cfg /isolinux/isolinux.cfg \
   -map splash.png /isolinux/splash.png \
   -map "$WERK" /wysevision \
+  "${PAKKETTEN[@]}" \
   -boot_image any replay
 rm -f "$WERK.gz"
 sha256sum "$UIT" | tee "$UIT.sha256"

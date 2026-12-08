@@ -1,0 +1,23 @@
+Template: wysevision/titel
+Type: text
+Description: Wysevision installeren
+
+Template: wysevision/stap
+Type: text
+Description: ${STAP}
+
+Template: wysevision/klaar
+Type: note
+Description: Klaar! Wysevision ${VERSIE} is geïnstalleerd
+ Kies Doorgaan om te herstarten. Haal de USB-stick eruit zodra het scherm zwart wordt.
+ .
+ Na het herstarten zie je het opstartscherm van Wysevision en daarna het welkomstscherm: netwerk, je tvheadend-server en de kamer.
+ .
+ ${ONDERDELEN}
+
+Template: wysevision/mislukt
+Type: note
+Description: Wysevision installeren is niet gelukt
+ Er ging iets mis bij: ${STAP}
+ .
+ Controleer de netwerkkabel en probeer het opnieuw. Het volledige verslag staat op de Wyse in /var/log/wysevision-install.log.
