@@ -88,6 +88,12 @@ DEFAULTS = {
     "epg_hours": 48,
     "timeshift": "mem",
     "skip_ads": "auto",
+    "remote_profile": "auto",
+    "simple_mode": False,
+    "phone_remote": False,
+    "phone_token": "",
+    "cec": True,
+    "cec_standby": True,
     "reminder_lead": 2,
     "start_buffer": 1.5,
     "ttx_national": False,
@@ -378,9 +384,42 @@ def build_menu(app):
         info("Gids", app.epg_status()),
     ]
 
+    from .remote import PROFILES, PROFILE_NAMES, detect_profile
+    seen = [PROFILE_NAMES[p] for p in sorted({detect_profile(d) for d in app.input_devices()} - {""})]
+    phone_on = bool(app.phone and app.phone.running)
     remote = [
         info("Invoerapparaten", ", ".join(app.input_devices()) or "geen gevonden",
              "Toetsenborden en afstandsbedieningen die nu zijn aangesloten"),
+        action("remotewiz", "Afstandsbediening instellen", "De belangrijkste knoppen één voor één aanleren",
+               app.open_remotewiz, "wizard"),
+        action("keytest", "Wat doet deze knop?", "Druk een knop en zie of wijzig meteen wat hij doet",
+               app.open_keytest),
+        choice("remote_profile", "Soort afstandsbediening",
+               ("Herkend: " + ", ".join(seen)) if seen else "Bekende afstandsbedieningen krijgen vanzelf de goede toetsen",
+               [("auto", "Automatisch herkennen")] + [(p[0], p[1]) for p in PROFILES] + [("none", "Geen (standaard)")],
+               st["remote_profile"], s("remote_profile")),
+        choice("simple_mode", "Bediening", "Eenvoudig: alleen zenders, volume, OK, Terug, gids en cijfers",
+               [(False, "Volledig"), (True, "Eenvoudig")], st["simple_mode"], s("simple_mode")),
+        choice("phone_remote", "Telefoon als afstandsbediening",
+               "Webserver op de Wyse; alleen telefoons met de koppelcode mogen bedienen",
+               ONOFF, st["phone_remote"], s("phone_remote")),
+    ]
+    if st["phone_remote"]:
+        remote += [
+            action("phoneqr", "QR-code tonen", "Scan met je telefoon; die moet op hetzelfde netwerk zitten",
+                   app.open_phoneqr, app.phone.url(with_token=False) if phone_on else "start niet"),
+            action("phone_token", "Nieuwe koppelcode", "Gekoppelde telefoons moeten daarna opnieuw scannen",
+                   app.phone_new_token),
+        ]
+    remote += [
+        action("find_wyses", "Toetsen ophalen van andere Wyse",
+               "Neemt de toetsindeling over van een Wyse waarop de telefoon-webserver aan staat",
+               app.find_wyses),
+        choice("cec", "Tv-afstandsbediening (HDMI-CEC)", "Met een USB-CEC-adapter tussen Wyse en tv",
+               ONOFF, st["cec"], s("cec")),
+        info("HDMI-CEC", app.cec_status(), "Status van de CEC-adapter"),
+        choice("cec_standby", "Mee uit met de tv", "Gaat de tv uit, dan gaat Wysevision in stand-by (via CEC)",
+               ONOFF, st["cec_standby"], s("cec_standby")),
         info("Laatste toets", app.last_raw_key or "–", "Handig om te zien wat je afstandsbediening stuurt"),
     ]
     for act, label in ACTIONS:

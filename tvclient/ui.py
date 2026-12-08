@@ -344,7 +344,8 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
+                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -409,6 +410,14 @@ class Painter:
             self.draw_tslogin(vm["tslogin"])
         if vm.get("power"):
             self.draw_power(vm["power"])
+        if vm.get("keytest"):
+            self.draw_keytest(vm["keytest"])
+        if vm.get("remotewiz"):
+            self.draw_remotewiz(vm["remotewiz"])
+        if vm.get("picker"):
+            self.draw_picker(vm["picker"])
+        if vm.get("phoneqr"):
+            self.draw_phoneqr(vm["phoneqr"])
         if vm.get("seekbar"):
             self.draw_seekbar(vm["seekbar"], clock)
         elif vm.get("delay"):
@@ -427,7 +436,188 @@ class Painter:
             self.draw_evpop(vm["evpop"])
         if vm.get("toast"):
             self.draw_toast(vm["toast"], up=bool(vm.get("seekbar")))
+        if vm.get("keyconfirm"):
+            self.draw_keyconfirm(vm["keyconfirm"])
         return self.img
+
+    # -- afstandsbediening ----------------------------------------------------
+    def _panel(self, w, h, title, sub=""):
+        self.rect(0, 0, 1280, 720, BG + (235,))
+        x, y = (1280 - w) / 2, (720 - h) / 2
+        self.rect(x, y, w, h, BGA, r=20)
+        self.outline(x, y, w, h, r=20, color=BORDER)
+        self.text(x + 44, y + 40, title, 26, 700)
+        if sub:
+            self.text(x + 44, y + 78, sub, 15, 400, TEXT2, maxw=w - 88)
+        return x, y
+
+    def draw_keytest(self, v):
+        w, h = 900, 500
+        x, y = self._panel(w, h, "Wat doet deze knop?", "Druk op een knop van je afstandsbediening. Er gebeurt verder niets.")
+        bx, by, bw, bh = x + 44, y + 120, w - 88, 230
+        self.rect(bx, by, bw, bh, CHIP, r=16)
+        if not v.get("key"):
+            self.text(bx + bw / 2, by + bh / 2 - 14, "Wacht op een knop…", 24, 600, TEXT2, anchor="mm")
+            self.text(bx + bw / 2, by + bh / 2 + 20, "Werkt er geen enkele knop? Kies dan Afstandsbediening instellen.",
+                      15, 400, TEXT3, anchor="mm")
+        else:
+            kw = max(120, self.width(v["key"], 30, 700) + 48)
+            self.rect(bx + 28, by + 28, kw, 64, self.accent, r=14)
+            self.text(bx + 28 + kw / 2, by + 60, v["key"], 30, 700, ON_ACCENT, anchor="mm")
+            self.text(bx + 28 + kw + 24, by + 44, v["action"], 28, 700)
+            self.text(bx + 28 + kw + 24, by + 78, v.get("source", ""), 15, 500, TEXT2)
+            yy = by + 122
+            rows = [("Apparaat", v.get("dev") or "–")]
+            if v.get("long"):
+                rows.append(("Lang indrukken", v["long"]))
+            for lbl, val in rows:
+                self.text(bx + 28, yy, lbl, 15, 500, TEXT3)
+                self.text(bx + 200, yy, val, 15, 600, maxw=bw - 230)
+                yy += 30
+            if v.get("holding"):
+                self.rect(bx, by + bh - 8, bw, 8, LINE, r=4)
+                self.rect(bx, by + bh - 8, max(8, bw * v["hold_frac"]), 8, self.accent, r=4)
+        if v.get("hist"):
+            self.text(x + 44, y + 380, "Eerder: " + "  ·  ".join(v["hist"]), 14, 500, TEXT3, maxw=w - 88)
+        self.text(x + 44, y + h - 56, "Houd OK vast: functie van de vorige knop wijzigen", 15, 600, TEXT2)
+        self.text(x + 44, y + h - 32, "Houd Terug vast: stoppen", 15, 600, TEXT2)
+
+    REMOTE_BUTTONS = {
+        # functie: (x, y, breedte, hoogte, tekst) binnen een afstandsbediening van 170 x 470
+        "STANDBY": (104, 22, 48, 30, "Aan"), "MUTE": (18, 22, 48, 30, "Stil"),
+        "UP": (65, 120, 40, 34, "▲"), "DOWN": (65, 214, 40, 34, "▼"), "LEFT": (18, 167, 40, 34, "◀"),
+        "RIGHT": (112, 167, 40, 34, "▶"), "OK": (62, 162, 46, 46, "OK"),
+        "BACK": (18, 262, 56, 30, "Terug"), "INFO": (96, 262, 56, 30, "Info"),
+        "VOLUP": (18, 310, 56, 34, "Vol +"), "VOLDOWN": (18, 350, 56, 34, "Vol −"),
+        "CHUP": (96, 310, 56, 34, "Zen +"), "CHDN": (96, 350, 56, 34, "Zen −"),
+        "GUIDE": (18, 66, 56, 30, "Gids"), "REC": (96, 66, 56, 30, "●"),
+    }
+
+    def draw_remote(self, x, y, active, have):
+        self.rect(x, y, 170, 470, CHIP, r=40)
+        self.outline(x, y, 170, 470, r=40, color=BORDER, width=2)
+        self.d.ellipse([self.S(x + 12), self.S(y + 112), self.S(x + 158), self.S(y + 258)], fill=PANEL)
+        for act, (bx, by, bw, bh, txt) in self.REMOTE_BUTTONS.items():
+            on = act == active
+            fill = self.accent if on else (ROW_SEL if act in have else BGA)
+            if act == "OK" or act in ("UP", "DOWN", "LEFT", "RIGHT"):
+                self.d.ellipse([self.S(x + bx), self.S(y + by), self.S(x + bx + bw), self.S(y + by + bh)], fill=fill)
+            else:
+                self.rect(x + bx, y + by, bw, bh, fill, r=8)
+            col = ON_ACCENT if on else (REC if act == "REC" else TEXT2)
+            self.text(x + bx + bw / 2, y + by + bh / 2, txt, 12 if len(txt) > 2 else 15, 700, col, anchor="mm")
+        for i in range(9):                         # cijfers onderin, alleen als vorm
+            cx, cy = x + 36 + (i % 3) * 49, y + 400 + (i // 3) * 20
+            self.rect(cx - 16, cy - 7, 32, 14, BGA, r=5)
+
+    def draw_remotewiz(self, v):
+        w, h = 1000, 560
+        x, y = self._panel(w, h, "Afstandsbediening instellen")
+        tx, tw = x + 44, w - 88 - 230
+        self.draw_remote(x + w - 44 - 170, y + 60, v.get("action"), set(v.get("have", [])))
+        if v["done"]:
+            self.text(tx, y + 92, "Klaar! Dit heb je ingesteld:", 19, 600)
+            yy = y + 128
+            for i, (lbl, key) in enumerate(v.get("got", [])[:14]):
+                col, row = i % 2, i // 2
+                self.text(tx + col * 330, yy + row * 30, lbl, 15, 500, TEXT2)
+                self.text(tx + col * 330 + 150, yy + row * 30, key, 15, 700)
+            if v.get("skipped"):
+                self.text(tx, y + h - 120, "Overgeslagen (blijft zoals het was): " + ", ".join(v["skipped"]), 14, 500,
+                          TEXT3, maxw=tw)
+            self.text(tx, y + h - 76, "OK  opslaan", 17, 700, self.accent)
+            self.text(tx + 200, y + h - 76, "Terug  niet opslaan", 17, 600, TEXT2)
+            return
+        if v["step"] < 0:
+            lines = [v["reason"]] if v.get("reason") else []
+            lines += ["We lopen samen de belangrijkste knoppen langs. Druk telkens op de knop die",
+                      "Wysevision vraagt. Heeft je afstandsbediening die knop niet, wacht dan even:",
+                      "na tien seconden gaat hij vanzelf door naar de volgende."]
+            yy = y + 110
+            for ln in lines:
+                self.text(tx, yy, ln, 17, 500, TEXT2 if ln != v.get("reason") else self.accent, maxw=tw)
+                yy += 32
+            self.rect(tx, y + h - 150, tw, 64, self.accent, r=14)
+            self.text(tx + tw / 2, y + h - 118, "Druk op een knop om te beginnen", 20, 700, ON_ACCENT, anchor="mm")
+            self.text(tx, y + h - 56, "Terug  annuleren", 15, 600, TEXT2)
+            return
+        self.text(tx, y + 92, f"Knop {v['step'] + 1} van {v['total']}", 15, 600, TEXT3)
+        self.text(tx, y + 150, "Druk op de knop voor", 22, 500, TEXT2)
+        self.text(tx, y + 200, v["label"], 46, 700, self.accent, maxw=tw)
+        if v.get("msg"):
+            self.text(tx, y + 270, v["msg"], 17, 600, WARN, maxw=tw)
+        self.text(tx, y + h - 120, f"Geen knop hiervoor? Over {v['left']} s gaat hij vanzelf verder.", 15, 500,
+                  TEXT3, maxw=tw)
+        self.rect(tx, y + h - 88, tw, 8, LINE, r=4)
+        self.rect(tx, y + h - 88, max(8, tw * v["frac"]), 8, self.accent, r=4)
+        dots = v["total"]
+        for i in range(dots):
+            col = self.accent if i < v["step"] else (TEXT if i == v["step"] else LINE)
+            self.d.ellipse([self.S(tx + i * 22), self.S(y + h - 56), self.S(tx + i * 22 + 10), self.S(y + h - 46)],
+                           fill=col)
+
+    def draw_picker(self, v):
+        rows = 8
+        rowh = 54
+        w, h = 760, 150 + rows * rowh
+        x, y = self._panel(w, h, v["title"], v.get("sub", ""))
+        items, sel = v["items"], v["sel"]
+        top = max(0, min(sel - rows // 2, len(items) - rows))
+        yy = y + 112
+        for i in range(top, min(len(items), top + rows)):
+            label, desc = items[i]
+            on = i == sel
+            self.rect(x + 20, yy, w - 40, rowh - 6, ROW_SEL if on else CHIP, r=10)
+            if on:
+                self.rect(x + 20, yy, 4, rowh - 6, self.accent)
+            self.text(x + 44, yy + (rowh - 6) / 2, label, 17, 600, anchor="lm", maxw=300)
+            if desc:
+                self.text(x + w - 44, yy + (rowh - 6) / 2, desc, 13, 400, TEXT3, anchor="rm", maxw=360)
+            yy += rowh
+        if len(items) > rows:
+            self.text(x + w - 44, y + 52, f"{sel + 1} / {len(items)}", 13, 500, TEXT3, anchor="ra")
+
+    def draw_phoneqr(self, v):
+        w, h = 900, 470
+        x, y = self._panel(w, h, "Telefoon als afstandsbediening")
+        qs = 300
+        qx, qy = x + w - 44 - qs, y + 110
+        qr = getattr(self, "phone_qr", None)
+        if qr is not None:
+            self.img.paste(qr.resize((self.S(qs), self.S(qs)), Image.NEAREST), (self.S(qx), self.S(qy)))
+        else:
+            self.rect(qx, qy, qs, qs, CHIP, r=12)
+            self.text(qx + qs / 2, qy + qs / 2, "QR niet beschikbaar", 16, 500, TEXT2, anchor="mm")
+        tx, tw = x + 44, w - qs - 44 * 3
+        steps = ["Zet je telefoon op hetzelfde wifi-netwerk als de Wyse.",
+                 "Scan de code met de camera van je telefoon.",
+                 "Open de pagina. Bewaar hem op je beginscherm, dan heb je hem altijd bij de hand.",
+                 "Klaar: knoppen, zenders kiezen en typen in zoekschermen."]
+        yy = y + 112
+        for i, step in enumerate(steps, 1):
+            self.rect(tx, yy, 30, 30, self.accent, r=15)
+            self.text(tx + 15, yy + 15, str(i), 15, 700, ON_ACCENT, anchor="mm")
+            for n, line in enumerate(self._wrap_lines(step, 17, tw - 46, 2)):
+                self.text(tx + 46, yy + 4 + n * 22, line, 17, 500)
+            yy += 66
+        self.text(tx, y + h - 76, "Adres zonder koppelcode:", 13, 500, TEXT3)
+        self.text(tx, y + h - 56, v["url"], 14, 600, TEXT2, maxw=tw)
+        self.text(x + w - 44, y + h - 40, "OK  klaar", 14, 400, TEXT3, anchor="ra")
+
+    def draw_keyconfirm(self, v):
+        w, h = 700, 250 if v.get("orphan") else 210
+        x, y = (1280 - w) / 2, (720 - h) / 2
+        self.rect(0, 0, 1280, 720, BG + (160,))
+        self.rect(x, y, w, h, BGA, r=18)
+        self.outline(x, y, w, h, r=18, color=WARN, width=2)
+        self.text(x + 36, y + 36, f"{v['key']} doet al iets", 24, 700)
+        self.text(x + 36, y + 80, f"Nu: {v['old']}.  Vervangen door: {v['new']}?", 17, 500, TEXT2, maxw=w - 72)
+        yy = y + 116
+        if v.get("orphan"):
+            self.text(x + 36, yy, f"Let op: ‘{v['orphan']}’ heeft daarna geen knop meer.", 16, 600, WARN, maxw=w - 72)
+            yy += 40
+        self.text(x + 36, y + h - 44, "OK  vervangen", 16, 700, self.accent)
+        self.text(x + 220, y + h - 44, "Terug  laten zoals het is", 16, 600, TEXT2)
 
     # -- schermen -----------------------------------------------------------
     def draw_clock(self, clock):

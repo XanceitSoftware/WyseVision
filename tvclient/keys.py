@@ -53,6 +53,8 @@ DEFAULT_MAP = {
     "KEY_SUBTITLE": "SUBS", "KEY_O": "SUBS",
     "KEY_POWER": "STANDBY", "KEY_SLEEP": "STANDBY", "KEY_P": "STANDBY",
 }
+from .cec import DEFAULTS as _CEC_DEFAULTS  # noqa: E402
+DEFAULT_MAP.update(_CEC_DEFAULTS)
 for _i in range(10):
     DEFAULT_MAP[f"KEY_{_i}"] = str(_i)
     DEFAULT_MAP[f"KEY_KP{_i}"] = str(_i)

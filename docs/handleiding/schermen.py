@@ -123,13 +123,35 @@ def video_bg(w, h, guide=False):
 
 
 def shot(app, painter, name, out, guide=False):
-    if not name.startswith(("12", "21", "17a")):
+    if not name.startswith(("12", "21", "17a", "10i")):
         app.until.pop("toast", None)
     img = painter.render(app.screen_vm())
     to_bgra_premultiplied(img)
     bg = video_bg(painter.W, painter.H, guide)
     bg.alpha_composite(img)
     bg.convert("RGB").save(os.path.join(out, name))
+
+
+def phone_shots(app, out):
+    """De pagina op de telefoon, in een echte browser (Chrome via Playwright)."""
+    from playwright.sync_api import sync_playwright
+    url = f"http://127.0.0.1:{app.phone.port}/?t={app.phone.token}"
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
+        pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+        pg.goto(url)
+        pg.wait_for_timeout(800)
+        pg.screenshot(path=os.path.join(out, "10j-telefoon.png"), full_page=True)
+        pg.click("nav button[data-t=z]")
+        pg.wait_for_timeout(600)
+        pg.screenshot(path=os.path.join(out, "10k-telefoon-zenders.png"))
+        pg.click("nav button[data-t=s]")
+        pg.fill("#q", "journaal")
+        pg.wait_for_timeout(500)
+        pg.screenshot(path=os.path.join(out, "10l-telefoon-typen.png"))
+        b.close()
+    while not app.events.empty():          # wat de telefoon stuurde niet uitvoeren: de rest van de schermen
+        app.events.get_nowait()             # rekent op de toestand van daarvoor
 
 
 def main(out):
@@ -192,12 +214,89 @@ def main(out):
     for _ in range(4):
         key("KEY_DOWN")        # Afstandsbediening
     key("KEY_ENTER")
-    for _ in range(3):
-        key("KEY_DOWN")
+
+    def goto(item_id, top=None):
+        items = app.menu()[app.set_sec][1]
+        app.set_focus = "items"
+        app.set_item = next(i for i, it in enumerate(items) if it["id"] == item_id)
+        app.set_top = max(0, app.set_item - 2) if top is None else top
+
+    goto("learn-RIGHT")
     key("KEY_ENTER")           # leren: Rechts
     shot(app, p, "10-instellingen-toetsen.png", out)
     key("KEY_F13")             # nieuwe toets
     if False: assert app.settings["keys"].get("KEY_F13") == "RIGHT", app.settings["keys"]
+
+    # -- afstandsbediening makkelijker (1.28) --
+    class _Reader:
+        def names(self):
+            return ["flirc.tv flirc", "AT Translated Set 2 keyboard"]
+    app.keyreader = _Reader()
+    import random
+    import tvclient.phone as _ph
+    _ph.PORT = random.randint(20000, 40000)
+    import tvclient.remote as _rm
+    _orig_start = _ph.PhoneServer.__init__
+
+    def _init(self, *a, **k):
+        k["port"] = _ph.PORT
+        _orig_start(self, *a, **k)
+    _ph.PhoneServer.__init__ = _init
+    app.change_setting("phone_remote", True)
+    app.settings.data["cec"] = True
+    goto("remotewiz", top=0)
+    shot(app, p, "10a-instellingen-afstandsbediening.png", out)
+    goto("learn-GUIDE")
+    app.learning = "GUIDE"
+    key("KEY_F")               # F is Favoriet: waarschuwing
+    shot(app, p, "10b-dubbel.png", out)
+    key("KEY_ESC")
+    app.until.pop("toast", None)
+    app.open_keytest()
+    key("KEY_G")
+    shot(app, p, "10c-knop-testen.png", out)
+    app.handle("rawkey-up", "KEY_G")
+    key("KEY_ENTER")
+    app.kt["down_t"] -= 1.2
+    app.remote_tick(time.time())
+    app.picker["sel"] = [v for v, _l, _d in app.picker["items"]].index("SEARCH")
+    shot(app, p, "10d-knop-kiezen.png", out)
+    app.handle("rawkey-up", "KEY_ENTER")
+    key("KEY_ESC")                       # keuzelijst dicht, terug in het testscherm
+    app.remote_exit("settings")
+    app.open_remotewiz(reason="")
+    shot(app, p, "10e-wizard-start.png", out)
+    key("KEY_F20")
+    for n in range(1, 5):
+        key(f"KEY_F{n}")
+    app.wz["deadline"] = time.time() + 7.2
+    shot(app, p, "10f-wizard.png", out)
+    for n in range(5, 13):
+        key(f"KEY_F{n}")
+    app.wz["deadline"] = time.time() - 1
+    app.remote_tick(time.time())
+    key("KEY_F24")
+    shot(app, p, "10g-wizard-klaar.png", out)
+    key("KEY_F6")                        # Terug zoals net geleerd: niet opslaan
+    app.until.pop("toast", None)
+    app.open_phoneqr()
+    shot(app, p, "10h-telefoon-qr.png", out)
+    try:
+        phone_shots(app, out)
+    except Exception as exc:              # zonder browser geen foto's van de telefoon
+        print("telefoon-schermen overgeslagen:", exc)
+    app.close_overlay()
+    app.change_setting("phone_remote", False)
+    app.keyreader = None
+    app.hold = None                        # het nagebootste toetsenbord meldt geen loslaten
+    app.remote_seen = {}
+    app.overlay = None
+    app.note_device("flirc.tv flirc")
+    shot(app, p, "10i-herkend.png", out)
+    app.until.pop("toast", None)
+    app.last_key_dev = ""                  # de rest van de schermen met een gewoon toetsenbord
+    app.open_settings()
+    app.set_sec = [m[0] for m in app.menu()].index("Afstandsbediening")
     key("KEY_ESC")
     key("KEY_DOWN")
     key("KEY_ENTER")

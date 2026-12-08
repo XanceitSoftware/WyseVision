@@ -411,6 +411,17 @@ def shot2(a, b, caption, width=1.0):
     return [KeepTogether([Spacer(1, 4), t, Paragraph(rich(caption, False), cap)])]
 
 
+def shot3(a, b, c, caption, width=0.9):
+    """Drie schermen naast elkaar (bijvoorbeeld een telefoon), met één onderschrift."""
+    gap = 5 * mm
+    w = (L.TW * width - 2 * gap) / 3
+    t = Table([[_img(a, w), _img(b, w), _img(c, w)]], colWidths=[w + gap, w + gap, w])
+    t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                           ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    t.hAlign = "CENTER"
+    return [KeepTogether([Spacer(1, 4), t, Paragraph(rich(caption, False), cap)])]
+
+
 def codeblock(lines):
     ps = [Paragraph(esc(ln).replace(" ", "&nbsp;") or "&nbsp;", code) for ln in lines]
     t = Table([[p] for p in ps], colWidths=[L.TW])
@@ -439,7 +450,7 @@ def render(items):
             continue
         kind = it[0]
         if kind == "p":
-            st = ParagraphStyle("bodyk", parent=body, keepWithNext=1) if nxt in ("img", "img2", "table", "code") else body
+            st = ParagraphStyle("bodyk", parent=body, keepWithNext=1) if nxt in ("img", "img2", "img3", "table", "code") else body
             out.append(Paragraph(rich(it[1]), st))
         elif kind == "lead":
             out.append(Paragraph(rich(it[1]), lead))
@@ -471,6 +482,8 @@ def render(items):
             out += shot(it[1], it[2], it[3] if len(it) > 3 else 0.62)
         elif kind == "img2":
             out += shot2(it[1], it[2], it[3], it[4] if len(it) > 4 else 1.0)
+        elif kind == "img3":
+            out += shot3(it[1], it[2], it[3], it[4], it[5] if len(it) > 5 else 0.9)
         elif kind == "code":
             out += codeblock(it[1])
         elif kind == "qa":                    # vraag en antwoord

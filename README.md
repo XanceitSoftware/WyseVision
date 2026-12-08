@@ -205,6 +205,27 @@ alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
 Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
+## Afstandsbediening
+
+Instellingen → Afstandsbediening:
+
+- **Afstandsbediening instellen**: wizard die 14 belangrijke knoppen één voor één aanleert
+  (met plaatje; 10 s niets = overslaan). Drie onbekende knoppen kort na elkaar = wizard
+  wordt vanzelf aangeboden.
+- **Wat doet deze knop?**: druk een knop en zie wat hij doet; houd OK vast om te wijzigen,
+  Terug vasthouden om te stoppen.
+- Koppel je een knop die al iets doet, dan vraagt Wysevision eerst of je wilt vervangen
+  (en waarschuwt als bv. Terug daarna geen knop meer heeft).
+- **Soort afstandsbediening**: FLIRC (Kodi-indeling), MCE-ontvangers en air-mice (G20 e.d.)
+  worden herkend aan hun apparaatnaam.
+- **Bediening → Eenvoudig**: alleen zappen, volume, OK, Terug, Info, gids en cijfers.
+  Terug 5 s vasthouden opent Instellingen.
+- **Telefoon als afstandsbediening** (standaard uit): webserver op poort 8080, QR-code met
+  koppelcode; knoppen, zenderlijst en typen in zoekschermen. Andere Wyses kunnen via deze
+  server (UDP 8339) de toetsindeling overnemen: **Toetsen ophalen van andere Wyse**.
+- **Tv-afstandsbediening (HDMI-CEC)**: met een USB-CEC-adapter (bv. Pulse-Eight) en
+  `cec-utils`; Mee uit met de tv zet Wysevision in stand-by als de tv uitgaat.
+
 ## Meerdere Wyses in huis
 
 Elke Wyse krijgt een eigen netwerknaam: Instellingen → Systeem → Naam van dit apparaat

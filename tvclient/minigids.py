@@ -52,7 +52,7 @@ class MinigidsMixin:
 
     def minigids_key(self, key):
         """Geeft True als de minigids de toets heeft afgehandeld."""
-        if self.svc != "tv" or self.settings["arrows"] != "minigids":
+        if self.svc != "tv" or self.arrow_mode() != "minigids":
             return False
         browsing = self.mg is not None and self.visible("infobar")
         if not browsing:

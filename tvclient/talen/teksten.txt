@@ -3919,3 +3919,413 @@ fy: {a} reklameblokken
 nl: worden overgeslagen
 en: will be skipped
 fy: wurde oerslein
+
+# == Afstandsbediening makkelijker (1.28) =====================================
+
+nl: Afstandsbediening herkend
+en: Remote control recognised
+fy: Ôfstânsbetsjinning werkenne
+
+nl: Afstandsbediening instellen
+en: Set up remote control
+fy: Ôfstânsbetsjinning ynstelle
+
+nl: Air-mouse (G20, G10, MX3)
+en: Air mouse (G20, G10, MX3)
+fy: Air-mouse (G20, G10, MX3)
+
+nl: Andere Wyses zoeken…
+en: Looking for other Wyses…
+fy: Oare Wyses sykje…
+
+nl: Apparaat
+en: Device
+fy: Apparaat
+
+nl: Automatisch herkennen
+en: Recognise automatically
+fy: Automatysk werkenne
+
+nl: Bediening
+en: Controls
+fy: Betsjinning
+
+nl: De belangrijkste knoppen één voor één aanleren
+en: Teach the most important buttons one by one
+fy: De wichtichste knoppen ien foar ien oanleare
+
+nl: De knoppen blijven zoals ze waren
+en: The buttons stay as they were
+fy: De knoppen bliuwe sa't se wiene
+
+nl: Deze knop doet niets in Eenvoudige bediening
+en: This button does nothing in Simple controls
+fy: Dizze knop docht neat yn Ienfâldige betsjinning
+
+nl: Deze knop uitzetten
+en: Turn this button off
+fy: Dizze knop útsette
+
+nl: Doet niets
+en: Does nothing
+fy: Docht neat
+
+nl: Druk een knop en zie of wijzig meteen wat hij doet
+en: Press a button to see or change what it does
+fy: Druk in knop en sjoch of feroarje daalk wat er docht
+
+nl: Druk op de knop voor
+en: Press the button for
+fy: Druk op de knop foar
+
+nl: Druk op een knop om te beginnen
+en: Press any button to start
+fy: Druk op in knop om te begjinnen
+
+nl: Druk op een knop van je afstandsbediening. Er gebeurt verder niets.
+en: Press a button on your remote. Nothing else will happen.
+fy: Druk op in knop fan dyn ôfstânsbetsjinning. Fierder bart der neat.
+
+nl: Eenvoudig
+en: Simple
+fy: Ienfâldich
+
+nl: Eenvoudig: alleen zenders, volume, OK, Terug, gids en cijfers
+en: Simple: only channels, volume, OK, Back, guide and numbers
+fy: Ienfâldich: allinnich stjoerders, lûd, OK, Werom, gids en sifers
+
+nl: Eerder: {a}
+en: Earlier: {a}
+fy: Earder: {a}
+
+nl: FLIRC (Kodi-indeling)
+en: FLIRC (Kodi layout)
+fy: FLIRC (Kodi-yndieling)
+
+nl: Gaat de tv uit, dan gaat Wysevision in stand-by (via CEC)
+en: When the TV turns off, Wysevision goes to standby (via CEC)
+fy: Giet de tv út, dan giet Wysevision yn stand-by (fia CEC)
+
+nl: Geen (standaard)
+en: None (default)
+fy: Gjin (standert)
+
+nl: Geen standaardfunctie: de knop doet dan niets
+en: No default function: the button will do nothing
+fy: Gjin standertfunksje: de knop docht dan neat
+
+nl: Gekoppelde telefoons moeten daarna opnieuw scannen
+en: Paired phones will need to scan again
+fy: Keppele tillefoans moatte dêrnei opnij scanne
+
+nl: Gekoppelde telefoons moeten de QR-code opnieuw scannen
+en: Paired phones need to scan the QR code again
+fy: Keppele tillefoans moatte de QR-koade opnij scanne
+
+nl: Herkend: {a}
+en: Recognised: {a}
+fy: Werkenne: {a}
+
+nl: Houd OK vast: functie van de vorige knop wijzigen
+en: Hold OK: change what the previous button does
+fy: Hâld OK fêst: funksje fan de foarige knop feroarje
+
+nl: Houd Terug vast: stoppen
+en: Hold Back: stop
+fy: Hâld Werom fêst: stopje
+
+nl: Je kunt Wysevision nu ook met je telefoon bedienen
+en: You can now also control Wysevision with your phone
+fy: Do kinst Wysevision no ek mei dyn tillefoan betsjinje
+
+nl: Kies wat deze knop moet doen
+en: Choose what this button should do
+fy: Kies wat dizze knop dwaan moat
+
+nl: Klaar met knoppen testen
+en: Done testing buttons
+fy: Klear mei knoppen teste
+
+nl: Klaar! Dit heb je ingesteld:
+en: Done! This is what you set up:
+fy: Klear! Dit hast ynsteld:
+
+nl: Mee uit met de tv
+en: Turn off with the TV
+fy: Mei út mei de tv
+
+nl: Met een USB-CEC-adapter tussen Wyse en tv
+en: With a USB CEC adapter between Wyse and TV
+fy: Mei in USB-CEC-adapter tusken Wyse en tv
+
+nl: Neemt de toetsindeling over van een Wyse waarop de telefoon-webserver aan staat
+en: Copies the button layout from a Wyse with the phone web server switched on
+fy: Nimt de toetsyndieling oer fan in Wyse dêr't de tillefoan-webserver oan stiet
+
+nl: Niets veranderd
+en: Nothing changed
+fy: Neat feroare
+
+nl: Nieuwe koppelcode
+en: New pairing code
+fy: Nije keppelkoade
+
+nl: opslaan
+en: save
+fy: bewarje
+
+nl: vervangen
+en: replace
+fy: ferfange
+
+nl: laten zoals het is
+en: leave as it is
+fy: litte sa't it is
+
+nl: niet opslaan
+en: don't save
+fy: net bewarje
+
+nl: Open de pagina. Bewaar hem op je beginscherm, dan heb je hem altijd bij de hand.
+en: Open the page. Add it to your home screen so it's always at hand.
+fy: Iepenje de side. Set him op dyn begjinskerm, dan hast him altyd by de hân.
+
+nl: Ophalen mislukt
+en: Fetching failed
+fy: Ophelje mislearre
+
+nl: Opname: {a}
+en: Recording: {a}
+fy: Opname: {a}
+
+nl: Overgeslagen (blijft zoals het was): {a}
+en: Skipped (stays as it was): {a}
+fy: Oerslein (bliuwt sa't it wie): {a}
+
+nl: Profiel: {a}
+en: Profile: {a}
+fy: Profyl: {a}
+
+nl: QR-code tonen
+en: Show QR code
+fy: QR-koade sjen litte
+
+nl: Scan met je telefoon; die moet op hetzelfde netwerk zitten
+en: Scan with your phone; it must be on the same network
+fy: Scan mei dyn tillefoan; dy moat op itselde netwurk sitte
+
+nl: Soort afstandsbediening
+en: Type of remote
+fy: Soarte ôfstânsbetsjinning
+
+nl: Status van de CEC-adapter
+en: Status of the CEC adapter
+fy: Status fan de CEC-adapter
+
+nl: Stil
+en: Mute
+fy: Stil
+
+nl: Telefoon als afstandsbediening
+en: Phone as remote control
+fy: Tillefoan as ôfstânsbetsjinning
+
+nl: Telefoon verbonden
+en: Phone connected
+fy: Tillefoan ferbûn
+
+nl: Toetsen ophalen
+en: Fetch buttons
+fy: Toetsen ophelje
+
+nl: Toetsen ophalen van andere Wyse
+en: Fetch buttons from another Wyse
+fy: Toetsen ophelje fan in oare Wyse
+
+nl: Tv-afstandsbediening (HDMI-CEC)
+en: TV remote (HDMI-CEC)
+fy: Tv-ôfstânsbetsjinning (HDMI-CEC)
+
+nl: Uitzetten: Instellingen → Afstandsbediening
+en: Turn off: Settings → Remote control
+fy: Útsette: Ynstellingen → Ôfstânsbetsjinning
+
+nl: Van welke Wyse wil je de toetsindeling overnemen?
+en: Which Wyse do you want to copy the button layout from?
+fy: Fan hokker Wyse wolsto de toetsyndieling oernimme?
+
+nl: Volledig
+en: Full
+fy: Folslein
+
+nl: Wacht op een knop…
+en: Waiting for a button…
+fy: Wachtet op in knop…
+
+nl: Wat doet deze knop?
+en: What does this button do?
+fy: Wat docht dizze knop?
+
+nl: We lopen samen de belangrijkste knoppen langs. Druk telkens op de knop die
+en: Together we'll go through the most important buttons. Each time, press the button
+fy: Wy rinne tegearre de wichtichste knoppen lâns. Druk eltse kear op de knop dy't
+
+nl: Wysevision vraagt. Heeft je afstandsbediening die knop niet, wacht dan even:
+en: Wysevision asks for. If your remote doesn't have that button, just wait:
+fy: Wysevision freget. Hat dyn ôfstânsbetsjinning dy knop net, wachtsje dan efkes:
+
+nl: na tien seconden gaat hij vanzelf door naar de volgende.
+en: after ten seconds it moves on to the next one by itself.
+fy: nei tsien sekonden giet er fansels troch nei de folgjende.
+
+nl: Webserver op de Wyse; alleen telefoons met de koppelcode mogen bedienen
+en: Web server on the Wyse; only phones with the pairing code can control it
+fy: Webserver op de Wyse; allinnich tillefoans mei de keppelkoade meie betsjinje
+
+nl: Webserver start niet
+en: Web server doesn't start
+fy: Webserver start net
+
+nl: Werkt er geen enkele knop? Kies dan Afstandsbediening instellen.
+en: No button works at all? Then choose Set up remote control.
+fy: Wurket gjin inkele knop? Kies dan Ôfstânsbetsjinning ynstelle.
+
+nl: Wijzigen kan altijd in Instellingen → Afstandsbediening
+en: You can always change this in Settings → Remote control
+fy: Feroarje kin altyd yn Ynstellingen → Ôfstânsbetsjinning
+
+nl: Windows Media Center (MCE)
+en: Windows Media Center (MCE)
+fy: Windows Media Center (MCE)
+
+nl: Wysevision kent een paar van je knoppen nog niet.
+en: Wysevision doesn't know some of your buttons yet.
+fy: Wysevision ken in pear fan dyn knoppen noch net.
+
+nl: Zelf ingesteld
+en: Set by you
+fy: Sels ynsteld
+
+nl: Zen +
+en: Ch +
+fy: Stj +
+
+nl: Zen −
+en: Ch −
+fy: Stj −
+
+nl: Zet daar Telefoon als afstandsbediening aan; die Wyse moet op hetzelfde netwerk zitten
+en: Switch on Phone as remote control there; that Wyse must be on the same network
+fy: Set dêr Tillefoan as ôfstânsbetsjinning oan; dy Wyse moat op itselde netwurk sitte
+
+nl: Zet je telefoon op hetzelfde wifi-netwerk als de Wyse.
+en: Put your phone on the same Wi-Fi network as the Wyse.
+fy: Set dyn tillefoan op itselde wifi-netwurk as de Wyse.
+
+nl: Zo laten
+en: Leave as is
+fy: Sa litte
+
+nl: Zoeken lukt niet
+en: Searching failed
+fy: Sykje slagget net
+
+nl: cec-utils niet geïnstalleerd
+en: cec-utils not installed
+fy: cec-utils net ynstallearre
+
+nl: Adres zonder koppelcode:
+en: Address without pairing code:
+fy: Adres sûnder keppelkoade:
+
+nl: Klaar: knoppen, zenders kiezen en typen in zoekschermen.
+en: Done: buttons, picking channels and typing in search screens.
+fy: Klear: knoppen, stjoerders kieze en type yn sykskermen.
+
+nl: {a} is nu ‘{b}’
+en: {a} is now ‘{b}’
+fy: {a} is no ‘{b}’
+
+nl: {a} doet al iets
+en: {a} already does something
+fy: {a} docht al wat
+
+nl: Nu: {a}.  Vervangen door: {b}?
+en: Now: {a}.  Replace with: {b}?
+fy: No: {a}.  Ferfange troch: {b}?
+
+nl: Let op: ‘{a}’ heeft daarna geen knop meer.
+en: Note: ‘{a}’ will then have no button left.
+fy: Tink derom: ‘{a}’ hat dêrnei gjin knop mear.
+
+nl: Let op: ‘{a}’ heeft nu geen knop meer
+en: Note: ‘{a}’ now has no button left
+fy: Tink derom: ‘{a}’ hat no gjin knop mear
+
+nl: Knop {a} van {b}
+en: Button {a} of {b}
+fy: Knop {a} fan {b}
+
+nl: Geen knop hiervoor? Over {a} s gaat hij vanzelf verder.
+en: No button for this? It moves on by itself in {a} s.
+fy: Gjin knop hjirfoar? Oer {a} s giet er fansels fierder.
+
+nl: Functie voor {a}
+en: Function for {a}
+fy: Funksje foar {a}
+
+nl: {a} knoppen ingesteld
+en: {a} buttons set up
+fy: {a} knoppen ynsteld
+
+nl: 1 knop ingesteld
+en: 1 button set up
+fy: 1 knop ynsteld
+
+nl: Toetsen overgenomen van {a}
+en: Buttons copied from {a}
+fy: Toetsen oernommen fan {a}
+
+nl: {a} zelf ingestelde knoppen
+en: {a} buttons set by you
+fy: {a} sels ynstelde knoppen
+
+nl: Toetsen ophalen van {a}…
+en: Fetching buttons from {a}…
+fy: Toetsen ophelje fan {a}…
+
+nl: Die knop is al ‘{a}’. Kies een andere.
+en: That button is already ‘{a}’. Choose another one.
+fy: Dy knop is al ‘{a}’. Kies in oare.
+
+nl: {a} doet weer het standaardwerk
+en: {a} does its default job again
+fy: {a} docht wer it standertwurk
+
+nl: {a} blijft ‘{b}’
+en: {a} stays ‘{b}’
+fy: {a} bliuwt ‘{b}’
+
+nl: Standaardfunctie: {a}
+en: Default function: {a}
+fy: Standertfunksje: {a}
+
+nl: Geen andere Wyse gevonden
+en: No other Wyse found
+fy: Gjin oare Wyse fûn
+
+nl: Vol +
+en: Vol +
+fy: Lûd +
+
+nl: Vol −
+en: Vol −
+fy: Lûd −
+
+nl: Instellingen geopend
+en: Settings opened
+fy: Ynstellingen iepene
+
+nl: Hier zet je Eenvoudige bediening uit
+en: Turn off Simple controls here
+fy: Hjir setsto Ienfâldige betsjinning út

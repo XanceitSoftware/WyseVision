@@ -413,6 +413,10 @@ class App(ExtrasMixin, SetupMixin):
             taal.set_language(value)
             self._last_vm = None
             self.apply_player("language")
+        elif key == "phone_remote":
+            self.phone_apply()
+        elif key == "cec":
+            self.cec_apply()
         elif key == "font" and self.painter:
             self.painter.set_font(value)
             self._last_vm = None
@@ -503,10 +507,10 @@ class App(ExtrasMixin, SetupMixin):
         self.flash("Favorieten gewist")
 
     def keys_for(self, action):
+        """Toetsen met deze functie: zelf ingestelde eerst, daarna profiel en standaard."""
         learned = self.settings["keys"]
-        keys = [k for k, a in learned.items() if a == action]
-        keys += [k for k, a in DEFAULT_MAP.items() if a == action and k not in learned]
-        return keys
+        allk = self.keys_with(action)
+        return [k for k in allk if k in learned] + [k for k in allk if k not in learned]
 
     def reset_keys(self):
         self.settings.set("keys", {})
@@ -529,18 +533,16 @@ class App(ExtrasMixin, SetupMixin):
         self._system("poweroff")
 
     # == invoer ===============================================================
-    def on_raw_key(self, name, repeat=False):
-        """Een toets van evdev: eerst leren, dan vertalen naar een actie."""
+    def on_raw_key(self, name, repeat=False, dev=None):
+        """Een toets van evdev (of HDMI-CEC): eerst leren, dan vertalen naar een actie."""
         self.last_raw_key = name
+        if self.remote_raw(name, dev, repeat):
+            self.last_input = time.time()
+            return
         if self.learning:
             if repeat:
                 return
-            keys = dict(self.settings["keys"])
-            keys[name] = self.learning
-            self.settings.set("keys", keys)
-            self.flash(f"{name.replace('KEY_', '')} is nu ‘{self.learning_label()}’",
-                       color=self.painter_accent())
-            self.learning = None
+            self.learn_key(name)
             self.dirty = True
             return
         if not repeat and self.setup_raw(name):
@@ -550,7 +552,9 @@ class App(ExtrasMixin, SetupMixin):
             self.last_input = time.time()
             self.dirty = True
             return
-        action = self.settings["keys"].get(name) or DEFAULT_MAP.get(name)
+        action = self.action_of(name, dev)
+        if action and not repeat and self.simple_blocks(action):
+            return
         if self.hold and self.hold["name"] == name:
             return                        # toets wordt vastgehouden: herhalingen negeren
         if action and not repeat and self.hold_start(name, action):
@@ -562,6 +566,8 @@ class App(ExtrasMixin, SetupMixin):
                 self.power_press(name)    # kort of lang? dat blijkt bij het loslaten
             return
         if not action or (repeat and action not in REPEATABLE):
+            if not action:
+                self.remote_unknown(name, repeat)
             if self.overlay == "settings":
                 self.dirty = True     # "laatste toets" bijwerken
             return
@@ -593,6 +599,10 @@ class App(ExtrasMixin, SetupMixin):
             return self.key_spotify(key)
         if self.ir_on and self.overlay is None and not self.rec_play and key not in ("STANDBY", "POWER"):
             return self.key_ir_playing(key)
+        if key == "PREV":
+            return self.run_long("PREV")
+        if self.overlay in ("keytest", "remotewiz") or self.learn_confirm:
+            return                            # die schermen lezen de toetsen zelf
         if key == "STANDBY":
             return self.enter_standby()
         if key == "POWER":
@@ -648,7 +658,8 @@ class App(ExtrasMixin, SetupMixin):
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
-                   "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin}[self.overlay]
+                   "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
+                   "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -1068,6 +1079,16 @@ class App(ExtrasMixin, SetupMixin):
             vm["twitch"] = self._vm_twitch(t)
         elif self.overlay == "tslogin":
             vm["tslogin"] = self._vm_tslogin()
+        elif self.overlay == "keytest" and self.kt:
+            vm["keytest"] = self._vm_keytest()
+        elif self.overlay == "remotewiz" and self.wz:
+            vm["remotewiz"] = self._vm_remotewiz(t)
+        elif self.overlay == "picker" and self.picker:
+            vm["picker"] = self._vm_picker()
+        elif self.overlay == "phoneqr":
+            vm["phoneqr"] = self._vm_phoneqr()
+        if self.learn_confirm:
+            vm["keyconfirm"] = self._vm_keyconfirm()
         if self.overlay is None and self.rec_play and self.rec_play.get("kind") == "twitch":
             vm["twplay"] = self._vm_twplay(t)
         if self.digits and self.visible("digits"):
@@ -1291,12 +1312,13 @@ class App(ExtrasMixin, SetupMixin):
         if self.handle_extra(kind, data) or self.handle_setup(kind, data):
             return
         if kind == "rawkey":
-            name, _dev, repeat = data
-            self.on_raw_key(name, repeat)
+            name, dev, repeat = data
+            self.on_raw_key(name, repeat, dev)
         elif kind == "rawkey-up":
-            if self.hold_release(data):
+            released = self.hold_release(data)      # altijd eerst: anders blijft een toets "vastgehouden"
+            if self.remote_raw_up(data) or released:
                 return
-            action = self.settings["keys"].get(data) or DEFAULT_MAP.get(data)
+            action = self.action_of(data)
             if action == "STANDBY":
                 self.power_release(data)
         elif kind == "key":      # terugval: toetsen via de terminal van mpv
@@ -1577,6 +1599,8 @@ def main():
     if use_evdev:
         app.keyreader = KeyReader(app.events)
     app.player = Player(cfg.get("player", {}), app.events, base, terminal_input=not use_evdev)
+    app.phone_apply()
+    app.cec_apply()
     try:
         app.run()
     finally:

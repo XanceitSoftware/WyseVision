@@ -28,7 +28,8 @@ class LongPressMixin:
         return m
 
     def long_for(self, action):
-        if not self.settings["long_press"] or self.keyreader is None or self.learning:
+        if not self.settings["long_press"] or self.keyreader is None or self.learning \
+                or self.settings["simple_mode"]:
             return ""
         if self.overlay in ("setup", "wifi") or self.standby:
             return ""
