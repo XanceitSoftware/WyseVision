@@ -7,6 +7,7 @@ CHAPTERS = [
 ("lead", "Wysevision laat je tvheadend-server opnemen. Je kunt één uitzending opnemen, een hele serie, of zelf een tijd kiezen. Opnames staan op de server en zijn dus vanaf elke Wyse te bekijken."),
 ("h2", "Dit programma opnemen"),
 ("p", "Druk tijdens het kijken op Opnemen (rood). Het programma dat nu loopt, wordt vanaf dit moment tot het einde opgenomen. In de gids, de minigids of de zoekresultaten neemt rood het gekozen programma op. In de infobalk en de gids zie je daarna een rode stip, en je krijgt een korte bevestiging in beeld."),
+("tip", "Opnemen kan ook vanaf je telefoon, zonder de tv te storen: met de gids in de telefoon-afstandsbediening. Zie [[Je telefoon als afstandsbediening]]."),
 ("p", "Wat al voorbij is van een lopend programma, zit niet in de opname: die begint op het moment dat je op rood drukt. Wil je een programma vanaf het begin hebben, plan het dan vooraf in de gids."),
 ("h2", "Een hele serie opnemen"),
 ("p", "Kies **Hele serie opnemen** in het keuzevenster, druk op Serie opnemen in de gids, of houd Opnemen vast tijdens het kijken. Tvheadend neemt dan elke aflevering op deze zender op: vandaag, volgende week, en ook als de tijd verschuift. Series staan in **Opnames → Series**."),

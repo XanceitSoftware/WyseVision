@@ -38,6 +38,8 @@ CHAPTERS = [
  "Ja, met een USB-CEC-adapter tussen Wyse en tv. De Wyse kan het zelf niet. Zie [[De afstandsbediening van je tv]]."),
 ("qa", "Kan iemand anders in mijn netwerk met zijn telefoon mijn tv bedienen?",
  "Alleen als hij de QR-code op je tv heeft gescand. Zonder koppelcode mag een telefoon niets. Met Nieuwe koppelcode gooi je alle gekoppelde telefoons eruit."),
+("qa", "Kan ik een opname plannen zonder dat de tv-kijker er last van heeft?",
+ "Ja, met de gids op je telefoon. Op de tv verschijnt alleen een korte melding. Zie [[Je telefoon als afstandsbediening]]."),
 ("qa", "Hoe maak ik het simpel voor mijn ouders?",
  "Zet Bediening op Eenvoudig. Dan werken alleen zappen, volume, OK, Terug, Info, de gids en de cijfers. Zie [[De afstandsbediening]]."),
 ("h2", "De Wyse"),

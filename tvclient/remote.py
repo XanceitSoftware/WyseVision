@@ -480,7 +480,7 @@ class RemoteMixin:
         if on and not (self.phone and self.phone.running):
             from .phone import PhoneServer
             self.phone = PhoneServer(self.events, self.phone_state, self.keys_export, self.phone_token(),
-                                     name=socket.gethostname(), logo=self.phone_logo)
+                                     name=socket.gethostname(), logo=self.phone_logo, guide=self.phone_guide)
             if not self.phone.start():
                 self.flash("Webserver start niet", self.phone.error)
         elif not on and self.phone:
@@ -512,6 +512,47 @@ class RemoteMixin:
             chans.append({"uuid": ch.uuid, "name": ch.name, "number": ch.number, "now": ev.title if ev else ""})
         return {"now": now, "uuid": c.uuid if (c and not self.rec_play) else "", "standby": self.standby,
                 "channels": chans}
+
+    def phone_guide(self, uuid):
+        """De gids van één zender voor de telefoon: wat nu loopt en alles wat nog komt."""
+        from .extras import day_label, hm
+        c = self.chan(uuid)
+        if not c:
+            return None
+        t = time.time()
+        rec_now = c.name in self.rec_channels or c.uuid in self.rec_channels
+        out = []
+        for e in list(self.epg.get(uuid, [])):
+            if e.stop <= t - 3 * 3600:              # wat al lang voorbij is, laten we weg
+                continue
+            now = e.start <= t < e.stop
+            out.append({"id": e.id, "start": e.start, "title": e.title, "sub": e.subtitle or e.episode,
+                        "text": e.text, "day": day_label(e.start).capitalize(), "time": hm(e.start), "end": hm(e.stop),
+                        "now": now, "past": e.stop <= t,
+                        "frac": round((t - e.start) / max(1, e.stop - e.start), 3) if now else 0,
+                        "rec": e.id in self.planned or (now and rec_now),
+                        "remind": str(e.id) in self.reminders})
+        return {"channel": {"uuid": c.uuid, "name": c.name, "number": c.number}, "events": out}
+
+    def phone_do(self, what, uuid, event_id):
+        """Een knop in de gids op de telefoon: kijken, opnemen, serie of herinnering."""
+        ev = next((e for e in self.epg.get(uuid, []) if e.id == event_id), None)
+        if what == "watch":
+            if self.standby:
+                self.leave_standby()
+            if self.chan(uuid):
+                if self.overlay:
+                    self.close_overlay()
+                self.tune(uuid)
+            return
+        if not ev:
+            return
+        if what == "rec":
+            self.record(ev)
+        elif what == "series":
+            self.record_series(ev)
+        elif what == "remind":
+            self.toggle_reminder(ev)
 
     def phone_logo(self, uuid):
         """Zenderlogo als PNG voor de telefoon (uit de logo-cache van de Wyse); None als er (nog) geen is."""
@@ -554,6 +595,8 @@ class RemoteMixin:
                 self.tune(data[1])
         elif kind == "text":
             self.phone_text(data[1], data[2])
+        elif kind == "do":
+            self.phone_do(*data[1:])
         self.dirty = True
 
     def phone_text(self, text, submit):

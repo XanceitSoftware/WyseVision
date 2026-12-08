@@ -145,6 +145,20 @@ def phone_shots(app, out):
         pg.click("nav button[data-t=z]")
         pg.wait_for_timeout(600)
         pg.screenshot(path=os.path.join(out, "10k-telefoon-zenders.png"))
+        t = time.time()
+        future = [e for e in app.epg[app.current] if e.start > t]
+        app.planned.add(future[1].id)                    # één opname en één herinnering, voor de foto
+        app.reminders[str(future[2].id)] = {"id": future[2].id, "channel": app.current, "start": future[2].start,
+                                            "title": future[2].title, "channel_name": ""}
+        pg.click("nav button[data-t=g]")
+        pg.wait_for_timeout(900)
+        pg.screenshot(path=os.path.join(out, "10m-telefoon-gids.png"))
+        pg.click(".ev:not(.past) >> nth=3")
+        pg.wait_for_timeout(400)
+        pg.screenshot(path=os.path.join(out, "10n-telefoon-programma.png"))
+        pg.click("#sheet", position={"x": 20, "y": 20})
+        app.planned.discard(future[1].id)
+        app.reminders.pop(str(future[2].id), None)
         pg.click("nav button[data-t=s]")
         pg.fill("#q", "journaal")
         pg.wait_for_timeout(500)

@@ -159,7 +159,8 @@ def test_phone_server_and_key_sharing():
     phone.PORT = random.randint(20000, 40000)
     app.icons = demo.FakeIcons()
     app.phone = phone.PhoneServer(app.events, app.phone_state, app.keys_export, app.phone_token(),
-                                  name="wysevision-test", port=phone.PORT, logo=app.phone_logo)
+                                  name="wysevision-test", port=phone.PORT, logo=app.phone_logo,
+                                  guide=app.phone_guide)
     assert app.phone.start()
     base = f"http://127.0.0.1:{phone.PORT}"
     try:
@@ -196,6 +197,27 @@ def test_phone_server_and_key_sharing():
                 raise AssertionError(path)
             except urllib.error.HTTPError as e:
                 assert e.code in (403, 404), (path, e.code)
+        # gids op de telefoon
+        g = json.loads(urllib.request.urlopen(urllib.request.Request(base + "/api/guide?uuid=u5",
+                                                                     headers={"X-Token": tok})).read())
+        assert g["channel"]["name"] and sum(e["now"] for e in g["events"]) == 1
+        later = next(e for e in g["events"] if not e["now"] and not e["past"])
+        assert later["day"] in ("Vandaag", "Morgen") and later["time"] and not later["rec"]
+        app.tvh.record_event = lambda eid: {}
+        for what in ("rec", "remind", "watch"):
+            assert post("/api/do", {"do": what, "uuid": "u5", "event": later["id"]}, tok) == 200
+        try:
+            post("/api/do", {"do": "wis-alles", "uuid": "u5", "event": 1}, tok)
+            raise AssertionError("onbekende actie")
+        except urllib.error.HTTPError as e:
+            assert e.code == 400
+        time.sleep(0.1)
+        drain(app)
+        assert later["id"] in app.planned and str(later["id"]) in app.reminders and app.current == "u5"
+        g = json.loads(urllib.request.urlopen(urllib.request.Request(base + "/api/guide?uuid=u5",
+                                                                     headers={"X-Token": tok})).read())
+        e2 = next(e for e in g["events"] if e["id"] == later["id"])
+        assert e2["rec"] and e2["remind"]
         # toetsen delen: andere Wyse haalt ze op
         app.save_key("KEY_F13", "GUIDE")
         got = phone.fetch_keys("127.0.0.1", phone.PORT)

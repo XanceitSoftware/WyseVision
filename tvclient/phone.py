@@ -46,8 +46,9 @@ class PhoneServer:
     """events: de wachtrij van de app; state(): dict met wat de telefoon mag zien;
     keys(): de toetsindeling voor andere Wyses; token: de koppelcode."""
 
-    def __init__(self, events, state, keys, token, name="Wysevision", port=PORT, logo=None):
+    def __init__(self, events, state, keys, token, name="Wysevision", port=PORT, logo=None, guide=None):
         self.events, self.state, self.keys = events, state, keys
+        self.guide = guide                     # guide(uuid) -> dict met programma's
         self.logo = logo                       # logo(uuid) -> PNG-bytes of None
         self.token, self.name, self.port = token, name, port
         self.httpd = None
@@ -149,6 +150,11 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "koppelcode"})
         if path == "/api/status":
             return self._send(200, self.srv.state())
+        if path == "/api/guide" and self.srv.guide:
+            from urllib.parse import urlsplit, parse_qs
+            uuid = (parse_qs(urlsplit(self.path).query).get("uuid") or [""])[0][:64]
+            g = self.srv.guide(uuid)
+            return self._send(200, g) if g else self._send(404, {"error": "onbekende zender"})
         if path.startswith("/logo/") and self.srv.logo:      # zenderlogo, uit de cache van de Wyse
             png = self.srv.logo(path[6:].split(".", 1)[0][:64])
             return self._send(200, png, "image/png", cache=True) if png else self._send(404, {"error": "geen logo"})
@@ -173,6 +179,15 @@ class _Handler(BaseHTTPRequestHandler):
             ev.put(("phone", ("text", str(body.get("text", ""))[:60], bool(body.get("submit")))))
         elif path == "/api/zap":
             ev.put(("phone", ("zap", str(body.get("uuid", ""))[:64])))
+        elif path == "/api/do":
+            what = str(body.get("do", ""))
+            if what not in ("rec", "series", "remind", "watch"):
+                return self._send(400, {"error": "onbekende actie"})
+            try:
+                eid = int(body.get("event") or 0)
+            except (TypeError, ValueError):
+                eid = 0
+            ev.put(("phone", ("do", what, str(body.get("uuid", ""))[:64], eid)))
         elif path == "/api/hello":
             ev.put(("phone", ("hello", None)))
         else:
@@ -250,12 +265,28 @@ button.k:active{background:var(--acc);color:#04201d}
 #chs .n{width:30px;text-align:right;color:var(--dim);flex:none}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3445;background:var(--panel);color:var(--text);font-size:17px}
 .hint{color:var(--dim);font-size:14px;margin:10px 2px}
+#gch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#gch select{flex:1;padding:12px;border-radius:12px;border:1px solid #2a3445;background:var(--panel);color:var(--text);font-size:16px}
+#glist h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:16px 4px 8px}
+.ev{display:flex;gap:12px;padding:12px;border-radius:12px;background:var(--panel);margin-bottom:6px;position:relative;overflow:hidden}
+.ev:active{background:#223047}.ev .t{width:46px;flex:none;color:var(--dim);font-variant-numeric:tabular-nums}
+.ev b{display:block}.ev small{color:var(--dim)}.ev.past{opacity:.45}
+.ev .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.now{background:var(--acc);color:#04201d}.tag.rec{background:#c4384f;color:#fff}.tag.rem{background:#2f62c7;color:#fff}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:9}
+#sheet.on{display:flex}#sheet>div{background:var(--panel);width:100%;max-width:460px;margin:auto auto 0;border-radius:20px 20px 0 0;padding:20px 18px 28px;max-height:80vh;overflow:auto}
+#sheet h2{margin:0 0 4px;font-size:20px}#sheet .when{color:var(--dim);font-size:14px;margin-bottom:12px}
+#sheet p{color:#c8d0dc;font-size:15px;margin:0 0 16px}
+#sheet .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet .acts button.on{background:var(--acc);color:#04201d}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e8edf4;color:#0b0f16;padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:10}
 #err{display:none;background:#3a1520;color:#ffb3c0;padding:14px;border-radius:12px;margin-bottom:12px}
 </style></head><body>
 <header><b>Wyse<span>vision</span></b></header>
 <div id="err"></div>
 <div id="nowbox"><img id="nowlogo" alt=""><div id="now"></div></div>
-<nav><button data-t="r" class="on">Knoppen</button><button data-t="z">Zenders</button><button data-t="s">Typen</button></nav>
+<nav><button data-t="r" class="on">Knoppen</button><button data-t="z">Zenders</button><button data-t="g">Gids</button><button data-t="s">Typen</button></nav>
 <section class="tab on" id="r">
  <div class="row c4"><button class="k" data-k="STANDBY">⏻</button><button class="k" data-k="HOME">Start</button>
   <button class="k" data-k="GUIDE">Gids</button><button class="k" data-k="MENU">⚙</button></div>
@@ -276,6 +307,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3445;backgr
   <button class="k" data-k="TVRADIO">Tv/Radio</button><button class="k" data-k="0">0</button><button class="k" data-k="TELETEXT">Tekst</button></div>
 </section>
 <section class="tab" id="z"><div id="chs"></div></section>
+<section class="tab" id="g"><div id="gch"><img class="logo" id="glogo" alt=""><select id="gsel"></select></div><div id="glist"></div></section>
+<div id="sheet"><div><h2 id="sht"></h2><div class="when" id="shw"></div><p id="shp"></p><div class="acts" id="sha"></div></div></div>
+<div id="msg"></div>
 <section class="tab" id="s">
  <input id="q" placeholder="Zoeken naar een programma, video of zender" autocomplete="off" enterkeyhint="search">
  <p class="hint">Wat je typt verschijnt meteen op de tv. Staat er geen zoekscherm open, dan opent Wysevision het zoeken.
@@ -294,7 +328,7 @@ const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 document.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{vib();api("/api/key",{k:b.dataset.k}).catch(()=>{})}));
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- document.getElementById(b.dataset.t).classList.add("on");if(b.dataset.t=="z")loadCh()}));
+ document.getElementById(b.dataset.t).classList.add("on");if(b.dataset.t=="z")loadCh();if(b.dataset.t=="g")openGuide()}));
 let chs=[];function loadCh(){api("/api/status").then(s=>{chs=s.channels||[];const box=document.getElementById("chs");box.innerHTML="";
  chs.forEach(c=>{const d=document.createElement("div");d.innerHTML='<span class="n"></span><img class="logo" alt="" loading="lazy"><span><b></b><small></small></span>';
  d.querySelector(".n").textContent=c.number||"";const im=d.querySelector(".logo");im.src=logo(c.uuid);im.onerror=()=>im.classList.add("none");d.querySelector("b").textContent=c.name;d.querySelector("small").textContent=c.now||"";
@@ -305,6 +339,34 @@ q.addEventListener("keydown",e=>{if(e.key=="Enter"){api("/api/text",{text:q.valu
 document.getElementById("go").onclick=()=>api("/api/text",{text:q.value,submit:true}).catch(()=>{});
 document.getElementById("clr").onclick=()=>{q.value="";api("/api/text",{text:""}).catch(()=>{})};
 const logo=u=>"/logo/"+encodeURIComponent(u)+".png?t="+encodeURIComponent(tok||"");
+let gUuid="",gData=null,curUuid="";
+const msg=t=>{const m=document.getElementById("msg");m.textContent=t;m.style.display="block";clearTimeout(m._t);m._t=setTimeout(()=>m.style.display="none",2200)};
+function openGuide(){api("/api/status").then(s=>{chs=s.channels||[];const sel=document.getElementById("gsel");sel.innerHTML="";
+ chs.forEach(c=>{const o=document.createElement("option");o.value=c.uuid;o.textContent=(c.number?c.number+"  ":"")+c.name;sel.appendChild(o)});
+ if(!gUuid||!chs.some(c=>c.uuid==gUuid))gUuid=s.uuid||(chs[0]||{}).uuid||"";sel.value=gUuid;loadGuide()}).catch(()=>{})}
+document.getElementById("gsel").addEventListener("change",e=>{gUuid=e.target.value;loadGuide()});
+function loadGuide(){if(!gUuid)return;const gl=document.getElementById("glogo");gl.classList.remove("none");gl.src=logo(gUuid);gl.onerror=()=>gl.classList.add("none");
+ api("/api/guide?uuid="+encodeURIComponent(gUuid)).then(g=>{gData=g;const box=document.getElementById("glist");box.innerHTML="";let day="";
+ if(!g.events.length){box.innerHTML='<p class="hint">Geen gids voor deze zender.</p>';return}
+ g.events.forEach((e,i)=>{if(e.day!==day){day=e.day;const h=document.createElement("h3");h.textContent=day;box.appendChild(h)}
+  const d=document.createElement("div");d.className="ev"+(e.past?" past":"");
+  d.innerHTML='<span class="t"></span><span><b></b><small></small></span>';d.querySelector(".t").textContent=e.time;
+  const b=d.querySelector("b");b.textContent=e.title;
+  [[e.now,"now","NU"],[e.rec,"rec","● OPNAME"],[e.remind,"rem","HERINNERING"]].forEach(([on,c,t])=>{if(on){const s=document.createElement("span");s.className="tag "+c;s.textContent=t;b.appendChild(s)}});
+  d.querySelector("small").textContent=e.sub||"";
+  if(e.now){const bar=document.createElement("div");bar.className="bar";bar.style.width=Math.round(e.frac*100)+"%";d.appendChild(bar)}
+  d.onclick=()=>sheet(e);box.appendChild(d)});
+ const nowEl=box.querySelector(".ev .bar");if(nowEl)nowEl.parentNode.scrollIntoView({block:"center"})}).catch(()=>{})}
+function sheet(e){document.getElementById("sht").textContent=e.title;
+ document.getElementById("shw").textContent=e.day+" · "+e.time+" – "+e.end+" · "+(gData?gData.channel.name:"");
+ document.getElementById("shp").textContent=e.text||"Geen beschrijving.";const a=document.getElementById("sha");a.innerHTML="";
+ const btn=(t,what,on)=>{const b=document.createElement("button");b.className="k"+(on?" on":"");b.textContent=t;
+  b.onclick=()=>{vib();api("/api/do",{do:what,uuid:gUuid,event:e.id}).then(()=>{closeSheet();msg({watch:"Wysevision zapt naar "+(gData?gData.channel.name:""),rec:e.rec?"Staat al ingepland":"Opname ingepland",series:"Serie-opname ingesteld",remind:e.remind?"Herinnering verwijderd":"Herinnering gezet"}[what]);setTimeout(loadGuide,900)}).catch(()=>{})};a.appendChild(b)};
+ btn(e.now?"Nu kijken":"Naar zender","watch",false);if(!e.past){btn(e.rec?"● Ingepland":"● Opnemen","rec",e.rec);btn("Serie opnemen","series",false)}
+ if(!e.now&&!e.past)btn(e.remind?"Herinnering uit":"Herinnering","remind",e.remind);
+ document.getElementById("sheet").classList.add("on")}
+const closeSheet=()=>document.getElementById("sheet").classList.remove("on");
+document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id=="sheet")closeSheet()});
 function poll(){api("/api/status").then(s=>{document.getElementById("now").textContent=s.now||"";
  const nl=document.getElementById("nowlogo");if(s.uuid){const src=logo(s.uuid);if(nl.dataset.u!==s.uuid){nl.dataset.u=s.uuid;nl.style.display="block";nl.src=src}}
  else nl.style.display="none";nl.onerror=()=>{nl.style.display="none"}}).catch(()=>{})}
