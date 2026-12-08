@@ -703,66 +703,30 @@ def build_cover(path, pages):
     return spine
 
 
-def build_cover_hardcover(path, spine_mm):
-    """Hardcover-omslag volgens Drukwerknodig (A4 staand): bestand (472 + rug) x 343 mm, geen afloop,
-    geen snijtekens. Rondom 19 mm die om het karton wordt gevouwen; voor- en achterplat elk 217 x 305 mm.
-    Achtergrond loopt door tot in de omvouw, alles wat belangrijk is blijft ruim van vouw en kneep."""
-    wrap, panel_w, panel_h = 19 * mm, 217 * mm, 305 * mm
-    spine = spine_mm * mm
-    cw, ch = 2 * panel_w + spine + 2 * wrap, panel_h + 2 * wrap
-    c = rl_canvas.Canvas(path, pagesize=(cw, ch))
+def build_cover_hardcover(path, spine_mm, pages=0):
+    """Hardcover-omslag volgens Drukwerknodig (A4 staand): (472 + rug) x 343 mm, geen afloop, geen snijtekens.
+    Het ontwerp zelf staat in cover_hc.py."""
+    import cover_hc
+    cw, ch = 2 * cover_hc.PANEL_W + spine_mm + 2 * cover_hc.WRAP, cover_hc.PANEL_H + 2 * cover_hc.WRAP
+    c = rl_canvas.Canvas(path, pagesize=(cw * mm, ch * mm))
     c.setTitle("Wysevision – hardcover omslag")
-    c.setFillColor(NAVY)
-    c.rect(0, 0, cw, ch, fill=1, stroke=0)
-    back_x, spine_x = wrap, wrap + panel_w
-    front_x = spine_x + spine
-    dx, dy = (panel_w - W) / 2, wrap + (panel_h - H) / 2     # A4-ontwerp midden op het plat
-    # voorkant: het bekende ontwerp, met de cirkel geknipt binnen voorplat + omvouw (niet over de rug)
-    c.saveState()
-    pth = c.beginPath()
-    pth.rect(front_x, 0, cw - front_x, ch)
-    c.clipPath(pth, stroke=0, fill=0)
-    cover_art(c, ox=front_x + dx, oy=dy)
-    c.restoreState()
-    # rug
-    c.saveState()
-    c.translate(spine_x + spine / 2, wrap + panel_h / 2)
-    c.rotate(-90)
-    fs = min(13, spine / mm * 1.6)
-    c.setFillColor(colors.white)
-    c.setFont("Inter-Bold", fs)
-    c.drawCentredString(0, -fs / 3, f"Wysevision  ·  het complete handboek  ·  versie {VERSION}")
-    c.restoreState()
-    # achterkant
-    m = 22 * mm
-    x = back_x + dx + m
-    tw = W - 2 * m
-    top = dy + H
-    c.setFillColor(colors.white)
-    c.setFont("Inter-ExtraBold", 22)
-    c.drawString(x, top - 50 * mm, "Tv kijken zoals jij het wilt")
-    text = ("Wysevision maakt van een kleine Dell Wyse 3040 een complete tv-ontvanger voor je tvheadend-server. "
-            "Dit handboek neemt je mee van het installeren tot het dagelijks gebruik: zappen met de minigids, "
-            "pauzeren en terugspoelen, opnemen, de tv-gids, radio, YouTube, Twitch, Spotify en teletekst. "
-            "Voor beheerders staat erin hoe je tvheadend zelf opzet, hoe je de Wyse op afstand beheert, en hoe je "
-            "onderweg je eigen zenders kijkt.")
-    p = Paragraph(text, ParagraphStyle("back", parent=lead, textColor=SOFT, fontSize=12.5, leading=19.5))
-    w, h = p.wrap(tw, 120 * mm)
-    p.drawOn(c, x, top - 62 * mm - h)
-    c.drawImage(os.path.join(HERE, "img/04-tvgids.jpg"), x, dy + 70 * mm, tw, tw * 9 / 16)
-    c.setFillColor(SOFT)
-    c.setFont("Inter", 9)
-    c.drawString(x, dy + 24 * mm, f"Versie {VERSION}  ·  github.com/XanceitSoftware/WyseVision")
+    cover_hc.draw(c, spine_mm, VERSION, pages, 9, "github.com/XanceitSoftware/WyseVision",
+                  "https://github.com/XanceitSoftware/WyseVision")
     if os.environ.get("HULPLIJNEN") == "1":               # alleen voor controle, nooit naar de drukker
+        w, p, h = cover_hc.WRAP * mm, cover_hc.PANEL_W * mm, cover_hc.PANEL_H * mm
         c.setStrokeColor(colors.red)
         c.setLineWidth(0.4)
         c.setDash(3, 3)
-        c.rect(wrap, wrap, cw - 2 * wrap, panel_h, fill=0, stroke=1)
-        c.line(spine_x, 0, spine_x, ch)
-        c.line(front_x, 0, front_x, ch)
+        c.rect(w, w, cw * mm - 2 * w, h, fill=0, stroke=1)
+        c.line(w + p, 0, w + p, ch * mm)
+        c.line(w + p + spine_mm * mm, 0, w + p + spine_mm * mm, ch * mm)
+        hg = cover_hc.HINGE * mm
+        c.setStrokeColor(colors.orange)
+        c.line(w + p - hg, 0, w + p - hg, ch * mm)
+        c.line(w + p + spine_mm * mm + hg, 0, w + p + spine_mm * mm + hg, ch * mm)
     c.showPage()
     c.save()
-    return cw / mm, ch / mm
+    return cw, ch
 
 
 def pad_to_four(path, pages):
@@ -797,6 +761,6 @@ if __name__ == "__main__":
         spine = build_cover(os.path.join(out, "omslag.pdf"), n)
         print(f"drukkerij: {n} pagina's, rug {spine / mm:.1f} mm")
         if os.environ.get("RUG_MM"):                     # rugdikte uit de calculator van de drukker
-            cw, ch = build_cover_hardcover(os.path.join(out, "omslag-hardcover.pdf"), float(os.environ["RUG_MM"]))
+            cw, ch = build_cover_hardcover(os.path.join(out, "omslag-hardcover.pdf"), float(os.environ["RUG_MM"]), n)
             print(f"hardcover-omslag: {cw:.1f} x {ch:.1f} mm (rug {os.environ['RUG_MM']} mm)")
     print("klaar")
