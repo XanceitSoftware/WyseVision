@@ -23,8 +23,8 @@ Twee uitvoeren uit één bron:
 - Snijtekens staan er standaard niet op (de meeste online drukkerijen willen ze niet). Wil je drukker ze wel:
   `SNIJTEKENS=1 python3 docs/handleiding/build.py drukkerij`
 - De kleuren zijn RGB; de drukkerij zet ze om naar CMYK. Het turkoois kan daardoor iets doffer uitvallen.
-- Het aantal pagina's van het binnenwerk is een veelvoud van 4 nodig voor sommige bindwijzen; controleer dat
-  na het bouwen (het script meldt het aantal).
+- Het binnenwerk wordt aangevuld met lege pagina's tot een veelvoud van 4 (nodig voor de meeste bindwijzen;
+  daarvoor is `pypdf` nodig: `sudo apt install python3-pypdf`).
 
 ## De inhoud
 

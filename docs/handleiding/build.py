@@ -631,6 +631,25 @@ def build_cover(path, pages):
     return spine
 
 
+def pad_to_four(path, pages):
+    """Binnenwerk aanvullen tot een veelvoud van 4 pagina's (nodig voor de meeste bindwijzen)."""
+    extra = -pages % 4
+    if not extra:
+        return pages
+    try:
+        from pypdf import PdfReader, PdfWriter
+    except ImportError:
+        print(f"let op: {pages} pagina's; installeer pypdf om aan te vullen tot een veelvoud van 4")
+        return pages
+    r = PdfReader(path)
+    w = PdfWriter(clone_from=r)
+    for _ in range(extra):
+        w.add_blank_page(width=L.PW, height=L.PH)
+    with open(path, "wb") as f:
+        w.write(f)
+    return pages + extra
+
+
 if __name__ == "__main__":
     modes = sys.argv[1:] or ["thuis", "drukkerij"]
     if "thuis" in modes:
@@ -640,6 +659,7 @@ if __name__ == "__main__":
         out = os.path.join(HERE, "..", "druk")
         os.makedirs(out, exist_ok=True)
         n = build(os.path.join(out, "binnenwerk.pdf"), "drukkerij")
+        n = pad_to_four(os.path.join(out, "binnenwerk.pdf"), n)
         spine = build_cover(os.path.join(out, "omslag.pdf"), n)
         print(f"drukkerij: {n} pagina's, rug {spine / mm:.1f} mm")
     print("klaar")

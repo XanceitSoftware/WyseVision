@@ -46,16 +46,18 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 
 ## Installeren met de installatiestick (makkelijkst)
 
-1. Zet `wysevision-1.4-amd64.iso` op een USB-stick met **balenaEtcher** of
-   **Rufus** (in Rufus: "DD-modus" kiezen als hij erom vraagt).
+1. Zet `wysevision-1.25.0-amd64.iso` (±1,2 GB) op een USB-stick van minstens 2 GB met
+   **balenaEtcher** of **Rufus** (in Rufus: "DD-modus" kiezen als hij erom vraagt).
 2. Sluit de Wyse aan op het **netwerk met een kabel**, steek de stick erin en
    zet hem aan. Druk op **F12** voor het opstartmenu en kies de USB-stick.
 3. Kies **Wysevision installeren**. Je krijgt één vraag: of de interne schijf
-   gewist mag worden. Daarna gaat alles vanzelf (15 à 30 minuten, de Wyse
-   haalt de pakketten van internet). Bij "De installatie afronden" kan de
-   balk een paar minuten stilstaan: dan wordt Wysevision zelf geïnstalleerd.
-4. Haal de stick eruit als de Wyse herstart. Het welkomstscherm zoekt je
-   tvheadend-server op het netwerk; kies hem en je kijkt tv.
+   gewist mag worden. Daarna gaat alles vanzelf (10 à 20 minuten). De pakketten
+   staan op de stick; de voortgangsbalk toont elke stap van Wysevision.
+4. Bij **Klaar!** kies je Doorgaan en haal je de stick eruit zodra het scherm
+   zwart wordt. Het welkomstscherm zoekt je tvheadend-server op het netwerk.
+
+Zelf de ISO bouwen: `./iso/bouw-iso.sh` (zet ook de pakketten klaar met
+`iso/bouw-pakketten.sh`; `ZONDER_PAKKETTEN=1` voor een kleine ISO die alles downloadt).
 
 Voor onderhoud via SSH is er de gebruiker **beheer** met wachtwoord
 **wysevision**. Bij de eerste keer inloggen moet je dat wachtwoord meteen
