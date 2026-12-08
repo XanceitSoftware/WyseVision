@@ -48,29 +48,41 @@ class House:
             s.bind(("0.0.0.0", self.port))
         except OSError:
             return False
+        s.settimeout(1.0)                       # zo merkt de luisteraar snel dat hij moet stoppen
         self.sock = s
-        threading.Thread(target=self._run, daemon=True).start()
+        self.thread = threading.Thread(target=self._run, args=(s,), daemon=True)
+        self.thread.start()
         return True
 
     def stop(self):
         s, self.sock = self.sock, None
         if s:
             try:
+                s.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
                 s.close()
             except OSError:
                 pass
+        if getattr(self, "thread", None):
+            self.thread.join(timeout=2)         # pas klaar als de poort echt vrij is
 
     def _reply(self, addr, data):
+        sock = self.sock
+        if sock is None:
+            return
         try:
-            self.sock.sendto(json.dumps(data).encode("utf-8"), addr)
+            sock.sendto(json.dumps(data).encode("utf-8"), addr)
         except OSError:
             pass
 
-    def _run(self):
-        sock = self.sock
-        while sock is self.sock and sock is not None:
+    def _run(self, sock):
+        while sock is self.sock:
             try:
                 data, addr = sock.recvfrom(65535)
+            except socket.timeout:
+                continue
             except OSError:
                 return
             try:

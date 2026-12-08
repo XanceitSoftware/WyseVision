@@ -89,6 +89,32 @@ def test_meekijken_en_verder_kijken():
         b.house.stop()
 
 
+def test_uitzetten_is_helemaal_uit():
+    import socket
+    app = demo.fake_app()
+    app.settings.data["share_house"] = True
+    app.house_apply()
+    assert app.house and app.house.sock
+    port = app.house.port
+    app.change_setting("share_house", False)
+    assert app.house is None and app.house_list == []
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("0.0.0.0", port))                     # niemand luistert meer: de poort is vrij
+    s.close()
+    app.open_home()
+    assert app.build_vm()["home"]["house"] == []
+    sent = []
+    orig = house.House.tell_pos
+    house.House.tell_pos = lambda *a, **k: sent.append(a)
+    try:
+        app.play_recording({"uuid": "r1", "title": "x", "duration": 3000, "url": "dvrfile/r1"})
+        app.pos = 600
+        app.stop_recording_playback(reopen=False)
+    finally:
+        house.House.tell_pos = orig
+    assert not sent                                 # niets verstuurd
+
+
 def test_leeftijdslabel():
     app = demo.fake_app()
     now = app.now_next("u3")[0]
