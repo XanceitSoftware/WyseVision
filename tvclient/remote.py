@@ -480,7 +480,7 @@ class RemoteMixin:
         if on and not (self.phone and self.phone.running):
             from .phone import PhoneServer
             self.phone = PhoneServer(self.events, self.phone_state, self.keys_export, self.phone_token(),
-                                     name=socket.gethostname())
+                                     name=socket.gethostname(), logo=self.phone_logo)
             if not self.phone.start():
                 self.flash("Webserver start niet", self.phone.error)
         elif not on and self.phone:
@@ -510,7 +510,25 @@ class RemoteMixin:
                 continue
             ev = self.now_next(ch.uuid)[0]
             chans.append({"uuid": ch.uuid, "name": ch.name, "number": ch.number, "now": ev.title if ev else ""})
-        return {"now": now, "standby": self.standby, "channels": chans}
+        return {"now": now, "uuid": c.uuid if (c and not self.rec_play) else "", "standby": self.standby,
+                "channels": chans}
+
+    def phone_logo(self, uuid):
+        """Zenderlogo als PNG voor de telefoon (uit de logo-cache van de Wyse); None als er (nog) geen is."""
+        cache = self.__dict__.setdefault("_phone_logos", {})
+        if uuid in cache:
+            return cache[uuid]
+        icons = self.icons or (getattr(self.painter, "icons", None) if self.painter else None)
+        if not icons or not self.chan(uuid):
+            return None
+        img = icons.get(uuid, 160, 80)
+        if img is None:
+            return None                        # wordt misschien nog opgehaald: niet onthouden
+        import io
+        buf = io.BytesIO()
+        img.save(buf, "PNG", optimize=True)
+        cache[uuid] = buf.getvalue()
+        return cache[uuid]
 
     def handle_phone(self, data):
         kind = data[0]

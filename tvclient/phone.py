@@ -46,8 +46,9 @@ class PhoneServer:
     """events: de wachtrij van de app; state(): dict met wat de telefoon mag zien;
     keys(): de toetsindeling voor andere Wyses; token: de koppelcode."""
 
-    def __init__(self, events, state, keys, token, name="Wysevision", port=PORT):
+    def __init__(self, events, state, keys, token, name="Wysevision", port=PORT, logo=None):
         self.events, self.state, self.keys = events, state, keys
+        self.logo = logo                       # logo(uuid) -> PNG-bytes of None
         self.token, self.name, self.port = token, name, port
         self.httpd = None
         self.udp = None
@@ -121,12 +122,12 @@ class _Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):          # niet in het logboek van de Wyse spammen
         pass
 
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", cache=False):
         data = body if isinstance(body, bytes) else (json.dumps(body) if ctype == "application/json"
                                                      else body).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", ctype + "; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "private, max-age=86400" if cache else "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -148,6 +149,9 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "koppelcode"})
         if path == "/api/status":
             return self._send(200, self.srv.state())
+        if path.startswith("/logo/") and self.srv.logo:      # zenderlogo, uit de cache van de Wyse
+            png = self.srv.logo(path[6:].split(".", 1)[0][:64])
+            return self._send(200, png, "image/png", cache=True) if png else self._send(404, {"error": "geen logo"})
         return self._send(404, {"error": "onbekend"})
 
     def do_POST(self):
@@ -223,7 +227,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-a
  user-select:none;-webkit-user-select:none;padding:12px 14px 24px;max-width:460px;margin:auto}
 header{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
 header b{font-size:20px}header b span{color:var(--acc)}
-#now{color:var(--dim);font-size:14px;margin:-6px 0 12px;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowbox{display:flex;align-items:center;gap:10px;margin:-6px 0 12px;min-height:28px}
+#nowlogo{width:56px;height:28px;object-fit:contain;display:none}
+#now{color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:56px;height:28px;object-fit:contain;flex:none}
+.logo.none{visibility:hidden}
 nav{display:flex;gap:6px;margin-bottom:14px}
 nav button{flex:1;padding:10px;border-radius:12px;border:0;background:var(--panel);color:var(--dim);font-size:15px}
 nav button.on{background:var(--acc);color:#04201d;font-weight:700}
@@ -239,14 +247,14 @@ button.k:active{background:var(--acc);color:#04201d}
 .yellow{background:#c99a1c!important}.blue{background:#2f62c7!important}
 #chs div{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--panel);margin-bottom:6px}
 #chs div:active{background:var(--acc);color:#04201d}#chs small{color:var(--dim);display:block}
-#chs .n{width:34px;text-align:right;color:var(--dim)}
+#chs .n{width:30px;text-align:right;color:var(--dim);flex:none}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #2a3445;background:var(--panel);color:var(--text);font-size:17px}
 .hint{color:var(--dim);font-size:14px;margin:10px 2px}
 #err{display:none;background:#3a1520;color:#ffb3c0;padding:14px;border-radius:12px;margin-bottom:12px}
 </style></head><body>
 <header><b>Wyse<span>vision</span></b></header>
 <div id="err"></div>
-<div id="now"></div>
+<div id="nowbox"><img id="nowlogo" alt=""><div id="now"></div></div>
 <nav><button data-t="r" class="on">Knoppen</button><button data-t="z">Zenders</button><button data-t="s">Typen</button></nav>
 <section class="tab on" id="r">
  <div class="row c4"><button class="k" data-k="STANDBY">⏻</button><button class="k" data-k="HOME">Start</button>
@@ -288,15 +296,18 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
  document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.getElementById(b.dataset.t).classList.add("on");if(b.dataset.t=="z")loadCh()}));
 let chs=[];function loadCh(){api("/api/status").then(s=>{chs=s.channels||[];const box=document.getElementById("chs");box.innerHTML="";
- chs.forEach(c=>{const d=document.createElement("div");d.innerHTML='<span class="n"></span><span><b></b><small></small></span>';
- d.querySelector(".n").textContent=c.number||"";d.querySelector("b").textContent=c.name;d.querySelector("small").textContent=c.now||"";
+ chs.forEach(c=>{const d=document.createElement("div");d.innerHTML='<span class="n"></span><img class="logo" alt="" loading="lazy"><span><b></b><small></small></span>';
+ d.querySelector(".n").textContent=c.number||"";const im=d.querySelector(".logo");im.src=logo(c.uuid);im.onerror=()=>im.classList.add("none");d.querySelector("b").textContent=c.name;d.querySelector("small").textContent=c.now||"";
  d.onclick=()=>{vib();api("/api/zap",{uuid:c.uuid}).catch(()=>{})};box.appendChild(d)})}).catch(()=>{})}
 const q=document.getElementById("q");let tq;
 q.addEventListener("input",()=>{clearTimeout(tq);tq=setTimeout(()=>api("/api/text",{text:q.value}).catch(()=>{}),250)});
 q.addEventListener("keydown",e=>{if(e.key=="Enter"){api("/api/text",{text:q.value,submit:true}).catch(()=>{});q.blur()}});
 document.getElementById("go").onclick=()=>api("/api/text",{text:q.value,submit:true}).catch(()=>{});
 document.getElementById("clr").onclick=()=>{q.value="";api("/api/text",{text:""}).catch(()=>{})};
-function poll(){api("/api/status").then(s=>{document.getElementById("now").textContent=s.now||""}).catch(()=>{})}
+const logo=u=>"/logo/"+encodeURIComponent(u)+".png?t="+encodeURIComponent(tok||"");
+function poll(){api("/api/status").then(s=>{document.getElementById("now").textContent=s.now||"";
+ const nl=document.getElementById("nowlogo");if(s.uuid){const src=logo(s.uuid);if(nl.dataset.u!==s.uuid){nl.dataset.u=s.uuid;nl.style.display="block";nl.src=src}}
+ else nl.style.display="none";nl.onerror=()=>{nl.style.display="none"}}).catch(()=>{})}
 if(!tok)err("Scan de QR-code op de tv om deze telefoon te koppelen: Instellingen → Afstandsbediening → QR-code tonen.");
 else{api("/api/hello",{}).catch(()=>{});poll();setInterval(poll,4000)}
 </script></body></html>

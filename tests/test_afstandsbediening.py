@@ -157,8 +157,9 @@ def test_phone_server_and_key_sharing():
     assert app.phone is None                       # staat standaard uit
     import random
     phone.PORT = random.randint(20000, 40000)
+    app.icons = demo.FakeIcons()
     app.phone = phone.PhoneServer(app.events, app.phone_state, app.keys_export, app.phone_token(),
-                                  name="wysevision-test", port=phone.PORT)
+                                  name="wysevision-test", port=phone.PORT, logo=app.phone_logo)
     assert app.phone.start()
     base = f"http://127.0.0.1:{phone.PORT}"
     try:
@@ -185,6 +186,16 @@ def test_phone_server_and_key_sharing():
         st = json.loads(urllib.request.urlopen(urllib.request.Request(base + "/api/status",
                                                                       headers={"X-Token": tok})).read())
         assert st["now"].startswith("10 ") and any(c["uuid"] == "u9" for c in st["channels"])
+        assert st["uuid"] == "u9"
+        # logo's: alleen met koppelcode, PNG; zender zonder logo geeft 404
+        png = urllib.request.urlopen(base + f"/logo/u3.png?t={tok}").read()
+        assert png[:8] == b"\x89PNG\r\n\x1a\n"
+        for path in ("/logo/u3.png?t=fout", f"/logo/u9.png?t={tok}", f"/logo/onbekend.png?t={tok}"):
+            try:
+                urllib.request.urlopen(base + path)
+                raise AssertionError(path)
+            except urllib.error.HTTPError as e:
+                assert e.code in (403, 404), (path, e.code)
         # toetsen delen: andere Wyse haalt ze op
         app.save_key("KEY_F13", "GUIDE")
         got = phone.fetch_keys("127.0.0.1", phone.PORT)
