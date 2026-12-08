@@ -283,13 +283,7 @@ def draw(c, spine, version, pages, parts, url, qr_url):
                               "de tv-gids, apps, je telefoon als afstandsbediening en meer."]):
         c.drawString(x, Y(92 + i * 5.6), line)
     # voet van de voorkant
-    c.drawImage(mark_img, x, Y(293), 9 * mm, 9 * mm, mask="auto")
-    c.setFillColor(WHITE)
-    c.setFont("Inter-Bold", 10)
-    c.drawString(x + 12 * mm, Y(288.2), "Dell Wyse 3040  ·  tvheadend")
-    c.setFillColor(SOFT)
-    c.setFont("Inter", 8.5)
-    c.drawString(x + 12 * mm, Y(292.2), f"Versie {version}")
+    c.drawImage(mark_img, x, Y(293), 10 * mm, 10 * mm, mask="auto")
 
     # ---------------- rug
     c.saveState()
@@ -302,7 +296,7 @@ def draw(c, spine, version, pages, parts, url, qr_url):
     sub_w = stringWidth(sub, "Inter-Medium", sub_fs)
     gap = 4 * mm
     total = title_w + gap + sub_w
-    sx = -total / 2 + 6 * mm
+    sx = -total / 2
     c.setFont("Inter-ExtraBold", fs)
     c.setFillColor(WHITE)
     c.drawString(sx, -fs * 0.36, "Wyse")
@@ -311,10 +305,6 @@ def draw(c, spine, version, pages, parts, url, qr_url):
     c.setFillColor(SOFT)
     c.setFont("Inter-Medium", sub_fs)
     c.drawString(sx + title_w + gap, -sub_fs * 0.36, sub)
-    vs = f"v{version}"
-    c.setFont("Inter-Bold", sub_fs)
-    c.setFillColor(TEAL_C)
-    c.drawRightString(PANEL_H / 2 * mm - 14 * mm, -sub_fs * 0.36, vs)
     c.restoreState()
     ms = min(spine * 0.62, 10)
     c.drawImage(mark_img, (spine_x + spine / 2 - ms / 2) * mm, Y(14 + ms), ms * mm, ms * mm, mask="auto")
@@ -324,7 +314,7 @@ def draw(c, spine, version, pages, parts, url, qr_url):
     tw = (PANEL_W - 2 * EDGE - 12 - HINGE) * mm
     c.setFillColor(TEAL_C)
     c.setFont("Inter-Bold", 9.5)
-    _spaced(c, bx, Y(30), f"WYSEVISION {version}")
+    _spaced(c, bx, Y(30), "WYSEVISION")
     c.setFillColor(WHITE)
     c.setFont("Inter-ExtraBold", 25)
     c.drawString(bx, Y(43), "Je eigen tv-ontvanger,")
@@ -376,16 +366,6 @@ def draw(c, spine, version, pages, parts, url, qr_url):
     c.setFillColor(WHITE)
     c.roundRect(bx, Y(qy), q * mm, q * mm, 2 * mm, stroke=0, fill=1)
     c.drawImage(ImageReader(qr), bx + 1.6 * mm, Y(qy) + 1.6 * mm, (q - 3.2) * mm, (q - 3.2) * mm)
-    tx = bx + (q + 6) * mm
-    c.setFillColor(WHITE)
-    c.setFont("Inter-Bold", 10.5)
-    c.drawString(tx, Y(qy - q + 5), "Broncode, updates en nieuws")
-    c.setFillColor(TEAL_C)
-    c.setFont("Inter-Medium", 9.5)
-    c.drawString(tx, Y(qy - q + 10.5), url)
-    c.setFillColor(SOFT)
-    c.setFont("Inter", 9)
-    c.drawString(tx, Y(qy - q + 17), f"{pages} pagina's  ·  {parts} delen  ·  versie {version}")
     c.drawImage(mark_img, bx + tw - 12 * mm, Y(qy), 12 * mm, 12 * mm, mask="auto")
 
 
