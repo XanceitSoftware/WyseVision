@@ -18,6 +18,7 @@ from .setup import SetupMixin
 from .icons import Icons
 from .keys import DEFAULT_MAP, REPEATABLE
 from .settings import Settings, build_menu
+from . import taal
 from . import wifi
 from .iradio import LogoCache, MixedIcons
 from .radio import Covers, split_song
@@ -73,6 +74,7 @@ class App(ExtrasMixin, SetupMixin):
         self.state_dir = state_dir
         os.makedirs(state_dir, exist_ok=True)
         self.settings = Settings(os.path.join(state_dir, "settings.json"), cfg)
+        taal.set_language(self.settings["language"])
         apply_theme(self.settings["theme"])
         self.tvh = Tvheadend(self.tvh_config())
         self.events = queue.Queue()
@@ -407,6 +409,10 @@ class App(ExtrasMixin, SetupMixin):
             self.refresh_epg()
         elif key == "ui_quality" and self.painter:
             self.apply_ui_quality()
+        elif key == "language":
+            taal.set_language(value)
+            self._last_vm = None
+            self.apply_player("language")
         elif key == "font" and self.painter:
             self.painter.set_font(value)
             self._last_vm = None
@@ -417,13 +423,17 @@ class App(ExtrasMixin, SetupMixin):
             return
         st = self.settings
         todo = only or ("hwdec", "deinterlace", "render", "aspect", "zoom", "audio_device", "audio_delay",
-                        "night_mode", "start_buffer")
+                        "night_mode", "start_buffer", "language")
         for k in todo:
             v = st[k]
             if k == "hwdec":
                 self.player.set("hwdec", v)
             elif k == "deinterlace":
                 self.apply_deint()
+            elif k == "language":
+                # geluid in je eigen taal als de zender dat heeft; anders Nederlands (ondertitels niet automatisch)
+                self.player.set("alang", {"en": "eng,en,dut,nld,nl", "fy": "fry,fy,dut,nld,nl"}
+                                .get(v, "dut,nld,nl"))
             elif k == "render":
                 for prop, val in RENDER[v if v in RENDER else "licht"].items():
                     self.player.set(prop, val)

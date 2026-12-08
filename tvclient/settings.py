@@ -1,5 +1,6 @@
 """Instellingen: opslag en de inhoud van het instellingenscherm."""
 from . import onderweg as onderweg_mod
+from . import taal
 import json
 import os
 import socket
@@ -62,6 +63,7 @@ DEFAULTS = {
     "logo_accent": True,
     "animations": "vol",
     "font": "inter",
+    "language": "nl",
     "device_name": "",
     "anim_speed": "normaal",
     "ui_quality": "fast",
@@ -241,6 +243,7 @@ def build_menu(app):
 
     from .themes import THEMES, get as theme_get
     weergave = [
+        choice("language", "Taal", "Taal van de menu's", taal.LANGS, st["language"], s("language")),
         choice("theme", "Thema", theme_get(st["theme"])["desc"],
                [(k, v["name"]) for k, v in THEMES.items()], st["theme"], s("theme")),
         choice("accent", "Accentkleur", "Het thema kiest er al een; hier kun je die aanpassen",

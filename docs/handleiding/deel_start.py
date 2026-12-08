@@ -127,8 +127,11 @@ CHAPTERS = [
 ]),
 
 ("De eerste keer starten", [
-("lead", "Na de installatie zie je het opstartscherm en daarna het welkomstscherm. Dat leidt je in een paar stappen naar je eerste zender: netwerk, server, inloggen en de naam van de kamer."),
+("lead", "Na de installatie zie je het opstartscherm en daarna het welkomstscherm. Dat leidt je in een paar stappen naar je eerste zender: taal, netwerk, server, inloggen en de naam van de kamer."),
 ("img", "24-opstarten", "Het opstartscherm. Wysevision verbindt met de server en haalt zenders en gids op.", 0.5),
+("h2", "Stap 0: de taal"),
+("p", "Kies met ▲ ▼ **Nederlands**, **English** of **Frysk**. De schermen veranderen meteen mee, zodat je ziet wat je kiest. Bevestig met OK. Later wissel je in **Instellingen → Weergave → Taal**."),
+("img", "23a-taal", "De eerste stap van het welkomstscherm: de taal, hier op Frysk.", 0.5),
 ("h2", "Stap 1: netwerk"),
 ("p", "Zit er een netwerkkabel in, dan is er meteen netwerk en sla je deze stap over. Heeft de Wyse wifi en geen kabel, kies dan **Wifi instellen**. Je ziet de netwerken in de buurt; kies het jouwe en typ het wachtwoord met het schermtoetsenbord. Meer over wifi in [[Netwerk en wifi]]."),
 ("h2", "Stap 2: tvheadend zoeken"),

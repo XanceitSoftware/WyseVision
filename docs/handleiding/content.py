@@ -101,6 +101,7 @@ INDEX_TERMS = [
 ("Herstarten", r"herstart"),
 ("HTSP", r"\bhtsp\b"),
 ("Infobalk", r"infobalk"),
+("Taal", r"\btaal\b|frysk|english|vertaling"),
 ("Installeren", r"installatie"),
 ("Internetradio", r"internetradio"),
 ("IP-adres", r"ip-adres"),

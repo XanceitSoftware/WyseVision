@@ -9,6 +9,8 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .taal import tr
+
 from .themes import get as _get_theme
 
 WARN = (245, 165, 36, 255)
@@ -196,7 +198,7 @@ class Painter:
 
     def text(self, x, y, s, size, weight=400, fill=None, maxw=None, anchor="la"):
         fill = fill or TEXT
-        s = self.fit(str(s), size, weight, maxw)
+        s = self.fit(tr(str(s)), size, weight, maxw)
         if not s:
             return
         # Tekst door FreeType laten tekenen is op de Atom het duurste van een beeld; dezelfde
@@ -232,7 +234,8 @@ class Painter:
             self.d.text((self.S(x), self.S(y)), s, font=self.font(size, weight), fill=fill, anchor=anchor)
 
     def width(self, s, size, weight=400):
-        key = (str(s), size, weight, self.W)
+        s = tr(str(s))
+        key = (s, size, weight, self.W)
         cache = self.__dict__.setdefault("_widthcache", {})
         if key not in cache:
             if len(cache) > 6000:
@@ -242,6 +245,7 @@ class Painter:
 
     def wrap(self, x, y, s, size, maxw, lines, weight=400, fill=None, lh=1.5):
         fill = fill or TEXT2
+        s = tr(s or "")
         key = (s, size, maxw, lines, weight, self.W)
         cache = self.__dict__.setdefault("_wrapcache", {})
         out = cache.get(key)
@@ -1089,7 +1093,7 @@ class ExtraScreens:
         w = self.brand_image("word", self.S(26))
         self.img.alpha_composite(w, (self.S(140), self.S(56) + (m.height - w.height) // 2 - self.S(4)))
         y = 150
-        if su["first"] and su["step"] == "scan":
+        if su["first"] and su["step"] in ("lang", "scan"):
             self.text(80, y, "Welkom", 40, 700)
             self.text(80, y + 56, "We koppelen Wysevision aan je tvheadend-server. Daarna kun je meteen kijken.",
                       17, 400, TEXT2, maxw=1100)
@@ -1097,7 +1101,7 @@ class ExtraScreens:
         self.text(80, y, su["title"], 26, 700)
         self.text(80, y + 38, su["text"], 16, 400, TEXT2, maxw=1100)
         y += 82
-        if su["step"] in ("scan", "room"):
+        if su["step"] in ("scan", "room", "lang"):
             if not su["items"]:
                 # wachtanimatie: drie puntjes
                 phase = int(__import__("time").time() * 3) % 3
@@ -1122,7 +1126,7 @@ class ExtraScreens:
                 if it["sub"]:
                     self.text(780, y + 29, it["sub"], 14, 500, self.accent if sel else TEXT3, anchor="rm", maxw=280)
                 y += 66
-            hints = "▲ ▼  kiezen   ·   OK  " + ("bevestigen" if su["step"] == "room" else "verbinden")
+            hints = "▲ ▼  kiezen   ·   OK  " + ("verbinden" if su["step"] == "scan" else "bevestigen")
         else:
             self.rect(80, y, 720, 60, CHIP, r=12)
             self.outline(80, y, 720, 60, r=12, color=self.accent, width=2)
@@ -2208,7 +2212,7 @@ class AppScreens:
             self.text(460, 258, "Gepauzeerd", 16, 600, (255, 255, 255, 255), anchor="mm")
 
     def _wrap_lines(self, text, size, maxw, maxlines):
-        words, rows, cur = text.split(), [], ""
+        words, rows, cur = tr(text or "").split(), [], ""
         for wd in words:
             t = (cur + " " + wd).strip()
             if self.width(t, size, 400) <= maxw or not cur:

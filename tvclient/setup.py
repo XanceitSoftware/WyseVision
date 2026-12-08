@@ -12,6 +12,7 @@ from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 
 from .keys import TYPE_KEYS
 from .keyboards import at as kbd_at, move as kbd_move
+from . import taal
 from . import wifi
 from .settings import ip_address, wifi_status
 from .tvh import Tvheadend
@@ -93,6 +94,10 @@ class SetupMixin:
         self.booting = False
         self.su = {"step": "scan", "first": first, "found": None, "sel": 0, "url": "", "user": "",
                    "pass": "", "text": "", "shift": False, "kx": 0, "ky": 1, "msg": "", "busy": False}
+        if first:                       # eerste start: eerst de taal, dan de server zoeken
+            self.su["step"] = "lang"
+            self.su["sel"] = [c for c, _ in taal.LANGS].index(taal.language())
+            return
         self.start_scan()
 
     def start_scan(self):
@@ -112,6 +117,10 @@ class SetupMixin:
         if not su["first"]:
             items.append({"label": "Annuleren", "sub": "huidige server houden", "action": ("cancel", None)})
         return items
+
+    def lang_items(self):
+        subs = {"nl": "Welkom bij Wysevision", "en": "Welcome to Wysevision", "fy": "Wolkom by Wysevision"}
+        return [{"label": name, "sub": subs[code], "action": ("lang", code)} for code, name in taal.LANGS]
 
     # -- naam van dit apparaat (kamer) --
     def room_items(self):
@@ -243,6 +252,15 @@ class SetupMixin:
         su = self.su
         if su["busy"] and key != "BACK":
             return
+        if su["step"] == "lang":
+            items = self.lang_items()
+            if key in ("UP", "DOWN"):
+                su["sel"] = (su["sel"] + (1 if key == "DOWN" else -1)) % len(items)
+                self.settings.set("language", items[su["sel"]]["action"][1])    # meteen zien
+                taal.set_language(self.settings["language"])
+            elif key == "OK":
+                self.start_scan()
+            return
         if su["step"] == "room":
             items = self.room_items()
             if key in ("UP", "DOWN"):
@@ -344,7 +362,12 @@ class SetupMixin:
     def _vm_setup(self):
         su = self.su
         vm = {"step": su["step"], "first": su["first"], "msg": su["msg"], "busy": su["busy"]}
-        if su["step"] == "room":
+        if su["step"] == "lang":
+            vm["items"], vm["sel"] = self.lang_items(), su["sel"]
+            vm["title"] = "Taal"
+            vm["text"] = "Taal van de menu's"
+            vm["lang"] = taal.language()
+        elif su["step"] == "room":
             vm["items"], vm["sel"] = self.room_items(), su["sel"]
             vm["title"] = "In welke kamer staat deze Wyse?"
             vm["text"] = "Zo kun je meerdere Wyses in huis uit elkaar houden (inloggen, WinSCP, apps)"

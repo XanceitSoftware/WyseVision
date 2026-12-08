@@ -232,6 +232,13 @@ toets breekt hem af, en haalt de Wyse een stapje niet, dan springt hij naar het 
 Schuiven kost bijna niets: het paneel wordt één keer getekend en mpv krijgt daarna
 alleen een nieuwe positie.
 
+## Talen
+
+Nederlands, English en Frysk: Instellingen → Weergave → Taal (en de eerste stap van het welkomstscherm).
+Wysevision vertaalt bij het tekenen; de teksten staan in `tvclient/talen/teksten.txt` (per tekst een blok
+`nl:` / `en:` / `fy:`, met `{a}`-plaatshouders voor wat wisselt). Eigen verbeteringen in
+`/var/lib/tvclient/talen/teksten.txt` op de Wyse gaan voor en blijven bij updates staan.
+
 ## Onderweg kijken (Tailscale)
 
 Instellingen → Onderweg → Koppelen toont een QR-code; inloggen met je telefoon koppelt de Wyse aan
