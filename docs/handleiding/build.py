@@ -1,19 +1,32 @@
-"""Bouwt de Wysevision-handleiding (PDF, A4) met reportlab."""
+"""Bouwt het Wysevision-boek (A4) met reportlab.
+
+    python3 build.py            # beide uitvoeren
+    python3 build.py thuis      # Wysevision-handleiding.pdf: om zelf te printen, met omslag
+    python3 build.py drukkerij  # druk/binnenwerk.pdf + druk/omslag.pdf: 3 mm afloop,
+                                #   hoofdstukken rechts, gespiegelde marges, losse omslag met rug
+
+Opties voor de drukkerij (omgevingsvariabelen):
+    RUG_MM_PER_PAGINA=0.05      # papierdikte per pagina (90 g/m² ≈ 0,05 mm); vraag het je drukker
+    SNIJTEKENS=1                # snijtekens buiten de afloop (alleen als de drukker erom vraagt)
+"""
 import os
+import re
+import sys
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame, Image, KeepTogether,
                                 NextPageTemplate, PageBreak, PageTemplate, Paragraph, Spacer, Table,
                                 TableStyle)
-from reportlab.platypus.tableofcontents import TableOfContents
+from reportlab.platypus.doctemplate import ActionFlowable
+from reportlab.platypus.tableofcontents import SimpleIndex, TableOfContents
 
-from content import CHAPTERS, VERSION
+from content import BOOK, GLOSSARY, INDEX_TERMS, VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = os.path.join(HERE, "fonts")
@@ -31,12 +44,35 @@ TEAL_BG = colors.HexColor("#e8f7f5")
 AMBER_BG = colors.HexColor("#fff4e0")
 AMBER = colors.HexColor("#b26a00")
 GREY = colors.HexColor("#5b6675")
+SOFT = colors.HexColor("#a7b4c4")
 LINE = colors.HexColor("#d9dee5")
 ROW = colors.HexColor("#f4f6f9")
 
 W, H = A4
-M = 22 * mm
 
+
+class Layout:
+    """Maten voor één uitvoer. Drukkerij: afloop rondom en gespiegelde marges (binnen breder)."""
+    def __init__(self, mode):
+        self.mode = mode
+        self.print = mode == "drukkerij"
+        self.B = 3 * mm if self.print else 0
+        self.inner = 25 * mm if self.print else 22 * mm
+        self.outer = 19 * mm if self.print else 22 * mm
+        self.top, self.bottom = 24 * mm, 20 * mm
+        self.TW = W - self.inner - self.outer          # tekstbreedte
+        self.PW, self.PH = W + 2 * self.B, H + 2 * self.B
+
+    def left(self, page):
+        """Linkermarge (vanaf de rand van het A4-vlak): rechterpagina = oneven = binnenkant links."""
+        if not self.print:
+            return self.inner
+        return self.inner if page % 2 == 1 else self.outer
+
+
+L = Layout("thuis")
+
+# -- stijlen ---------------------------------------------------------------------
 body = ParagraphStyle("body", fontName="Inter", fontSize=10.5, leading=15.5, textColor=INK, spaceAfter=7)
 lead = ParagraphStyle("lead", parent=body, fontSize=12, leading=18, textColor=INK, spaceAfter=10)
 h1 = ParagraphStyle("h1", fontName="Inter-ExtraBold", fontSize=26, leading=31, textColor=INK, spaceAfter=10)
@@ -45,133 +81,293 @@ h2 = ParagraphStyle("h2", fontName="Inter-Bold", fontSize=15, leading=20, textCo
 h3 = ParagraphStyle("h3", fontName="Inter-SemiBold", fontSize=11.5, leading=16, textColor=INK, spaceBefore=8,
                     spaceAfter=3, keepWithNext=1)
 cap = ParagraphStyle("cap", fontName="Inter-Italic", fontSize=8.5, leading=12, textColor=GREY, spaceBefore=3,
-                     spaceAfter=12)
+                     spaceAfter=12, alignment=1)
 bullet = ParagraphStyle("bul", parent=body, leftIndent=14, bulletIndent=2, spaceAfter=3)
 cell = ParagraphStyle("cell", fontName="Inter", fontSize=8.8, leading=12, textColor=INK)
 cellh = ParagraphStyle("cellh", fontName="Inter-SemiBold", fontSize=9, leading=12.5, textColor=colors.white)
 code = ParagraphStyle("code", fontName="Courier", fontSize=9, leading=12.5, textColor=INK)
 box = ParagraphStyle("box", parent=body, fontSize=10, leading=14.5, spaceAfter=0)
+dt = ParagraphStyle("dt", parent=body, fontName="Inter-Bold", spaceAfter=1, keepWithNext=1)
+dd = ParagraphStyle("dd", parent=body, leftIndent=14, spaceAfter=8)
+qst = ParagraphStyle("q", parent=body, fontName="Inter-SemiBold", fontSize=11, leading=15.5, spaceBefore=6,
+                     spaceAfter=2, keepWithNext=1, textColor=INK)
+toc_h = ParagraphStyle("toch", parent=h1)
 
-
-class ChapterMark(Flowable):
-    """Groot hoofdstuknummer met een turkooizen streep."""
-    def __init__(self, num):
-        super().__init__()
-        self.num = num
-
-    def wrap(self, aw, ah):
-        self.aw = aw
-        return aw, 46
-
-    def draw(self):
-        c = self.canv
-        c.setFillColor(TEAL)
-        c.setFont("Inter-ExtraBold", 13)
-        c.drawString(0, 28, f"HOOFDSTUK {self.num}")
-        c.rect(0, 12, 34, 4, fill=1, stroke=0)
-
-
-class Doc(BaseDocTemplate):
-    def __init__(self, path):
-        super().__init__(path, pagesize=A4, leftMargin=M, rightMargin=M, topMargin=24 * mm, bottomMargin=20 * mm,
-                         title="Wysevision handleiding", author="Xanceit Software",
-                         subject=f"Handleiding Wysevision {VERSION}")
-        frame = Frame(M, 20 * mm, W - 2 * M, H - 44 * mm, id="f", leftPadding=0, rightPadding=0,
-                      topPadding=0, bottomPadding=0)
-        self.addPageTemplates([PageTemplate("cover", [Frame(0, 0, W, H, id="c")], onPage=cover_page),
-                               PageTemplate("body", [frame], onPage=body_page)])
-
-    def afterFlowable(self, fl):
-        if isinstance(fl, Paragraph):
-            st = fl.style.name
-            if st == "h1":
-                text = fl.getPlainText()
-                key = "h1-" + str(self.seq.nextf("h1"))
-                self.canv.bookmarkPage(key)
-                self.canv.addOutlineEntry(text, key, 0)
-                self.notify("TOCEntry", (0, text, self.page, key))
-            elif st == "h2":
-                text = fl.getPlainText()
-                key = "h2-" + str(self.seq.nextf("h2"))
-                self.canv.bookmarkPage(key)
-                self.canv.addOutlineEntry(text, key, 1, closed=True)
-                self.notify("TOCEntry", (1, text, self.page, key))
-
-
-def cover_page(c, doc):
-    c.saveState()
-    c.setFillColor(NAVY)
-    c.rect(0, 0, W, H, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#0f2a2c"))
-    c.circle(W - 40 * mm, H - 50 * mm, 95 * mm, fill=1, stroke=0)
-    c.drawImage(os.path.join(HERE, "img/mark.png"), M, H - 62 * mm, 24 * mm, 24 * mm, mask="auto")
-    c.setFillColor(colors.white)
-    c.setFont("Inter-Bold", 26)
-    c.drawString(M + 30 * mm, H - 50 * mm, "Wyse")
-    c.setFillColor(TEAL_L)
-    c.drawString(M + 30 * mm + pdfmetrics.stringWidth("Wyse", "Inter-Bold", 26), H - 50 * mm, "vision")
-    c.setFillColor(colors.white)
-    c.setFont("Inter-ExtraBold", 44)
-    c.drawString(M, H - 120 * mm, "Handleiding")
-    c.setFont("Inter", 15)
-    c.setFillColor(colors.HexColor("#a7b4c4"))
-    c.drawString(M, H - 133 * mm, "Je eigen tv-ontvanger voor tvheadend")
-    c.drawImage(os.path.join(HERE, "img/18-menu.jpg"), M, 62 * mm, W - 2 * M, (W - 2 * M) * 9 / 16)
-    c.setStrokeColor(colors.HexColor("#263040"))
-    c.rect(M, 62 * mm, W - 2 * M, (W - 2 * M) * 9 / 16, fill=0, stroke=1)
-    c.setFillColor(colors.HexColor("#a7b4c4"))
-    c.setFont("Inter", 10)
-    c.drawString(M, 28 * mm, f"Versie {VERSION}  ·  december 2026")
-    c.drawRightString(W - M, 28 * mm, "Xanceit Software")
-    c.restoreState()
-
-
-def body_page(c, doc):
-    c.saveState()
-    c.setStrokeColor(LINE)
-    c.setLineWidth(0.6)
-    c.line(M, H - 15 * mm, W - M, H - 15 * mm)
-    c.setFont("Inter-SemiBold", 8)
-    c.setFillColor(INK)
-    c.drawString(M, H - 12.5 * mm, "Wysevision")
-    c.setFont("Inter", 8)
-    c.setFillColor(GREY)
-    c.drawRightString(W - M, H - 12.5 * mm, f"Handleiding · versie {VERSION}")
-    c.drawRightString(W - M, 11 * mm, str(doc.page))
-    c.restoreState()
+# -- verwijzingen en register --------------------------------------------------------------
+CHAPTER_NO = {}          # titel → hoofdstuknummer
+for kind, *rest in BOOK:
+    if kind == "chapter":
+        CHAPTER_NO[rest[0]] = len(CHAPTER_NO) + 1
+CHAPTER_NO["Woordenlijst"] = len(CHAPTER_NO) + 1
+_INDEX = [(term, re.compile(pat, re.I)) for term, pat in INDEX_TERMS]
+INDEX_SEEN = set()       # per hoofdstuk telt elk trefwoord één keer: het register blijft overzichtelijk
 
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def rich(s):
-    """**vet**, `code` en _cursief_ naar reportlab-opmaak."""
-    import re
+def ref(m):
+    title = m.group(1)
+    if title not in CHAPTER_NO:
+        raise SystemExit(f"Onbekende verwijzing [[{title}]]")
+    n = CHAPTER_NO[title]
+    return f'<a href="#ch-{n}" color="{TEAL.hexval()}">hoofdstuk {n}</a>'
+
+
+def rich(s, index=True):
+    """**vet**, *cursief*, `code`, [[Hoofdstuktitel]] → 'hoofdstuk N', plus registertags."""
+    plain = s
     s = esc(s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     s = re.sub(r"(?<![\w*])\*(?!\*)(.+?)(?<!\*)\*(?![\w*])", r"<i>\1</i>", s)
     s = re.sub(r"`(.+?)`", r'<font name="Courier" size="9.5">\1</font>', s)
+    s = re.sub(r"\[\[(.+?)\]\]", ref, s)
+    if index:
+        hits = [t for t, rx in _INDEX if t not in INDEX_SEEN and rx.search(plain)]
+        INDEX_SEEN.update(hits)
+        s = "".join(f'<index item="{esc(t)}"/>' for t in hits) + s
     return s
 
 
+# -- losse onderdelen ------------------------------------------------------------------------
+class ChapterMark(Flowable):
+    """'HOOFDSTUK 3' met een turkooizen streep."""
+    def __init__(self, label):
+        super().__init__()
+        self.label = label
+
+    def wrap(self, aw, ah):
+        return aw, 46
+
+    def draw(self):
+        c = self.canv
+        c.setFillColor(TEAL)
+        c.setFont("Inter-ExtraBold", 13)
+        c.drawString(0, 28, self.label)
+        c.rect(0, 12, 34, 4, fill=1, stroke=0)
+
+
+def trim(story):
+    """Tussenruimte aan het eind van een hoofdstuk weghalen: anders kan die alleen op een nieuwe pagina belanden."""
+    while story and isinstance(story[-1], Spacer):
+        story.pop()
+    return story
+
+
+class NewChapter(ActionFlowable):
+    """Nieuwe pagina voor een hoofdstuk of deel; bij de drukkerij altijd een rechterpagina."""
+    def __init__(self, opener="chapter"):
+        ActionFlowable.__init__(self, ("newChapter", opener))
+
+
+class Part(Flowable):
+    """Een deelpagina: tekent zelf het donkere vlak (tot in de afloop)."""
+    def __init__(self, num, title, intro, chapters):
+        super().__init__()
+        self.num, self.title, self.intro, self.chapters = num, title, intro, chapters
+
+    def wrap(self, aw, ah):
+        return aw, ah - 1
+
+    def draw(self):
+        c = self.canv
+        c.saveState()
+        x0, y0 = c.absolutePosition(0, 0)
+        c.translate(-x0, -y0)                       # terug naar de hoek van de pagina
+        c.setFillColor(NAVY)
+        c.rect(0, 0, L.PW, L.PH, fill=1, stroke=0)
+        c.setFillColor(colors.HexColor("#0f2a2c"))
+        c.circle(L.PW - 30 * mm, 70 * mm, 110 * mm, fill=1, stroke=0)
+        x = L.B + L.left(c.getPageNumber())
+        top = L.B + H - 70 * mm
+        c.setFillColor(TEAL_L)
+        c.setFont("Inter-ExtraBold", 14)
+        c.drawString(x, top, f"DEEL {self.num}")
+        c.rect(x, top - 12, 34, 4, fill=1, stroke=0)
+        c.setFillColor(colors.white)
+        c.setFont("Inter-ExtraBold", 40)
+        c.drawString(x, top - 58, self.title)
+        p = Paragraph(esc(self.intro), ParagraphStyle("pi", parent=lead, textColor=SOFT, fontSize=13, leading=20))
+        w, h = p.wrap(L.TW * 0.85, 200 * mm)
+        p.drawOn(c, x, top - 80 - h)
+        yy = top - 110 - h
+        c.setFont("Inter-SemiBold", 10.5)
+        for n, t in self.chapters:
+            c.setFillColor(TEAL_L)
+            c.drawString(x, yy, str(n))
+            c.setFillColor(colors.white)
+            c.drawString(x + 10 * mm, yy, t)
+            yy -= 17
+        c.restoreState()
+
+
+class Doc(BaseDocTemplate):
+    def __init__(self, path):
+        super().__init__(path, pagesize=(L.PW, L.PH), leftMargin=L.inner, rightMargin=L.outer,
+                         topMargin=L.top, bottomMargin=L.bottom, title="Wysevision – het boek",
+                         author="Xanceit Software", subject=f"Handleiding Wysevision {VERSION}")
+        self.chapter_title = ""
+        self.opener = False
+        self._blank_next = False
+        self.blank = False
+
+        def frames(n=1):
+            gap = 8 * mm
+            fw = (L.TW - gap * (n - 1)) / n
+            out = []
+            for i in range(n):
+                f = Frame(0, L.B + L.bottom, fw, H - L.top - L.bottom, leftPadding=0, rightPadding=0,
+                          topPadding=0, bottomPadding=0, id=f"f{i}")
+                f.ox = i * (fw + gap)              # plaats binnen het tekstvlak
+                out.append(f)
+            return out
+        self.addPageTemplates([
+            PageTemplate("cover", [Frame(0, 0, L.PW, L.PH, id="c")], onPage=cover_page),
+            PageTemplate("plain", frames(), onPage=lambda c, d: None),
+            PageTemplate("part", frames(), onPage=lambda c, d: None),
+            PageTemplate("body", frames(), onPage=body_page),
+        ])
+
+    def handle_documentBegin(self):
+        self.chapter_title = "Inhoud"            # multiBuild bouwt meerdere keren: elke keer opnieuw beginnen
+        super().handle_documentBegin()
+
+    # frames per pagina verschuiven: gespiegelde marges bij de drukkerij
+    def handle_pageBegin(self):
+        nxt = self.page + 1
+        for f in self.pageTemplate.frames:
+            if hasattr(f, "ox"):
+                f._x1 = L.B + L.left(nxt) + f.ox
+                f._geom()
+        self.blank, self._blank_next = self._blank_next, False
+        self.opener, self._opener_next = getattr(self, "_opener_next", False), False
+        super().handle_pageBegin()
+
+    def handle_newChapter(self, opener):
+        started = getattr(self, "frame", None) is not None and self.page > 0 and not self.frame._atTop
+        if started or self.page == 0:
+            self.handle_pageBreak()
+        if L.print and (self.page + 1) % 2 == 0:       # komende pagina is een linkerpagina: één leeg
+            self._blank_next = True
+            self.handle_pageBreak()
+        self._opener_next = True
+        if opener == "part":
+            self.handle_nextPageTemplate(opener)
+
+    def afterFlowable(self, fl):
+        if isinstance(fl, Part):
+            key = f"part-{fl.num}"
+            self.canv.bookmarkPage(key)
+            self.canv.addOutlineEntry(f"Deel {fl.num}  {fl.title}", key, 0)
+            self.notify("TOCEntry", (0, f"Deel {fl.num} · {fl.title}", self.page, key))
+            return
+        if isinstance(fl, Paragraph):
+            st = fl.style.name
+            if st == "h1":
+                text = fl.getPlainText()
+                n = CHAPTER_NO.get(text)
+                key = f"ch-{n}" if n else "h1-" + str(self.seq.nextf("h1"))
+                self.chapter_title = text
+                self.canv.bookmarkPage(key)
+                self.canv.addOutlineEntry(text, key, 1)
+                self.notify("TOCEntry", (1, f"{n}  {text}" if n else text, self.page, key))
+            elif st == "h2":
+                text = fl.getPlainText()
+                key = "h2-" + str(self.seq.nextf("h2"))
+                self.canv.bookmarkPage(key)
+                self.canv.addOutlineEntry(text, key, 2, closed=True)
+                self.notify("TOCEntry", (2, text, self.page, key))
+
+
+def cover_art(c, ox=0, oy=0, full_w=None, full_h=None, bleed=0):
+    """Voorkant; ox/oy = linkeronderhoek van het A4-vlak op het canvas."""
+    c.saveState()
+    c.setFillColor(NAVY)
+    c.rect(ox - bleed, oy - bleed, (full_w or W) + 2 * bleed, (full_h or H) + 2 * bleed, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor("#0f2a2c"))
+    c.circle(ox + W - 40 * mm, oy + H - 50 * mm, 95 * mm, fill=1, stroke=0)
+    m = 22 * mm
+    c.drawImage(os.path.join(HERE, "img/mark.png"), ox + m, oy + H - 62 * mm, 24 * mm, 24 * mm, mask="auto")
+    c.setFillColor(colors.white)
+    c.setFont("Inter-Bold", 26)
+    c.drawString(ox + m + 30 * mm, oy + H - 50 * mm, "Wyse")
+    c.setFillColor(TEAL_L)
+    c.drawString(ox + m + 30 * mm + pdfmetrics.stringWidth("Wyse", "Inter-Bold", 26), oy + H - 50 * mm, "vision")
+    c.setFillColor(colors.white)
+    c.setFont("Inter-ExtraBold", 44)
+    c.drawString(ox + m, oy + H - 118 * mm, "Het complete")
+    c.drawString(ox + m, oy + H - 136 * mm, "handboek")
+    c.setFont("Inter", 15)
+    c.setFillColor(SOFT)
+    c.drawString(ox + m, oy + H - 150 * mm, "Je eigen tv-ontvanger met tvheadend")
+    c.drawString(ox + m, oy + H - 157 * mm, "Kijken, instellen en beheren")
+    iw = W - 2 * m
+    c.drawImage(os.path.join(HERE, "img/18-menu.jpg"), ox + m, oy + 38 * mm, iw, iw * 9 / 16)
+    c.setStrokeColor(colors.HexColor("#263040"))
+    c.rect(ox + m, oy + 38 * mm, iw, iw * 9 / 16, fill=0, stroke=1)
+    c.setFillColor(SOFT)
+    c.setFont("Inter", 10)
+    c.drawString(ox + m, oy + 24 * mm, f"Versie {VERSION}  ·  december 2026")
+    c.drawRightString(ox + W - m, oy + 24 * mm, "Xanceit Software")
+    c.restoreState()
+
+
+def cover_page(c, doc):
+    cover_art(c)
+
+
+def body_page(c, doc):
+    if doc.blank:
+        return
+    c.saveState()
+    x0 = L.B + L.left(doc.page)
+    x1 = x0 + L.TW
+    right_page = doc.page % 2 == 1
+    if not doc.opener:
+        y = L.B + H - 15 * mm
+        c.setStrokeColor(LINE)
+        c.setLineWidth(0.6)
+        c.line(x0, y, x1, y)
+        c.setFont("Inter-SemiBold", 8)
+        c.setFillColor(INK)
+        if L.print and not right_page:
+            c.drawString(x0, y + 2.5 * mm, "Wysevision")
+            c.setFont("Inter", 8)
+            c.setFillColor(GREY)
+            c.drawRightString(x1, y + 2.5 * mm, f"Versie {VERSION}")
+        else:
+            c.drawString(x0, y + 2.5 * mm, "Wysevision")
+            c.setFont("Inter", 8)
+            c.setFillColor(GREY)
+            c.drawRightString(x1, y + 2.5 * mm, doc.chapter_title)
+    c.setFont("Inter", 8)
+    c.setFillColor(GREY)
+    yb = L.B + 11 * mm
+    if L.print and not right_page:
+        c.drawString(x0, yb, str(doc.page))
+    else:
+        c.drawRightString(x1, yb, str(doc.page))
+    c.restoreState()
+
+
+# -- blokken ------------------------------------------------------------------------------------
 def callout(kind, text):
     bg, fg, label = {"tip": (TEAL_BG, TEAL, "TIP"), "let": (AMBER_BG, AMBER, "LET OP"),
                      "info": (ROW, GREY, "GOED OM TE WETEN")}[kind]
     p = Paragraph(f'<font name="Inter-Bold" color="{fg.hexval()}" size="8.5">{label}</font><br/>{rich(text)}', box)
-    t = Table([[p]], colWidths=[W - 2 * M])
+    t = Table([[p]], colWidths=[L.TW])
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), bg), ("LINEBEFORE", (0, 0), (0, -1), 3, fg),
                            ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
                            ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 10)]))
     return [Spacer(1, 4), t, Spacer(1, 10)]
 
 
-def table(rows, widths=None):
+def table(rows, widths=None, total=None):
     head, *rest = rows
-    data = [[Paragraph(rich(x), cellh) for x in head]] + [[Paragraph(rich(x), cell) for x in r] for r in rest]
-    tw = W - 2 * M
+    data = [[Paragraph(rich(x, False), cellh) for x in head]] + [[Paragraph(rich(x), cell) for x in r] for r in rest]
     if widths:
-        widths = [tw * w for w in widths]
+        widths = [(total or L.TW) * w for w in widths]
     t = Table(data, colWidths=widths, repeatRows=1)
     st = [("BACKGROUND", (0, 0), (-1, 0), INK), ("VALIGN", (0, 0), (-1, -1), "TOP"),
           ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 6),
@@ -181,29 +377,42 @@ def table(rows, widths=None):
         if i % 2 == 0:
             st.append(("BACKGROUND", (0, i), (-1, i), ROW))
     t.setStyle(TableStyle(st))
+    if len(data) <= 9:                         # kleine tabel: niet over twee pagina's breken
+        return [KeepTogether([Spacer(1, 4), t]), Spacer(1, 10)]
     return [Spacer(1, 4), t, Spacer(1, 10)]
 
 
-def shot(name, caption, width=0.62, flat=False):
+def _img(name, w):
     path = os.path.join(HERE, "img", name + (".jpg" if "." not in name else ""))
     from PIL import Image as PI
     iw, ih = PI.open(path).size
-    w = (W - 2 * M) * width
-    h = w * ih / iw
-    img = Image(path, w, h)
+    img = Image(path, w, w * ih / iw)
     t = Table([[img]], colWidths=[w])
     t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.6, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 0),
                            ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    return t
+
+
+def shot(name, caption, width=0.62, flat=False):
+    t = _img(name, L.TW * width)
     t.hAlign = "CENTER"
-    c = ParagraphStyle("capc", parent=cap, alignment=1)
-    parts = [Spacer(1, 4), t, Paragraph(rich(caption), c)]
+    parts = [Spacer(1, 4), t, Paragraph(rich(caption, False), cap)]
     return parts if flat else [KeepTogether(parts)]
 
 
+def shot2(a, b, caption, width=1.0):
+    """Twee schermen naast elkaar, met één onderschrift."""
+    w = (L.TW * width - 6 * mm) / 2
+    t = Table([[_img(a, w), _img(b, w)]], colWidths=[w + 3 * mm, w + 3 * mm])
+    t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                           ("ALIGN", (0, 0), (0, 0), "LEFT"), ("ALIGN", (1, 0), (1, 0), "RIGHT")]))
+    return [KeepTogether([Spacer(1, 4), t, Paragraph(rich(caption, False), cap)])]
+
+
 def codeblock(lines):
-    ps = [Paragraph(esc(l).replace(" ", "&nbsp;") or "&nbsp;", code) for l in lines]
-    t = Table([[p] for p in ps], colWidths=[W - 2 * M])
+    ps = [Paragraph(esc(ln).replace(" ", "&nbsp;") or "&nbsp;", code) for ln in lines]
+    t = Table([[p] for p in ps], colWidths=[L.TW])
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), ROW), ("LEFTPADDING", (0, 0), (-1, -1), 10),
                            ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
                            ("TOPPADDING", (0, 0), (-1, 0), 7), ("BOTTOMPADDING", (0, -1), (-1, -1), 7)]))
@@ -211,10 +420,6 @@ def codeblock(lines):
 
 
 def render(items):
-    return _render(items)
-
-
-def _render(items):
     out = []
     skip = False
     for n, it in enumerate(items):
@@ -222,15 +427,18 @@ def _render(items):
             skip = False
             continue
         nxt = items[n + 1][0] if n + 1 < len(items) else None
-        if it[0] in ("h2", "h3") and nxt == "img":     # kop nooit los onderaan een pagina boven een afbeelding
+        if it[0] in ("h2", "h3") and nxt in ("img", "img2"):   # kop nooit los boven een afbeelding
             im = items[n + 1]
-            out.append(KeepTogether([Paragraph(esc(it[1]), h2 if it[0] == "h2" else h3)]
-                                    + shot(im[1], im[2], im[3] if len(im) > 3 else 0.62, flat=True)))
+            head = [Paragraph(esc(it[1]), h2 if it[0] == "h2" else h3)]
+            if im[0] == "img":
+                out.append(KeepTogether(head + shot(im[1], im[2], im[3] if len(im) > 3 else 0.62, flat=True)))
+            else:
+                out.append(KeepTogether(head + shot2(im[1], im[2], im[3], im[4] if len(im) > 4 else 1.0)))
             skip = True
             continue
         kind = it[0]
         if kind == "p":
-            st = ParagraphStyle("bodyk", parent=body, keepWithNext=1) if nxt in ("img", "table", "code") else body
+            st = ParagraphStyle("bodyk", parent=body, keepWithNext=1) if nxt in ("img", "img2", "table", "code") else body
             out.append(Paragraph(rich(it[1]), st))
         elif kind == "lead":
             out.append(Paragraph(rich(it[1]), lead))
@@ -246,33 +454,192 @@ def _render(items):
             out.append(Spacer(1, 6))
         elif kind == "table":
             out += table(it[1], it[2] if len(it) > 2 else None)
+        elif kind == "table2":                # twee kleine tabellen naast elkaar
+            half = (L.TW - 8 * mm) / 2
+            a = table(it[1], it[2], half)[0]
+            b = table(it[3], it[4], half)[0]
+            a = a._content[1] if isinstance(a, KeepTogether) else a
+            b = b._content[1] if isinstance(b, KeepTogether) else b
+            t = Table([[a, b]], colWidths=[half + 8 * mm, half])
+            t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                   ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
+            out += [Spacer(1, 4), t, Spacer(1, 10)]
         elif kind in ("tip", "let", "info"):
             out += callout(kind, it[1])
         elif kind == "img":
             out += shot(it[1], it[2], it[3] if len(it) > 3 else 0.62)
+        elif kind == "img2":
+            out += shot2(it[1], it[2], it[3], it[4] if len(it) > 4 else 1.0)
         elif kind == "code":
             out += codeblock(it[1])
+        elif kind == "qa":                    # vraag en antwoord
+            out.append(KeepTogether([Paragraph(rich(it[1], False), qst)] +
+                                    [Paragraph(rich(a), body) for a in it[2:]]))
+        elif kind == "dl":                    # begrippen
+            for term, text in it[1]:
+                out.append(KeepTogether([Paragraph(rich(term, False), dt), Paragraph(rich(text), dd)]))
+        elif kind == "break":
+            out.append(PageBreak())
+        else:
+            raise SystemExit(f"Onbekend blok {kind!r}")
     return out
 
 
-def build(path):
+def title_pages():
+    """Titelpagina en colofon (vóór de inhoud)."""
+    tp = ParagraphStyle("tp", parent=h1, fontSize=34, leading=40)
+    out = [NextPageTemplate("plain"), PageBreak()] if not L.print else [NextPageTemplate("plain")]
+    out += [Spacer(1, 60 * mm), Paragraph("Wysevision", tp),
+            Paragraph("Het complete handboek", ParagraphStyle("ts", parent=lead, fontSize=16, leading=22)),
+            Spacer(1, 6 * mm),
+            Paragraph("Je eigen tv-ontvanger met tvheadend: kijken, instellen en beheren", lead),
+            Spacer(1, 70 * mm),
+            Paragraph(f"Versie {VERSION}", body), Paragraph("Xanceit Software", body), PageBreak()]
+    small = ParagraphStyle("col", parent=body, fontSize=8.5, leading=12.5, textColor=GREY)
+    colofon = [
+        f"<b>Wysevision – het complete handboek</b><br/>Beschrijft Wysevision {VERSION}. Uitgave december 2026.",
+        "Wysevision is een tv-ontvanger voor tvheadend op de Dell Wyse 3040. Broncode en nieuwste versie: "
+        "github.com/XanceitSoftware/WyseVision.",
+        "De schermafbeeldingen gebruiken verzonnen zenders, programma's en logo's. Elke gelijkenis met bestaande "
+        "zenders of programma's berust op toeval. Dell, Wyse, Spotify, YouTube, Twitch, Tailscale en andere "
+        "genoemde namen zijn merken van hun eigenaren; Wysevision is niet aan hen verbonden.",
+        "Gezet in Inter (SIL Open Font License).",
+        "Deze handleiding is met zorg samengesteld. Software verandert; controleer bij twijfel de versie op je "
+        "Wyse onder Instellingen → Systeem.",
+    ]
+    out += [Spacer(1, 150 * mm)] + [Paragraph(x, small) for x in colofon]
+    return out
+
+
+def build(path, mode):
+    global L
+    L = Layout(mode)
     doc = Doc(path)
-    story = [NextPageTemplate("body"), PageBreak()]
+    story = []
+    if L.print:
+        doc.pageTemplate = doc.pageTemplates[1]       # binnenwerk begint met de titelpagina
+        story += title_pages()
+    else:
+        story += title_pages()                        # na de omslag (pagina 1)
     toc = TableOfContents()
     toc.levelStyles = [
-        ParagraphStyle("t0", fontName="Inter-SemiBold", fontSize=10, leading=13, leftIndent=0, spaceBefore=4),
-        ParagraphStyle("t1", fontName="Inter", fontSize=8.5, leading=11, leftIndent=14, textColor=GREY),
+        ParagraphStyle("t0", fontName="Inter-ExtraBold", fontSize=10.5, leading=14, spaceBefore=10, textColor=TEAL),
+        ParagraphStyle("t1", fontName="Inter-SemiBold", fontSize=10, leading=13, leftIndent=0, spaceBefore=3),
+        ParagraphStyle("t2", fontName="Inter", fontSize=8.5, leading=11, leftIndent=16, textColor=GREY),
     ]
-    toc.dotsMinLevel = 0
-    story += [Paragraph("Inhoud", ParagraphStyle("toch", parent=h1)), Spacer(1, 6), toc, PageBreak()]
-    for i, (title, items) in enumerate(CHAPTERS, 1):
-        story += [ChapterMark(i), Paragraph(esc(title), h1)]
-        story += render(items)
-        if i < len(CHAPTERS):
-            story.append(PageBreak())
-    doc.multiBuild(story)
+    toc.dotsMinLevel = 1
+    story += [NewChapter(), NextPageTemplate("body"), Paragraph("Inhoud", toc_h), Spacer(1, 6), toc]
+    chap = 0
+    for n, entry in enumerate(BOOK):
+        kind = entry[0]
+        if kind == "part":
+            _, num, title, intro = entry
+            chapters = []
+            k = 0
+            for e in BOOK[n + 1:]:
+                if e[0] == "part":
+                    break
+                k += 1
+                chapters.append((chap + k, e[1]))
+            trim(story)
+            story += [NewChapter("part"), Part(num, title, intro, chapters), NextPageTemplate("body")]
+        else:
+            _, title, items = entry
+            chap += 1
+            INDEX_SEEN.clear()
+            trim(story)
+            story += [NewChapter(), ChapterMark(f"HOOFDSTUK {chap}"), Paragraph(esc(title), h1)]
+            story += render(items)
+    # woordenlijst en register
+    chap += 1
+    INDEX_SEEN.clear()
+    trim(story)
+    story += [NewChapter(), ChapterMark(f"HOOFDSTUK {chap}"), Paragraph("Woordenlijst", h1)]
+    story += render([("lead", "Begrippen die in dit boek voorkomen, in gewone woorden uitgelegd.")]
+                    + [("dl", sorted(GLOSSARY, key=lambda x: x[0].lower()))])
+    index = SimpleIndex(dot=" . ", headers=True)
+    index.setup(style=ParagraphStyle("ix", fontName="Inter", fontSize=8.8, leading=12, textColor=INK),
+                dot=" . ", tableStyle=[("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                       ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 1)])
+    index.headers = True
+    trim(story)
+    story += [NewChapter(), Paragraph("Register", h1),
+              Paragraph("Trefwoorden met de pagina's waar ze in een hoofdstuk voor het eerst aan bod komen.", lead),
+              index]
+    doc.multiBuild(story, canvasmaker=index.getCanvasMaker(canvasmaker=_Canvas))
+    return doc.page
+
+
+class _Canvas(rl_canvas.Canvas):
+    """Bij SNIJTEKENS=1: snijtekens in de hoeken (buiten het A4-vlak, op de afloop)."""
+    def showPage(self):
+        if L.print and os.environ.get("SNIJTEKENS") == "1":
+            self.saveState()
+            self.setStrokeColor(colors.black)
+            self.setLineWidth(0.25)
+            b = L.B
+            for x, y in ((b, b), (b + W, b), (b, b + H), (b + W, b + H)):
+                sx = -1 if x == b else 1
+                sy = -1 if y == b else 1
+                self.line(x, y + sy * 0.5 * mm, x, y + sy * b)
+                self.line(x + sx * 0.5 * mm, y, x + sx * b, y)
+            self.restoreState()
+        super().showPage()
+
+
+def build_cover(path, pages):
+    """Losse omslag voor de drukkerij: achterkant, rug en voorkant, met 3 mm afloop."""
+    b = 3 * mm
+    spine = max(3 * mm, pages * float(os.environ.get("RUG_MM_PER_PAGINA", "0.05")) * mm)
+    cw, ch = 2 * W + spine + 2 * b, H + 2 * b
+    c = rl_canvas.Canvas(path, pagesize=(cw, ch))
+    c.setTitle("Wysevision – omslag")
+    c.setFillColor(NAVY)
+    c.rect(0, 0, cw, ch, fill=1, stroke=0)
+    # voorkant rechts
+    cover_art(c, ox=b + W + spine, oy=b)
+    # rug
+    c.saveState()
+    c.translate(b + W + spine / 2, b + H / 2)
+    c.rotate(-90)
+    fs = min(12, spine / mm * 2.2)
+    if spine > 6 * mm:
+        c.setFillColor(colors.white)
+        c.setFont("Inter-Bold", fs)
+        c.drawCentredString(0, -fs / 3, f"Wysevision  ·  het complete handboek  ·  versie {VERSION}")
+    c.restoreState()
+    # achterkant links
+    m = 22 * mm
+    x = b + m
+    c.setFillColor(colors.white)
+    c.setFont("Inter-ExtraBold", 22)
+    c.drawString(x, b + H - 50 * mm, "Tv kijken zoals jij het wilt")
+    text = ("Wysevision maakt van een kleine Dell Wyse 3040 een complete tv-ontvanger voor je tvheadend-server. "
+            "Dit handboek neemt je mee van het installeren tot het dagelijks gebruik: zappen met de minigids, "
+            "pauzeren en terugspoelen, opnemen, de tv-gids, radio, YouTube, Twitch, Spotify en teletekst. "
+            "Voor beheerders staat erin hoe je tvheadend zelf opzet, hoe je de Wyse op afstand beheert, en hoe je "
+            "onderweg je eigen zenders kijkt.")
+    p = Paragraph(text, ParagraphStyle("back", parent=lead, textColor=SOFT, fontSize=12.5, leading=19.5))
+    w, h = p.wrap(W - 2 * m, 120 * mm)
+    p.drawOn(c, x, b + H - 62 * mm - h)
+    c.drawImage(os.path.join(HERE, "img/04-tvgids.jpg"), x, b + 70 * mm, W - 2 * m, (W - 2 * m) * 9 / 16)
+    c.setFillColor(SOFT)
+    c.setFont("Inter", 9)
+    c.drawString(x, b + 24 * mm, f"Versie {VERSION}  ·  github.com/XanceitSoftware/WyseVision")
+    c.showPage()
+    c.save()
+    return spine
 
 
 if __name__ == "__main__":
-    build(os.path.join(HERE, "..", "Wysevision-handleiding.pdf"))
+    modes = sys.argv[1:] or ["thuis", "drukkerij"]
+    if "thuis" in modes:
+        n = build(os.path.join(HERE, "..", "Wysevision-handleiding.pdf"), "thuis")
+        print(f"thuis: {n} pagina's")
+    if "drukkerij" in modes:
+        out = os.path.join(HERE, "..", "druk")
+        os.makedirs(out, exist_ok=True)
+        n = build(os.path.join(out, "binnenwerk.pdf"), "drukkerij")
+        spine = build_cover(os.path.join(out, "omslag.pdf"), n)
+        print(f"drukkerij: {n} pagina's, rug {spine / mm:.1f} mm")
     print("klaar")
