@@ -1,4 +1,6 @@
-VERSION = "1.22.0"
+import os as _os
+with open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "VERSION")) as _f:
+    VERSION = _f.read().strip()
 
 CHAPTERS = [
 ("Welkom bij Wysevision", [
@@ -25,7 +27,7 @@ CHAPTERS = [
 ["Wyse met Wysevision", "Toont het menu, speelt beeld en geluid af, stuurt opdrachten naar de server."],
 ["Afstandsbediening", "Elke USB-afstandsbediening of toetsenbord; je stelt de toetsen zelf in."]], [0.3, 0.7]),
 ("h2", "Over deze handleiding"),
-("p", "Deze handleiding beschrijft versie " + VERSION + ". Kijkers vinden alles over het dagelijks gebruik in de hoofdstukken 4 tot en met 21. Beheerders vinden de installatie, het onderhoud en het oplossen van problemen in de hoofdstukken 2, 3 en 22 tot en met 27."),
+("p", "Deze handleiding beschrijft versie " + VERSION + ". Kijkers vinden alles over het dagelijks gebruik in de hoofdstukken 4 tot en met 21. Beheerders vinden de installatie, het onderhoud en het oplossen van problemen in de hoofdstukken 2, 3 en 22 tot en met 28."),
 ("ul", [
 "**Vetgedrukt** staan namen van schermen, menu's en knoppen, zoals **Instellingen → Kijken**.",
 "Toetsen heten naar hun functie: ▲ ▼ ◀ ▶, OK, Terug, Gids, Info. Welke knop dat op jouw afstandsbediening is, lees je in hoofdstuk 4.",
@@ -530,14 +532,14 @@ CHAPTERS = [
 ["Favorieten wissen", "–", "Twee keer OK om te bevestigen"]], [0.25, 0.35, 0.4]),
 ("h2", "Tvheadend"),
 ("p", "Hier zie je met welke server Wysevision verbonden is, hoeveel zenders er zijn, welke bronnen, en hoe ver de gids reikt. Met **Server** kies je een andere server. Met **Streamprofiel** kies je hoe tvheadend de uitzending doorstuurt: **pass** stuurt alles ongewijzigd door en is de beste keuze. Een transcodeerprofiel helpt alleen bij zenders die de Wyse niet kan afspelen."),
-("h2", "Afstandsbediening, Netwerk, YouTube, Twitch, Spotify en Meldingen"),
-("p", "Deze onderdelen worden in hun eigen hoofdstukken uitgelegd: de afstandsbediening in hoofdstuk 4, netwerk en wifi in hoofdstuk 22, YouTube en Twitch in hoofdstuk 16, Spotify in hoofdstuk 17 en meldingen in hoofdstuk 19."),
+("h2", "Afstandsbediening, Netwerk, Onderweg, YouTube, Twitch, Spotify en Meldingen"),
+("p", "Deze onderdelen worden in hun eigen hoofdstukken uitgelegd: de afstandsbediening in hoofdstuk 4, netwerk en wifi in hoofdstuk 22, onderweg kijken in hoofdstuk 23, YouTube en Twitch in hoofdstuk 16, Spotify in hoofdstuk 17 en meldingen in hoofdstuk 19."),
 ("h2", "Updates"),
-("p", "Zie hoofdstuk 24. Je ziet hier de versie, de bron, de status en wanneer er voor het laatst is gezocht."),
+("p", "Zie hoofdstuk 25. Je ziet hier de versie, de bron, de status en wanneer er voor het laatst is gezocht."),
 ("h2", "Systeem"),
 ("table", [["Instelling", "Uitleg"],
 ["Slaaptimer, Stand-by", "Zie hoofdstuk 5"],
-["Naam van dit apparaat, Eigen naam typen", "De kamernaam; zie hoofdstuk 23"],
+["Naam van dit apparaat, Eigen naam typen", "De kamernaam; zie hoofdstuk 24"],
 ["IP-adres, Temperatuur, Geheugen, Aan sinds, Versie", "Informatie over de Wyse"],
 ["Wysevision herstarten", "Alleen het programma opnieuw starten; duurt een paar seconden"],
 ["Wyse herstarten, Uitschakelen", "Twee keer OK om te bevestigen"]], [0.4, 0.6]),
@@ -569,7 +571,7 @@ CHAPTERS = [
 ("p", "In **Instellingen → Weergave → Lettertype** kies je uit Inter (standaard), Open Sans, IBM Plex Sans, Atkinson Hyperlegible (extra leesbaar op afstand), Montserrat en Roboto. Alleen lettertypes die op de Wyse geïnstalleerd zijn, verschijnen in de lijst."),
 ("h3", "Een eigen lettertype gebruiken"),
 ("ol", [
-"Zet het .ttf- of .otf-bestand in de map `/var/lib/tvclient/fonts` op de Wyse, bijvoorbeeld met WinSCP (zie hoofdstuk 25).",
+"Zet het .ttf- of .otf-bestand in de map `/var/lib/tvclient/fonts` op de Wyse, bijvoorbeeld met WinSCP (zie hoofdstuk 26).",
 "Binnen een halve minuut verschijnt de familie in de lijst met **(eigen)** erachter.",
 "Kies hem en alle menu's gebruiken het nieuwe lettertype.",
 ]),
@@ -596,6 +598,31 @@ CHAPTERS = [
 ("img", "51-wifi-wachtwoord", "Het wifi-wachtwoord typen.", 0.48),
 ("p", "Een bekend netwerk vergeet je via hetzelfde scherm. Onder **Netwerk** zie je ook de huidige verbinding en het IP-adres."),
 ("tip", "Video vraagt een stabiele verbinding. Hapert het beeld via wifi, probeer dan een kabel of zet de Wyse dichter bij de router."),
+]),
+
+("Onderweg kijken", [
+("lead", "Met Tailscale kijk je ook buiten huis, bijvoorbeeld op vakantie: dezelfde zenders, gids en opnames als thuis. Tailscale maakt een beveiligde verbinding tussen de Wyse en je tvheadend-server, zonder dat je poorten in je router hoeft open te zetten. Voor thuisgebruik is het gratis."),
+("h2", "Eenmalig instellen, thuis"),
+("ol", [
+"Installeer Tailscale op je tvheadend-server, bijvoorbeeld op Linux met `curl -fsSL https://tailscale.com/install.sh | sh` en daarna `sudo tailscale up`. Log in met je Google-, Apple- of Microsoft-account, of maak een gratis Tailscale-account.",
+"Open op de Wyse **Instellingen → Onderweg → Koppelen**. Er verschijnt een QR-code.",
+"Scan de code met je telefoon en log in met **hetzelfde account** als op de server. Keur de Wyse goed.",
+"Wysevision zoekt daarna zelf je tvheadend-server in je Tailscale-netwerk en zet hem bij **Server onderweg**.",
+]),
+("img", "52-onderweg-koppelen", "Koppelen met Tailscale: scan de code met je telefoon.", 0.55),
+("p", "Staan er meer apparaten met tvheadend in je Tailscale-netwerk, dan kies je bij **Server onderweg** met ◀ ▶ de juiste. **Server zoeken** zoekt opnieuw."),
+("tip", "Tailscale laat een koppeling standaard na 180 dagen verlopen. Zet dat voor de Wyse en de server uit: open login.tailscale.com, kies bij het apparaat **…** en dan **Disable key expiry**. Komt het einde in zicht, dan waarschuwt Wysevision."),
+("h2", "Zo werkt het"),
+("p", "Wysevision probeert altijd eerst het gewone adres van je server. Thuis lukt dat, en dan gaat alles zoals altijd: Tailscale doet thuis niets. Lukt het niet, dan neemt Wysevision het Tailscale-adres. Je ziet dan **Onderweg** rechts in de infobalk, en een melding bij het wisselen. Kom je weer thuis, dan schakelt hij binnen een paar minuten vanzelf terug."),
+("p", "Het beeld is precies hetzelfde als thuis. Een HD-zender vraagt al gauw 8 à 12 Mbit/s: thuis moet je upload dat aankunnen, en de wifi op je vakantieadres ook. Hapert het beeld onderweg, kijk dan liever een SD-zender."),
+("h2", "Hotels en campings"),
+("p", "Veel hotel- en campingwifi vraagt eerst om in te loggen via een webpagina. Dat kan de Wyse niet zelf; Wysevision herkent het en meldt *Deze wifi vraagt om inloggen*. Gebruik dan de hotspot van je telefoon, of een reisrouter die zelf inlogt en de Wyse via wifi of kabel aansluit."),
+("table", [["Melding", "Wat je doet"],
+["Deze wifi vraagt om inloggen", "Hotspot van je telefoon of een reisrouter gebruiken"],
+["Geen internet", "Wifi controleren in Instellingen → Netwerk"],
+["Tailscale is niet gekoppeld", "Instellingen → Onderweg → Koppelen"],
+["Server thuis niet bereikbaar via Tailscale", "Staat de server aan, en is hij in Tailscale ingelogd?"]], [0.45, 0.55]),
+("p", "**Ontkoppelen** (twee keer OK) haalt de Wyse uit je Tailscale-netwerk; onderweg kijken staat dan uit."),
 ]),
 
 ("Meerdere Wyses in huis", [
@@ -650,7 +677,7 @@ CHAPTERS = [
 ]),
 
 ("Problemen oplossen", [
-("lead", "Hieronder staan de bekende problemen met hun oorzaak en oplossing. Werkt de oplossing niet, kijk dan in het logboek (hoofdstuk 25)."),
+("lead", "Hieronder staan de bekende problemen met hun oorzaak en oplossing. Werkt de oplossing niet, kijk dan in het logboek (hoofdstuk 26)."),
 ("tip", "Reageert niets meer? Houd de aan/uit-knop ingedrukt tot de Wyse uitgaat, of haal de stekker eruit. Wacht tien seconden en zet hem weer aan. Gebeurt het vaker, kijk dan in het logboek wat er vlak ervoor gebeurde."),
 ("table", [["Probleem", "Oorzaak", "Oplossing"],
 ["Geen zenders na het opstarten", "Server niet bereikbaar, of verkeerd adres", "Controleer Instellingen → Tvheadend. Kies Server om opnieuw te zoeken."],
@@ -675,7 +702,7 @@ CHAPTERS = [
 ["Afspelen", "mpv met VAAPI-hardwaredecoding; menu's als overlay op het beeld"],
 ["Afstandsbediening", "evdev: rechtstreeks van elk invoerapparaat"],
 ["Server", "tvheadend via HTTP (poort 9981) en HTSP (poort 9982)"],
-["Netwerk", "NetworkManager; avahi voor .local-namen"],
+["Netwerk", "NetworkManager; avahi voor .local-namen; Tailscale voor onderweg"],
 ["YouTube", "yt-dlp met een warm gehouden zoekproces, Deno als rekenhulp"],
 ["Spotify", "go-librespot, geluid via een pipe naar mpv"],
 ["Internetradio", "radio-browser.info; songinformatie uit de stream (ICY)"],

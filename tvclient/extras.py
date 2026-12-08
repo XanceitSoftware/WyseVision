@@ -7,6 +7,7 @@ from datetime import datetime
 
 from .anim import AnimMixin
 from .twitch import TwitchMixin
+from .onderweg import OnderwegMixin
 from .proginfo import EventPopupMixin
 from .manualrec import NEW_ITEM_UUID, ManualRecMixin
 from .apps import AppsMixin
@@ -65,7 +66,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -113,6 +114,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self._init_spotify()
         self._init_iradio(saved)
         self._init_twitch(saved)
+        self._init_onderweg()
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -175,6 +177,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         if src:
             ip = "iptv" in src.lower() or src.lower().startswith("ip")
             out.append(("src", src, "ip" if ip else "cable"))
+        out += self.onderweg_badge()
         return out
 
     def _extra_state(self):
@@ -936,7 +939,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
                 or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
-                or self.handle_twitch(kind, data):
+                or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -992,6 +995,7 @@ class ExtrasMixin(AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMix
         self.hold_tick(t)
         self.yt_tick(t)
         self.tw_tick(t)
+        self.onderweg_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

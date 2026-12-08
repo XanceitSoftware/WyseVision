@@ -340,7 +340,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay")
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -401,6 +401,8 @@ class Painter:
             self.draw_twitch(vm["twitch"], clock)
         if vm.get("twplay"):
             self.draw_twplay(vm["twplay"])
+        if vm.get("tslogin"):
+            self.draw_tslogin(vm["tslogin"])
         if vm.get("power"):
             self.draw_power(vm["power"])
         if vm.get("seekbar"):
@@ -480,7 +482,7 @@ class Painter:
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
         # badges: past niet alles, dan vallen de minst belangrijke weg
         badges = list(ib.get("badges", []))
-        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video"]
+        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video", "away"]
         room = (x + w - 28) - (mx + 200)
         while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
             badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
@@ -559,8 +561,8 @@ class Painter:
             return 10 + 22 + self.width(b[1], 13, 600) + 12
         if k == "rec":
             return 10 + 16 + self.width("REC", 13, 700) + 12
-        if k == "fps":
-            return self.width(b[1], 13, 600) + 20
+        if k in ("fps", "away"):
+            return self.width(b[1], 13, 700 if k == "away" else 600) + 20
         if k == "aspect":
             return 10 + 25 + self.width(b[1], 13, 600) + 10
         if k == "txt":
@@ -588,6 +590,9 @@ class Painter:
             elif k == "fps":
                 self.outline(bx, y, bw, h, r=6, color=BORDER)
                 self.text(bx + bw / 2, mid, b[1], 13, 600, TEXT, anchor="mm")
+            elif k == "away":
+                self.outline(bx, y, bw, h, r=6, color=self.accent)
+                self.text(bx + bw / 2, mid, b[1], 13, 700, self.accent, anchor="mm")
             elif k in ("aspect", "txt", "ad"):
                 self.outline(bx, y, bw, h, r=6, color=BORDER)
                 self._asp_wide = k == "aspect" and b[2] > 1.5
@@ -1503,6 +1508,42 @@ class AppScreens:
         if wf["msg"]:
             self.text(x, 640, wf["msg"], 16, 600, self.accent if wf["busy"] else WARN, maxw=1100)
         self.text(x, 684, wf.get("hint", ""), 14, 400, TEXT3)
+
+    def draw_tslogin(self, v):
+        self.rect(0, 0, 1280, 720, BG + (235,))
+        w, h = 900, 470
+        x, y = (1280 - w) / 2, (720 - h) / 2
+        self.rect(x, y, w, h, BGA, r=20)
+        self.outline(x, y, w, h, r=20, color=BORDER)
+        self.text(x + 44, y + 40, "Onderweg kijken: koppelen met Tailscale", 26, 700)
+        qs = 300
+        qx, qy = x + w - 44 - qs, y + 110
+        qr = getattr(self, "ts_qr", None) if v["qr"] else None
+        if qr is not None:
+            img = qr.resize((self.S(qs), self.S(qs)), Image.NEAREST)
+            self.img.paste(img, (self.S(qx), self.S(qy)))
+        else:
+            self.rect(qx, qy, qs, qs, CHIP, r=12)
+            self.text(qx + qs / 2, qy + qs / 2, "even geduld…" if not v["url"] else "QR niet beschikbaar",
+                      16, 500, TEXT2, anchor="mm")
+        tx, tw = x + 44, w - qs - 44 * 3
+        steps = ["Scan de code met de camera van je telefoon.",
+                 "Log in bij Tailscale, of maak een gratis account.",
+                 "Keur dit apparaat goed. De rest gaat vanzelf.",
+                 "Gebruik hetzelfde account op je tvheadend-server."]
+        yy = y + 112
+        for i, step in enumerate(steps, 1):
+            self.rect(tx, yy, 30, 30, self.accent, r=15)
+            self.text(tx + 15, yy + 15, str(i), 15, 700, ON_ACCENT, anchor="mm")
+            for n, line in enumerate(self._wrap_lines(step, 17, tw - 46, 2)):
+                self.text(tx + 46, yy + 4 + n * 22, line, 17, 500)
+            yy += 66
+        if v["url"]:
+            self.text(tx, y + h - 96, "Of open op een computer:", 13, 500, TEXT3)
+            self.text(tx, y + h - 76, v["url"], 14, 600, TEXT2, maxw=tw)
+        self.text(x + 44, y + h - 40, v["msg"], 16, 600, self.accent, maxw=w - 400)
+        self.text(x + w - 44, y + h - 40, "OK  klaar" if v["done"] else "Terug  annuleren", 14, 400, TEXT3,
+                  anchor="ra")
 
     NOTICE_KINDS = {
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),

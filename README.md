@@ -230,6 +230,17 @@ toets breekt hem af, en haalt de Wyse een stapje niet, dan springt hij naar het 
 Schuiven kost bijna niets: het paneel wordt één keer getekend en mpv krijgt daarna
 alleen een nieuwe positie.
 
+## Onderweg kijken (Tailscale)
+
+Instellingen → Onderweg → Koppelen toont een QR-code; inloggen met je telefoon koppelt de Wyse aan
+je (gratis) Tailscale-netwerk. Wysevision zoekt daarna zelf de tvheadend-server tussen je
+Tailscale-apparaten (zelfde poort als thuis). Het thuisadres gaat altijd voor; alleen als dat niet
+bereikbaar is, neemt Wysevision het Tailscale-adres ("ONDERWEG" in de infobalk) en na een paar minuten
+thuis weer het gewone adres. De stream zelf verandert niet. Hotel-wifi met een inlogpagina wordt
+herkend en gemeld. install.sh zet tailscaled er standaard op (gebruiker tv is operator); zonder
+koppeling doet het niets. Op de server zelf: `curl -fsSL https://tailscale.com/install.sh | sh` en
+`sudo tailscale up`, met hetzelfde account.
+
 ## Twitch
 
 Startmenu → Apps → Twitch: gevolgde kanalen (live bovenaan, met voorbeeldbeeld), kijken met de

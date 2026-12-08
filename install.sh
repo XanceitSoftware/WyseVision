@@ -76,6 +76,29 @@ done
 mkdir -p /var/lib/tvclient/fonts      # eigen lettertypes (.ttf/.otf) hierin zetten
 mkdir -p /var/lib/tvclient/twitch     # eigen Twitch-sleutel (sleutel.json), optioneel
 
+echo "==> Tailscale (onderweg kijken; doet niets tot je koppelt in Instellingen > Onderweg)"
+if ! command -v tailscale >/dev/null 2>&1; then
+    CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+    if curl -fsSL "https://pkgs.tailscale.com/stable/debian/$CODENAME.noarmor.gpg" \
+            -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
+        && curl -fsSL "https://pkgs.tailscale.com/stable/debian/$CODENAME.tailscale-keyring.list" \
+            -o /etc/apt/sources.list.d/tailscale.list \
+        && apt-get -o DPkg::Lock::Timeout=300 update -q >/dev/null \
+        && apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 tailscale >/dev/null; then
+        echo "   Tailscale geïnstalleerd"
+    else
+        rm -f /etc/apt/sources.list.d/tailscale.list
+        echo "!! Tailscale kon niet worden geïnstalleerd; dat wordt bij de volgende update opnieuw geprobeerd"
+    fi
+fi
+if command -v tailscale >/dev/null 2>&1; then
+    systemctl enable --now tailscaled >/dev/null 2>&1 || true
+    # gebruiker tv mag zelf koppelen en ontkoppelen (zonder sudo)
+    for _ in 1 2 3 4 5 6; do tailscale set --operator="$TVUSER" >/dev/null 2>&1 && break; sleep 1; done
+fi
+apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 python3-qrcode >/dev/null 2>&1 \
+    || echo "   (python3-qrcode niet beschikbaar: koppelen toont dan alleen het adres)"
+
 echo "==> Spotify Connect (go-librespot)"
 SPDIR=/opt/wysevision-spotify
 SPSTATE=/var/lib/tvclient/spotify

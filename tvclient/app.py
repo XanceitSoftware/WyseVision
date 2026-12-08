@@ -35,7 +35,7 @@ GUIDE_ROWS = 7
 SETTINGS_ROWS = 8
 GUIDE_SPAN = 2 * 3600
 STEP = 30 * 60
-CONFIRM = {"clear_favs", "reboot", "poweroff"}
+CONFIRM = {"clear_favs", "reboot", "poweroff", "ts_unlink"}
 
 
 def hm(ts):
@@ -638,7 +638,7 @@ class App(ExtrasMixin, SetupMixin):
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
-                   "iradio": self.key_iradio, "mrec": self.key_mrec}[self.overlay]
+                   "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin}[self.overlay]
         handler(key)
 
     def key_digit(self, d):
@@ -1056,6 +1056,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["youtube"] = self._vm_youtube(t)
         elif self.overlay == "twitch":
             vm["twitch"] = self._vm_twitch(t)
+        elif self.overlay == "tslogin":
+            vm["tslogin"] = self._vm_tslogin()
         if self.overlay is None and self.rec_play and self.rec_play.get("kind") == "twitch":
             vm["twplay"] = self._vm_twplay(t)
         if self.digits and self.visible("digits"):
@@ -1305,6 +1307,7 @@ class App(ExtrasMixin, SetupMixin):
             self.dirty = True
         elif kind == "channels-error":
             self.server_status = "geen verbinding"
+            self.route_check()                    # thuis niet bereikbaar: misschien onderweg?
             self.toast = {"title": "Geen verbinding met tvheadend", "sub": "Opnieuw proberen over 5 s"}
             self.retry_at = time.time() + 5
             self.dirty = True
@@ -1315,6 +1318,7 @@ class App(ExtrasMixin, SetupMixin):
             self.dirty = True
         elif kind == "server-error":
             self.server_status = "geen verbinding"
+            self.route_check()
             self.dirty = True
         elif kind == "epg":
             if not data and not self.epg:

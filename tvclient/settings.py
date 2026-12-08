@@ -1,4 +1,5 @@
 """Instellingen: opslag en de inhoud van het instellingenscherm."""
+from . import onderweg as onderweg_mod
 import json
 import os
 import socket
@@ -92,6 +93,8 @@ DEFAULTS = {
     "tvh_user": "",
     "tvh_pass": "",
     "tvh_auth": "",
+    "tvh_remote": "",
+    "tvh_remote_name": "",
     "profile": "pass",
     "sleep": 0,
     "keys": {},
@@ -438,6 +441,37 @@ def build_menu(app):
     else:
         netwerk.append(info("Wifi", "nog niet geïnstalleerd", "Werk Wysevision bij om wifi te gebruiken"))
 
+    ts = app.ts
+    running = app.ts_running()
+    onderweg = [
+        info("Tailscale", onderweg_mod.state_label(ts) + (f" als {ts['name']}" if running and ts.get("name") else ""),
+             "Veilige verbinding met je tvheadend thuis, ook op vakantie"),
+    ]
+    if onderweg_mod.ts_available():
+        if running:
+            servers = [(f["url"], f"{f['name']} ({f['ip']})") for f in app.ts_found]
+            cur = st["tvh_remote"]
+            if cur and cur not in [u for u, _ in servers]:
+                servers.insert(0, (cur, (st["tvh_remote_name"] or onderweg_mod.split_url(cur)[1])))
+            if len(servers) > 1:
+                onderweg.append(choice("tvh_remote", "Server onderweg", "Welk apparaat in Tailscale tvheadend draait",
+                                       servers, cur, app.ts_choose))
+            else:
+                onderweg.append(info("Server onderweg", servers[0][1] if servers else "nog niet gevonden",
+                                     "Het Tailscale-adres van je tvheadend-server"))
+            onderweg.append(action("ts_find", "Server zoeken", "Zoekt tvheadend tussen je Tailscale-apparaten",
+                                   app.ts_find, "zoeken…" if app.ts_finding else ""))
+            onderweg.append(info("Nu verbonden via", {"onderweg": "Tailscale (onderweg)", "thuis": "thuisnetwerk"}
+                                 .get(app.route, "thuisnetwerk") if app.server_status.startswith("verbonden") else "–",
+                                 "Thuis gaat het altijd rechtstreeks; Tailscale alleen als thuis niet lukt"))
+            onderweg.append(info("Koppeling verloopt", onderweg_mod.expiry_label(ts),
+                                 "Zet 'key expiry' uit voor deze Wyse op login.tailscale.com"))
+            onderweg.append(action("ts_unlink", "Ontkoppelen", "Druk twee keer op OK om te bevestigen", app.ts_unlink))
+        else:
+            onderweg.append(action("ts_link", "Koppelen", "Toont een QR-code; scan die met je telefoon", app.ts_link))
+    else:
+        onderweg.append(info("Installeren", "werk Wysevision bij", "Tailscale komt mee met de volgende update"))
+
     up = update_status()
     youtube = [
         choice("yt_quality", "Kwaliteit", "720p start sneller, 1080p is scherper",
@@ -501,7 +535,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):
