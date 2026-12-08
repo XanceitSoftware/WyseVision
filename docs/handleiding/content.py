@@ -3,7 +3,7 @@
 Elk deel staat in een eigen bestand (deel_*.py) met PART = (nummer, titel, inleiding) en CHAPTERS.
 Blokken in een hoofdstuk: ("lead"|"p", tekst), ("h2"|"h3", kop), ("ul"|"ol", [regels]),
 ("table", rijen, kolombreedtes), ("tip"|"let"|"info", tekst), ("img", naam, onderschrift, breedte),
-("img2", naam1, naam2, onderschrift), ("code", [regels]), ("qa", vraag, antwoord), ("dl", [(term, uitleg)]).
+("img2", naam1, naam2, onderschrift), ("timeline", [(tijd, versie, tekst, mijlpaal)]), ("code", [regels]), ("qa", vraag, antwoord), ("dl", [(term, uitleg)]).
 In tekst: **vet**, *cursief*, `code` en [[Hoofdstuktitel]] (wordt 'hoofdstuk N', met een link).
 """
 import deel_apps
@@ -14,10 +14,11 @@ import deel_kijken
 import deel_opnemen
 import deel_server
 import deel_start
+import deel_verhaal
 from versie import VERSION  # noqa: F401
 
 BOOK = []
-for mod in (deel_start, deel_kijken, deel_opnemen, deel_apps, deel_instellen, deel_beheer, deel_server, deel_hulp):
+for mod in (deel_start, deel_kijken, deel_opnemen, deel_apps, deel_instellen, deel_beheer, deel_server, deel_hulp, deel_verhaal):
     BOOK.append(("part",) + mod.PART)
     BOOK += [("chapter", title, items) for title, items in mod.CHAPTERS]
 

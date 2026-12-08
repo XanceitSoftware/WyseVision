@@ -142,6 +142,9 @@ class ChapterMark(Flowable):
 
     def draw(self):
         c = self.canv
+        doc = getattr(c, "_doctemplate", None)
+        if doc is not None:
+            doc.page_opened = True             # op deze pagina begint een hoofdstuk: geen kopregel
         c.setFillColor(TEAL)
         c.setFont("Inter-ExtraBold", 13)
         c.drawString(0, 28, self.label)
@@ -227,7 +230,7 @@ class Doc(BaseDocTemplate):
             PageTemplate("cover", [Frame(0, 0, L.PW, L.PH, id="c")], onPage=cover_page)]) + [
             PageTemplate("plain", frames(), onPage=lambda c, d: None),
             PageTemplate("part", frames(), onPage=lambda c, d: None),
-            PageTemplate("body", frames(), onPage=body_page),
+            PageTemplate("body", frames(), onPage=body_page, onPageEnd=body_page_head),
         ])
 
     def handle_documentBegin(self):
@@ -242,6 +245,7 @@ class Doc(BaseDocTemplate):
                 f._x1 = L.B + L.left(nxt) + f.ox
                 f._geom()
         self.blank, self._blank_next = self._blank_next, False
+        self.page_opened = False
         self.opener, self._opener_next = getattr(self, "_opener_next", False), False
         super().handle_pageBegin()
 
@@ -319,13 +323,33 @@ def cover_page(c, doc):
 
 
 def body_page(c, doc):
+    doc.head_page = doc.page                  # paginanummer bij het begin: de kop aan het eind hoort bij deze pagina
     if doc.blank:
         return
     c.saveState()
     x0 = L.B + L.left(doc.page)
     x1 = x0 + L.TW
     right_page = doc.page % 2 == 1
-    if not doc.opener:
+    c.setFont("Inter", 8)
+    c.setFillColor(GREY)
+    yb = L.B + 11 * mm
+    if L.print and not right_page:
+        c.drawString(x0, yb, str(doc.page))
+    else:
+        c.drawRightString(x1, yb, str(doc.page))
+    c.restoreState()
+
+
+def body_page_head(c, doc):
+    """Kopregel, getekend als de pagina vol is: dan weten we of er een hoofdstuk op begon."""
+    if doc.blank or doc.opener or getattr(doc, "page_opened", False):
+        return
+    page = c.getPageNumber()                  # de pagina die nu wordt afgesloten
+    c.saveState()
+    x0 = L.B + L.left(page)
+    x1 = x0 + L.TW
+    right_page = page % 2 == 1
+    if True:                                  # (inspringing zoals voorheen)
         y = L.B + H - 15 * mm
         c.setStrokeColor(LINE)
         c.setLineWidth(0.6)
@@ -342,13 +366,6 @@ def body_page(c, doc):
             c.setFont("Inter", 8)
             c.setFillColor(GREY)
             c.drawRightString(x1, y + 2.5 * mm, doc.chapter_title)
-    c.setFont("Inter", 8)
-    c.setFillColor(GREY)
-    yb = L.B + 11 * mm
-    if L.print and not right_page:
-        c.drawString(x0, yb, str(doc.page))
-    else:
-        c.drawRightString(x1, yb, str(doc.page))
     c.restoreState()
 
 
@@ -431,6 +448,45 @@ def codeblock(lines):
     return [Spacer(1, 2), t, Spacer(1, 10)]
 
 
+def timeline(rows):
+    """Tijdlijn: tijd | rail met stip | versie en wat er gebeurde. Mijlpalen vet, met een volle stip."""
+    tst = ParagraphStyle("tl_t", parent=body, fontSize=8.5, leading=11, textColor=GREY, alignment=2)
+    xst = ParagraphStyle("tl_x", parent=body, fontSize=9, leading=12)
+    data, styles = [], []
+    for i, (tm, ver, text, major) in enumerate(rows):
+        v = f'<font name="Inter-Bold" color="#{TEAL.hexval()[2:]}">{esc(ver)}</font>&nbsp;&nbsp;' if ver else ""
+        body_txt = f"<b>{rich(text, False)}</b>" if major else rich(text, False)
+        data.append([Paragraph(esc(tm), tst), Dot(major), Paragraph(v + body_txt, xst)])
+    t = Table(data, colWidths=[13 * mm, 7 * mm, L.TW - 20 * mm])
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 4), ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+                           ("LEFTPADDING", (2, 0), (2, -1), 9),
+                           ("LINEAFTER", (1, 0), (1, -1), 1.2, TEAL)]))      # de rail, zonder gaten
+    return [Spacer(1, 2), t, Spacer(1, 8)]
+
+
+class Dot(Flowable):
+    """Stip op een doorlopende lijn (de rail van de tijdlijn)."""
+
+    def __init__(self, major):
+        super().__init__()
+        self.major = major
+
+    def wrap(self, aw, ah):
+        self.aw = aw
+        return aw, 10
+
+    def draw(self):
+        c = self.canv
+        x = self.aw + 4                               # midden op de rail (rechterrand van de cel)
+        c.setStrokeColor(TEAL)
+        c.setLineWidth(1.2)
+        c.setFillColor(TEAL if self.major else colors.white)
+        r = 3.2 if self.major else 2.4
+        c.circle(x, 6, r, fill=1, stroke=1)
+
+
 def render(items):
     out = []
     skip = False
@@ -484,6 +540,8 @@ def render(items):
             out += shot2(it[1], it[2], it[3], it[4] if len(it) > 4 else 1.0)
         elif kind == "img3":
             out += shot3(it[1], it[2], it[3], it[4], it[5] if len(it) > 5 else 0.9)
+        elif kind == "timeline":
+            out += timeline(it[1])
         elif kind == "code":
             out += codeblock(it[1])
         elif kind == "qa":                    # vraag en antwoord
