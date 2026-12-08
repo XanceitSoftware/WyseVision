@@ -8,6 +8,7 @@
 - toetsen ophalen van een andere Wyse
 - telefoon als afstandsbediening (webserver, zie phone.py) en HDMI-CEC (zie cec.py)
 """
+import functools
 import re
 import socket
 import time
@@ -63,6 +64,7 @@ def key_label(name):
     return (name or "–").replace("KEY_", "").replace("CEC_", "Tv: ").replace("_", " ")
 
 
+@functools.lru_cache(maxsize=64)
 def detect_profile(device_name):
     n = (device_name or "").lower()
     for pid, _name, pats, _map in PROFILES:
@@ -115,15 +117,25 @@ class RemoteMixin:
 
     def keys_with(self, action, dev=None):
         """Alle toetsen die nu deze functie hebben (geleerd + profiel + standaard)."""
-        out = []
-        names = set(self.settings["keys"]) | set(DEFAULT_MAP)
+        return list(self._key_table(dev).get(action, []))
+
+    def _key_table(self, dev=None):
+        """functie -> gesorteerde toetsen, één keer uitgerekend per combinatie van geleerde
+        toetsen en profiel. Het instellingenmenu vraagt dit voor elke regel bij elk beeld op."""
+        learned = self.settings["keys"]
         pid = self.profile_for(dev if dev is not None else self.last_key_dev)
-        if pid:
-            names |= set(next((p[3] for p in PROFILES if p[0] == pid), {}))
-        for n in sorted(names):
-            if self.action_of(n, dev) == action:
-                out.append(n)
-        return out
+        sig = (pid, tuple(sorted(learned.items())))
+        cache = getattr(self, "_ktab", None)
+        if cache and cache[0] == sig:
+            return cache[1]
+        pmap = next((p[3] for p in PROFILES if p[0] == pid), {}) if pid else {}
+        table = {}
+        for n in sorted(set(learned) | set(DEFAULT_MAP) | set(pmap)):
+            act = learned.get(n) if n in learned else pmap.get(n, DEFAULT_MAP.get(n))
+            if act and act != "NONE":
+                table.setdefault(act, []).append(n)
+        self._ktab = (sig, table)
+        return table
 
     def note_device(self, dev):
         """Eerste toets van een apparaat: herkende afstandsbediening melden."""
