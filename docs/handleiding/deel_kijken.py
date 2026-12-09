@@ -201,7 +201,8 @@ CHAPTERS = [
 ("h3", "Plaatjes van TMDB"),
 ("p", "Niet elke zender stuurt een plaatje mee. Daarvoor kan Wysevision er zelf een opzoeken bij **TMDB**, The Movie Database: een gratis online database met films en series. Heeft de gids ook geen beschrijving, dan komt die er in het Nederlands bij. Onder het plaatje staat dan *Plaatje en tekst: TMDB*."),
 ("img", "92-programma-info-tmdb", "Programma-info met een plaatje en beschrijving van TMDB."),
-("p", "Wysevision zoekt alleen bij films en series, nooit bij nieuws, sport of talkshows: daar vind je bij TMDB te vaak iets dat er alleen op lijkt. En alleen als het zeker is dat het klopt: de titel moet gelijk zijn en, als de gids het jaartal weet, ook het jaar. Zijn er twee series met dezelfde naam en kan het jaartal niet beslissen, dan blijft het plaatje weg. Geen plaatje is beter dan een verkeerd plaatje. Het plaatje uit de gids gaat altijd voor."),
+("p", "Wysevision gebruikt een plaatje alleen als het zeker is dat het klopt: de titel moet gelijk zijn en, als de gids het jaartal weet, ook het jaar. Zijn er twee series met dezelfde naam en kan het jaartal niet beslissen, dan blijft het plaatje weg. Geen plaatje is beter dan een verkeerd plaatje. Het plaatje uit de gids gaat altijd voor."),
+("p", "Ook nieuws, sport en talkshows krijgen een plaatje. Die hebben vaak algemene titels, zoals *Journaal* of *Sportjournaal*, die in andere landen ook bestaan. Daarom telt bij deze programma's alleen een Nederlands of Vlaams programma als match. Zo krijgt het NOS Journaal nooit het plaatje van een Duits journaal."),
 ("h3", "TMDB aanzetten"),
 ("ol", [
 "Maak een gratis account op themoviedb.org en vraag in je accountinstellingen onder **API** een sleutel aan voor persoonlijk gebruik. Je hebt de **API-sleutel** nodig: 32 tekens, alleen cijfers en de letters a tot en met f. Niet het lange *leestoken*.",

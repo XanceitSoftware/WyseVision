@@ -175,8 +175,9 @@ Heeft de gids bij een programma geen plaatje, dan kan Wysevision er een opzoeken
    toetsenbord of je telefoon. **Sleutel testen** controleert hem.
 3. Zet **Plaatjes van TMDB** aan.
 
-Alleen films en series worden opgezocht (geen nieuws, sport of talkshows), en alleen bij een zekere
-match op titel en jaartal: bij twijfel blijft het plaatje weg. Het plaatje van de gids gaat altijd voor.
+Een plaatje komt er alleen bij een zekere match op titel en jaartal: bij twijfel blijft het weg. Bij
+nieuws, sport en talkshows (vaak algemene titels zoals *Journaal*) telt alleen een Nederlands of
+Vlaams programma als match. Het plaatje van de gids gaat altijd voor.
 Als de gids geen beschrijving heeft, komt die ook van TMDB (in het Nederlands).
 
 Alles wordt bewaard in `~/.local/state/tvclient/tmdb` en ruimt zichzelf op: na 14 dagen zonder

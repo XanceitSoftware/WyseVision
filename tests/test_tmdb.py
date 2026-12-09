@@ -33,6 +33,17 @@ class FakeTmdb:
                                             "overview": "Politieserie in Maastricht."}],
                    "Wie is de Mol?": [{"id": 12, "name": "Wie is de Mol?", "first_air_date": "1999-11-27",
                                        "poster_path": "/mol.jpg", "overview": "Spelprogramma."}],
+                   "NOS Journaal": [{"id": 40, "name": "NOS Journaal", "origin_country": ["NL"],
+                                     "original_language": "nl", "first_air_date": "1956-01-05",
+                                     "backdrop_path": "/nos.jpg", "overview": "Het nieuws van de NOS."}],
+                   "Sportjournaal": [{"id": 41, "name": "Sportjournaal", "origin_country": ["DE"],
+                                      "original_language": "de", "first_air_date": "1990-01-01",
+                                      "backdrop_path": "/de.jpg"},
+                                     {"id": 42, "name": "Sportjournaal", "origin_country": ["NL"],
+                                      "original_language": "nl", "first_air_date": "2001-01-01",
+                                      "backdrop_path": "/nl.jpg"}],
+                   "Op1": [{"id": 43, "name": "Op1", "origin_country": ["US"], "original_language": "en",
+                            "first_air_date": "2015-01-01", "backdrop_path": "/us.jpg"}],
                    "Dubbel": [{"id": 20, "name": "Dubbel", "first_air_date": "2010-01-01", "backdrop_path": "/a.jpg"},
                               {"id": 21, "name": "Dubbel", "first_air_date": "2019-01-01", "backdrop_path": "/b.jpg"}]}
         self.movie = {"Alles is liefde": [{"id": 30, "title": "Alles is liefde", "release_date": "2007-10-11",
@@ -80,11 +91,15 @@ def test_titels_opschonen_en_vergelijken():
 
 
 def test_wat_niet_opgezocht_wordt():
-    assert tmdb.kind_for(ev("NOS Journaal")) is None
-    assert tmdb.kind_for(ev("Studio Sport", genre=[0x40])) is None
-    assert tmdb.kind_for(ev("Op1", genre=[0x81])) is None                    # talkshow / maatschappij
     assert tmdb.kind_for(ev("Geen informatie")) is None
-    assert tmdb.kind_for(ev("Olivier en de piraten")) == "tv"                # 'live' in Olivier telt niet
+    assert tmdb.kind_for(ev("Teletekst")) is None
+    assert tmdb.kind_for(ev("NOS Journaal")) == "tv"
+    assert tmdb.kind_for(ev("Studio Sport", genre=[0x40])) == "tv"
+    assert tmdb.local_only(ev("Studio Sport", genre=[0x40]))
+    assert tmdb.local_only(ev("Op1", genre=[0x81]))                           # talkshow / maatschappij
+    assert tmdb.local_only(ev("NOS Journaal"))                               # aan de titel te zien
+    assert not tmdb.local_only(ev("Olivier en de piraten"))                  # 'live' in Olivier telt niet
+    assert not tmdb.local_only(ev("Alles is liefde", genre=[0x10]))
     assert tmdb.kind_for(ev("Alles is liefde", mins=120, genre=[0x10])) == "movie"
     assert tmdb.kind_for(ev("Flikken Maastricht", season=17, genre=[0x10])) == "tv"
 
@@ -107,6 +122,13 @@ def test_zekere_match_en_twijfel():
     assert m > n
     assert tm.lookup(ev("Een programma dat niet bestaat")) is None
     assert len(fake.searches()) == m
+
+
+def test_nieuws_en_sport_alleen_nederlands_of_vlaams():
+    tm, _ = client()
+    assert tm.lookup(ev("NOS Journaal", genre=[0x20]))["id"] == 40
+    assert tm.lookup(ev("Sportjournaal", genre=[0x40]))["id"] == 42          # de Duitse telt niet mee
+    assert tm.lookup(ev("Op1", genre=[0x81])) is None                        # alleen een Amerikaanse: niets
 
 
 def test_eenmaal_opgezocht_blijft_bewaard():

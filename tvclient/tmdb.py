@@ -1,7 +1,7 @@
 """Plaatjes en beschrijvingen van TMDB voor programma's waarvan de gids geen plaatje heeft.
 
-Alleen films en series, en alleen bij een zekere match: geen plaatje is beter dan een verkeerd
-plaatje. Alles wordt op de Wyse bewaard en ruimt zichzelf op:
+Alleen bij een zekere match: geen plaatje is beter dan een verkeerd plaatje. Bij nieuws, sport en
+talkshows telt alleen een Nederlands of Vlaams programma, omdat die titels vaak algemeen zijn. Alles wordt op de Wyse bewaard en ruimt zichzelf op:
 
   * een programma dat 14 dagen niet meer is uitgezonden of bekeken gaat eruit,
     behalve als er nog een opname van bestaat;
@@ -27,9 +27,13 @@ TIMEOUT = 8
 KEY_RE = re.compile(r"^[0-9a-f]{32}$")
 
 # DVB-genres (hoofdgroep): 1 film/drama, 2 nieuws, 3 show/spel, 4 sport, 5 kinderen, 6 muziek, ...
-SKIP_GENRES = {0x2, 0x4, 0x8}     # nieuws, sport, maatschappij/talkshow: daar matcht TMDB te vaak verkeerd
-SKIP_RE = re.compile(r"\b(journaal|nieuws|weerbericht|het weer|live|studio sport|sportjournaal|teletekst|nos|"
-                     r"rtl nieuws|hart van nederland|talkshow|programma informatie|tv gids)\b")
+# Nieuws, sport en talkshows hebben vaak algemene titels ("Journaal", "Sportjournaal") die ook in andere
+# landen bestaan: daar alleen een Nederlands of Vlaams programma accepteren.
+LOCAL_GENRES = {0x2, 0x4, 0x8}
+LOCAL_RE = re.compile(r"\b(journaal|nieuws|weerbericht|het weer|sport|nos|rtl|hart van nederland|talkshow|"
+                      r"actualiteiten|live)\b")
+LOCAL_COUNTRIES = {"NL", "BE"}
+SKIP_RE = re.compile(r"\b(teletekst|programma informatie|tv gids|geen uitzending|einde uitzending)\b")
 
 
 def norm(s):
@@ -51,19 +55,29 @@ def clean_title(title):
     return t.strip()
 
 
+def majors(ev):
+    out = set()
+    for g in ev.genre or []:
+        try:
+            out.add((int(g) >> 4) & 0xF)
+        except (TypeError, ValueError):
+            pass
+    return out
+
+
+def local_only(ev):
+    """Nieuws, sport en talkshows: alleen een Nederlands of Vlaams programma telt als match."""
+    if 0x1 in majors(ev):
+        return False
+    return bool(majors(ev) & LOCAL_GENRES) or bool(LOCAL_RE.search(norm(clean_title(ev.title))))
+
+
 def kind_for(ev):
     """'movie', 'tv' of None (niet opzoeken)."""
     title = norm(clean_title(ev.title))
     if not title or title == "geen informatie" or SKIP_RE.search(title):
         return None
-    major = set()
-    for g in ev.genre or []:
-        try:
-            major.add((int(g) >> 4) & 0xF)
-        except (TypeError, ValueError):
-            pass
-    if major & SKIP_GENRES and 0x1 not in major:
-        return None
+    major = majors(ev)
     if ev.season or ev.epnum or ev.episode:
         return "tv"
     if 0x1 in major and (ev.stop - ev.start) >= 70 * 60:
@@ -71,12 +85,15 @@ def kind_for(ev):
     return "tv"
 
 
-def pick(results, title, year, kind):
+def pick(results, title, year, kind, local=False):
     """Het ene zekere resultaat, of None. Titel moet (genormaliseerd) gelijk zijn; bij meerdere
-    kandidaten moet het jaartal de doorslag geven."""
+    kandidaten moet het jaartal de doorslag geven. local: alleen Nederlandse of Vlaamse programma's."""
     want = norm(title)
     if not want:
         return None
+    if local:
+        results = [r for r in results if set(r.get("origin_country") or []) & LOCAL_COUNTRIES
+                   or r.get("original_language") == "nl"]
     date_key = "release_date" if kind == "movie" else "first_air_date"
     name_keys = ("title", "original_title") if kind == "movie" else ("name", "original_name")
     same = [r for r in results if any(norm(r.get(k)) == want for k in name_keys)]
@@ -157,10 +174,11 @@ class Tmdb:
                 elif os.path.exists(self._img(hit)):
                     return self._out(hit)
         title = clean_title(ev.title)
-        res = self._search(kind, title, ev.year)
+        local = local_only(ev)
+        res = self._search(kind, title, ev.year, local)
         if res is None and kind == "movie":                 # film die eigenlijk een serie-uitzending is
             kind = "tv"
-            res = self._search(kind, title, ev.year)
+            res = self._search(kind, title, ev.year, local)
         if res is None:
             self._store(ck, {"miss": True, "at": now, "used": now, "aired": ev.start})
             return None
@@ -176,15 +194,15 @@ class Tmdb:
         self._store(ck, entry)
         return self._out(entry)
 
-    def _search(self, kind, title, year):
+    def _search(self, kind, title, year, local=False):
         params = {"query": title, "include_adult": "false"}
         if kind == "movie" and year:
             params["year"] = year
         res = self._api(f"/search/{kind}", **params).get("results") or []
-        r = pick(res, title, year, kind)
+        r = pick(res, title, year, kind, local)
         if r is None and kind == "movie" and year:          # jaartal in de gids kan net naast zitten
             res = self._api(f"/search/{kind}", query=title, include_adult="false").get("results") or []
-            r = pick(res, title, year, kind)
+            r = pick(res, title, year, kind, local)
         return r
 
     def _img(self, entry):
