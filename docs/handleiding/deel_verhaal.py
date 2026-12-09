@@ -70,7 +70,7 @@ DAG4 = [
     ("08:53", "1.31.1", "Ook plaatjes bij nieuws, sport en talkshows, alleen van Nederlandse en Vlaamse programma's",
      False),
     ("11:51", "1.32", "Meldingen van ntfy in beeld: de deurbel met foto, de wasmachine, stille uren", True),
-    ("16:40", "1.32.1", "TMDB kent ook afleveringen: beeld, naam en beschrijving per aflevering", False),
+    ("16:27", "1.32.1", "TMDB kent ook afleveringen: beeld, naam en beschrijving per aflevering", False),
 ]
 
 CHAPTERS = [
