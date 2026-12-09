@@ -614,8 +614,8 @@ class RemoteMixin:
     def phone_text(self, text, submit):
         ov = self.overlay
         su = getattr(self, "su", None)
-        if ov == "setup" and su and su.get("step") in ("manual", "user", "pass", "roomname", "tmdbkey"):
-            su["text"] = text[:64]                     # invulveld op het scherm: telefoon typt mee
+        if ov == "setup" and su and su.get("step") in ("manual", "user", "pass", "roomname", "field"):
+            su["text"] = text[:120]                     # invulveld op het scherm: telefoon typt mee
             if submit:
                 self.setup_submit()
             self.dirty = True

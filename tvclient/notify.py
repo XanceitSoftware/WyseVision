@@ -74,13 +74,14 @@ class NotifyMixin:
         if getattr(self, "tvh", None) and self.tvh_config().get("url"):
             self._bg(lambda: dvr_snapshot(self.tvh), "notify-snap")
 
-    def notice(self, kind, title, sub="", setting=None, channel=""):
+    def notice(self, kind, title, sub="", setting=None, channel="", extra=None, seconds=NOTICE_SECONDS):
         if setting and not self.settings[setting]:
             return
         t = time.time()
         self.notices = [n for n in self.notices if n["until"] > t][-(MAX_NOTICES - 1):]
-        self.notices.append({"kind": kind, "title": title, "sub": sub, "until": t + NOTICE_SECONDS,
-                             "at": time.strftime("%H:%M", time.localtime(t)), "channel": channel})
+        self.notices.append({"kind": kind, "title": title, "sub": sub, "until": t + seconds,
+                             "at": time.strftime("%H:%M", time.localtime(t)), "channel": channel,
+                             "extra": tuple(sorted((extra or {}).items()))})
         self.dirty = True
 
     def handle_notify(self, kind, data):
@@ -137,4 +138,5 @@ class NotifyMixin:
         if len(live) != len(self.notices):
             self.notices = live
         uuids = {c.name: c.uuid for c in getattr(self, "channels", [])}
-        return [(n["kind"], n["title"], n["sub"], n["at"], uuids.get(n.get("channel"), "")) for n in live]
+        return [(n["kind"], n["title"], n["sub"], n["at"], uuids.get(n.get("channel"), ""), n.get("extra", ()))
+                for n in live]

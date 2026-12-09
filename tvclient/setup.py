@@ -72,6 +72,45 @@ def test_server(url, user="", password=""):
         return False, "Geen tvheadend gevonden op dit adres"
 
 
+
+
+def _check_tmdb(txt):
+    from .tmdb import KEY_RE
+    key = txt.lower().replace(" ", "")
+    if key and not KEY_RE.match(key):
+        return None, "Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f"
+    return key, None
+
+
+def _check_server(txt):
+    from .ntfy import clean_server
+    url = clean_server(txt) or "https://ntfy.sh"
+    if " " in url or "." not in url.split("://", 1)[1] and "localhost" not in url:
+        return None, "Dat lijkt geen adres. Bijvoorbeeld ntfy.sh of ntfy.mijnhuis.nl"
+    return url, None
+
+
+def _check_topics(txt):
+    from .ntfy import parse_topics
+    import re
+    parts = [p for p in re.split(r"[\s,;]+", txt.strip()) if p]
+    good = parse_topics(txt)
+    if len(good) != len(parts):
+        return None, "Een topic mag alleen letters, cijfers, - en _ bevatten"
+    return ", ".join(good), None
+
+
+FIELDS = {
+    "tmdb_key": {"title": "TMDB-sleutel", "section": "Programma-info", "check": _check_tmdb,
+                 "hint": "De API-sleutel (v3) van themoviedb.org, 32 tekens · leeg laten = wissen"},
+    "ntfy_server": {"title": "ntfy-server", "section": "ntfy", "check": _check_server,
+                    "hint": "Bijvoorbeeld ntfy.sh of het adres van je eigen server · leeg = ntfy.sh"},
+    "ntfy_topics": {"title": "ntfy-topics", "section": "ntfy", "check": _check_topics,
+                    "hint": "Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis"},
+    "ntfy_token": {"title": "Toegangstoken", "section": "ntfy", "check": lambda t: (t.strip(), None),
+                   "hint": "Begint meestal met tk_ · leeg laten = geen token"},
+}
+
 class SetupMixin:
     def need_setup(self):
         return not (self.tvh_config().get("url") or "").strip()
@@ -142,13 +181,32 @@ class SetupMixin:
         self.dirty = True
 
     def open_tmdb_key_input(self):
-        """Vanuit Instellingen: de TMDB-sleutel typen (schermtoetsenbord, toetsenbord of telefoon)."""
+        self.open_field_input("tmdb_key")
+
+    def open_field_input(self, name):
+        """Vanuit Instellingen een tekst invullen (schermtoetsenbord, toetsenbord of telefoon)."""
         self.close_overlay()
         self.overlay = "setup"
-        self.su = {"step": "tmdbkey", "first": False, "found": [], "sel": 0, "url": "", "user": "",
-                   "pass": "", "text": self.settings["tmdb_key"], "shift": False, "kx": 0, "ky": 1,
+        self.su = {"step": "field", "field": name, "first": False, "found": [], "sel": 0, "url": "", "user": "",
+                   "pass": "", "text": str(self.settings[name]), "shift": False, "kx": 0, "ky": 1,
                    "msg": "", "busy": False, "from_settings": True}
         self.dirty = True
+
+    def field_done(self, name, txt):
+        """Controleren en bewaren. Geeft een foutmelding terug, of None als het goed is."""
+        spec = FIELDS[name]
+        value, err = spec["check"](txt)
+        if err:
+            return err
+        if name.startswith("ntfy"):
+            self.ntfy_set(name, value)
+        else:
+            self.change_setting(name, value)
+        self.close_overlay()
+        self.open_settings_at(spec["section"])
+        if name == "tmdb_key" and value:
+            self.tmdb_test()
+        return None
 
     def open_settings_at(self, section):
         self.open_settings()
@@ -220,7 +278,7 @@ class SetupMixin:
             su["text"] = ""
         elif ch == "KLAAR":
             self.setup_submit()
-        elif len(su["text"]) < 64:
+        elif len(su["text"]) < 120:
             su["text"] += ch.upper() if su["shift"] and ch.isalpha() else ch
             if su["step"] == "roomname" and ch.isalpha():
                 su["shift"] = False          # alleen de eerste letter een hoofdletter
@@ -246,23 +304,16 @@ class SetupMixin:
         elif su["step"] == "roomname":
             if txt:
                 self.finish_room(txt)
-        elif su["step"] == "tmdbkey":
-            from .tmdb import KEY_RE
-            key = txt.lower().replace(" ", "")
-            if key and not KEY_RE.match(key):
-                su["msg"] = "Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f"
+        elif su["step"] == "field":
+            err = self.field_done(su["field"], txt)
+            if err:
+                su["msg"] = err
                 self.dirty = True
-                return
-            self.change_setting("tmdb_key", key)
-            self.close_overlay()
-            self.open_settings_at("Programma-info")
-            if key:
-                self.tmdb_test()
 
     def setup_raw(self, name):
         """Typen op een echt toetsenbord in de invulstappen."""
         su = getattr(self, "su", None)
-        if self.overlay != "setup" or not su or su["step"] not in ("manual", "user", "pass", "tmdbkey"):
+        if self.overlay != "setup" or not su or su["step"] not in ("manual", "user", "pass", "field"):
             return False
         if name in ("KEY_ENTER", "KEY_KPENTER") and su.get("typed"):
             self.setup_submit()          # Enter op een echt toetsenbord = bevestigen
@@ -341,9 +392,9 @@ class SetupMixin:
             self.setup_type(kbd_at(rows, su["kx"], su["ky"]))
         elif key.isdigit():
             self.setup_type(key)
-        elif key == "BACK" and su["step"] == "tmdbkey":
+        elif key == "BACK" and su["step"] == "field":
             self.close_overlay()
-            self.open_settings_at("Programma-info")
+            self.open_settings_at(FIELDS[su["field"]]["section"])
         elif key == "BACK" and su["step"] == "roomname":
             if su.get("from_settings"):
                 self.close_overlay()
@@ -424,14 +475,16 @@ class SetupMixin:
                           "Kies je tvheadend-server")
         else:
             titles = {"manual": "Adres van tvheadend", "user": "Gebruikersnaam", "pass": "Wachtwoord",
-                      "roomname": "Naam van dit apparaat", "tmdbkey": "TMDB-sleutel"}
-            vm["title"] = titles[su["step"]]
-            vm["text"] = {"manual": "IP-adres of naam, bijvoorbeeld 192.168.1.10",
-                          "user": "Zoals ingesteld in tvheadend",
-                          "pass": "Wordt alleen op deze Wyse bewaard",
-                          "roomname": "Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…",
-                          "tmdbkey": "De API-sleutel (v3) van themoviedb.org, 32 tekens · leeg laten = wissen"
-                          }[su["step"]]
+                      "roomname": "Naam van dit apparaat"}
+            texts = {"manual": "IP-adres of naam, bijvoorbeeld 192.168.1.10",
+                     "user": "Zoals ingesteld in tvheadend",
+                     "pass": "Wordt alleen op deze Wyse bewaard",
+                     "roomname": "Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…"}
+            if su["step"] == "field":
+                spec = FIELDS[su["field"]]
+                vm["title"], vm["text"] = spec["title"], spec["hint"]
+            else:
+                vm["title"], vm["text"] = titles[su["step"]], texts[su["step"]]
             shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]

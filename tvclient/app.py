@@ -612,6 +612,8 @@ class App(ExtrasMixin, SetupMixin):
             return self.enter_standby()
         if key == "POWER":
             return self.close_overlay() if self.overlay == "power" else self.open_power()
+        if self.ntfy_cur is not None and self.ntfy_key(key):
+            return
         if key == "OK" and self.overlay is None and self.take_reminder():
             return
         if self.overlay == "teletext" and (key.isdigit() or key == "TELETEXT"):
@@ -1266,6 +1268,9 @@ class App(ExtrasMixin, SetupMixin):
         notes = self._vm_notices(time.time())
         if notes and not self.standby and not self.booting:
             vm["notices"] = notes
+        big = self._vm_ntfy()
+        if big and not self.standby and not self.booting:
+            vm["ntfy"] = big
         return vm
 
     def draw(self):

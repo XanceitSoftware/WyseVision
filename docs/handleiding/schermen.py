@@ -175,6 +175,53 @@ def tmdb_shots(app, p, out):
     app._tmdb_usage = None
 
 
+def ntfy_shots(app, p, out):
+    """Meldingen van ntfy: een dringende melding met camerafoto, en Instellingen → ntfy."""
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    app.close_overlay()
+    app._ntfy_started = True
+    app.settings.data.update(ntfy=True, ntfy_server="https://ntfy.sh", ntfy_topics="huis-k7q2, deurbel-k7q2",
+                             ntfy_token="", ntfy_quiet="23-07", ntfy_min_watch=4, ntfy_pause=True)
+    app.ntfy_state = "ok"
+    app.tune("u1")
+    # een verzonnen deurbelfoto: voordeur met bezoeker in silhouet, van boven gezien
+    w, h = 640, 480
+    pic = _I.new("RGB", (w, h), (118, 124, 128))
+    d = _D.Draw(pic)
+    for y in range(h):
+        k = y / h
+        d.line([(0, y), (w, y)], fill=(int(150 - 40 * k), int(150 - 36 * k), int(146 - 30 * k)))
+    d.rectangle([0, 330, w, h], fill=(96, 92, 86))
+    for i in range(0, w, 64):
+        d.line([(i, 330), (i - 60, h)], fill=(84, 80, 75), width=3)
+    d.rectangle([230, 40, 420, 330], fill=(62, 52, 44))
+    d.rectangle([246, 56, 404, 330], fill=(120, 54, 40))
+    d.ellipse([380, 190, 392, 202], fill=(210, 190, 120))
+    d.ellipse([110, 210, 190, 290], fill=(46, 48, 54))
+    d.rounded_rectangle([82, 280, 220, 470], radius=50, fill=(46, 48, 54))
+    d.rectangle([440, 250, 560, 330], fill=(160, 120, 70))
+    d.line([(440, 290), (560, 290)], fill=(130, 96, 56), width=3)
+    pic = pic.filter(_F.GaussianBlur(1.2)).convert("RGBA")
+    m = {"id": "voorbeeld-deur", "topic": "deurbel-k7q2", "priority": 5, "title": "Er staat iemand voor de deur",
+         "message": "Voordeur · camera 1", "click": "rtsp://deurbel.local/stream1"}
+    app.settings.data["ntfy_pause"] = False
+    app.ntfy_message(m)
+    app.handle("ntfy-img", ("voorbeeld-deur", pic))
+    app.ntfy_message({"id": "voorbeeld-was", "topic": "huis-k7q2", "priority": 4, "title": "Wasmachine klaar",
+                      "message": "Programma katoen 40° is klaar."})
+    p.ntfy_imgs = app.ntfy_imgs
+    shot(app, p, "72-ntfy-dringend.png", out)
+    app.ntfy_cur, app.ntfy_queue = None, []
+    app.settings.data["ntfy_pause"] = True
+    app.open_settings()
+    app.set_sec = [m[0] for m in app.menu()].index("ntfy")
+    app.set_focus = "items"
+    shot(app, p, "73-instellingen-ntfy.png", out)
+    app.close_overlay()
+    app.settings.data.update(ntfy=False, ntfy_topics="")
+    app.ntfy_state = "uit"
+
+
 def backup_shots(app, p, out):
     """Back-up naar USB-stick: Instellingen → Systeem, de vraag bij terugzetten, en het welkomstscherm."""
     import tvclient.backup as bk
@@ -997,6 +1044,7 @@ def main(out):
     app.change_setting("theme", "nacht")
     backup_shots(app, p, out)
     tmdb_shots(app, p, out)
+    ntfy_shots(app, p, out)
     print("alles ok")
 
 

@@ -176,7 +176,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "onbekende knop"})
             ev.put(("phone", ("key", k)))
         elif path == "/api/text":
-            ev.put(("phone", ("text", str(body.get("text", ""))[:60], bool(body.get("submit")))))
+            ev.put(("phone", ("text", str(body.get("text", ""))[:120], bool(body.get("submit")))))
         elif path == "/api/zap":
             ev.put(("phone", ("zap", str(body.get("uuid", ""))[:64])))
         elif path == "/api/do":

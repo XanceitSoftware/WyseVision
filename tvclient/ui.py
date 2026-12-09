@@ -245,6 +245,13 @@ class Painter:
 
     def wrap(self, x, y, s, size, maxw, lines, weight=400, fill=None, lh=1.5):
         fill = fill or TEXT2
+        out = self.wrap_lines(s, size, maxw, lines, weight)
+        for i, line in enumerate(out):
+            self.text(x, y + i * size * lh, line, size, weight, fill)
+        return len(out)
+
+    def wrap_lines(self, s, size, maxw, lines, weight=400):
+        """De regels waarin wrap() de tekst zou zetten, zonder te tekenen."""
         s = tr(s or "")
         key = (s, size, maxw, lines, weight, self.W)
         cache = self.__dict__.setdefault("_wrapcache", {})
@@ -268,9 +275,7 @@ class Painter:
             if len(cache) > 2000:
                 cache.clear()
             cache[key] = out
-        for i, line in enumerate(out):
-            self.text(x, y + i * size * lh, line, size, weight, fill)
-        return len(out)
+        return out
 
     def bar(self, x, y, w, h, frac, color=None):
         self.rect(x, y, w, h, LINE, r=h / 2)
@@ -337,15 +342,18 @@ class Painter:
     def render(self, vm):
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
         img = self._render(vm)
+        top = 104
+        if img is not None and vm.get("ntfy"):
+            top = self.draw_ntfy(vm["ntfy"]) + 16  # kleine meldingen eronder, niet erachter
         if img is not None and vm.get("notices"):
-            self.draw_notices(vm["notices"])      # meldingen altijd bovenop
+            self.draw_notices(vm["notices"], top)  # meldingen altijd bovenop
         return img
 
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
-                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm")
+                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -1772,13 +1780,19 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"), "twitch": ("TWITCH · LIVE", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
         d, S = self.d, self.S
         P = lambda a, b: (S(cx + a * scale), S(cy + b * scale))  # noqa: E731
         lw = max(1, S(2.5 * scale))
+        if kind == "ntfy":                                                  # belletje
+            d.pieslice([P(-7, -8), P(7, 6)], 180, 360, fill=col)
+            d.rectangle([P(-7, -1), P(7, 4)], fill=col)
+            d.rounded_rectangle([P(-9, 3), P(9, 6)], radius=S(1.5 * scale), fill=col)
+            d.ellipse([P(-2.5, 6), P(2.5, 10)], fill=col)
+            return
         if kind == "rec":
             d.ellipse([P(-6, -6), P(6, 6)], fill=col)
         elif kind in ("done", "server-ok"):
@@ -1805,10 +1819,58 @@ class AppScreens:
             d.polygon([P(0, -7), P(7, 6), P(-7, 6)], outline=col, width=lw)
             d.line([P(0, -2), P(0, 2)], fill=col, width=lw)
 
-    def draw_notices(self, notes):
+    def _thumb(self, pic, x, y, w, h, r):
+        """Plaatje bijgesneden tot het vak vult, met ronde hoeken."""
+        W, H = self.S(w), self.S(h)
+        sc = max(W / pic.width, H / pic.height)
+        im = pic.resize((max(1, int(pic.width * sc)), max(1, int(pic.height * sc))), Image.LANCZOS)
+        left, top = (im.width - W) // 2, (im.height - H) // 2
+        im = im.crop((left, top, left + W, top + H))
+        mask = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], radius=self.S(r), fill=255)
+        self.img.paste(im, (self.S(x), self.S(y)), mask)
+
+    def draw_ntfy(self, n):
+        """Grote melding (prioriteit 4 en 5): bovenin het midden, blijft staan tot OK of Terug."""
+        pic = (getattr(self, "ntfy_imgs", None) or {}).get(n["id"])
+        urgent = n["prio"] >= 5
+        col = REC if urgent else self.accent
+        solid = lambda c, t: tuple(int(BG[i] * (1 - t) + c[i] * t) for i in range(3)) + (255,)  # noqa: E731
+        w = 900 if pic is not None else 720
+        x = (1280 - w) // 2
+        pad = 30
+        iw, ih = (300, 225) if pic is not None else (0, 0)
+        tw = w - 2 * pad - (iw + 26 if pic is not None else 0)
+        lines = self.wrap_lines(n["text"], 17, tw, 5) if n["text"] else []
+        h = max(pad + 30 + 44 + len(lines) * 26 + 58 + pad - 10, ih + 2 * pad if pic is not None else 0)
+        y = 72
+        self.rect(0, 0, 1280, 720, (0, 0, 0, 90))
+        self.rect(x, y + 6, w, h, (0, 0, 0, 90), r=26)
+        self.rect(x, y, w, h, solid(col, 0.12), r=26)
+        tx = x + pad + 6
+        self.d.ellipse([self.S(tx), self.S(y + pad - 2), self.S(tx + 28), self.S(y + pad + 26)], fill=col)
+        self._notice_glyph("ntfy", tx + 14, y + pad + 11, (255, 255, 255, 255) if urgent else ON_ACCENT, 0.95)
+        label = ("DRINGEND" if urgent else "MELDING") + (f" · {n['topic'].upper()}" if n["topic"] else "")
+        self.text(tx + 40, y + pad + 4, label, 13, 700, col, maxw=tw - 90)
+        self.text(x + w - pad - (iw + 26 if pic is not None else 0), y + pad + 4, n["at"], 13, 500, TEXT3,
+                  anchor="ra")
+        self.text(tx, y + pad + 40, n["title"], 28, 700, maxw=tw)
+        if lines:
+            self.wrap(tx, y + pad + 84, n["text"], 17, tw, 5, lh=26 / 17)
+        hint = ("OK  live beeld" if n["playable"] else "OK  link openen") if n["link"] else "OK  sluiten"
+        hint += "   ·   Terug  sluiten"
+        if n["more"]:
+            hint += f"   ·   nog {n['more']}"
+        self.text(tx, y + h - pad - 6, hint, 14, 500, TEXT3, maxw=tw)
+        if pic is not None:
+            self._thumb(pic, x + w - pad - iw, y + pad, iw, ih, 16)
+        return y + h
+
+    def draw_notices(self, notes, top=104):
         w, h, gap = 470, 96, 12
-        x, y = 1280 - 48 - w, 104
-        for kind, title, sub, at, uuid in notes:
+        x, y = 1280 - 48 - w, top
+        for kind, title, sub, at, uuid, *rest in notes:
+            extra = dict(rest[0]) if rest else {}
             label, tone = self.NOTICE_KINDS.get(kind, ("MELDING", "ok"))
             col = {"rec": REC, "warn": WARN}.get(tone, self.accent)
             solid = lambda c, t: tuple(int(BG[i] * (1 - t) + c[i] * t) for i in range(3)) + (255,)  # noqa: E731
@@ -1817,7 +1879,10 @@ class AppScreens:
             self.rect(x, y, w, h, solid(col, 0.10), r=20)
             # tegel: zenderlogo met klein statusrondje, of een groot statusicoon
             tx, ty, ts = x + 22, y + 18, 60
-            if uuid and self.icons and self.icons.get(uuid, 52, 40) is not None:
+            pic = (getattr(self, "ntfy_imgs", None) or {}).get(extra.get("img")) if extra.get("img") else None
+            if pic is not None:
+                self._thumb(pic, tx, ty, ts, ts, 14)
+            elif uuid and self.icons and self.icons.get(uuid, 52, 40) is not None:
                 self.rect(tx, ty, ts, ts, solid(col, 0.20), r=14)
                 self.logo(uuid, tx + 6, ty + 10, ts - 12, ts - 20)
                 bx, by = tx + ts - 4, ty + ts - 4

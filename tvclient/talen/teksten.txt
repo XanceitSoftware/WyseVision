@@ -4607,3 +4607,145 @@ fy: De API-kaai (v3) fan themoviedb.org, 32 tekens · leech litte = wiskje
 nl: Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f
 en: That doesn't look like a TMDB API key: it has 32 characters, only 0-9 and a-f
 fy: Dat liket gjin TMDB API-kaai: dy hat 32 tekens, allinnich 0-9 en a-f
+
+# == Meldingen van ntfy (1.32) ===================================================
+
+nl: Meldingen van ntfy
+en: Notifications from ntfy
+fy: Meldings fan ntfy
+
+nl: Berichten van je ntfy-topics in beeld · iedereen die kijkt ziet ze
+en: Messages from your ntfy topics on screen · everyone watching sees them
+fy: Berjochten fan dyn ntfy-topics yn byld · elkenien dy't sjocht, sjocht se
+
+nl: ntfy.sh of je eigen server
+en: ntfy.sh or your own server
+fy: ntfy.sh of dyn eigen server
+
+nl: Topics
+en: Topics
+fy: Topics
+
+nl: Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis
+en: One or more, separated by commas · for example doorbell, home
+fy: Ien of mear, skieden troch komma's · bygelyks doarbel, hûs
+
+nl: Toegangstoken
+en: Access token
+fy: Tagongstoken
+
+nl: Alleen nodig bij een beveiligde server of topic
+en: Only needed for a protected server or topic
+fy: Allinnich nedich by in befeilige server of topic
+
+nl: Tijdens het kijken
+en: While watching
+fy: Wylst it sjen
+
+nl: Welke meldingen over het beeld mogen komen
+en: Which notifications may appear over the picture
+fy: Hokker meldings oer it byld komme meie
+
+nl: alles
+en: everything
+fy: alles
+
+nl: vanaf prioriteit 2
+en: priority 2 and up
+fy: fan prioriteit 2 ôf
+
+nl: vanaf prioriteit 3
+en: priority 3 and up
+fy: fan prioriteit 3 ôf
+
+nl: alleen hoog en dringend
+en: only high and urgent
+fy: allinnich heech en driuwend
+
+nl: alleen dringend
+en: only urgent
+fy: allinnich driuwend
+
+nl: Stille uren
+en: Quiet hours
+fy: Stille oeren
+
+nl: Dan komen alleen dringende meldingen (prioriteit 5) door
+en: Only urgent notifications (priority 5) come through then
+fy: Dan komme allinnich driuwende meldings (prioriteit 5) troch
+
+nl: Pauzeren bij dringend
+en: Pause when urgent
+fy: Skoftsje by driuwend
+
+nl: Bij prioriteit 5 pauzeert het beeld tot je OK of Terug drukt
+en: At priority 5 the picture pauses until you press OK or Back
+fy: By prioriteit 5 skoftet it byld oant do OK of Werom drukst
+
+nl: Laat zien hoe een belangrijke melding eruitziet
+en: Shows what an important notification looks like
+fy: Lit sjen hoe't in wichtige melding derút sjocht
+
+nl: Zo ziet een belangrijke melding van ntfy eruit. Druk op OK of Terug.
+en: This is what an important ntfy notification looks like. Press OK or Back.
+fy: Sa sjocht in wichtige melding fan ntfy derút. Druk op OK of Werom.
+
+nl: server of topic ontbreekt
+en: server or topic missing
+fy: server of topic ûntbrekt
+
+nl: verbonden
+en: connected
+fy: ferbûn
+
+nl: toegang geweigerd
+en: access denied
+fy: tagong wegere
+
+nl: DRINGEND
+en: URGENT
+fy: DRIUWEND
+
+nl: MELDING
+en: NOTIFICATION
+fy: MELDING
+
+nl: OK  live beeld
+en: OK  live view
+fy: OK  live byld
+
+nl: OK  link openen
+en: OK  open link
+fy: OK  keppeling iepenje
+
+nl: OK  sluiten
+en: OK  close
+fy: OK  slute
+
+nl: Deze link kan de Wyse niet openen
+en: The Wyse can't open this link
+fy: Dizze keppeling kin de Wyse net iepenje
+
+nl: ntfy-server
+en: ntfy server
+fy: ntfy-server
+
+nl: ntfy-topics
+en: ntfy topics
+fy: ntfy-topics
+
+nl: Bijvoorbeeld ntfy.sh of het adres van je eigen server · leeg = ntfy.sh
+en: For example ntfy.sh or your own server's address · empty = ntfy.sh
+fy: Bygelyks ntfy.sh of it adres fan dyn eigen server · leech = ntfy.sh
+
+nl: Begint meestal met tk_ · leeg laten = geen token
+en: Usually starts with tk_ · leave empty = no token
+fy: Begjint meastal mei tk_ · leech litte = gjin token
+
+nl: Dat lijkt geen adres. Bijvoorbeeld ntfy.sh of ntfy.mijnhuis.nl
+en: That doesn't look like an address. For example ntfy.sh or ntfy.myhome.nl
+fy: Dat liket gjin adres. Bygelyks ntfy.sh of ntfy.myn-hûs.nl
+
+nl: Een topic mag alleen letters, cijfers, - en _ bevatten
+en: A topic may only contain letters, digits, - and _
+fy: In topic mei allinnich letters, sifers, - en _ befetsje

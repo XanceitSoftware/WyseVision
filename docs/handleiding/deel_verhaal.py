@@ -69,6 +69,7 @@ DAG4 = [
     ("07:54", "1.31", "Plaatjes en beschrijvingen van TMDB als de gids ze niet heeft, en ze ruimen zichzelf op", True),
     ("08:53", "1.31.1", "Ook plaatjes bij nieuws, sport en talkshows, alleen van Nederlandse en Vlaamse programma's",
      False),
+    ("12:10", "1.32", "Meldingen van ntfy in beeld: de deurbel met foto, de wasmachine, stille uren", True),
 ]
 
 CHAPTERS = [
@@ -106,7 +107,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
-["Tests die bij elke versie draaien", "1", "19"],
+["Tests die bij elke versie draaien", "1", "20"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

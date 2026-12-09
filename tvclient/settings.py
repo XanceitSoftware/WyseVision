@@ -44,6 +44,13 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "ntfy": False,
+    "ntfy_server": "https://ntfy.sh",
+    "ntfy_topics": "",
+    "ntfy_token": "",
+    "ntfy_quiet": "uit",
+    "ntfy_min_watch": 3,
+    "ntfy_pause": True,
     "tmdb": False,
     "tmdb_key": "",
     "theme": "nacht",
@@ -561,6 +568,29 @@ def build_menu(app):
                lambda: app.tmdb_clear(), ""),
         info("Gebruikt de TMDB API", "TMDB", "Niet goedgekeurd of gecertificeerd door TMDB"),
     ]
+    state_nl = {"uit": "uit", "onvolledig": "server of topic ontbreekt", "verbinden": "verbinden…",
+                "ok": "verbonden", "down": "geen verbinding", "auth": "toegang geweigerd"}
+    ntfy_items = [
+        choice("ntfy", "Meldingen van ntfy", "Berichten van je ntfy-topics in beeld · iedereen die kijkt ziet ze",
+               ONOFF, st["ntfy"], lambda v: app.ntfy_set("ntfy", v)),
+        info("Verbinding", state_nl.get(app.ntfy_state, app.ntfy_state)),
+        action("ntfy_server", "Server", "ntfy.sh of je eigen server",
+               lambda: app.open_field_input("ntfy_server"), st["ntfy_server"].replace("https://", "")),
+        action("ntfy_topics", "Topics", "Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis",
+               lambda: app.open_field_input("ntfy_topics"), st["ntfy_topics"] or "geen"),
+        action("ntfy_token", "Toegangstoken", "Alleen nodig bij een beveiligde server of topic",
+               lambda: app.open_field_input("ntfy_token"), "ingevuld" if st["ntfy_token"] else "geen"),
+        choice("ntfy_min_watch", "Tijdens het kijken", "Welke meldingen over het beeld mogen komen",
+               [(1, "alles"), (2, "vanaf prioriteit 2"), (3, "vanaf prioriteit 3"), (4, "alleen hoog en dringend"),
+                (5, "alleen dringend")], st["ntfy_min_watch"], lambda v: app.ntfy_set("ntfy_min_watch", v)),
+        choice("ntfy_quiet", "Stille uren", "Dan komen alleen dringende meldingen (prioriteit 5) door",
+               [("uit", "uit"), ("22-07", "22:00–07:00"), ("23-07", "23:00–07:00"), ("00-08", "00:00–08:00")],
+               st["ntfy_quiet"], lambda v: app.ntfy_set("ntfy_quiet", v)),
+        choice("ntfy_pause", "Pauzeren bij dringend", "Bij prioriteit 5 pauzeert het beeld tot je OK of Terug drukt",
+               ONOFF, st["ntfy_pause"], lambda v: app.ntfy_set("ntfy_pause", v)),
+        action("ntfy_test", "Testmelding", "Laat zien hoe een belangrijke melding eruitziet",
+               lambda: app.ntfy_test(), ""),
+    ]
     from . import spotify as sp
     if sp.installed():
         spot = [
@@ -605,7 +635,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

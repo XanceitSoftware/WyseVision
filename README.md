@@ -165,6 +165,31 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Meldingen van ntfy
+
+Wysevision kan berichten van [ntfy](https://ntfy.sh) in beeld zetten: de deurbel, de wasmachine, je
+server. Instellingen → **ntfy**: server (ntfy.sh of je eigen), een of meer topics, eventueel een
+toegangstoken. Standaard staat het uit.
+
+| Prioriteit | In beeld |
+|---|---|
+| 1–2 | klein rechtsboven, 4 seconden |
+| 3 | gewone melding, 8 seconden |
+| 4 | groot bovenin, blijft tot OK of Terug |
+| 5 | als 4, in het rood, en het beeld pauzeert (uit te zetten) |
+
+Een plaatje als bijlage komt in de melding; een link (`Click` of een `view`-knop) opent met OK als het een
+videostream is (rtsp, m3u8, mjpeg). Instelbaar: welke meldingen tijdens het kijken mogen komen en stille
+uren (dan alleen prioriteit 5). Grote meldingen komen één voor één; andere toetsen werken gewoon door.
+
+```sh
+curl -H "Title: Deurbel" -H "Priority: 5" -H "Click: rtsp://deurbel.local/stream1" \
+     -H "Attach: http://deurbel.local/snapshot.jpg" -d "Er staat iemand voor de deur" ntfy.sh/deurbel-k7q2
+```
+
+Op ntfy.sh is de topicnaam het enige slot: kies een naam die niemand raadt, of gebruik een eigen server met
+een token. Alles wat binnenkomt staat zichtbaar op de tv.
+
 ## Plaatjes van TMDB
 
 Heeft de gids bij een programma geen plaatje, dan kan Wysevision er een opzoeken bij
