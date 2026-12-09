@@ -132,6 +132,49 @@ def shot(app, painter, name, out, guide=False):
     bg.convert("RGB").save(os.path.join(out, name))
 
 
+def tmdb_shots(app, p, out):
+    """Plaatjes van TMDB: het infoscherm met een plaatje uit TMDB, en Instellingen → Programma-info."""
+    from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
+    app.close_overlay()
+    app.tune("u5")
+    ev = app.now_next("u5")[0]
+    ev.title, ev.image, ev.description, ev.summary, ev.subtitle = "De Kustwacht", "", "", "", ""
+    ev.genre, ev.season, ev.epnum, ev.age = [0x10], 3, 7, 12
+    # een verzonnen 'filmbeeld': zee, duinen en een vuurtoren bij avondlicht
+    w, h = 780, 439
+    pic = _I.new("RGB", (w, h))
+    d = _D.Draw(pic)
+    for y in range(h):
+        k = y / h
+        d.line([(0, y), (w, y)], fill=(int(250 - 120 * k), int(170 - 60 * k), int(110 + 40 * k)))
+    d.ellipse([480, 150, 600, 270], fill=(255, 214, 150))
+    d.rectangle([0, 300, w, h], fill=(36, 70, 104))
+    for i in range(0, w, 26):
+        d.arc([i, 300 + (i % 3) * 8, i + 40, 330 + (i % 3) * 8], 200, 340, fill=(120, 160, 190), width=2)
+    d.polygon([(0, 330), (180, 270), (360, 320), (360, h), (0, h)], fill=(196, 170, 120))
+    d.polygon([(150, 290), (170, 120), (190, 120), (210, 290)], fill=(236, 236, 230))
+    d.rectangle([160, 150, 200, 175], fill=(200, 40, 40))
+    d.rectangle([162, 105, 198, 122], fill=(255, 236, 170))
+    pic = pic.filter(_F.GaussianBlur(0.6)).convert("RGBA")
+    app.open_proginfo(ev)
+    app.handle("pinfo-tmdb", (ev, {"id": 1, "image": pic,
+                                   "text": "Een team van de kustwacht houdt de Waddenzee in de gaten. In deze "
+                                           "aflevering raakt een zeilboot op drift bij Terschelling en moet de "
+                                           "bemanning kiezen tussen de storm en het getij."}))
+    p.pi_imgs = app._pi_imgs
+    shot(app, p, "92-programma-info-tmdb.png", out)
+    app.close_overlay()
+    app.settings.data.update(tmdb=True, tmdb_key="0123456789abcdef0123456789abcdef")
+    app._tmdb_usage = (time.time() + 3600, (37, 2_400_000))   # zoals na een paar weken kijken
+    app.open_settings()
+    app.set_sec = [m[0] for m in app.menu()].index("Programma-info")
+    app.set_focus = "items"
+    shot(app, p, "93-instellingen-tmdb.png", out)
+    app.close_overlay()
+    app.settings.data.update(tmdb=False, tmdb_key="")
+    app._tmdb_usage = None
+
+
 def backup_shots(app, p, out):
     """Back-up naar USB-stick: Instellingen → Systeem, de vraag bij terugzetten, en het welkomstscherm."""
     import tvclient.backup as bk
@@ -953,6 +996,7 @@ def main(out):
         key("KEY_ESC")
     app.change_setting("theme", "nacht")
     backup_shots(app, p, out)
+    tmdb_shots(app, p, out)
     print("alles ok")
 
 

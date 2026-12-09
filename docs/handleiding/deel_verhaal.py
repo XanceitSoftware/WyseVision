@@ -61,6 +61,12 @@ DAG3 = [
     ("16:23", "1.29", "Meekijken met andere kamers, verder kijken waar je daar was, en een leeftijdslabel in de "
                       "infobalk", True),
     ("16:36", "1.30", "Back-up naar een USB-stick, terugzetten, en het welkomstscherm vindt een back-up zelf", True),
+    ("19:54", "", "Een nieuwe omslag, en de eerste druk wordt besteld", False),
+    ("20:48", "1.30.1", "Het instellingenmenu weer snel", False),
+]
+
+DAG4 = [
+    ("07:54", "1.31", "Plaatjes en beschrijvingen van TMDB als de gids ze niet heeft, en ze ruimen zichzelf op", True),
 ]
 
 CHAPTERS = [
@@ -91,12 +97,14 @@ CHAPTERS = [
 ("timeline", DAG2),
 ("h3", "Dinsdag 8 december"),
 ("timeline", DAG3),
+("h3", "Woensdag 9 december"),
+("timeline", DAG4),
 ("h2", "In cijfers"),
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
-["Tests die bij elke versie draaien", "1", "16"],
+["Tests die bij elke versie draaien", "1", "19"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

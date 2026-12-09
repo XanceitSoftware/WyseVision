@@ -172,6 +172,7 @@ class Tmdb:
                  "at": now, "used": now, "aired": ev.start}
         with open(self._img(entry), "wb") as f:
             f.write(data)
+        entry["bytes"] = len(data)                            # onthouden: het menu hoeft niets na te meten
         self._store(ck, entry)
         return self._out(entry)
 
@@ -243,6 +244,8 @@ class Tmdb:
         return removed
 
     def _size(self, e):
+        if "bytes" in e:
+            return e["bytes"]
         try:
             return os.path.getsize(self._img(e))
         except OSError:

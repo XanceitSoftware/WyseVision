@@ -189,18 +189,21 @@ class ProgInfoMixin:
         self._bg(lambda: Tmdb(key, os.path.join(self.state_dir, "tmdb")).check_key(), "tmdb-test")
 
     def tmdb_usage(self):
-        folder = os.path.join(self.state_dir, "tmdb")
-        if not os.path.isdir(folder):
-            return 0, 0
-        cur = getattr(self, "_tmdb", None)
-        if cur is None:
-            from .tmdb import Tmdb
-            cur = self._tmdb = Tmdb(self.settings["tmdb_key"], folder)
         now = time.time()
         cached = getattr(self, "_tmdb_usage", None)
-        if not cached or now - cached[0] > 5:             # het menu vraagt dit elk beeld op
-            cached = self._tmdb_usage = (now, cur.usage())
-        return cached[1]
+        if cached and now - cached[0] <= 5:                # het menu vraagt dit elk beeld op
+            return cached[1]
+        folder = os.path.join(self.state_dir, "tmdb")
+        if not os.path.isdir(folder):
+            val = (0, 0)
+        else:
+            cur = getattr(self, "_tmdb", None)
+            if cur is None:
+                from .tmdb import Tmdb
+                cur = self._tmdb = Tmdb(self.settings["tmdb_key"], folder)
+            val = cur.usage()
+        self._tmdb_usage = (now, val)
+        return val
 
     def tmdb_clear(self):
         folder = os.path.join(self.state_dir, "tmdb")
