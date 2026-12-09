@@ -203,7 +203,9 @@ Heeft de gids bij een programma geen plaatje, dan kan Wysevision er een opzoeken
 Een plaatje komt er alleen bij een zekere match op titel en jaartal: bij twijfel blijft het weg. Bij
 nieuws, sport en talkshows (vaak algemene titels zoals *Journaal*) telt alleen een Nederlands of
 Vlaams programma als match. Het plaatje van de gids gaat altijd voor.
-Als de gids geen beschrijving heeft, komt die ook van TMDB (in het Nederlands).
+Als de gids geen beschrijving heeft, komt die ook van TMDB (in het Nederlands). Staan seizoen en
+aflevering in de gids (los, of als `S17E04`, `17x04`, "seizoen 17, aflevering 4"), dan komen beeld, naam
+en beschrijving van die aflevering; zonder beeld van de aflevering het beeld van de serie.
 
 Alles wordt bewaard in `~/.local/state/tvclient/tmdb` en ruimt zichzelf op: na 14 dagen zonder
 uitzending of gebruik gaat een programma eruit, behalve als er een opname van is, en de map wordt nooit

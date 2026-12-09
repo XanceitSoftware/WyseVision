@@ -55,6 +55,41 @@ def clean_title(title):
     return t.strip()
 
 
+GENERIC_EP_RE = re.compile(r"^(aflevering|episode|afl\.?|ep\.?)\s*\d+$", re.I)
+EP_PATTERNS = (re.compile(r"\bs(\d{1,2})\s*e(\d{1,3})\b", re.I),
+               re.compile(r"\b(\d{1,2})x(\d{1,3})\b"),
+               re.compile(r"seizoen\s*(\d{1,2}).{0,12}?(?:aflevering|afl\.?)\s*(\d{1,3})", re.I),
+               re.compile(r"season\s*(\d{1,2}).{0,12}?episode\s*(\d{1,3})", re.I))
+
+
+def episode_numbers(ev):
+    """(seizoen, aflevering) uit de gids, of (0, 0). Eerst de losse velden, dan de tekst zoals 'S03E07'."""
+    if ev.season and ev.epnum:
+        return ev.season, ev.epnum
+    for text in (ev.episode, ev.subtitle, ev.title):
+        for rx in EP_PATTERNS:
+            m = rx.search(text or "")
+            if m:
+                return int(m.group(1)), int(m.group(2))
+    return 0, 0
+
+
+def shrink(data, width=780):
+    """Beelden van een aflevering zijn soms groot: verkleinen tot wat het scherm nodig heeft."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        if im.width <= width:
+            return data
+        im.thumbnail((width, width * 2))
+        out = io.BytesIO()
+        im.save(out, "JPEG", quality=85)
+        return out.getvalue()
+    except Exception:
+        return data
+
+
 def majors(ev):
     out = set()
     for g in ev.genre or []:
@@ -157,8 +192,26 @@ class Tmdb:
         return norm(clean_title(ev.title)) + "|" + (str(ev.year) if ev.year else "")
 
     def lookup(self, ev, now=None):
-        """{"img": pad-naar-jpg, "text": beschrijving, "title": ...} of None. Blokkeert: altijd via _bg."""
+        """{"img": pad-naar-jpg, "text": beschrijving, "title": ..., "ep_name": ...} of None.
+        Blokkeert: altijd via _bg. Bij een serie met seizoen en aflevering in de gids komt het beeld en de
+        tekst van die aflevering; lukt dat niet, dan die van de serie."""
         now = now or time.time()
+        show = self._show(ev, now)
+        if show is None:
+            return None
+        out = self._out(show)
+        s, e = episode_numbers(ev)
+        if show.get("kind") == "tv" and s and e:
+            ep = self._episode(show, s, e, ev, now)
+            if ep:
+                if ep.get("file") and os.path.exists(self._img(ep)):
+                    out["img"] = self._img(ep)
+                out["text"] = ep.get("text") or out["text"]
+                out["ep_name"] = ep.get("name", "")
+                out["episode"] = (s, e)
+        return out
+
+    def _show(self, ev, now):
         kind = kind_for(ev)
         if not kind or not self.key:
             return None
@@ -172,7 +225,7 @@ class Tmdb:
                     if now - hit.get("at", 0) < MISS_DAYS * 86400:
                         return None
                 elif os.path.exists(self._img(hit)):
-                    return self._out(hit)
+                    return hit
         title = clean_title(ev.title)
         local = local_only(ev)
         res = self._search(kind, title, ev.year, local)
@@ -192,7 +245,42 @@ class Tmdb:
             f.write(data)
         entry["bytes"] = len(data)                            # onthouden: het menu hoeft niets na te meten
         self._store(ck, entry)
-        return self._out(entry)
+        return entry
+
+    def _episode(self, show, s, e, ev, now):
+        """Een aflevering: eigen beeld (still), naam en beschrijving. None als TMDB hem niet kent."""
+        ck = self.cache_key(ev) + f"#s{s}e{e}"
+        with self.lock:
+            hit = self.index.get(ck)
+            if hit:
+                hit["used"] = now
+                hit["aired"] = max(hit.get("aired", 0), ev.start)
+                if hit.get("miss"):
+                    if now - hit.get("at", 0) < MISS_DAYS * 86400:
+                        return None
+                elif not hit.get("file") or os.path.exists(self._img(hit)):
+                    return hit
+        try:
+            ep = self._api(f"/tv/{show['id']}/season/{s}/episode/{e}")
+        except Exception as err:
+            if getattr(err, "code", None) == 404:            # seizoen of aflevering bestaat niet bij TMDB
+                self._store(ck, {"miss": True, "at": now, "used": now, "aired": ev.start})
+                return None
+            raise
+        name = (ep.get("name") or "").strip()
+        if GENERIC_EP_RE.match(name):                        # "Aflevering 7" zegt niets
+            name = ""
+        entry = {"id": show["id"], "kind": "ep", "name": name, "text": (ep.get("overview") or "").strip(),
+                 "at": now, "used": now, "aired": ev.start}
+        if ep.get("still_path"):
+            data = self.opener(IMG + "w780" + ep["still_path"])
+            data = shrink(data)
+            entry["file"] = f"ep-{show['id']}-s{s}e{e}.jpg"
+            with open(self._img(entry), "wb") as f:
+                f.write(data)
+            entry["bytes"] = len(data)
+        self._store(ck, entry)
+        return entry
 
     def _search(self, kind, title, year, local=False):
         params = {"query": title, "include_adult": "false"}
@@ -209,7 +297,8 @@ class Tmdb:
         return os.path.join(self.folder, "img", entry.get("file") or "-")
 
     def _out(self, e):
-        return {"img": self._img(e), "text": e.get("text", ""), "title": e.get("title", ""), "id": e.get("id")}
+        return {"img": self._img(e), "text": e.get("text", ""), "title": e.get("title", ""), "id": e.get("id"),
+                "ep_name": "", "episode": None}
 
     def _store(self, ck, entry):
         with self.lock:
@@ -239,7 +328,7 @@ class Tmdb:
                     del self.index[ck]
                     removed += 1
             # te groot: langst niet gebruikt eerst (opnames het laatst)
-            live = [(ck, e) for ck, e in self.index.items() if not e.get("miss")]
+            live = [(ck, e) for ck, e in self.index.items() if not e.get("miss") and e.get("file")]
             sizes = {ck: self._size(e) for ck, e in live}
             total = sum(sizes.values())
             if total > max_bytes:
@@ -250,6 +339,11 @@ class Tmdb:
                     total -= sizes[ck]
                     del self.index[ck]
                     removed += 1
+            # afleveringen hangen aan hun serie: zonder serie geen aflevering
+            shows = {ck.split("#", 1)[0] for ck in self.index if "#" not in ck}
+            for ck in [ck for ck in self.index if "#" in ck and ck.split("#", 1)[0] not in shows]:
+                del self.index[ck]
+                removed += 1
             used_files = {e.get("file") for e in self.index.values() if not e.get("miss")}
             img_dir = os.path.join(self.folder, "img")
             for name in os.listdir(img_dir):
@@ -271,8 +365,9 @@ class Tmdb:
 
     def usage(self):
         with self.lock:
-            items = [e for e in self.index.values() if not e.get("miss")]
-            return len(items), sum(self._size(e) for e in items)
+            items = [e for e in self.index.values() if not e.get("miss") and e.get("kind") != "ep"]
+            files = [e for e in self.index.values() if not e.get("miss") and e.get("file")]
+            return len(items), sum(self._size(e) for e in files)
 
     def clear(self):
         with self.lock:

@@ -130,13 +130,14 @@ class ProgInfoMixin:
         if kind == "pinfo-tmdb":
             ev, res = data
             if res:
-                key = "tmdb:" + str(res["id"])
+                key = res.get("key") or "tmdb:" + str(res["id"])
                 cache = self.__dict__.setdefault("_pi_imgs", {})
                 cache[key] = res["image"]
                 if self.painter is not None:
                     self.painter.pi_imgs = cache
                 if self.pi and self.pi["ev"] is ev:
-                    self.pi.update(img=key, img_url=key, tmdb=True, tmdb_text=res["text"])
+                    self.pi.update(img=key, img_url=key, tmdb=True, tmdb_text=res["text"],
+                                   tmdb_ep=res.get("ep_name", ""))
                     self.dirty = True
             return True
         if kind == "pinfo-tmdb-error":
@@ -172,7 +173,8 @@ class ProgInfoMixin:
                 return ev, None
             img = Image.open(res["img"]).convert("RGBA")
             img.thumbnail((700, 700))
-            return ev, {"id": res["id"], "image": img, "text": res["text"]}
+            return ev, {"id": res["id"], "image": img, "text": res["text"], "ep_name": res.get("ep_name", ""),
+                        "key": "tmdb:%s:%s" % (res["id"], os.path.basename(res["img"]))}
         self._bg(fetch, "pinfo-tmdb")
 
     def set_tmdb(self, on):
@@ -261,7 +263,7 @@ class ProgInfoMixin:
         live = ev.start <= t < ev.stop
         btns = self.pi_buttons()
         return {"uuid": pi["uuid"], "channel": c.name if c else "", "num": str(c.number or "") if c else "",
-                "title": ev.title, "subtitle": ev.subtitle, "episode": ep, "tags": tags,
+                "title": ev.title, "subtitle": ev.subtitle or pi.get("tmdb_ep") or "", "episode": ep, "tags": tags,
                 "time": f"{when(ev.start, t)} – {time.strftime('%H:%M', time.localtime(ev.stop))} · {mins} min",
                 "live": live, "pct": round((t - ev.start) / max(1, ev.stop - ev.start), 3) if live else None,
                 "left": f"nog {max(1, int((ev.stop - t) // 60))} min" if live else "",

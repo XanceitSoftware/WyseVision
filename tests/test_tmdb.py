@@ -2,9 +2,11 @@
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -51,15 +53,27 @@ class FakeTmdb:
                                           {"id": 31, "title": "Alles is liefde", "release_date": "1984-01-01",
                                            "backdrop_path": "/oud.jpg"}]}
 
+    EPISODES = {(11, 17, 4): {"name": "De val", "overview": "Floor en Ralph zoeken een verdwenen getuige.",
+                              "still_path": "/s17e4.jpg"},
+                (11, 17, 5): {"name": "Aflevering 5", "overview": "Een inbraak bij de burgemeester.",
+                              "still_path": "/s17e5.jpg"},
+                (11, 17, 6): {"name": "Schaduw", "overview": "Zonder beeld bij TMDB.", "still_path": None}}
+
     def __call__(self, url):
         self.calls.append(url)
         if url.startswith(tmdb.IMG):
-            return jpg()
+            return jpg((1920, 1080) if "/s17" in url else (780, 439))
         u = urllib.parse.urlsplit(url)
         q = dict(urllib.parse.parse_qsl(u.query))
         assert q["api_key"] == KEY and q["language"] == "nl-NL"
         if u.path.endswith("/configuration"):
             return b"{}"
+        m = re.search(r"/tv/(\d+)/season/(\d+)/episode/(\d+)$", u.path)
+        if m:
+            ep = self.EPISODES.get(tuple(int(x) for x in m.groups()))
+            if ep is None:
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            return json.dumps(ep).encode()
         kind = u.path.rsplit("/", 1)[1]
         res = (self.tv if kind == "tv" else self.movie).get(q["query"], [])
         if kind == "movie" and q.get("year"):
@@ -70,11 +84,11 @@ class FakeTmdb:
         return [c for c in self.calls if "/search/" in c]
 
 
-def ev(title, start=None, mins=50, genre=(), season=0, year=0, image=""):
+def ev(title, start=None, mins=50, genre=(), season=0, year=0, image="", epnum=0, onscreen="", subtitle=""):
     start = start or int(time.time())
     return Event({"eventId": abs(hash(title)) % 99999, "channelUuid": "u1", "start": start, "stop": start + mins * 60,
                   "title": title, "genre": list(genre), "seasonNumber": season, "copyright_year": year,
-                  "image": image})
+                  "image": image, "episodeNumber": epnum, "episodeOnscreen": onscreen, "subtitle": subtitle})
 
 
 def client():
@@ -129,6 +143,41 @@ def test_nieuws_en_sport_alleen_nederlands_of_vlaams():
     assert tm.lookup(ev("NOS Journaal", genre=[0x20]))["id"] == 40
     assert tm.lookup(ev("Sportjournaal", genre=[0x40]))["id"] == 42          # de Duitse telt niet mee
     assert tm.lookup(ev("Op1", genre=[0x81])) is None                        # alleen een Amerikaanse: niets
+
+
+def test_seizoen_en_aflevering_uit_de_gids():
+    assert tmdb.episode_numbers(ev("X", season=3, epnum=7)) == (3, 7)
+    assert tmdb.episode_numbers(ev("X", onscreen="S03E07")) == (3, 7)
+    assert tmdb.episode_numbers(ev("X", onscreen="3x07")) == (3, 7)
+    assert tmdb.episode_numbers(ev("X", subtitle="Seizoen 2, aflevering 5: De val")) == (2, 5)
+    assert tmdb.episode_numbers(ev("X", season=3)) == (0, 0)                 # alleen seizoen: niet genoeg
+    assert tmdb.episode_numbers(ev("X", onscreen="7/12")) == (0, 0)
+
+
+def test_aflevering():
+    tm, fake = client()
+    r = tm.lookup(ev("Flikken Maastricht", season=17, epnum=4))
+    assert r["id"] == 11 and r["ep_name"] == "De val" and "getuige" in r["text"]
+    assert os.path.basename(r["img"]) == "ep-11-s17e4.jpg"
+    assert Image.open(r["img"]).width == 780                                  # grote still verkleind
+    # zelfde serie, andere aflevering: de serie wordt niet opnieuw gezocht
+    n = len(fake.searches())
+    r = tm.lookup(ev("Flikken Maastricht", onscreen="S17E05"))
+    assert len(fake.searches()) == n
+    assert r["ep_name"] == "" and "burgemeester" in r["text"]                 # "Aflevering 5" zegt niets
+    # aflevering zonder beeld: beeld van de serie, tekst van de aflevering
+    r = tm.lookup(ev("Flikken Maastricht", season=17, epnum=6))
+    assert os.path.basename(r["img"]) == "tv-11.jpg" and r["ep_name"] == "Schaduw"
+    # onbekende aflevering: gewoon de serie, en niet steeds opnieuw vragen
+    r = tm.lookup(ev("Flikken Maastricht", season=99, epnum=1))
+    assert os.path.basename(r["img"]) == "tv-11.jpg" and r["ep_name"] == "" and "Maastricht" in r["text"]
+    n = len(fake.calls)
+    tm.lookup(ev("Flikken Maastricht", season=99, epnum=1))
+    assert len(fake.calls) == n
+    # telt als één programma; afleveringen gaan mee als de serie wordt opgeruimd
+    assert tm.usage()[0] == 1
+    tm.cleanup(now=time.time() + 30 * DAY)
+    assert tm.index == {} and os.listdir(os.path.join(tm.folder, "img")) == []
 
 
 def test_eenmaal_opgezocht_blijft_bewaard():
@@ -207,7 +256,7 @@ def test_in_de_app():
         # nu wel: plaatje en tekst uit TMDB, met bronvermelding
         app.open_proginfo(e)
         drain(app)
-        assert app.pi["img"] == "tmdb:12" and app.pi["tmdb"]
+        assert app.pi["img"] == "tmdb:12:tv-12.jpg" and app.pi["tmdb"]
         vm = app._vm_pinfo(time.time())
         assert vm["tmdb"] and vm["text"] == "Spelprogramma."
         from tvclient.ui import Painter
@@ -216,6 +265,12 @@ def test_in_de_app():
         img = p.render(app.build_vm())
         assert img is not None
         img.save("/tmp/pinfo-tmdb.png")
+        # aflevering: naam uit TMDB als de gids geen ondertitel heeft
+        app.close_overlay()
+        app.open_proginfo(ev("Flikken Maastricht", season=17, epnum=4))
+        drain(app)
+        vm = app._vm_pinfo(time.time())
+        assert vm["subtitle"] == "De val" and "getuige" in vm["text"] and app.pi["img"].endswith("s17e4.jpg")
         # gids heeft zelf een plaatje: dan niet naar TMDB
         n = len(fake.calls)
         app.close_overlay()
@@ -225,7 +280,7 @@ def test_in_de_app():
         # instellingen tonen het gebruik en wissen werkt
         app._tmdb_usage = None
         items = dict((s, i) for s, i in app.menu())["Programma-info"]
-        assert any(i["label"] == "Opgeslagen" and i["value"].startswith("1 programma") for i in items)
+        assert any(i["label"] == "Opgeslagen" and i["value"].startswith("2 programma") for i in items)
         app.tmdb_clear()
         app._tmdb_usage = None
         assert app.tmdb_usage() == (0, 0)
