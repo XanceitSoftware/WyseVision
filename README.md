@@ -165,6 +165,27 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Plaatjes van TMDB
+
+Heeft de gids bij een programma geen plaatje, dan kan Wysevision er een opzoeken bij
+[The Movie Database](https://www.themoviedb.org) (TMDB). Standaard staat dit uit.
+
+1. Vraag gratis een API-sleutel aan op themoviedb.org (Instellingen → API, versie 3, 32 tekens).
+2. Instellingen → **Programma-info** → **TMDB-sleutel**: intypen met de afstandsbediening, een
+   toetsenbord of je telefoon. **Sleutel testen** controleert hem.
+3. Zet **Plaatjes van TMDB** aan.
+
+Alleen films en series worden opgezocht (geen nieuws, sport of talkshows), en alleen bij een zekere
+match op titel en jaartal: bij twijfel blijft het plaatje weg. Het plaatje van de gids gaat altijd voor.
+Als de gids geen beschrijving heeft, komt die ook van TMDB (in het Nederlands).
+
+Alles wordt bewaard in `~/.local/state/tvclient/tmdb` en ruimt zichzelf op: na 14 dagen zonder
+uitzending of gebruik gaat een programma eruit, behalve als er een opname van is, en de map wordt nooit
+groter dan 50 MB. **Opgeslagen plaatjes wissen** haalt alles in één keer weg.
+
+Let op: met deze functie aan stuurt de Wyse de titels van programma's naar TMDB.
+Dit product gebruikt de TMDB API maar is niet goedgekeurd of gecertificeerd door TMDB.
+
 ## Back-up naar USB-stick
 
 Instellingen → Systeem → **Back-up naar USB-stick** zet één bestand in de map `Wysevision-backup`

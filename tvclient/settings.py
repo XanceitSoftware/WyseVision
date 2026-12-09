@@ -44,6 +44,8 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "tmdb": False,
+    "tmdb_key": "",
     "theme": "nacht",
     "keyboard": "qwerty",
     "arrows": "minigids",
@@ -545,6 +547,20 @@ def build_menu(app):
         info("Twitch-sleutel", "ingevuld" if app.tw_api() else "niet ingevuld",
              "Nodig voor Populair, Categorieën en zoeken; zet hem in " + tw.KEYFILE),
     ]
+    n_tmdb, b_tmdb = app.tmdb_usage()
+    tmdb_items = [
+        choice("tmdb", "Plaatjes van TMDB", "Als de gids er geen heeft · stuurt de titel naar TMDB",
+               ONOFF, st["tmdb"], lambda v: app.set_tmdb(v)),
+        action("tmdb_key", "TMDB-sleutel", "Gratis op themoviedb.org · typen kan met je telefoon",
+               lambda: app.open_tmdb_key_input(), "ingevuld" if st["tmdb_key"] else "niet ingevuld"),
+        action("tmdb_test", "Sleutel testen", "Kijkt of TMDB de sleutel accepteert",
+               lambda: app.tmdb_test(), ""),
+        info("Opgeslagen", f"{n_tmdb} programma's · {b_tmdb / 1e6:.1f} MB".replace(".", ","),
+             "Na 14 dagen weg, opnames blijven · max. 50 MB"),
+        action("tmdb_clear", "Opgeslagen plaatjes wissen", "Alles van TMDB van deze Wyse verwijderen",
+               lambda: app.tmdb_clear(), ""),
+        info("Gebruikt de TMDB API", "TMDB", "Niet goedgekeurd of gecertificeerd door TMDB"),
+    ]
     from . import spotify as sp
     if sp.installed():
         spot = [
@@ -587,7 +603,7 @@ def build_menu(app):
                app.check_update),
     ]
 
-    return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken),
+    return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
             ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("Updates", updates), ("Systeem", systeem)]
 

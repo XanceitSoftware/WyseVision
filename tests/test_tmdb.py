@@ -1,0 +1,218 @@
+"""Plaatjes van TMDB: alleen bij een zekere match, op de Wyse bewaard, en vanzelf opgeruimd."""
+import io
+import json
+import os
+import sys
+import tempfile
+import time
+import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from PIL import Image  # noqa: E402
+
+import demo  # noqa: E402
+from tvclient import tmdb  # noqa: E402
+from tvclient.tvh import Event  # noqa: E402
+
+KEY = "0123456789abcdef0123456789abcdef"
+DAY = 86400
+
+
+def jpg(size=(780, 439), color=(40, 120, 200)):
+    b = io.BytesIO()
+    Image.new("RGB", size, color).save(b, "JPEG")
+    return b.getvalue()
+
+
+class FakeTmdb:
+    """Doet alsof het TMDB is. Houdt bij wat er gevraagd wordt."""
+    def __init__(self):
+        self.calls = []
+        self.tv = {"Flikken Maastricht": [{"id": 11, "name": "Flikken Maastricht", "original_name": "Flikken Maastricht",
+                                            "first_air_date": "2007-01-05", "backdrop_path": "/fm.jpg",
+                                            "overview": "Politieserie in Maastricht."}],
+                   "Wie is de Mol?": [{"id": 12, "name": "Wie is de Mol?", "first_air_date": "1999-11-27",
+                                       "poster_path": "/mol.jpg", "overview": "Spelprogramma."}],
+                   "Dubbel": [{"id": 20, "name": "Dubbel", "first_air_date": "2010-01-01", "backdrop_path": "/a.jpg"},
+                              {"id": 21, "name": "Dubbel", "first_air_date": "2019-01-01", "backdrop_path": "/b.jpg"}]}
+        self.movie = {"Alles is liefde": [{"id": 30, "title": "Alles is liefde", "release_date": "2007-10-11",
+                                           "backdrop_path": "/ail.jpg", "overview": "Romantische komedie."},
+                                          {"id": 31, "title": "Alles is liefde", "release_date": "1984-01-01",
+                                           "backdrop_path": "/oud.jpg"}]}
+
+    def __call__(self, url):
+        self.calls.append(url)
+        if url.startswith(tmdb.IMG):
+            return jpg()
+        u = urllib.parse.urlsplit(url)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        assert q["api_key"] == KEY and q["language"] == "nl-NL"
+        if u.path.endswith("/configuration"):
+            return b"{}"
+        kind = u.path.rsplit("/", 1)[1]
+        res = (self.tv if kind == "tv" else self.movie).get(q["query"], [])
+        if kind == "movie" and q.get("year"):
+            res = [r for r in res if r["release_date"].startswith(q["year"])]
+        return json.dumps({"results": res}).encode()
+
+    def searches(self):
+        return [c for c in self.calls if "/search/" in c]
+
+
+def ev(title, start=None, mins=50, genre=(), season=0, year=0, image=""):
+    start = start or int(time.time())
+    return Event({"eventId": abs(hash(title)) % 99999, "channelUuid": "u1", "start": start, "stop": start + mins * 60,
+                  "title": title, "genre": list(genre), "seasonNumber": season, "copyright_year": year,
+                  "image": image})
+
+
+def client():
+    fake = FakeTmdb()
+    return tmdb.Tmdb(KEY, tempfile.mkdtemp(), opener=fake), fake
+
+
+def test_titels_opschonen_en_vergelijken():
+    assert tmdb.clean_title("Film: Alles is liefde (herh.)") == "Alles is liefde"
+    assert tmdb.clean_title("Flikken Maastricht - Afl. 3: De val") == "Flikken Maastricht"
+    assert tmdb.norm("Wie is de Mol?") == tmdb.norm("wie is de mol")
+    assert tmdb.norm("De Luizenmoeder") == tmdb.norm("Luizenmoeder")
+    assert tmdb.norm("Café de Wereld") == "cafe de wereld"
+
+
+def test_wat_niet_opgezocht_wordt():
+    assert tmdb.kind_for(ev("NOS Journaal")) is None
+    assert tmdb.kind_for(ev("Studio Sport", genre=[0x40])) is None
+    assert tmdb.kind_for(ev("Op1", genre=[0x81])) is None                    # talkshow / maatschappij
+    assert tmdb.kind_for(ev("Geen informatie")) is None
+    assert tmdb.kind_for(ev("Olivier en de piraten")) == "tv"                # 'live' in Olivier telt niet
+    assert tmdb.kind_for(ev("Alles is liefde", mins=120, genre=[0x10])) == "movie"
+    assert tmdb.kind_for(ev("Flikken Maastricht", season=17, genre=[0x10])) == "tv"
+
+
+def test_zekere_match_en_twijfel():
+    tm, fake = client()
+    r = tm.lookup(ev("Flikken Maastricht - Afl. 4", season=17))
+    assert r and r["id"] == 11 and os.path.exists(r["img"]) and "Maastricht" in r["text"]
+    # twee series met dezelfde naam en geen jaartal: twijfel -> niets
+    assert tm.lookup(ev("Dubbel")) is None
+    # jaartal beslist
+    assert tm.lookup(ev("Dubbel", year=2019))["id"] == 21
+    # film: twee met dezelfde titel, jaartal kiest de goede
+    r = tm.lookup(ev("Film: Alles is liefde", mins=120, genre=[0x10], year=2007))
+    assert r["id"] == 30
+    # onbekend: niets, en dat wordt onthouden (geen tweede zoekopdracht)
+    n = len(fake.searches())
+    assert tm.lookup(ev("Een programma dat niet bestaat")) is None
+    m = len(fake.searches())
+    assert m > n
+    assert tm.lookup(ev("Een programma dat niet bestaat")) is None
+    assert len(fake.searches()) == m
+
+
+def test_eenmaal_opgezocht_blijft_bewaard():
+    tm, fake = client()
+    tm.lookup(ev("Wie is de Mol?"))
+    n = len(fake.calls)
+    again = tmdb.Tmdb(KEY, tm.folder, opener=fake)                           # ook na herstart
+    assert again.lookup(ev("Wie is de Mol?"))["id"] == 12
+    assert len(fake.calls) == n
+
+
+def test_opruimen_na_14_dagen_behalve_opnames():
+    tm, _ = client()
+    now = time.time()
+    old = int(now - 20 * DAY)
+    tm.lookup(ev("Flikken Maastricht", start=old, season=1), now=old)
+    tm.lookup(ev("Wie is de Mol?", start=old), now=old)
+    tm.lookup(ev("Dubbel", start=int(now), year=2019), now=now)
+    assert tm.usage()[0] == 3
+    removed = tm.cleanup(keep_titles=["Wie is de Mol?"], now=now)
+    assert removed == 1
+    left = {e["id"] for e in tm.index.values()}
+    assert left == {12, 21}
+    assert sorted(os.listdir(os.path.join(tm.folder, "img"))) == ["tv-12.jpg", "tv-21.jpg"]
+
+
+def test_nooit_groter_dan_het_maximum():
+    tm, _ = client()
+    now = time.time()
+    for i, t in enumerate(["Flikken Maastricht", "Wie is de Mol?"]):
+        tm.lookup(ev(t, season=1), now=now - 100 + i)                        # Flikken het langst niet gebruikt
+    size = tm.usage()[1]
+    tm.cleanup(now=now, max_bytes=size - 1)
+    assert [e["id"] for e in tm.index.values()] == [12]
+
+
+def test_wissen():
+    tm, _ = client()
+    tm.lookup(ev("Wie is de Mol?"))
+    tm.clear()
+    assert tm.usage() == (0, 0) and os.listdir(os.path.join(tm.folder, "img")) == []
+
+
+def drain(app, wait=0.3):
+    time.sleep(wait)
+    while not app.events.empty():
+        app.handle(*app.events.get_nowait())
+
+
+def test_in_de_app():
+    app = demo.fake_app()
+    fake = FakeTmdb()
+    real_init = tmdb.Tmdb.__init__
+    tmdb.Tmdb.__init__ = lambda self, key, folder, opener=None: real_init(self, key, folder, opener=fake)
+    try:
+        e = ev("Wie is de Mol?")
+        # uit (standaard): niets opzoeken
+        app.open_proginfo(e)
+        drain(app)
+        assert not fake.calls and app.pi["img"] is None
+        app.close_overlay()
+        # aan, maar zonder sleutel: melding, nog steeds niets
+        app.set_tmdb(True)
+        app.open_proginfo(e)
+        drain(app)
+        assert not fake.calls
+        app.close_overlay()
+        # sleutel intypen via de telefoon; een foute sleutel wordt geweigerd
+        app.open_tmdb_key_input()
+        app.phone_text("geen-sleutel", True)
+        assert app.overlay == "setup" and "32 tekens" in app.su["msg"]
+        app.phone_text(KEY.upper(), True)
+        drain(app)
+        assert app.settings["tmdb_key"] == KEY
+        assert app.overlay == "settings" and app.menu()[app.set_sec][0] == "Programma-info"
+        # nu wel: plaatje en tekst uit TMDB, met bronvermelding
+        app.open_proginfo(e)
+        drain(app)
+        assert app.pi["img"] == "tmdb:12" and app.pi["tmdb"]
+        vm = app._vm_pinfo(time.time())
+        assert vm["tmdb"] and vm["text"] == "Spelprogramma."
+        from tvclient.ui import Painter
+        p = Painter(1280, 720, icons=demo.FakeIcons())
+        p.pi_imgs = app._pi_imgs
+        img = p.render(app.build_vm())
+        assert img is not None
+        img.save("/tmp/pinfo-tmdb.png")
+        # gids heeft zelf een plaatje: dan niet naar TMDB
+        n = len(fake.calls)
+        app.close_overlay()
+        app.open_proginfo(ev("Flikken Maastricht", season=2, image="http://tvh/plaatje.jpg"))
+        drain(app)
+        assert not [c for c in fake.calls[n:] if "Flikken" in c]
+        # instellingen tonen het gebruik en wissen werkt
+        app._tmdb_usage = None
+        items = dict((s, i) for s, i in app.menu())["Programma-info"]
+        assert any(i["label"] == "Opgeslagen" and i["value"].startswith("1 programma") for i in items)
+        app.tmdb_clear()
+        app._tmdb_usage = None
+        assert app.tmdb_usage() == (0, 0)
+    finally:
+        tmdb.Tmdb.__init__ = real_init
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

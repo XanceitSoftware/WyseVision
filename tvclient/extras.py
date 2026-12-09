@@ -1104,6 +1104,7 @@ class ExtrasMixin(BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin
         self.remote_tick(t)
         self.samen_tick(t)
         self.backup_tick(t)
+        self.tmdb_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

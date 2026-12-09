@@ -4517,3 +4517,93 @@ fy: Wysevision start opnij mei dyn âlde ynstellingen
 nl: Wysevision {a}
 en: Wysevision {a}
 fy: Wysevision {a}
+
+# == Plaatjes van TMDB (1.31) ===================================================
+
+nl: Plaatjes van TMDB
+en: Images from TMDB
+fy: Ofbyldings fan TMDB
+
+nl: Als de gids er geen heeft · stuurt de titel naar TMDB
+en: When the guide has none · sends the title to TMDB
+fy: As de gids der gjin hat · stjoert de titel nei TMDB
+
+nl: TMDB-sleutel
+en: TMDB key
+fy: TMDB-kaai
+
+nl: Gratis op themoviedb.org · typen kan met je telefoon
+en: Free at themoviedb.org · you can type it on your phone
+fy: Fergees op themoviedb.org · type kin mei dyn telefoan
+
+nl: Sleutel testen
+en: Test key
+fy: Kaai teste
+
+nl: Kijkt of TMDB de sleutel accepteert
+en: Checks whether TMDB accepts the key
+fy: Sjocht oft TMDB de kaai akseptearret
+
+nl: Opgeslagen
+en: Stored
+fy: Bewarre
+
+nl: Na 14 dagen weg, opnames blijven · max. 50 MB
+en: Removed after 14 days, recordings stay · max. 50 MB
+fy: Nei 14 dagen fuort, opnames bliuwe · max. 50 MB
+
+nl: Opgeslagen plaatjes wissen
+en: Clear stored images
+fy: Bewarre ofbyldings wiskje
+
+nl: Alles van TMDB van deze Wyse verwijderen
+en: Remove everything from TMDB from this Wyse
+fy: Alles fan TMDB fan dizze Wyse fuorthelje
+
+nl: Gebruikt de TMDB API
+en: Uses the TMDB API
+fy: Brûkt de TMDB API
+
+nl: Niet goedgekeurd of gecertificeerd door TMDB
+en: Not endorsed or certified by TMDB
+fy: Net goedkard of sertifisearre troch TMDB
+
+nl: TMDB-sleutel werkt
+en: TMDB key works
+fy: TMDB-kaai wurket
+
+nl: TMDB-sleutel werkt niet
+en: TMDB key doesn't work
+fy: TMDB-kaai wurket net
+
+nl: Controleer de sleutel (API-sleutel, 32 tekens)
+en: Check the key (API key, 32 characters)
+fy: Kontrolearje de kaai (API-kaai, 32 tekens)
+
+nl: Nog een TMDB-sleutel nodig
+en: A TMDB key is still needed
+fy: Noch in TMDB-kaai nedich
+
+nl: Vul hem in bij TMDB-sleutel, hieronder
+en: Enter it under TMDB key, below
+fy: Folje him yn by TMDB-kaai, hjirûnder
+
+nl: Nog geen TMDB-sleutel ingevuld
+en: No TMDB key entered yet
+fy: Noch gjin TMDB-kaai ynfolle
+
+nl: Opgeslagen plaatjes gewist
+en: Stored images cleared
+fy: Bewarre ofbyldings wiske
+
+nl: Plaatje en tekst: TMDB
+en: Image and text: TMDB
+fy: Ofbylding en tekst: TMDB
+
+nl: De API-sleutel (v3) van themoviedb.org, 32 tekens · leeg laten = wissen
+en: The API key (v3) from themoviedb.org, 32 characters · leave empty = clear
+fy: De API-kaai (v3) fan themoviedb.org, 32 tekens · leech litte = wiskje
+
+nl: Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f
+en: That doesn't look like a TMDB API key: it has 32 characters, only 0-9 and a-f
+fy: Dat liket gjin TMDB API-kaai: dy hat 32 tekens, allinnich 0-9 en a-f

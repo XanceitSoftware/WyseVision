@@ -2115,6 +2115,8 @@ class AppScreens:
             mask = Image.new("L", pic.size, 0)
             ImageDraw.Draw(mask).rounded_rectangle([0, 0, pic.width - 1, pic.height - 1], radius=self.S(16), fill=255)
             self.img.paste(pic, (px, py), mask)
+            if p.get("tmdb"):
+                self.text(1184, 118 + pic.height / self.s + 18, "Plaatje en tekst: TMDB", 12, 400, TEXT3, anchor="rm")
 
     def draw_spotify(self, sp, clock):
         import colorsys

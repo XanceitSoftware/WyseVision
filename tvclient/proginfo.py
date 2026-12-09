@@ -1,5 +1,6 @@
 """Programma-info: een volledig scherm over één programma (twee keer Info)."""
 import io
+import os
 import time
 
 from PIL import Image
@@ -56,6 +57,8 @@ class ProgInfoMixin:
                     img.thumbnail((700, 700))
                     return url, img
                 self._bg(fetch, "pinfo-img")
+        else:
+            self.tmdb_for(event)
 
     def pi_buttons(self):
         ev = self.pi["ev"]
@@ -124,7 +127,109 @@ class ProgInfoMixin:
             return True
         if kind == "pinfo-img-error":
             return True
+        if kind == "pinfo-tmdb":
+            ev, res = data
+            if res:
+                key = "tmdb:" + str(res["id"])
+                cache = self.__dict__.setdefault("_pi_imgs", {})
+                cache[key] = res["image"]
+                if self.painter is not None:
+                    self.painter.pi_imgs = cache
+                if self.pi and self.pi["ev"] is ev:
+                    self.pi.update(img=key, img_url=key, tmdb=True, tmdb_text=res["text"])
+                    self.dirty = True
+            return True
+        if kind == "pinfo-tmdb-error":
+            return True                     # geen internet of foute sleutel: gewoon zonder plaatje
+        if kind == "tmdb-test":
+            self.flash("TMDB-sleutel werkt" if data else "TMDB-sleutel werkt niet",
+                       "" if data else "Controleer de sleutel (API-sleutel, 32 tekens)", seconds=3)
+            return True
+        if kind in ("tmdb-clean", "tmdb-clean-error"):
+            return True
         return False
+
+    # == TMDB ==================================================================================
+    def tmdb_client(self):
+        """De TMDB-koppeling, of None als die uit staat of er geen sleutel is."""
+        key = self.settings["tmdb_key"]
+        if not (self.settings["tmdb"] and key):
+            return None
+        cur = getattr(self, "_tmdb", None)
+        if cur is None or cur.key != key:
+            from .tmdb import Tmdb
+            cur = self._tmdb = Tmdb(key, os.path.join(self.state_dir, "tmdb"))
+        return cur
+
+    def tmdb_for(self, ev):
+        tm = self.tmdb_client()
+        if tm is None:
+            return
+
+        def fetch():
+            res = tm.lookup(ev)
+            if not res:
+                return ev, None
+            img = Image.open(res["img"]).convert("RGBA")
+            img.thumbnail((700, 700))
+            return ev, {"id": res["id"], "image": img, "text": res["text"]}
+        self._bg(fetch, "pinfo-tmdb")
+
+    def set_tmdb(self, on):
+        self.change_setting("tmdb", on)
+        if on and not self.settings["tmdb_key"]:
+            self.flash("Nog een TMDB-sleutel nodig", "Vul hem in bij TMDB-sleutel, hieronder", seconds=3)
+
+    def tmdb_test(self):
+        key = self.settings["tmdb_key"]
+        if not key:
+            self.flash("Nog geen TMDB-sleutel ingevuld", seconds=2)
+            return
+        from .tmdb import Tmdb
+        self._bg(lambda: Tmdb(key, os.path.join(self.state_dir, "tmdb")).check_key(), "tmdb-test")
+
+    def tmdb_usage(self):
+        folder = os.path.join(self.state_dir, "tmdb")
+        if not os.path.isdir(folder):
+            return 0, 0
+        cur = getattr(self, "_tmdb", None)
+        if cur is None:
+            from .tmdb import Tmdb
+            cur = self._tmdb = Tmdb(self.settings["tmdb_key"], folder)
+        now = time.time()
+        cached = getattr(self, "_tmdb_usage", None)
+        if not cached or now - cached[0] > 5:             # het menu vraagt dit elk beeld op
+            cached = self._tmdb_usage = (now, cur.usage())
+        return cached[1]
+
+    def tmdb_clear(self):
+        folder = os.path.join(self.state_dir, "tmdb")
+        if os.path.isdir(folder):
+            from .tmdb import Tmdb
+            Tmdb(self.settings["tmdb_key"], folder).clear()
+        self._tmdb = None
+        self._tmdb_usage = None
+        self.__dict__.setdefault("_pi_imgs", {})
+        for k in [k for k in self._pi_imgs if str(k).startswith("tmdb:")]:
+            del self._pi_imgs[k]
+        self.flash("Opgeslagen plaatjes gewist", seconds=2)
+
+    def tmdb_tick(self, t):
+        """Opruimen: kort na het starten en daarna elke 6 uur."""
+        due = getattr(self, "_tmdb_clean_at", None)
+        if due is None:
+            self._tmdb_clean_at = t + 120
+            return
+        if t < due:
+            return
+        self._tmdb_clean_at = t + 6 * 3600
+        folder = os.path.join(self.state_dir, "tmdb")
+        if not os.path.isdir(folder):
+            return
+        keep = [r.get("title") or "" for r in (self.rec_data.get("done") or [])]
+        from .tmdb import Tmdb
+        tm = getattr(self, "_tmdb", None) or Tmdb(self.settings["tmdb_key"], folder)
+        self._bg(lambda: tm.cleanup(keep), "tmdb-clean")
 
     def pi_repeats(self, ev, t):
         out = []
@@ -157,7 +262,8 @@ class ProgInfoMixin:
                 "time": f"{when(ev.start, t)} – {time.strftime('%H:%M', time.localtime(ev.stop))} · {mins} min",
                 "live": live, "pct": round((t - ev.start) / max(1, ev.stop - ev.start), 3) if live else None,
                 "left": f"nog {max(1, int((ev.stop - t) // 60))} min" if live else "",
-                "text": ev.text or ev.summary or "", "repeats": self.pi_repeats(ev, t),
+                "text": ev.text or ev.summary or pi.get("tmdb_text") or "",
+                "tmdb": bool(pi.get("tmdb")), "repeats": self.pi_repeats(ev, t),
                 "planned": ev.id in self.planned, "remind": str(ev.id) in self.reminders,
                 "img": pi.get("img"), "buttons": [b[1] for b in btns], "btn": min(pi["btn"], len(btns) - 1)}
 

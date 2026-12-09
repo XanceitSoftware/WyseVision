@@ -141,6 +141,21 @@ class SetupMixin:
                    "msg": "", "busy": False, "from_settings": True}
         self.dirty = True
 
+    def open_tmdb_key_input(self):
+        """Vanuit Instellingen: de TMDB-sleutel typen (schermtoetsenbord, toetsenbord of telefoon)."""
+        self.close_overlay()
+        self.overlay = "setup"
+        self.su = {"step": "tmdbkey", "first": False, "found": [], "sel": 0, "url": "", "user": "",
+                   "pass": "", "text": self.settings["tmdb_key"], "shift": False, "kx": 0, "ky": 1,
+                   "msg": "", "busy": False, "from_settings": True}
+        self.dirty = True
+
+    def open_settings_at(self, section):
+        self.open_settings()
+        names = [m[0] for m in self.menu()]
+        if section in names:
+            self.set_sec, self.set_focus = names.index(section), "items"
+
     def finish_room(self, label):
         su = self.su
         if label is not None:
@@ -231,11 +246,23 @@ class SetupMixin:
         elif su["step"] == "roomname":
             if txt:
                 self.finish_room(txt)
+        elif su["step"] == "tmdbkey":
+            from .tmdb import KEY_RE
+            key = txt.lower().replace(" ", "")
+            if key and not KEY_RE.match(key):
+                su["msg"] = "Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f"
+                self.dirty = True
+                return
+            self.change_setting("tmdb_key", key)
+            self.close_overlay()
+            self.open_settings_at("Programma-info")
+            if key:
+                self.tmdb_test()
 
     def setup_raw(self, name):
         """Typen op een echt toetsenbord in de invulstappen."""
         su = getattr(self, "su", None)
-        if self.overlay != "setup" or not su or su["step"] not in ("manual", "user", "pass"):
+        if self.overlay != "setup" or not su or su["step"] not in ("manual", "user", "pass", "tmdbkey"):
             return False
         if name in ("KEY_ENTER", "KEY_KPENTER") and su.get("typed"):
             self.setup_submit()          # Enter op een echt toetsenbord = bevestigen
@@ -314,6 +341,9 @@ class SetupMixin:
             self.setup_type(kbd_at(rows, su["kx"], su["ky"]))
         elif key.isdigit():
             self.setup_type(key)
+        elif key == "BACK" and su["step"] == "tmdbkey":
+            self.close_overlay()
+            self.open_settings_at("Programma-info")
         elif key == "BACK" and su["step"] == "roomname":
             if su.get("from_settings"):
                 self.close_overlay()
@@ -394,12 +424,14 @@ class SetupMixin:
                           "Kies je tvheadend-server")
         else:
             titles = {"manual": "Adres van tvheadend", "user": "Gebruikersnaam", "pass": "Wachtwoord",
-                      "roomname": "Naam van dit apparaat"}
+                      "roomname": "Naam van dit apparaat", "tmdbkey": "TMDB-sleutel"}
             vm["title"] = titles[su["step"]]
             vm["text"] = {"manual": "IP-adres of naam, bijvoorbeeld 192.168.1.10",
                           "user": "Zoals ingesteld in tvheadend",
                           "pass": "Wordt alleen op deze Wyse bewaard",
-                          "roomname": "Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…"}[su["step"]]
+                          "roomname": "Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…",
+                          "tmdbkey": "De API-sleutel (v3) van themoviedb.org, 32 tekens · leeg laten = wissen"
+                          }[su["step"]]
             shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]
