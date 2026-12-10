@@ -74,7 +74,7 @@ DAG4 = [
 ]
 
 DAG5 = [
-    ("15:40", "1.32.2", "Herstarten met het opstartlogo, zonder tekentjes van de afstandsbediening", False),
+    ("15:30", "1.32.2", "Herstarten met het opstartlogo, zonder tekentjes van de afstandsbediening", False),
 ]
 
 CHAPTERS = [
