@@ -73,6 +73,10 @@ DAG4 = [
     ("16:27", "1.32.1", "TMDB kent ook afleveringen: beeld, naam en beschrijving per aflevering", False),
 ]
 
+DAG5 = [
+    ("15:40", "1.32.2", "Herstarten met het opstartlogo, zonder tekentjes van de afstandsbediening", False),
+]
+
 CHAPTERS = [
 ("Hoe Wysevision ontstond", [
 ("lead", "Wysevision is in drie dagen gemaakt. Op zondagochtend 6 december 2026 waren er vier schetsen van schermen; "
@@ -103,12 +107,14 @@ CHAPTERS = [
 ("timeline", DAG3),
 ("h3", "Woensdag 9 december"),
 ("timeline", DAG4),
+("h3", "Donderdag 10 december"),
+("timeline", DAG5),
 ("h2", "In cijfers"),
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
-["Tests die bij elke versie draaien", "1", "20"],
+["Tests die bij elke versie draaien", "1", "21"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

@@ -21,7 +21,7 @@ CHAPTERS = [
 "Wysevision herstarten.",
 ]),
 ("p", "Een gewone update duurt een paar minuten. Een grote update, bijvoorbeeld met nieuwe pakketten, kan langer duren; een update stopt in elk geval na 45 minuten. Stond de Wyse om half vijf uit, dan gebeurt de update de volgende keer dat hij aangaat."),
-("info", "Tijdens een update kun je gewoon tv kijken. Alleen de herstart aan het eind onderbreekt het beeld een paar seconden."),
+("info", "Tijdens een update kun je gewoon tv kijken. Alleen de herstart aan het eind onderbreekt het beeld een paar seconden; dan zie je het opstartlogo."),
 ("h2", "Als een update niet lukt"),
 ("p", "Staat er bij **Status** een fout, kijk dan eerst of de Wyse internet heeft. Probeer daarna **Nu zoeken naar updates**. Het volledige verslag van de laatste update staat op de Wyse in `/var/lib/tvclient/update.log`; zie [[Beheer op afstand]]."),
 ("tip", "De nieuwste installatie-ISO heb je alleen nodig voor een nieuwe Wyse. Een Wyse die al Wysevision heeft, werkt zichzelf bij, ook over grote versiesprongen heen."),
