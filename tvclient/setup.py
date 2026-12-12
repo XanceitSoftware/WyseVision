@@ -121,6 +121,10 @@ FIELDS = {
     "jf_pass": {"title": "Jellyfin: wachtwoord", "section": "Jellyfin", "check": lambda t: (t, None),
                 "hint": "Wordt niet bewaard: de Wyse krijgt er een eigen sleutel voor", "store": False,
                 "secret": True, "after": "jf_after_pass", "back": "jf_field_back"},
+    "theme_name": {"title": "Naam van je thema", "section": "Weergave",
+                   "check": lambda t: (t.strip()[:24], None) if t.strip() else (None, "Geef je thema een naam"),
+                   "hint": "Bijvoorbeeld Avond of Ons thema · hoogstens 24 tekens", "store": False,
+                   "initial": "te_name_initial", "after": "te_after_name", "back": "te_field_back"},
 }
 
 
@@ -216,7 +220,8 @@ class SetupMixin:
         self.close_overlay()
         self.overlay = "setup"
         self.su = {"step": "field", "field": name, "first": False, "found": [], "sel": 0, "url": "", "user": "",
-                   "pass": "", "text": "" if FIELDS[name].get("store") is False else str(self.settings[name]),
+                   "pass": "", "text": (getattr(self, FIELDS[name]["initial"])() if FIELDS[name].get("initial")
+                                        else "" if FIELDS[name].get("store") is False else str(self.settings[name])),
                    "shift": False, "kx": 0, "ky": 1,
                    "msg": "", "busy": False, "from_settings": True}
         self.dirty = True

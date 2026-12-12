@@ -44,6 +44,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "custom_themes": {},
     "cd_lookup": True,
     "jf_server": "",
     "jf_token": "",
@@ -267,13 +268,11 @@ def build_menu(app):
     st = app.settings
     s = lambda k: (lambda v: app.change_setting(k, v))  # noqa: E731
 
-    from .themes import THEMES, get as theme_get
+    from .themes import get as theme_get
     weergave = [
         choice("language", "Taal", "Taal van de menu's", taal.LANGS, st["language"], s("language")),
-        choice("theme", "Thema", theme_get(st["theme"])["desc"],
-               [(k, v["name"]) for k, v in THEMES.items()], st["theme"], s("theme")),
-        choice("accent", "Accentkleur", "Het thema kiest er al een; hier kun je die aanpassen",
-               accent_choices(st["accent"]), st["accent"], s("accent")),
+        action("theme", "Thema", "Kiezen met voorbeeld, accentkleur aanpassen of een eigen thema maken",
+               app.open_themes, theme_get(st["theme"])["name"]),
         choice("infobar_seconds", "Infobalk tonen", "Hoe lang de infobalk blijft staan na zappen",
                [(3, "3 seconden"), (5, "5 seconden"), (8, "8 seconden"), (12, "12 seconden"),
                 (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),

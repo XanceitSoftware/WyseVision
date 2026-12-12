@@ -105,8 +105,115 @@ DEFAULT = "nacht"
 
 
 def get(name):
-    return THEMES.get(name) or THEMES[DEFAULT]
+    return THEMES.get(name) or CUSTOM.get(name) or THEMES[DEFAULT]
 
 
 def hex_of(rgb):
     return "#%02x%02x%02x" % tuple(rgb[:3])
+
+
+# == Eigen thema's ===========================================================
+# Een eigen thema bewaar je als een paar keuzes (kleur, helderheid, accent ...).
+# Alle andere kleuren worden daaruit berekend, zodat het altijd leesbaar blijft.
+import colorsys  # noqa: E402
+
+HUES = [("grijs", "Neutraal grijs", None), ("blauw", "Blauw", 215), ("nachtblauw", "Nachtblauw", 228),
+        ("petrol", "Petrol", 188), ("groen", "Groen", 145), ("olijf", "Olijf", 72), ("bruin", "Bruin", 26),
+        ("wijnrood", "Wijnrood", 350), ("paars", "Paars", 275), ("roze", "Roze", 325), ("zand", "Zand", 38)]
+LEVELS = [("zwart", "Bijna zwart", 0.04, 0.45), ("donker", "Donker", 0.085, 0.62),
+          ("gedempt", "Gedempt", 0.15, 0.42), ("licht", "Licht", 0.95, 0.45)]
+PANELS = [("doorzichtig", "Doorzichtig", 205), ("half", "Half", 236), ("dicht", "Dicht", 252)]
+CONTRASTS = [("zacht", "Zacht", 0.60, 0.48), ("normaal", "Normaal", 0.72, 0.60), ("sterk", "Sterk", 0.88, 0.78)]
+MAX_CUSTOM = 6
+
+CUSTOM = {}          # id -> afgeleid thema (zelfde vorm als THEMES)
+
+
+def _opt(table, key):
+    for row in table:
+        if row[0] == key:
+            return row
+    return table[1] if len(table) > 1 else table[0]
+
+
+def _hls(h, light, sat):
+    r, g, b = colorsys.hls_to_rgb(((h or 0) % 360) / 360, light, sat if h is not None else 0)
+    return (round(r * 255), round(g * 255), round(b * 255))
+
+
+def _mix(a, b, f):
+    return tuple(round(a[i] + (b[i] - a[i]) * f) for i in range(3))
+
+
+def _rgb(h):
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+def luminance(rgb):
+    def ch(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(c) for c in rgb[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def new_spec(name="Mijn thema", accent="#4fd1c5"):
+    return {"name": name, "hue": "blauw", "level": "donker", "accent": accent, "panel": "half",
+            "contrast": "normaal"}
+
+
+def describe(spec):
+    hue, level = _opt(HUES, spec.get("hue"))[1], _opt(LEVELS, spec.get("level"))[1]
+    return "Eigen thema: %s, %s" % (level.lower(), hue.lower())
+
+
+def derive(spec):
+    """Maakt van een paar keuzes een volledig thema."""
+    _, _, h = _opt(HUES, spec.get("hue"))
+    _, _, light, sat = _opt(LEVELS, spec.get("level"))
+    alpha = _opt(PANELS, spec.get("panel"))[2]
+    _, _, f2, f3 = _opt(CONTRASTS, spec.get("contrast"))
+    accent = spec.get("accent") or "#4fd1c5"
+    acc = _rgb(accent)
+    bg = _hls(h, light, sat)
+    is_light = light > 0.5
+    text = _hls(h, 0.10, sat * 0.6) if is_light else _hls(h, 0.95, sat * 0.35)
+    if is_light:                    # in een licht thema werkt alles iets sterker
+        f2, f3 = min(0.92, f2 + 0.08), min(0.85, f3 + 0.1)
+    on_accent = (255, 255, 255) if luminance(acc) < 0.42 else (bg if not is_light else (16, 18, 22))
+    # vlakken en lijnen kleuren mee met de gekozen kleur, tekst blijft (bijna) neutraal
+    tint = _hls(h, 0.30, min(1.0, sat * 0.8)) if is_light else _hls(h, 0.78, min(1.0, sat * 1.1))
+    return {
+        "name": (spec.get("name") or "Mijn thema").strip()[:24], "desc": describe(spec), "custom": True,
+        "bg": bg, "panel_alpha": alpha, "text": text,
+        "text2": _mix(bg, text, f2), "text3": _mix(bg, text, f3),
+        "line": _mix(bg, tint, 0.16), "row_sel": _mix(_mix(bg, tint, 0.15), acc, 0.10),
+        "cell": _mix(bg, tint, 0.11), "chip": _mix(bg, tint, 0.065), "border": _mix(bg, tint, 0.32),
+        "cell_text": _mix(bg, text, 0.9), "on_accent": on_accent, "accent": accent,
+    }
+
+
+def set_custom(specs):
+    """Eigen thema's uit de instellingen laden ({'eigen1': spec, ...})."""
+    CUSTOM.clear()
+    for key in sorted(specs or {}, key=lambda k: int(k[5:]) if k[5:].isdigit() else 0):
+        try:
+            CUSTOM[key] = derive(specs[key])
+        except Exception:
+            pass
+
+
+def is_custom(name):
+    return str(name).startswith("eigen")
+
+
+def all_names():
+    return list(THEMES) + list(CUSTOM)
+
+
+def free_id(specs):
+    n = 1
+    while f"eigen{n}" in (specs or {}):
+        n += 1
+    return f"eigen{n}"

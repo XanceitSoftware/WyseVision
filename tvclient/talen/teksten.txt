@@ -5085,3 +5085,273 @@ fy: Sa lêst de Wyse seizoen en ôflevering yn dyn gids
 nl: niet herkend
 en: not recognised
 fy: net werkend
+
+# == Thema kiezen en eigen thema's (1.35) ======================================
+
+nl: Kiezen met voorbeeld, accentkleur aanpassen of een eigen thema maken
+en: Choose with a preview, change the accent colour or make your own theme
+fy: Kieze mei in foarbyld, aksintkleur oanpasse of in eigen tema meitsje
+
+nl: Voorbeeld: {a}
+en: Preview: {a}
+fy: Foarbyld: {a}
+
+nl: thema
+en: theme
+fy: tema
+
+nl: Maak je eigen thema
+en: Make your own theme
+fy: Meitsje dyn eigen tema
+
+nl: Kies een kleur, hoe licht of donker, de accentkleur
+en: Choose a colour, how light or dark, the accent colour
+fy: Kies in kleur, hoe ljocht of tsjuster, de aksintkleur
+
+nl: en hoe doorzichtig de panelen zijn. Druk op OK.
+en: and how see-through the panels are. Press OK.
+fy: en hoe trochsichtich de panielen binne. Druk op OK.
+
+nl: Nieuw eigen thema
+en: New custom theme
+fy: Nij eigen tema
+
+nl: Kies zelf kleur, helderheid en accent
+en: Pick your own colour, brightness and accent
+fy: Kies sels kleur, helderheid en aksint
+
+nl: Eigen thema bewerken
+en: Edit custom theme
+fy: Eigen tema bewurkje
+
+nl: Naam
+en: Name
+fy: Namme
+
+nl: Kleur
+en: Colour
+fy: Kleur
+
+nl: Helderheid
+en: Brightness
+fy: Helderheid
+
+nl: Panelen
+en: Panels
+fy: Panielen
+
+nl: Tekst
+en: Text
+fy: Tekst
+
+nl: Opslaan
+en: Save
+fy: Bewarje
+
+nl: Opslaan en gebruiken
+en: Save and use
+fy: Bewarje en brûke
+
+nl: Alle andere kleuren rekent Wysevision zelf uit, zodat het leesbaar blijft
+en: Wysevision works out all other colours itself, so everything stays readable
+fy: Alle oare kleuren rekkenet Wysevision sels út, sadat it lêsber bliuwt
+
+nl: Kiezen
+en: Choose
+fy: Kieze
+
+nl: Maken
+en: Create
+fy: Meitsje
+
+nl: Bewerken
+en: Edit
+fy: Bewurkje
+
+nl: Verwijderen
+en: Delete
+fy: Fuortsmite
+
+nl: Nieuw
+en: New
+fy: Nij
+
+nl: Kopie
+en: Copy
+fy: Kopy
+
+nl: Aanpassen
+en: Adjust
+fy: Oanpasse
+
+nl: Naam typen
+en: Type name
+fy: Namme type
+
+nl: Opgeslagen en in gebruik
+en: Saved and in use
+fy: Bewarre en yn gebrûk
+
+nl: Nog een keer op rood om {a} te verwijderen
+en: Press red again to delete {a}
+fy: Noch ien kear op read om {a} fuort te smiten
+
+nl: Je hebt al {a} eigen thema's; verwijder er eerst een
+en: You already have {a} custom themes; delete one first
+fy: Do hast al {a} eigen tema's; smyt der earst ien fuort
+
+nl: Eigen thema: {a}, {b}
+en: Custom theme: {a}, {b}
+fy: Eigen tema: {a}, {b}
+
+nl: Mijn thema
+en: My theme
+fy: Myn tema
+
+nl: Mijn thema {a}
+en: My theme {a}
+fy: Myn tema {a}
+
+nl: Naam van je thema
+en: Name of your theme
+fy: Namme fan dyn tema
+
+nl: Bijvoorbeeld Avond of Ons thema · hoogstens 24 tekens
+en: For example Evening or Our theme · at most 24 characters
+fy: Bygelyks Jûn of Us tema · op syn heechst 24 tekens
+
+nl: Geef je thema een naam
+en: Give your theme a name
+fy: Jou dyn tema in namme
+
+nl: Neutraal grijs
+en: Neutral grey
+fy: Neutraal griis
+
+nl: Nachtblauw
+en: Midnight blue
+fy: Nachtblau
+
+nl: Petrol
+en: Petrol blue
+fy: Petrol
+
+nl: Olijf
+en: Olive
+fy: Oliif
+
+nl: Bruin
+en: Brown
+fy: Brún
+
+nl: Wijnrood
+en: Wine red
+fy: Wynread
+
+nl: Paars
+en: Purple
+fy: Pears
+
+nl: Bijna zwart
+en: Almost black
+fy: Hast swart
+
+nl: Donker
+en: Dark
+fy: Tsjuster
+
+nl: Gedempt
+en: Muted
+fy: Dimme
+
+nl: Doorzichtig
+en: See-through
+fy: Trochsichtich
+
+nl: Dicht
+en: Solid
+fy: Ticht
+
+nl: Zacht
+en: Soft
+fy: Sêft
+
+nl: Sterk
+en: Strong
+fy: Sterk
+
+nl: Geel
+en: Yellow
+fy: Giel
+
+nl: Rood
+en: Red
+fy: Read
+
+nl: Lila
+en: Lilac
+fy: Lila
+
+nl: Wit
+en: White
+fy: Wyt
+
+nl: neutraal grijs
+en: neutral grey
+fy: neutraal griis
+
+nl: blauw
+en: blue
+fy: blau
+
+nl: nachtblauw
+en: midnight blue
+fy: nachtblau
+
+nl: petrol
+en: petrol blue
+fy: petrol
+
+nl: groen
+en: green
+fy: grien
+
+nl: olijf
+en: olive
+fy: oliif
+
+nl: bruin
+en: brown
+fy: brún
+
+nl: wijnrood
+en: wine red
+fy: wynread
+
+nl: paars
+en: purple
+fy: pears
+
+nl: roze
+en: pink
+fy: roze
+
+nl: zand
+en: sand
+fy: sân
+
+nl: bijna zwart
+en: almost black
+fy: hast swart
+
+nl: donker
+en: dark
+fy: tsjuster
+
+nl: gedempt
+en: muted
+fy: dimme
+
+nl: licht
+en: light
+fy: ljocht

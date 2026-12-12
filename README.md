@@ -439,14 +439,20 @@ oude versie draaien; details staan in `/var/lib/tvclient/update.log`.
 ## Thema's
 
 Kies in Instellingen → Weergave → Thema uit Nacht, Grafiet, Oceaan, Wadden,
-Retro, Bos, Aubergine, Koffie, Fryslân, Licht, Zand, Mint, Roze en Hoog contrast. Elk thema heeft een eigen accentkleur, die je
-daarna nog kunt aanpassen. Het menu, de gids en alle andere schermen
-veranderen meteen mee. Het opstartscherm volgt zodra je de instellingen
+Retro, Bos, Aubergine, Koffie, Fryslân, Licht, Zand, Mint, Roze en Hoog contrast. Dat opent een eigen
+scherm: rechts zie je een voorbeeld van gids en infobalk in het thema waar je op staat, met ◀ ▶ kies je de
+accentkleur, OK gebruikt het en Terug laat alles zoals het was.
+
+Onderaan de lijst maak je een **eigen thema**: kies een naam, een kleur (grijs, blauw, petrol, groen,
+wijnrood ...), de helderheid (bijna zwart tot licht), de accentkleur, hoe doorzichtig de panelen zijn en hoe
+fel de tekst is. De overige kleuren rekent Wysevision zelf uit, zodat het leesbaar blijft. Groen bewerkt,
+geel maakt een kopie, twee keer rood verwijdert. Je kunt er zes hebben. Het menu, de gids en alle andere
+schermen veranderen meteen mee. Het opstartscherm volgt zodra je de instellingen
 sluit (dat duurt op de achtergrond even).
 
 ## Instellingen (toets S, of via het startmenu)
 
-- **Weergave:** thema, accentkleur, menu's snel of scherp tekenen, hoe lang de infobalk blijft staan, klok altijd
+- **Weergave:** thema en accentkleur (met voorbeeld, ook eigen thema's), menu's snel of scherp tekenen, hoe lang de infobalk blijft staan, klok altijd
   in beeld, logo's en zendernummers aan of uit
 - **Beeld:** hardwaredecoding, deinterlacing, beeldverhouding, inzoomen,
   plus wat de decoder nu doet

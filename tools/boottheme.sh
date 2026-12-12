@@ -13,11 +13,12 @@ except Exception:
 # kleuren uit het gekozen thema (Instellingen → Weergave)
 read -r ACCENT TEXTCOL BGCOL < <(cd "$SRC" && python3 -c "
 import json
-from tvclient.themes import get, hex_of
+from tvclient.themes import get, hex_of, set_custom
 try:
     st = json.load(open('/home/$TVUSER/.local/state/tvclient/settings.json'))
 except Exception:
     st = {}
+set_custom(st.get('custom_themes') or {})
 t = get(st.get('theme', 'nacht'))
 bg = ', '.join(f'{c / 255:.3f}' for c in t['bg'])
 print(st.get('accent') or t['accent'], hex_of(t['text']), bg.replace(' ', ''))")

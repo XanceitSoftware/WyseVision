@@ -19,6 +19,7 @@ from .notify import NotifyMixin
 from .ntfy import NtfyMixin
 from .jellyfin import JellyfinMixin
 from .cd import CdMixin
+from .themepick import ThemePickMixin
 from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
 from .proginfo import ProgInfoMixin
@@ -74,7 +75,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -130,6 +131,7 @@ class ExtrasMixin(CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, Re
         self._init_ntfy()
         self._init_jellyfin()
         self._init_cd()
+        self._init_themepick()
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])

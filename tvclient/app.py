@@ -75,6 +75,8 @@ class App(ExtrasMixin, SetupMixin):
         os.makedirs(state_dir, exist_ok=True)
         self.settings = Settings(os.path.join(state_dir, "settings.json"), cfg)
         taal.set_language(self.settings["language"])
+        from .themes import set_custom
+        set_custom(self.settings["custom_themes"])
         apply_theme(self.settings["theme"])
         self.tvh = Tvheadend(self.tvh_config())
         self.events = queue.Queue()
@@ -661,7 +663,8 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "twitch" and self.tw["kbd"] and key.isdigit():
             return self.key_twitch(key)
-        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin", "cd"):
+        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin", "cd", "themes",
+                                                  "themeedit"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
             return self.key_digit(key)
@@ -703,6 +706,7 @@ class App(ExtrasMixin, SetupMixin):
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "jellyfin": self.key_jellyfin, "cd": self.key_cd,
+                   "themes": self.key_themes, "themeedit": self.key_themeedit,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
                    "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
                    "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
@@ -1125,6 +1129,10 @@ class App(ExtrasMixin, SetupMixin):
             vm["jellyfin"] = self._vm_jellyfin()
         elif self.overlay == "cd":
             vm["cd"] = self._vm_cd()
+        elif self.overlay == "themes" and self.tp:
+            vm["themes"] = self._vm_themes()
+        elif self.overlay == "themeedit" and self.te:
+            vm["themeedit"] = self._vm_themeedit()
         elif self.overlay == "twitch":
             vm["twitch"] = self._vm_twitch(t)
         elif self.overlay == "tslogin":
