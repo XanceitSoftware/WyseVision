@@ -78,7 +78,7 @@ DAG5 = [
 ]
 
 DAG6 = [
-    ("19:10", "1.32.3", "Dubbele toetsen tegengehouden: stuiteren, twee ingangen, te vroege herhaling en CEC plus IR", False),
+    ("18:45", "1.32.3", "Dubbele toetsen tegengehouden: stuiteren, twee ingangen, te vroege herhaling en CEC plus IR", False),
 ]
 
 CHAPTERS = [
