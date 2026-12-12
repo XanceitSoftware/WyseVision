@@ -353,7 +353,7 @@ class Painter:
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
-                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin")
+                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -412,6 +412,8 @@ class Painter:
             self.draw_youtube(vm["youtube"], clock)
         if vm.get("jellyfin"):
             self.draw_jellyfin(vm["jellyfin"], clock)
+        if vm.get("cd"):
+            self.draw_cd(vm["cd"], clock)
         if vm.get("twitch"):
             self.draw_twitch(vm["twitch"], clock)
         if vm.get("twplay"):
@@ -2600,8 +2602,9 @@ class AppScreens:
                   13, 400, TEXT3, anchor="mm")
 
 from .jellyfin_ui import JfScreens  # noqa: E402
+from .cd_ui import CdScreens  # noqa: E402
 
-for _cls in (ExtraScreens, AppScreens, JfScreens):
+for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

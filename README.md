@@ -165,6 +165,16 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Cd-speler
+
+Apps → **Cd-speler** speelt audio-cd's met een USB-cd/dvd-speler (gebruiker in groep `cdrom`).
+
+- Schijf en inhoudsopgave via de cdrom-ioctl's van Linux; disc-ID zoals MusicBrainz die berekent.
+- Titels, artiest, jaar en hoes van MusicBrainz en de Cover Art Archive (uit te zetten); anders CD-Text
+  (`cd-info`, pakket `libcdio-utils`); anders "Nummer 1, 2, …".
+- Afspelen met mpv (`cdda://`, hele schijf, dus zonder stilte tussen nummers); volgende/vorige, cijfers,
+  willekeurig, herhalen (cd of nummer), uitwerpen. Een melding met "OK om af te spelen" als je een cd plaatst.
+
 ## Jellyfin
 
 Apps → **Jellyfin** speelt films en series van je eigen Jellyfin-server (10.9 of nieuwer).

@@ -4945,3 +4945,117 @@ fy: Nij tafoege
 nl: Jaar
 en: Year
 fy: Jier
+
+# == Cd-speler (1.34) ===========================================================
+
+nl: Cd-speler
+en: CD player
+fy: Cd-spiler
+
+nl: Plaats een cd
+en: Insert a CD
+fy: Doch in cd deryn
+
+nl: Zodra er een audio-cd in zit, verschijnen de nummers hier.
+en: As soon as an audio CD is inserted, the tracks appear here.
+fy: Sadree't der in audio-cd yn sit, ferskine de nûmers hjir.
+
+nl: Geen cd-speler gevonden
+en: No CD player found
+fy: Gjin cd-spiler fûn
+
+nl: Sluit een USB-cd- of dvd-speler aan op de Wyse.
+en: Connect a USB CD or DVD drive to the Wyse.
+fy: Slút in USB-cd- of dvd-spiler oan op de Wyse.
+
+nl: De lade is open
+en: The tray is open
+fy: De laad is iepen
+
+nl: Leg een cd erin en sluit de lade.
+en: Put in a CD and close the tray.
+fy: Lis der in cd yn en slút de laad.
+
+nl: Cd wordt gelezen…
+en: Reading CD…
+fy: Cd wurdt lêzen…
+
+nl: Dit is geen audio-cd
+en: This is not an audio CD
+fy: Dit is gjin audio-cd
+
+nl: Alleen muziek-cd's kunnen worden afgespeeld.
+en: Only music CDs can be played.
+fy: Allinnich muzyk-cd's kinne ôfspile wurde.
+
+nl: Druk op OK om af te spelen
+en: Press OK to play
+fy: Druk op OK om ôf te spyljen
+
+nl: Willekeurig
+en: Shuffle
+fy: Willekeurich
+
+nl: Hele cd herhalen
+en: Repeat whole CD
+fy: Hiele cd werhelje
+
+nl: Nummer herhalen
+en: Repeat track
+fy: Nûmer werhelje
+
+nl: Dit nummer herhalen
+en: Repeat this track
+fy: Dit nûmer werhelje
+
+nl: Herhalen uit
+en: Repeat off
+fy: Werheljen út
+
+nl: Willekeurig aan
+en: Shuffle on
+fy: Willekeurich oan
+
+nl: Willekeurig uit
+en: Shuffle off
+fy: Willekeurich út
+
+nl: Cd geplaatst
+en: CD inserted
+fy: Cd pleatst
+
+nl: Cd verwijderd
+en: CD removed
+fy: Cd fuorthelle
+
+nl: Cd afgelopen
+en: CD finished
+fy: Cd ôfrûn
+
+nl: Cd wordt uitgeworpen
+en: Ejecting CD
+fy: Cd wurdt útsmiten
+
+nl: Uitwerpen lukt niet
+en: Eject failed
+fy: Útsmiten slagget net
+
+nl: Cd kan niet worden gelezen
+en: Can't read the CD
+fy: Cd kin net lêzen wurde
+
+nl: Titels opzoeken
+en: Look up titles
+fy: Titels opsykje
+
+nl: Cd-speler openen
+en: Open CD player
+fy: Cd-spiler iepenje
+
+nl: Audio-cd's afspelen met een USB-cd-speler
+en: Play audio CDs with a USB CD drive
+fy: Audio-cd's ôfspylje mei in USB-cd-spiler
+
+nl: titels opzoeken…
+en: looking up titles…
+fy: titels opsykje…

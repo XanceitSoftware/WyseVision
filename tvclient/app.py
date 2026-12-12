@@ -289,6 +289,7 @@ class App(ExtrasMixin, SetupMixin):
         if self.ttx and self.ttx_channel != uuid:
             self.stop_teletext()
         self.ir_on = False                  # internetradio stopt bij gewoon afstemmen
+        self.cd_on = False                  # cd ook
         if self.sp_on:                      # zappen tijdens Spotify: Spotify pauzeren
             self.sp_on = False
             from .spotify import call
@@ -349,6 +350,8 @@ class App(ExtrasMixin, SetupMixin):
         self.tune(target)
 
     def enter_standby(self):
+        if self.cd_on:
+            self.cd_stop(resume_tv=False)
         self.close_overlay()
         if self.rec_play:
             self.stop_recording_playback(reopen=False)
@@ -626,6 +629,12 @@ class App(ExtrasMixin, SetupMixin):
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return self.key_volume(key)
             return self.key_wifi(key)
+        if key == "OK" and self.overlay is None and self.cd_offer and time.time() - self.cd_offer < 20:
+            self.open_cd()
+            return self.cd_play(0)
+        if self.cd_on and self.overlay == "cd" and key in ("GUIDE", "LIST", "RECORDINGS", "SEARCH", "MENU", "APPS",
+                                                          "TELETEXT", "OPTIONS", "TV", "RADIO", "TVRADIO"):
+            self.cd_stop(resume_tv=True)        # weg uit de cd-speler: terug naar tv
         if key == "OK" and self.overlay is None and self.sp_offer and time.time() - self.sp_offer < 20 \
                 and self.sp_playing():
             return self.spotify_take_over()
@@ -652,7 +661,7 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "twitch" and self.tw["kbd"] and key.isdigit():
             return self.key_twitch(key)
-        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin"):
+        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin", "cd"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
             return self.key_digit(key)
@@ -693,7 +702,7 @@ class App(ExtrasMixin, SetupMixin):
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
-                   "jellyfin": self.key_jellyfin,
+                   "jellyfin": self.key_jellyfin, "cd": self.key_cd,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
                    "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
                    "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
@@ -1060,11 +1069,11 @@ class App(ExtrasMixin, SetupMixin):
                 return vm
             cur = None
         if self.ir_on and self.ir_play and not self.rec_play \
-                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin"):
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin", "cd"):
             vm["radio"] = self._vm_ir_playing(t)
             vm["radio"]["list_open"] = False
         elif self.svc == "radio" and not self.rec_play and not self.sp_on \
-                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin"):
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin", "cd"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
@@ -1114,6 +1123,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["youtube"] = self._vm_youtube(t)
         elif self.overlay == "jellyfin":
             vm["jellyfin"] = self._vm_jellyfin()
+        elif self.overlay == "cd":
+            vm["cd"] = self._vm_cd()
         elif self.overlay == "twitch":
             vm["twitch"] = self._vm_twitch(t)
         elif self.overlay == "tslogin":
@@ -1439,6 +1450,9 @@ class App(ExtrasMixin, SetupMixin):
 
     def on_mpv(self, msg):
         ev = msg.get("event")
+        if self.cd_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
+            self.cd_end_file(msg.get("reason"))
+            return
         if self.sp_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             self.on_spotify_end_file()
             return
@@ -1650,6 +1664,7 @@ def main():
     app.phone_apply()
     app.cec_apply()
     app.house_apply()
+    app.cd_start_watcher()
     try:
         app.run()
     finally:

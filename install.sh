@@ -33,7 +33,7 @@ PACKAGES="mpv avahi-daemon libnss-mdns python3 python3-pil python3-fonttools pyt
     network-manager polkitd iw wireless-regdb curl \
     firmware-libertas firmware-realtek firmware-atheros firmware-mediatek"
 FONT_PACKAGES="fonts-open-sans fonts-atkinson-hyperlegible fonts-montserrat fonts-roboto-unhinted fonts-ibm-plex"
-EXTRA_PACKAGES="python3-qrcode cec-utils"
+EXTRA_PACKAGES="python3-qrcode cec-utils libcdio-utils"
 
 if [ -n "$POOL" ]; then
     echo "deb [trusted=yes] file:$POOL ./" > /etc/apt/sources.list.d/wysevision-stick.list
@@ -144,6 +144,8 @@ apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 python3
     || echo "   (python3-qrcode niet beschikbaar: koppelen toont dan alleen het adres)"
 apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 cec-utils >/dev/null 2>&1 \
     || echo "   (cec-utils niet beschikbaar: de tv-afstandsbediening via HDMI-CEC werkt dan niet)"
+apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 libcdio-utils >/dev/null 2>&1 \
+    || echo "   (libcdio-utils niet beschikbaar: cd's zonder internet krijgen dan geen titels van de schijf)"
 
 stap "Spotify Connect (go-librespot)"
 SPDIR=/opt/wysevision-spotify
@@ -209,7 +211,7 @@ fi
 
 stap "Gebruiker aanmaken ($TVUSER)"
 id "$TVUSER" >/dev/null 2>&1 || adduser --disabled-password --gecos "TV" "$TVUSER"
-usermod -aG video,render,audio,input "$TVUSER"
+usermod -aG video,render,audio,input,cdrom "$TVUSER"     # cdrom: de cd-speler
 mkdir -p /etc/tvclient
 echo "$TVUSER" > /etc/tvclient/user
 

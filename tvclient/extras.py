@@ -18,6 +18,7 @@ from .minigids import MinigidsMixin
 from .notify import NotifyMixin
 from .ntfy import NtfyMixin
 from .jellyfin import JellyfinMixin
+from .cd import CdMixin
 from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
 from .proginfo import ProgInfoMixin
@@ -73,7 +74,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -128,6 +129,7 @@ class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin
         self._init_backup()
         self._init_ntfy()
         self._init_jellyfin()
+        self._init_cd()
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -317,7 +319,7 @@ class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin
 
     def watchdog(self, t):
         """Staat het beeld (of geluid) stil terwijl het zou moeten lopen? Dan opnieuw verbinden."""
-        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on or self.ir_on:
+        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on or self.ir_on or self.cd_on:
             return
         started = getattr(self, "tune_time", t)
         stuck = t - getattr(self, "last_progress", t)
@@ -376,7 +378,7 @@ class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin
         if not rc or t < rc[0]:
             return
         self.reconnect = None
-        if self.current != rc[1] or self.standby or self.rec_play or self.sp_on or self.ir_on:
+        if self.current != rc[1] or self.standby or self.rec_play or self.sp_on or self.ir_on or self.cd_on:
             return                       # intussen gezapt of iets anders gestart
         self.player.set("pause", False)
         self.player.play(rc[2])
@@ -1040,7 +1042,7 @@ class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
                 or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data) \
                 or self.handle_remote(kind, data) or self.handle_samen(kind, data) \
-                or self.handle_backup(kind, data) or self.handle_ntfy(kind, data) or self.handle_jellyfin(kind, data):
+                or self.handle_backup(kind, data) or self.handle_ntfy(kind, data) or self.handle_jellyfin(kind, data) or self.handle_cd(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -1115,6 +1117,7 @@ class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin
         self.tmdb_tick(t)
         self.ntfy_tick(t)
         self.jf_tick(t)
+        self.cd_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

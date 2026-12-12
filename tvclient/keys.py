@@ -70,6 +70,7 @@ COLOR_CONTEXT = {
     "wifi": ["DELETE", None, None, None],
     "youtube": ["REC", "FAV", None, "SEARCH"],
     "jellyfin": ["REC", "JF_SORT", "JF_PLAYED", "SEARCH"],
+    "cd": ["CD_EJECT", "CD_SHUFFLE", "CD_REPEAT", None],
     "twitch": [None, "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
     "search": ["REC", "REMIND", "SERIES", None],

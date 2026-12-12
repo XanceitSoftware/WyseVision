@@ -44,6 +44,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "cd_lookup": True,
     "jf_server": "",
     "jf_token": "",
     "jf_user_id": "",
@@ -596,6 +597,15 @@ def build_menu(app):
     if st["jf_token"]:
         jf_items.append(action("jf_logout", "Uitloggen", "Deze Wyse afmelden bij de server",
                                lambda: app.jf_logout(), ""))
+    cd_state = {"nodrive": "geen cd-speler gevonden", "none": "geen schijf", "open": "lade open",
+                "busy": "schijf wordt gelezen…", "data": "geen audio-cd", "audio": "audio-cd"}
+    cd_items = [
+        info("Cd-speler", cd_state.get(app.cd["status"], app.cd["status"]),
+             app.cd["drive"] or "Sluit een USB-cd- of dvd-speler aan"),
+        choice("cd_lookup", "Titels opzoeken", "Album, nummers en hoes bij MusicBrainz; anders de CD-Text van de schijf",
+               ONOFF, st["cd_lookup"], s("cd_lookup")),
+        action("cd_open", "Cd-speler openen", "Ook te vinden onder Apps", lambda: app.open_cd(), ""),
+    ]
     state_nl = {"uit": "uit", "onvolledig": "server of topic ontbreekt", "verbinden": "verbinden…",
                 "ok": "verbonden", "down": "geen verbinding", "auth": "toegang geweigerd"}
     ntfy_items = [
@@ -663,7 +673,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

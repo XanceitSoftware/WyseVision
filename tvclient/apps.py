@@ -102,7 +102,8 @@ class Resolver:
 APPS = [("youtube", "YouTube", "PLAY", "Video's zoeken en kanalen volgen"),
         ("iradio", "Internetradio", "RADIO", "Duizenden zenders van over de hele wereld"),
         ("twitch", "Twitch", "PLAY", "Live streams van kanalen die je volgt, met chat"),
-        ("jellyfin", "Jellyfin", "PLAY", "Films en series van je eigen Jellyfin-server")]
+        ("jellyfin", "Jellyfin", "PLAY", "Films en series van je eigen Jellyfin-server"),
+        ("cd", "Cd-speler", "RADIO", "Audio-cd's afspelen met een USB-cd-speler")]
 YT_TABS = ["Gevolgd", "Verder kijken", "Zoeken", "Kanalen"]
 YT_COLS, YT_ROWS = 4, 2
 
@@ -302,6 +303,8 @@ class AppsMixin:
                 self.open_twitch()
             elif APPS[self.apps_sel][0] == "jellyfin":
                 self.open_jellyfin()
+            elif APPS[self.apps_sel][0] == "cd":
+                self.open_cd()
         elif key in ("BACK", "HOME"):
             self.close_overlay()
             if key == "BACK":

@@ -23,6 +23,7 @@ CHAPTERS = [
 ["Meldingen", "Welke meldingen je krijgt", "[[Meldingen]]"],
 ["ntfy", "Je eigen meldingen in beeld: server, topics, stille uren", "[[Meldingen van ntfy]]"],
 ["Jellyfin", "Server, ingelogd als, uitloggen", "[[Jellyfin]]"],
+["Cd-speler", "Of de speler gevonden is, titels opzoeken aan of uit", "[[Cd-speler]]"],
 ["Updates", "Versie, automatisch bijwerken, nu zoeken", "[[Updates]]"],
 ["Systeem", "Slaaptimer, naam, informatie, herstarten", "dit hoofdstuk"]], [0.2, 0.5, 0.3]),
 ("h2", "Weergave"),
