@@ -81,7 +81,7 @@ DAG6 = [
     ("18:45", "1.32.3", "Dubbele toetsen tegengehouden: stuiteren, twee ingangen, te vroege herhaling en CEC plus IR", False),
     ("18:52", "1.32.4", "Het filter was te streng: snel bladeren en vasthouden werken weer zoals altijd", False),
     ("19:12", "1.33", "Jellyfin-app: inloggen met Quick Connect, bladeren, afspelen en verder kijken op elk apparaat", True),
-    ("20:00", "1.34", "Cd-speler: audio-cd's met titels en hoes van MusicBrainz, willekeurig en herhalen", True),
+    ("19:38", "1.34", "Cd-speler: audio-cd's met titels en hoes van MusicBrainz, willekeurig en herhalen", True),
 ]
 
 CHAPTERS = [
