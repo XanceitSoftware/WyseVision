@@ -80,7 +80,7 @@ DAG5 = [
 DAG6 = [
     ("18:45", "1.32.3", "Dubbele toetsen tegengehouden: stuiteren, twee ingangen, te vroege herhaling en CEC plus IR", False),
     ("18:52", "1.32.4", "Het filter was te streng: snel bladeren en vasthouden werken weer zoals altijd", False),
-    ("20:30", "1.33", "Jellyfin-app: inloggen met Quick Connect, bladeren, afspelen en verder kijken op elk apparaat", True),
+    ("19:12", "1.33", "Jellyfin-app: inloggen met Quick Connect, bladeren, afspelen en verder kijken op elk apparaat", True),
 ]
 
 CHAPTERS = [
