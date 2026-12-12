@@ -108,6 +108,7 @@ CHAPTERS = [
 ["Niets reageert", "Ontvanger niet herkend, of batterijen leeg", "Kijk bij Invoerapparaten. Steek de USB-ontvanger in een andere poort; vervang de batterijen."],
 ["OK reageert traag", "OK heeft een tweede functie (lang indrukken)", "Zet Lang op OK uit, of kies een kortere tijd."],
 ["Toetsen doen het dubbel", "Twee apparaten sturen dezelfde toets", "Haal het tweede apparaat weg, of leer de toets opnieuw aan."],
+["Een druk telt soms dubbel", "De afstandsbediening stuitert, komt binnen via twee ingangen, of de tv-afstandsbediening komt via CEC én een IR-ontvanger binnen", "Wysevision houdt dat standaard tegen. Gebeurt het toch, zet Instellingen → Afstandsbediening → Dubbele toetsen tegengaan op Sterk. Bij Laatst tegengehouden en in Knoppen testen zie je wat er werd tegengehouden en van welk apparaat."],
 ["Knoppen doen iets anders dan erop staat", "De afstandsbediening is verkeerd herkend, of gebruikt een eigen indeling", "Kies de juiste Soort afstandsbediening, of draai de wizard. Zie [[De afstandsbediening]]."],
 ["De wizard verschijnt vanzelf", "Je drukte drie keer op knoppen die Wysevision niet kent", "Wil je niet, druk dan op Terug op het eerste scherm. Doorlopen kost een minuut en helpt vaak."],
 ["Bijna alle knoppen doen niets", "Eenvoudige bediening staat aan", "Houd Terug vijf seconden vast en zet Bediening op Volledig."],

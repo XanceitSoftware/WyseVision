@@ -81,6 +81,59 @@ TYPE_KEYS.update({f"KEY_KP{i}": str(i) for i in range(10)})
 TYPE_KEYS["KEY_SPACE"] = " "
 
 
+class KeyFilter:
+    """Houdt dubbele toetsen tegen voordat ze de app bereiken.
+
+    Drie oorzaken die we tegenkomen bij afstandsbedieningen:
+      * stuiteren: dezelfde toets gaat binnen een paar honderdsten van een seconde los en weer in;
+      * twee ingangen: één druk komt binnen via twee apparaten van dezelfde ontvanger;
+      * te vroege herhaling: Linux herhaalt een toets al na 0,25 s, een iets langere druk telde dubbel.
+    Een herhaling telt pas na rep seconden; een druk die tegengehouden wordt, neemt zijn loslaten mee.
+    """
+    MODES = {"uit": None, "normaal": (0.06, 0.12, 0.40), "sterk": (0.15, 0.20, 0.55)}
+
+    def __init__(self, mode="normaal"):
+        self.cfg = None
+        self.set_mode(mode)
+        self.down = {}            # (apparaat, toets) -> tijd van indrukken
+        self.up = {}              # (apparaat, toets) -> tijd van loslaten
+        self.last = {}            # toets -> (apparaat, tijd) van de laatste doorgelaten druk
+        self.dropped = set()
+
+    def set_mode(self, mode):
+        self.cfg = self.MODES.get(mode, self.MODES["normaal"])
+
+    def check(self, dev, name, value, now):
+        """(doorlaten, reden, ms). value: 1 indrukken, 2 herhaling, 0 loslaten."""
+        k = (dev, name)
+        if value == 0:
+            if k in self.dropped:
+                self.dropped.discard(k)
+                return False, "", 0
+            self.up[k] = now
+            return True, "", 0
+        if k in self.dropped:                     # herhaling van een tegengehouden druk
+            return False, "", 0
+        if self.cfg is None:
+            if value == 1:
+                self.down[k] = now
+            return True, "", 0
+        chatter, cross, rep = self.cfg
+        if value == 2:
+            return (now - self.down.get(k, -99) >= rep), "", 0
+        since_up = now - self.up.get(k, -99)
+        if since_up < chatter:
+            self.dropped.add(k)
+            return False, "stuiteren", int(since_up * 1000)
+        prev = self.last.get(name)
+        if prev and prev[0] != dev and now - prev[1] < cross:
+            self.dropped.add(k)
+            return False, "tweede ingang", int((now - prev[1]) * 1000)
+        self.down[k] = now
+        self.last[name] = (dev, now)
+        return True, "", 0
+
+
 class KeyReader:
     """Leest alle toetsapparaten en stuurt ("rawkey", (naam, apparaat, herhaling)) naar de app."""
 
@@ -90,6 +143,7 @@ class KeyReader:
         self.events = events
         self.devices = {}     # pad -> InputDevice
         self.ctrl = False
+        self.filter = KeyFilter()
         threading.Thread(target=self._run, daemon=True).start()
 
     def names(self):
@@ -140,10 +194,16 @@ class KeyReader:
                             self.ctrl = ev.value != 0
                             continue
                         if ev.value == 0:
-                            self.events.put(("rawkey-up", name))
+                            if self.filter.check(path, name, 0, time.monotonic())[0]:
+                                self.events.put(("rawkey-up", name))
                             continue
                         if self.ctrl and name == "KEY_Q" and ev.value == 1:
                             self.events.put(("quit", None))
+                            continue
+                        ok, why, ms = self.filter.check(path, name, ev.value, time.monotonic())
+                        if not ok:
+                            if why:
+                                self.events.put(("rawkey-dropped", (name, dev.name, why, ms)))
                             continue
                         self.events.put(("rawkey", (name, dev.name, ev.value == 2)))
                 except OSError:      # apparaat losgekoppeld

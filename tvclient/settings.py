@@ -58,6 +58,7 @@ DEFAULTS = {
     "arrows": "minigids",
     "notify_rec": True,
     "long_press": True,
+    "key_dedupe": "normaal",
     "spotify": True,
     "yt_quality": 1080,
     "tw_quality": 720,
@@ -438,6 +439,17 @@ def build_menu(app):
                        "desc": "OK en dan de toets op je afstandsbediening indrukken",
                        "value": ", ".join(k.replace("KEY_", "") for k in keys[:3]) or "–",
                        "action": act})
+    drops = getattr(app, "key_drops", None) or []
+    remote.append(choice("key_dedupe", "Dubbele toetsen tegengaan",
+                         "Voor afstandsbedieningen die een druk soms twee keer doorgeven",
+                         [("uit", "uit"), ("normaal", "normaal"), ("sterk", "sterk")], st["key_dedupe"],
+                         lambda v: app.set_key_dedupe(v)))
+    if drops:
+        d0 = drops[0]
+        from .remote import key_label
+        remote.append(info("Laatst tegengehouden", f"{key_label(d0['name'])} · {d0['why']} ({d0['ms']} ms)",
+                           f"Van {d0['dev'][:40]} · {len(drops)} keer sinds het opstarten"
+                           if len(drops) < 20 else f"Van {d0['dev'][:40]} · 20 keer of meer"))
     from .longpress import LONG_ACTIONS, LONG_KEYS, LONG_DEFAULTS
     remote.append(choice("long_press", "Lang indrukken", "Een tweede functie onder een toets door hem vast te houden",
                          ONOFF, st["long_press"], s("long_press")))

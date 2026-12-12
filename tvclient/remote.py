@@ -266,7 +266,7 @@ class RemoteMixin:
         self.close_overlay()
         self.overlay = "keytest"
         self.kt = {"back": back, "shown": None, "dev": "", "prev": None, "down": None, "down_t": 0, "fired": False,
-                   "hist": [], "t": time.time()}
+                   "hist": [], "t": time.time(), "opened": time.time()}
         self.dirty = True
 
     def kt_press(self, name, dev):
@@ -320,10 +320,18 @@ class RemoteMixin:
         self.open_picker(f"Functie voor {key_label(name)}", "Kies wat deze knop moet doen", items, apply,
                          back="keytest", sel=sel)
 
+    def set_key_dedupe(self, mode):
+        self.change_setting("key_dedupe", mode)
+        if self.keyreader is not None:
+            self.keyreader.filter.set_mode(mode)
+
     def _vm_keytest(self):
         kt = self.kt
         name = kt["shown"]
         out = {"key": key_label(name) if name else "", "dev": kt["dev"] or "", "hist": [key_label(h) for h in kt["hist"][1:]]}
+        d = (getattr(self, "key_drops", None) or [None])[0]
+        if d and d["t"] >= kt.get("opened", 0) and time.time() - d["t"] < 15:
+            out["dropped"] = f"Dubbel tegengehouden: {key_label(d['name'])} · {d['why']} ({d['ms']} ms)"
         if name:
             act, src = self.resolve(name, kt["dev"])
             out["action"] = label(act) if act and act != "NONE" else "Doet niets"

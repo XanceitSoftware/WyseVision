@@ -4749,3 +4749,37 @@ fy: Dat liket gjin adres. Bygelyks ntfy.sh of ntfy.myn-hûs.nl
 nl: Een topic mag alleen letters, cijfers, - en _ bevatten
 en: A topic may only contain letters, digits, - and _
 fy: In topic mei allinnich letters, sifers, - en _ befetsje
+
+# == Dubbele toetsen (1.32.3) ===================================================
+
+nl: Dubbele toetsen tegengaan
+en: Prevent double key presses
+fy: Dûbele toetsen tsjingean
+
+nl: Voor afstandsbedieningen die een druk soms twee keer doorgeven
+en: For remotes that sometimes pass on a press twice
+fy: Foar ôfstânsbetsjinnings dy't in druk soms twa kear trochjouwe
+
+nl: normaal
+en: normal
+fy: normaal
+
+nl: sterk
+en: strong
+fy: sterk
+
+nl: Laatst tegengehouden
+en: Last blocked
+fy: Lêst tsjinholden
+
+nl: stuiteren
+en: bounce
+fy: stuiterjen
+
+nl: tweede ingang
+en: second input
+fy: twadde ynput
+
+nl: tweede bron
+en: second source
+fy: twadde boarne

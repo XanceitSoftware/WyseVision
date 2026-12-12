@@ -487,6 +487,8 @@ class Painter:
                 self.rect(bx, by + bh - 8, max(8, bw * v["hold_frac"]), 8, self.accent, r=4)
         if v.get("hist"):
             self.text(x + 44, y + 380, "Eerder: " + "  ·  ".join(v["hist"]), 14, 500, TEXT3, maxw=w - 88)
+        if v.get("dropped"):
+            self.text(x + 44, y + 404, v["dropped"], 14, 600, WARN, maxw=w - 88)
         self.text(x + 44, y + h - 56, "Houd OK vast: functie van de vorige knop wijzigen", 15, 600, TEXT2)
         self.text(x + 44, y + h - 32, "Houd Terug vast: stoppen", 15, 600, TEXT2)
 

@@ -558,6 +558,8 @@ class App(ExtrasMixin, SetupMixin):
             self.dirty = True
             return
         action = self.action_of(name, dev)
+        if action and not repeat and self.cross_source_dup(name, dev, action):
+            return
         if action and not repeat and self.simple_blocks(action):
             return
         if self.hold and self.hold["name"] == name:
@@ -577,6 +579,33 @@ class App(ExtrasMixin, SetupMixin):
                 self.dirty = True     # "laatste toets" bijwerken
             return
         self.on_key(action)
+
+    def cross_source_dup(self, name, dev, action, now=None):
+        """Eén druk die via twee bronnen binnenkomt, bijvoorbeeld de tv-afstandsbediening via HDMI-CEC én
+        via een IR-ontvanger: dezelfde functie van een ander apparaat binnen een paar tiende seconde."""
+        from .keys import KeyFilter
+        now = now or time.monotonic()
+        cfg = KeyFilter.MODES.get(self.settings["key_dedupe"])
+        prev = getattr(self, "_last_act", None)
+        self._last_act = (action, dev, now)
+        if cfg is None or not prev:
+            return False
+        p_act, p_dev, p_t = prev
+        window = max(cfg[1], 0.25)                 # CEC is trager dan USB: iets ruimer
+        if p_act == action and p_dev != dev and now - p_t < window:
+            self._last_act = prev                  # de eerste blijft de maat
+            self._drop_up = name
+            self.key_dropped(name, dev or "", "tweede bron", int((now - p_t) * 1000))
+            return True
+        return False
+
+    def key_dropped(self, name, dev, why, ms):
+        """Bijhouden wat er is tegengehouden: voor het testscherm, de instellingen en het logboek."""
+        self.key_drops = ([{"name": name, "dev": dev, "why": why, "ms": ms, "t": time.time()}]
+                          + (getattr(self, "key_drops", None) or []))[:20]
+        print(f"dubbele toets tegengehouden: {name} van {dev} ({why}, {ms} ms)", file=sys.stderr, flush=True)
+        if self.overlay in ("keytest", "settings"):
+            self.dirty = True
 
     def learning_label(self):
         from .keys import ACTIONS
@@ -1324,7 +1353,12 @@ class App(ExtrasMixin, SetupMixin):
         if kind == "rawkey":
             name, dev, repeat = data
             self.on_raw_key(name, repeat, dev)
+        elif kind == "rawkey-dropped":
+            self.key_dropped(*data)
         elif kind == "rawkey-up":
+            if data == getattr(self, "_drop_up", None):    # loslaten van een tegengehouden dubbele druk
+                self._drop_up = None
+                return
             released = self.hold_release(data)      # altijd eerst: anders blijft een toets "vastgehouden"
             if self.remote_raw_up(data) or released:
                 return
@@ -1608,6 +1642,7 @@ def main():
     use_evdev = cfg.get("input", "evdev") == "evdev" and device_available()
     if use_evdev:
         app.keyreader = KeyReader(app.events)
+        app.keyreader.filter.set_mode(app.settings["key_dedupe"])
     app.player = Player(cfg.get("player", {}), app.events, base, terminal_input=not use_evdev)
     app.phone_apply()
     app.cec_apply()
