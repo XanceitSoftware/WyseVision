@@ -88,9 +88,12 @@ class KeyFilter:
       * stuiteren: dezelfde toets gaat binnen een paar honderdsten van een seconde los en weer in;
       * twee ingangen: één druk komt binnen via twee apparaten van dezelfde ontvanger;
       * te vroege herhaling: Linux herhaalt een toets al na 0,25 s, een iets langere druk telde dubbel.
-    Een herhaling telt pas na rep seconden; een druk die tegengehouden wordt, neemt zijn loslaten mee.
+    Normaal houdt alleen tegen wat een mens niet kan: los en weer in binnen 20 ms, of dezelfde toets via
+    een tweede ingang binnen 50 ms. Snel tikken (40 ms tussen loslaten en indrukken) en vasthouden om te
+    bladeren werken zoals altijd. Sterk is ruimer en laat herhalingen pas na 0,35 s toe.
+    Een druk die tegengehouden wordt, neemt zijn herhalingen en loslaten mee.
     """
-    MODES = {"uit": None, "normaal": (0.06, 0.12, 0.40), "sterk": (0.15, 0.20, 0.55)}
+    MODES = {"uit": None, "normaal": (0.02, 0.05, 0.0), "sterk": (0.045, 0.12, 0.35)}
 
     def __init__(self, mode="normaal"):
         self.cfg = None
@@ -112,15 +115,17 @@ class KeyFilter:
                 return False, "", 0
             self.up[k] = now
             return True, "", 0
-        if k in self.dropped:                     # herhaling van een tegengehouden druk
+        if value == 2 and k in self.dropped:      # herhaling van een tegengehouden druk
             return False, "", 0
+        if value == 1:
+            self.dropped.discard(k)               # een nieuwe druk begint altijd schoon
         if self.cfg is None:
             if value == 1:
                 self.down[k] = now
             return True, "", 0
         chatter, cross, rep = self.cfg
         if value == 2:
-            return (now - self.down.get(k, -99) >= rep), "", 0
+            return (not rep or now - self.down.get(k, -99) >= rep), "", 0
         since_up = now - self.up.get(k, -99)
         if since_up < chatter:
             self.dropped.add(k)

@@ -267,7 +267,7 @@ CHAPTERS = [
 ["Mee uit met de tv", "Gaat de tv uit, dan gaat Wysevision in stand-by"],
 ["Laatste toets", "De naam van de laatst ingedrukte knop"],
 ["Toets: …", "Per functie een knop aanleren"],
-["Dubbele toetsen tegengaan", "Uit, Normaal (standaard) of Sterk: houdt een druk tegen die twee keer binnenkomt"],
+["Dubbele toetsen tegengaan", "Uit, Normaal (standaard) of Sterk. Normaal houdt alleen tegen wat een mens niet kan, zoals los en weer in binnen 20 ms. Sterk is ruimer en laat vasthouden pas na 0,35 s herhalen."],
 ["Laatst tegengehouden", "Welke druk het laatst werd tegengehouden, waarom en van welk apparaat"],
 ["Lang indrukken, Hoe lang vasthouden, Lang op …", "De tweede functies; zie hieronder"],
 ["Toetsen terugzetten", "Alle zelf ingestelde toetsen wissen"]], [0.36, 0.64]),

@@ -20,13 +20,15 @@ def run(f, seq):
 def test_stuiteren():
     f = KeyFilter("normaal")
     r = run(f, [(0.000, "a", "KEY_DOWN", 1), (0.030, "a", "KEY_DOWN", 0),
-                (0.055, "a", "KEY_DOWN", 1), (0.090, "a", "KEY_DOWN", 0)])
+                (0.042, "a", "KEY_DOWN", 1), (0.090, "a", "KEY_DOWN", 0)])
     assert [x[2] for x in r] == [True, True, False, False]       # tweede druk én zijn loslaten weg
     assert r[2][3] == "stuiteren"
-    # gewoon twee keer snel drukken (mens: >= ~0,1 s tussen loslaten en indrukken) blijft werken
-    r = run(f, [(1.000, "a", "KEY_DOWN", 1), (1.080, "a", "KEY_DOWN", 0),
-                (1.190, "a", "KEY_DOWN", 1), (1.260, "a", "KEY_DOWN", 0)])
-    assert all(x[2] for x in r)
+    # snel bladeren: 8 tikken per seconde, 40 ms tussen loslaten en indrukken: alles telt
+    seq, t0 = [], 1.0
+    for i in range(8):
+        seq += [(t0, "a", "KEY_DOWN", 1), (t0 + 0.085, "a", "KEY_DOWN", 0)]
+        t0 += 0.125
+    assert all(x[2] for x in run(f, seq))
 
 
 def test_twee_ingangen():
@@ -40,13 +42,23 @@ def test_twee_ingangen():
     assert all(x[2] for x in r)
 
 
-def test_herhaling_pas_na_even_vasthouden():
+def test_vasthouden_om_te_bladeren():
+    f = KeyFilter("normaal")                                         # zoals altijd: herhalingen meteen
+    r = run(f, [(0.00, "a", "KEY_UP", 1), (0.25, "a", "KEY_UP", 2), (0.28, "a", "KEY_UP", 2),
+                (0.31, "a", "KEY_UP", 2), (0.40, "a", "KEY_UP", 0)])
+    assert all(x[2] for x in r)
+    f = KeyFilter("sterk")                                           # sterk: iets te lang = één stap
+    r = run(f, [(1.00, "a", "KEY_UP", 1), (1.25, "a", "KEY_UP", 2), (1.36, "a", "KEY_UP", 2),
+                (1.40, "a", "KEY_UP", 0)])
+    assert [x[2] for x in r] == [True, False, True, True]
+
+
+def test_verloren_loslaten_blokkeert_niets():
     f = KeyFilter("normaal")
-    r = run(f, [(0.00, "a", "KEY_UP", 1), (0.25, "a", "KEY_UP", 2), (0.30, "a", "KEY_UP", 0)])
-    assert [x[2] for x in r] == [True, False, True]               # iets te lang ingedrukt: één stap
-    r = run(f, [(1.00, "a", "KEY_UP", 1), (1.25, "a", "KEY_UP", 2), (1.45, "a", "KEY_UP", 2),
-                (1.50, "a", "KEY_UP", 2), (1.60, "a", "KEY_UP", 0)])
-    assert [x[2] for x in r] == [True, False, True, True, True]    # echt vasthouden: herhalen
+    run(f, [(0.0, "a", "KEY_OK", 1), (0.01, "a", "KEY_OK", 0), (0.015, "a", "KEY_OK", 1)])   # tegengehouden
+    # het loslaten van die druk komt nooit (apparaat even weg): de volgende druk werkt gewoon
+    assert f.check("a", "KEY_OK", 1, 2.0)[0] is True
+    assert f.check("a", "KEY_OK", 2, 2.3)[0] is True
 
 
 def test_uit_en_sterk():
@@ -55,8 +67,8 @@ def test_uit_en_sterk():
                 (0.03, "b", "KEY_UP", 1), (0.1, "a", "KEY_UP", 2)])
     assert all(x[2] for x in r)
     f = KeyFilter("sterk")
-    r = run(f, [(0.0, "a", "KEY_UP", 1), (0.05, "a", "KEY_UP", 0), (0.17, "a", "KEY_UP", 1)])
-    assert [x[2] for x in r] == [True, True, False]                 # 120 ms: sterk houdt tegen
+    r = run(f, [(0.0, "a", "KEY_UP", 1), (0.05, "a", "KEY_UP", 0), (0.08, "a", "KEY_UP", 1)])
+    assert [x[2] for x in r] == [True, True, False]                 # 30 ms: sterk houdt tegen
     f.set_mode("normaal")
     assert f.check("a", "KEY_UP", 0, 0.2)[0] is False               # loslaten van de tegengehouden druk
     assert f.check("a", "KEY_UP", 1, 0.5)[0] is True
@@ -91,6 +103,30 @@ def test_cec_en_ir_samen():
     app.handle("rawkey", ("CEC_DOWN", "HDMI-CEC", False))
     app.handle("rawkey-up", "CEC_DOWN")
     assert done[n:] == ["DOWN", "DOWN"]
+
+
+def test_snel_bladeren_in_een_menu():
+    app = demo.fake_app()
+    app.keyreader = FakeReader()
+    app.open_guide()
+    app.close_overlay()
+    app.open_settings()
+    app.set_focus = "items"
+    start = app.set_item if hasattr(app, "set_item") else None
+    seen = []
+    real = app.on_key
+    app.on_key = lambda k: (seen.append(k), real(k))
+    f = app.keyreader.filter
+    t0 = time.monotonic()
+    for i in range(8):                                    # 8 tikken in een seconde, via het filter
+        tt = t0 + i * 0.125
+        for val, dt in ((1, 0.0), (0, 0.085)):
+            ok, why, ms = f.check("/dev/input/event3", "KEY_DOWN", val, tt + dt)
+            if ok:
+                app.handle("rawkey" if val else "rawkey-up",
+                           ("KEY_DOWN", "2.4G Wireless Receiver", False) if val else "KEY_DOWN")
+    assert seen.count("DOWN") == 8
+    assert not getattr(app, "key_drops", None)
 
 
 def test_zichtbaar_in_test_en_instellingen():
