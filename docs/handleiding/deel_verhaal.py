@@ -86,7 +86,7 @@ DAG6 = [
 ]
 
 DAG7 = [
-    ("00:30", "1.35", "Thema kiezen met voorbeeld en accentkleur, en je eigen thema's maken", True),
+    ("00:17", "1.35", "Thema kiezen met voorbeeld en accentkleur, en je eigen thema's maken", True),
 ]
 
 CHAPTERS = [
