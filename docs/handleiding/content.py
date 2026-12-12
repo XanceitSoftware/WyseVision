@@ -23,6 +23,7 @@ for mod in (deel_start, deel_kijken, deel_opnemen, deel_apps, deel_instellen, de
     BOOK += [("chapter", title, items) for title, items in mod.CHAPTERS]
 
 GLOSSARY = [
+("AirPlay", "De manier waarop iPhones, iPads en Macs muziek en beeld naar andere apparaten sturen. De Wyse kan de muziek ontvangen. AirPlay 2 is de nieuwere versie, met minder vertraging."),
 ("Accentkleur", "De kleur waarmee Wysevision selecties, knoppen en voortgangsbalken tekent. Elk thema heeft er een; je kunt hem aanpassen."),
 ("Audiodescriptie (AD)", "Een extra geluidsspoor waarin een stem vertelt wat er in beeld gebeurt, voor blinden en slechtzienden."),
 ("Audiospoor", "Eén van de geluidsstromen die een zender meestuurt, zoals Nederlands, de originele taal of 5.1-geluid."),
@@ -93,6 +94,7 @@ GLOSSARY = [
 INDEX_TERMS = [
 ("Accentkleur", r"accentkleur"),
 ("Afstandsbediening", r"afstandsbediening"),
+("AirPlay", r"airplay"),
 ("Animaties", r"animatie"),
 ("Audiodescriptie", r"audiodescriptie"),
 ("Audiospoor", r"audiospo|audiotaal"),

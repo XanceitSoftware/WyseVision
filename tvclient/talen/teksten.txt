@@ -5355,3 +5355,93 @@ fy: dimme
 nl: licht
 en: light
 fy: ljocht
+
+# == AirPlay (1.36) =============================================================
+
+nl: NU VIA AIRPLAY
+en: NOW ON AIRPLAY
+fy: NO FIA AIRPLAY
+
+nl: Speelt vanaf {a}
+en: Playing from {a}
+fy: Spilet fan {a}
+
+nl: Bedien AirPlay op je iPhone
+en: Control AirPlay on your iPhone
+fy: Betsjinje AirPlay op dyn iPhone
+
+nl: Deze iPhone laat pauze en volgende niet toe
+en: This iPhone doesn't allow pause and next
+fy: Dizze iPhone lit skoft en folgjende net ta
+
+nl: AirPlay wil afspelen · OK om te wisselen
+en: AirPlay wants to play · OK to switch
+fy: AirPlay wol ôfspylje · OK om te wikseljen
+
+nl: Wysevision verschijnt als speaker op je iPhone, iPad of Mac
+en: Wysevision shows up as a speaker on your iPhone, iPad or Mac
+fy: Wysevision ferskynt as speaker op dyn iPhone, iPad of Mac
+
+nl: Naam in AirPlay
+en: Name in AirPlay
+fy: Namme yn AirPlay
+
+nl: Zo heet de Wyse in het AirPlay-menu
+en: This is what the Wyse is called in the AirPlay menu
+fy: Sa hjit de Wyse yn it AirPlay-menu
+
+nl: Als iemand AirPlay start
+en: When someone starts AirPlay
+fy: As immen AirPlay begjint
+
+nl: AirPlay 2: ongeveer een halve seconde vertraging
+en: AirPlay 2: about half a second of delay
+fy: AirPlay 2: sawat in heale sekonde fertraging
+
+nl: AirPlay (klassiek): ongeveer twee seconden vertraging
+en: AirPlay (classic): about two seconds of delay
+fy: AirPlay (klassyk): sawat twa sekonden fertraging
+
+nl: AirPlay 2: ongeveer een halve seconde vertraging · Shairport Sync {a}
+en: AirPlay 2: about half a second of delay · Shairport Sync {a}
+fy: AirPlay 2: sawat in heale sekonde fertraging · Shairport Sync {a}
+
+nl: AirPlay (klassiek): ongeveer twee seconden vertraging · Shairport Sync {a}
+en: AirPlay (classic): about two seconds of delay · Shairport Sync {a}
+fy: AirPlay (klassyk): sawat twa sekonden fertraging · Shairport Sync {a}
+
+nl: AirPlay-dienst herstarten
+en: Restart the AirPlay service
+fy: AirPlay-tsjinst opnij starte
+
+nl: AirPlay wordt herstart
+en: AirPlay is restarting
+fy: AirPlay wurdt opnij starte
+
+nl: klaar, kies de Wyse in het AirPlay-menu
+en: ready, pick the Wyse in the AirPlay menu
+fy: klear, kies de Wyse yn it AirPlay-menu
+
+nl: gestopt met een fout
+en: stopped with an error
+fy: stoppe mei in flater
+
+nl: draait niet
+en: not running
+fy: draait net
+
+nl: start op…
+en: starting…
+fy: start op…
+
+nl: uit
+en: off
+fy: út
+
+nl: Werk Wysevision bij om AirPlay te gebruiken
+en: Update Wysevision to use AirPlay
+fy: Wurkje Wysevision by om AirPlay te brûken
+
+nl: Status
+en: Status
+fy: Steat

@@ -276,6 +276,12 @@ class SetupMixin:
             name = ("Wysevision " + label) if label else "Wysevision"
             self.settings.set("spotify_name", name)
             self._bg(lambda: sp.set_device_name(name), "spname")
+        from . import airplay as apl
+        if apl.installed() and (self.settings["airplay_name"] == "Wysevision"
+                                or self.settings["airplay_name"].startswith("Wysevision ")):
+            apname = ("Wysevision " + label) if label else "Wysevision"
+            self.settings.set("airplay_name", apname)
+            self._bg(lambda: apl.set_device_name(apname), "apname")
         from .devname import apply
         self._bg(lambda: apply(label), "devname")
         self.dirty = True
@@ -484,7 +490,7 @@ class SetupMixin:
             else:
                 self.flash("Naam wijzigen lukte niet", msg, seconds=4)
             return True
-        elif kind in ("devname-error", "spname", "spname-error"):
+        elif kind in ("devname-error", "spname", "spname-error", "apname", "apname-error"):
             return True
         elif kind == "setup-test-error":
             su["busy"] = False

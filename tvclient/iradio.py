@@ -356,6 +356,8 @@ class InternetRadioMixin:
     def ir_start(self, s, context=None):
         if self.sp_on:
             self.spotify_leave(resume_tv=False)
+        if self.ap_on:
+            self.airplay_leave(resume_tv=False)
         if self.rec_play:
             self.stop_recording_playback(reopen=False)
         if self.ttx:

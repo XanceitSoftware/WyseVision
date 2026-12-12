@@ -44,6 +44,9 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "airplay": True,
+    "airplay_name": "Wysevision",
+    "airplay_switch": "auto",
     "custom_themes": {},
     "cd_lookup": True,
     "jf_server": "",
@@ -657,6 +660,29 @@ def build_menu(app):
     else:
         spot = [info("Spotify Connect", "nog niet geïnstalleerd", "Werk Wysevision bij om Spotify te gebruiken")]
 
+    from . import airplay as apl
+    if apl.installed():
+        ver, ap2 = apl.version()
+        ap_items = [
+            choice("airplay", "AirPlay", "Wysevision verschijnt als speaker op je iPhone, iPad of Mac",
+                   ONOFF, st["airplay"], lambda v: (app.change_setting("airplay", v), apl.service("on" if v else "off"),
+                                                    app.start_airplay_reader() if v else None)),
+            choice("airplay_name", "Naam in AirPlay", "Zo heet de Wyse in het AirPlay-menu",
+                   [(n, n) for n in sp.NAMES] + ([] if st["airplay_name"] in sp.NAMES
+                                                 else [(st["airplay_name"], st["airplay_name"])]), st["airplay_name"],
+                   lambda v: (app.change_setting("airplay_name", v), apl.set_device_name(v))),
+            choice("airplay_switch", "Als iemand AirPlay start", "Meteen overschakelen, of eerst vragen",
+                   [("auto", "Meteen overschakelen"), ("ask", "Eerst vragen")], st["airplay_switch"],
+                   s("airplay_switch")),
+            info("Status", app.ap_status(),
+                 ("AirPlay 2: ongeveer een halve seconde vertraging" if ap2
+                  else "AirPlay (klassiek): ongeveer twee seconden vertraging") + (f" · Shairport Sync {ver}" if ver else "")),
+            action("airplay_restart", "Opnieuw starten", "AirPlay-dienst herstarten",
+                   lambda: (apl.service("restart"), app.flash("AirPlay wordt herstart", seconds=2)), ""),
+        ]
+    else:
+        ap_items = [info("AirPlay", "nog niet geïnstalleerd", "Werk Wysevision bij om AirPlay te gebruiken")]
+
     meldingen = [
         choice("notify_rec", "Opnames", "Gestart, klaar, mislukt en nieuwe afleveringen van series",
                ONOFF, st["notify_rec"], s("notify_rec")),
@@ -682,7 +708,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("AirPlay", ap_items), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

@@ -399,6 +399,22 @@ poort 3678. go-librespot wordt elke nacht bijgewerkt.
 Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
+## AirPlay
+
+Kies op je iPhone, iPad of Mac in het AirPlay-menu **Wysevision** (of de kamernaam) en
+de tv maakt plaats voor een AirPlay-scherm: hoes, titel, artiest, van welk apparaat het
+komt en de voortgang. OK = pauze, ◀ ▶ = vorige/volgende (als de app dat toestaat),
+Terug of een zender = terug naar tv. Stopt de iPhone, dan gaat de Wyse vanzelf terug.
+
+Onder de motorkap: [Shairport Sync](https://github.com/mikebrady/shairport-sync) als
+dienst `wysevision-airplay`, met nqptp voor AirPlay 2 als Debian dat pakket heeft (anders
+klassieke AirPlay, met zo'n twee seconden vertraging). Het geluid gaat net als bij
+Spotify als ruwe PCM via een FIFO naar mpv; titels en hoes komen via de metadata-pipe,
+pauze en volgende gaan via D-Bus terug naar de iPhone.
+
+Instellingen → AirPlay: aan/uit, naam, meteen overschakelen of eerst vragen, en of het
+AirPlay 2 is.
+
 ## Wifi
 
 Instellingen → **Netwerk** → **Wifi**: kies een netwerk, typ het wachtwoord

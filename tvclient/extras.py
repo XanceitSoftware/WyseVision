@@ -24,6 +24,7 @@ from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
 from .proginfo import ProgInfoMixin
 from .spotify import SpotifyMixin
+from .airplay import AirPlayMixin
 from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
@@ -75,7 +76,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -122,6 +123,7 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
         self._init_apps(saved)
         self._init_notify()
         self._init_spotify()
+        self._init_airplay()
         self._init_iradio(saved)
         self._init_twitch(saved)
         self._init_onderweg()
@@ -321,7 +323,8 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
 
     def watchdog(self, t):
         """Staat het beeld (of geluid) stil terwijl het zou moeten lopen? Dan opnieuw verbinden."""
-        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on or self.ir_on or self.cd_on:
+        if self.paused or self.retry_at or self.overlay == "setup" or self.sp_on or self.ap_on or self.ir_on \
+                or self.cd_on:
             return
         started = getattr(self, "tune_time", t)
         stuck = t - getattr(self, "last_progress", t)
@@ -380,7 +383,8 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
         if not rc or t < rc[0]:
             return
         self.reconnect = None
-        if self.current != rc[1] or self.standby or self.rec_play or self.sp_on or self.ir_on or self.cd_on:
+        if self.current != rc[1] or self.standby or self.rec_play or self.sp_on or self.ap_on or self.ir_on \
+                or self.cd_on:
             return                       # intussen gezapt of iets anders gestart
         self.player.set("pause", False)
         self.player.play(rc[2])
@@ -504,6 +508,8 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
     def play_recording(self, rec):
         if self.sp_on:
             self.spotify_leave(resume_tv=False)
+        if self.ap_on:
+            self.airplay_leave(resume_tv=False)
         if self.ttx:
             self.stop_teletext()
         self.close_overlay()
@@ -1040,7 +1046,7 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
-                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) \
+                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) or self.handle_airplay(kind, data) \
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
                 or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data) \
                 or self.handle_remote(kind, data) or self.handle_samen(kind, data) \
@@ -1122,6 +1128,8 @@ class ExtrasMixin(ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin
         self.cd_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
+            self.dirty = True
+        if self.ap_on and not self.overlay and not self.ap.paused:
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)
         if self.notices and any(n["until"] <= t for n in self.notices):
             self.dirty = True

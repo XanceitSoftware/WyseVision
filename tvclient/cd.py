@@ -352,6 +352,8 @@ class CdMixin:
             self.stop_recording_playback(reopen=False)
         if self.sp_on:
             self.spotify_leave(resume_tv=False)
+        if self.ap_on:
+            self.airplay_leave(resume_tv=False)
         self.ir_on = False
         if self.cd_shuffle and (not self.cd_order or idx not in self.cd_order):
             self.cd_new_order(idx)

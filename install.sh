@@ -209,6 +209,65 @@ if [ -x "$SPDIR/go-librespot" ] && id "$TVUSER" >/dev/null 2>&1; then
     systemctl is-enabled -q wysevision-spotify 2>/dev/null && systemctl start wysevision-spotify >/dev/null 2>&1 || true
 fi
 
+stap "AirPlay (Shairport Sync)"
+APSTATE=/var/lib/tvclient/airplay
+apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 shairport-sync avahi-daemon dbus >/dev/null 2>&1 \
+    || echo "!! shairport-sync kon niet worden geïnstalleerd; AirPlay werkt dan niet"
+# AirPlay 2 (korte vertraging) als het pakket nqptp bestaat; anders klassieke AirPlay
+apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 nqptp >/dev/null 2>&1 \
+    && systemctl enable --now nqptp >/dev/null 2>&1 || true
+# de eigen dienst van het pakket niet gebruiken: Wysevision start Shairport Sync zelf, met een eigen instelling
+systemctl disable --now shairport-sync >/dev/null 2>&1 || true
+mkdir -p "$APSTATE"
+if [ ! -f "$APSTATE/shairport-sync.conf" ]; then
+    (cd "$SRC" && python3 -c "from tvclient.airplay import config_text; print(config_text('Wysevision'), end='')") \
+        > "$APSTATE/shairport-sync.conf" || true
+fi
+# pauze, vorige en volgende gaan via D-Bus; de gebruiker van Wysevision mag de naam van Shairport Sync gebruiken
+cat > /etc/dbus-1/system.d/wysevision-airplay.conf <<DBEOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <policy user="$TVUSER">
+    <allow own="org.gnome.ShairportSync"/>
+    <allow own="org.mpris.MediaPlayer2.ShairportSync"/>
+    <allow send_destination="org.gnome.ShairportSync"/>
+    <allow send_destination="org.mpris.MediaPlayer2.ShairportSync"/>
+  </policy>
+</busconfig>
+DBEOF
+systemctl reload dbus >/dev/null 2>&1 || true
+cat > /etc/systemd/system/wysevision-airplay.service <<SVCEOF
+[Unit]
+Description=Wysevision AirPlay (Shairport Sync)
+Wants=network-online.target avahi-daemon.service
+After=network-online.target avahi-daemon.service nqptp.service
+
+[Service]
+User=$TVUSER
+RuntimeDirectory=wysevision-airplay
+RuntimeDirectoryMode=0755
+ExecStartPre=/usr/bin/mkfifo -m 660 /run/wysevision-airplay/audio.pcm
+ExecStartPre=/usr/bin/mkfifo -m 660 /run/wysevision-airplay/metadata
+ExecStart=/usr/bin/shairport-sync -c $APSTATE/shairport-sync.conf
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+id "$TVUSER" >/dev/null 2>&1 && chown -R "$TVUSER:$TVUSER" "$APSTATE"
+systemctl daemon-reload || true
+if [ -x /usr/bin/shairport-sync ] && id "$TVUSER" >/dev/null 2>&1; then
+    # bij een update de keuze van de gebruiker (aan/uit) laten staan
+    if [ $UPDATE -eq 0 ] || [ ! -e /var/lib/tvclient/.airplay-seen ]; then
+        systemctl enable wysevision-airplay >/dev/null 2>&1 || true
+        touch /var/lib/tvclient/.airplay-seen
+    fi
+    systemctl try-restart wysevision-airplay >/dev/null 2>&1 || true
+    systemctl is-enabled -q wysevision-airplay 2>/dev/null && systemctl start wysevision-airplay >/dev/null 2>&1 || true
+fi
+
 stap "Gebruiker aanmaken ($TVUSER)"
 id "$TVUSER" >/dev/null 2>&1 || adduser --disabled-password --gecos "TV" "$TVUSER"
 usermod -aG video,render,audio,input,cdrom "$TVUSER"     # cdrom: de cd-speler
@@ -247,11 +306,16 @@ ExecStart=-/sbin/agetty --autologin $TVUSER --noclear --skip-login --nonewline -
 EOF
 touch "/home/$TVUSER/.hushlogin"
 chown "$TVUSER:$TVUSER" "/home/$TVUSER/.hushlogin"
-chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/fonts /var/lib/tvclient/twitch /var/lib/tvclient/talen 2>/dev/null || true
+chown -R "$TVUSER:$TVUSER" /var/lib/tvclient/spotify /var/lib/tvclient/airplay /var/lib/tvclient/fonts /var/lib/tvclient/twitch /var/lib/tvclient/talen 2>/dev/null || true
 # eigen lettertypes: beheer mag er direct bestanden in zetten (bijv. met WinSCP)
 chmod 2775 /var/lib/tvclient/fonts /var/lib/tvclient/twitch /var/lib/tvclient/talen 2>/dev/null || true
 id beheer >/dev/null 2>&1 && usermod -aG "$TVUSER" beheer 2>/dev/null || true
 usermod -aG systemd-journal "$TVUSER" 2>/dev/null || true      # zodat Wysevision foutmeldingen kan tonen
+if [ -x /usr/bin/shairport-sync ] && [ ! -e /var/lib/tvclient/.airplay-seen ]; then
+    sed -i "s/policy user=\"[^\"]*\"/policy user=\"$TVUSER\"/" /etc/dbus-1/system.d/wysevision-airplay.conf 2>/dev/null || true
+    systemctl enable --now wysevision-airplay >/dev/null 2>&1 || true   # eerste installatie: gebruiker bestond nog niet
+    touch /var/lib/tvclient/.airplay-seen
+fi
 if [ -x /opt/wysevision-spotify/go-librespot ] && [ ! -e /var/lib/tvclient/.spotify-seen ]; then
     systemctl enable wysevision-spotify >/dev/null 2>&1 || true      # eerste installatie: gebruiker bestond nog niet
     touch /var/lib/tvclient/.spotify-seen
@@ -269,7 +333,7 @@ fi
 
 stap "Rechten voor herstarten, uitschakelen en bijwerken"
 cat > /etc/sudoers.d/tvclient <<EOF
-$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify, /usr/local/sbin/wysevision-hostname, /usr/local/sbin/wysevision-usb
+$TVUSER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/bin/systemctl start --no-block tvclient-update-now.service, /usr/bin/systemctl start --no-block tvclient-boottheme.service, /usr/bin/systemctl enable --now wysevision-spotify, /usr/bin/systemctl disable --now wysevision-spotify, /usr/bin/systemctl restart wysevision-spotify, /usr/bin/systemctl enable --now wysevision-airplay, /usr/bin/systemctl disable --now wysevision-airplay, /usr/bin/systemctl restart wysevision-airplay, /usr/local/sbin/wysevision-hostname, /usr/local/sbin/wysevision-usb
 EOF
 chmod 440 /etc/sudoers.d/tvclient
 visudo -cf /etc/sudoers.d/tvclient

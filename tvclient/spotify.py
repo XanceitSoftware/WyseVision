@@ -214,6 +214,8 @@ class SpotifyMixin:
     def spotify_take_over(self):
         if self.standby:
             self.leave_standby()
+        if getattr(self, "ap_on", False):
+            self.airplay_leave(resume_tv=False)
         if self.rec_play:
             self.stop_recording_playback(reopen=False)
         if self.ttx:

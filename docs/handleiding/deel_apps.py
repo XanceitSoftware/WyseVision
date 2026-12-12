@@ -1,5 +1,5 @@
 PART = ("IV", "Luisteren en apps",
-        "Radio van je server, internetradio van over de hele wereld, YouTube, Twitch, Spotify Connect en de "
+        "Radio van je server, internetradio van over de hele wereld, YouTube, Twitch, Spotify Connect, AirPlay en de "
         "meldingen die Wysevision je geeft.")
 
 CHAPTERS = [
@@ -201,6 +201,34 @@ CHAPTERS = [
 ["Status", "Of de dienst draait, met de laatste foutmelding als het niet lukt"],
 ["Opnieuw starten", "De Spotify-dienst herstarten"]], [0.3, 0.7]),
 ("tip", "Kijken anderen tv als jij muziek wilt draaien? Zet **Als iemand Spotify start** op *eerst vragen*. Dan verschijnt er een vraag in beeld, en schakelt de Wyse pas over als iemand op OK drukt."),
+]),
+
+("AirPlay", [
+("lead", "Met AirPlay speel je muziek af vanaf je iPhone, iPad of Mac via de Wyse. Elke app die AirPlay kan, werkt: Apple Music, Spotify, podcasts, of een video waarvan je alleen het geluid wilt horen."),
+("h2", "Gebruiken"),
+("ol", [
+"Zorg dat **Instellingen → AirPlay → AirPlay** aan staat, en dat je iPhone op hetzelfde netwerk zit als de Wyse.",
+"Open het bedieningspaneel op je iPhone (of het AirPlay-icoon in een app) en kies **Wysevision**, of de naam van je kamer.",
+"Start de muziek. De Wyse schakelt naar het AirPlay-scherm met hoes, titel, artiest en voortgang.",
+]),
+("img", "97-airplay", "Het AirPlay-scherm. Linksboven staat van welk apparaat de muziek komt. Nummer en hoes zijn verzonnen.", 0.8),
+("table", [["Toets", "Wat er gebeurt"],
+["OK", "Pauze en weer verder"],
+["◀ ▶", "Vorige en volgende nummer"],
+["Volume", "Het volume van de Wyse; je iPhone heeft daarnaast een eigen volume"],
+["Terug, of een zender", "Terug naar tv; de iPhone gaat op pauze"]], [0.3, 0.7]),
+("p", "Stopt de muziek op je iPhone, of kies je daar een ander apparaat, dan gaat de Wyse vanzelf terug naar de zender waar je naar keek."),
+("info", "Pauze, vorige en volgende stuurt de Wyse door naar je iPhone. Sommige apps laten dat niet toe. Dan zie je onderaan *Pauze en volgende doe je op je iPhone*, en bedien je de muziek op je telefoon."),
+("h2", "AirPlay 2 of klassiek"),
+("p", "Onder **Instellingen → AirPlay → Status** staat welke soort AirPlay de Wyse gebruikt. Met **AirPlay 2** is de vertraging ongeveer een halve seconde. Met klassieke AirPlay is dat zo'n twee seconden: bij muziek merk je daar niets van, alleen het begin duurt iets langer. Welke het wordt, hangt af van de versie van Debian op de Wyse."),
+("h2", "Instellingen"),
+("table", [["Instelling", "Wat het doet"],
+["AirPlay", "De AirPlay-dienst aan of uit"],
+["Naam in AirPlay", "Hoe de Wyse in het AirPlay-menu heet; volgt standaard de kamernaam"],
+["Als iemand AirPlay start", "Meteen overschakelen, of eerst vragen (dan OK binnen 30 seconden)"],
+["Status", "Of de dienst draait, en of het AirPlay 2 is"],
+["Opnieuw starten", "De AirPlay-dienst herstarten"]], [0.3, 0.7]),
+("tip", "Zie je de Wyse niet in het AirPlay-menu? Controleer of je iPhone op hetzelfde wifinetwerk zit, en kies **Opnieuw starten**. Gastnetwerken laten apparaten vaak niet bij elkaar."),
 ]),
 
 ("Meldingen", [

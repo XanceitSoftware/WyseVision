@@ -296,6 +296,10 @@ class App(ExtrasMixin, SetupMixin):
             self.sp_on = False
             from .spotify import call
             call("/player/pause")
+        if self.ap_on:                      # en AirPlay ook
+            self.ap_on = False
+            from .airplay import remote_async
+            remote_async("Pause")
         self.reset_playback()
         if uuid != self.current:
             self.prev = self.current
@@ -642,6 +646,11 @@ class App(ExtrasMixin, SetupMixin):
             return self.spotify_take_over()
         if self.sp_on and self.overlay is None and key not in ("STANDBY", "POWER"):
             return self.key_spotify(key)
+        if key == "OK" and self.overlay is None and self.ap_offer and time.time() - self.ap_offer < 30 \
+                and self.ap.active:
+            return self.airplay_take_over()
+        if self.ap_on and self.overlay is None and key not in ("STANDBY", "POWER"):
+            return self.key_airplay(key)
         if self.ir_on and self.overlay is None and not self.rec_play and key not in ("STANDBY", "POWER"):
             return self.key_ir_playing(key)
         if key == "PREV":
@@ -1063,6 +1072,15 @@ class App(ExtrasMixin, SetupMixin):
             cur = None
             if not self.overlay and (self.visible("seekbar") or self.paused) and self.rec_play.get("kind") != "twitch":
                 vm["seekbar"] = self._vm_seekbar()
+        if self.ap_on:
+            if not self.overlay:
+                vm["airplay"] = self._vm_airplay(t)
+                if self.visible("volume"):
+                    vm["volume"] = {"value": self.volume, "muted": self.muted}
+                if self.toast and self.visible("toast"):
+                    vm["toast"] = self.toast
+                return vm
+            cur = None
         if self.sp_on:
             if not self.overlay:
                 vm["spotify"] = self._vm_spotify(t)
@@ -1076,7 +1094,7 @@ class App(ExtrasMixin, SetupMixin):
                 and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin", "cd"):
             vm["radio"] = self._vm_ir_playing(t)
             vm["radio"]["list_open"] = False
-        elif self.svc == "radio" and not self.rec_play and not self.sp_on \
+        elif self.svc == "radio" and not self.rec_play and not self.sp_on and not self.ap_on \
                 and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin", "cd"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
@@ -1464,6 +1482,9 @@ class App(ExtrasMixin, SetupMixin):
         if self.sp_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             self.on_spotify_end_file()
             return
+        if self.ap_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
+            self.on_airplay_end_file()
+            return
         if self.ir_on and ev == "end-file" and msg.get("reason") in ("error", "eof"):
             self.on_ir_end_file()
             return
@@ -1574,6 +1595,7 @@ class App(ExtrasMixin, SetupMixin):
         self.player.get("mpv-version")
         wifi.start_poller()
         self.start_spotify_poller()
+        self.start_airplay_reader()
         self.player.set("volume", self.volume)
         self.apply_player()
         if not self.tvh_config().get("url"):

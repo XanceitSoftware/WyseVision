@@ -352,7 +352,7 @@ class Painter:
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
-                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
+                 "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
                  "themes", "themeedit")
         if not any(vm.get(k) for k in parts):
@@ -399,6 +399,8 @@ class Painter:
             self.draw_teletext(vm["teletext"])
         if vm.get("spotify"):
             self.draw_spotify(vm["spotify"], clock)
+        if vm.get("airplay"):
+            self.draw_spotify(vm["airplay"], clock)
         if vm.get("iradio"):
             self.draw_iradio(vm["iradio"], clock)
         if vm.get("pinfo"):
@@ -1791,7 +1793,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1823,6 +1825,10 @@ class AppScreens:
         elif kind == "twitch":
             d.rounded_rectangle([P(-8, -6), P(8, 6)], radius=S(2), outline=col, width=lw)
             d.polygon([P(-2, -3), P(-2, 3), P(3, 0)], fill=col)
+        elif kind == "airplay":
+            for r in (5, 9):
+                d.arc([P(-r, -r - 2), P(r, r - 2)], 200, 340, fill=col, width=lw)
+            d.polygon([P(0, 1), P(6, 8), P(-6, 8)], fill=col)
         elif kind == "spotify":
             for r in (3, 7, 11):
                 d.arc([P(-6 - r, -r), P(-6 + r, r)], 300, 60, fill=col, width=lw)
@@ -2211,16 +2217,24 @@ class AppScreens:
                                                                  max(sat, 0.5))) + (255,)
         # bovenbalk
         lum = (col[0] * 299 + col[1] * 587 + col[2] * 114) / 1000
-        label = "SPOTIFY CONNECT"
+        label = sp.get("label") or "SPOTIFY CONNECT"
         tw = self.width(label, 13, 700) + 52
         self.rect(64, 40, tw, 30, col + (255,), r=15)
         tc = (12, 14, 18, 255) if lum > 140 else (255, 255, 255, 255)
-        for r in (4, 8, 12):
-            self.d.arc([self.S(82 - r), self.S(55 - r), self.S(82 + r), self.S(55 + r)], 300, 60, fill=tc,
-                       width=max(1, self.S(2)))
+        if label == "AIRPLAY":                    # cirkels met een driehoekje eronder
+            for r in (5, 10):
+                self.d.arc([self.S(84 - r), self.S(52 - r), self.S(84 + r), self.S(52 + r)], 200, 340, fill=tc,
+                           width=max(1, self.S(2)))
+            self.d.polygon([(self.S(84), self.S(54)), (self.S(91), self.S(63)), (self.S(77), self.S(63))], fill=tc)
+        else:
+            for r in (4, 8, 12):
+                self.d.arc([self.S(82 - r), self.S(55 - r), self.S(82 + r), self.S(55 + r)], 300, 60, fill=tc,
+                           width=max(1, self.S(2)))
         self.text(100, 55, label, 13, 700, tc, anchor="lm")
         if sp["context"]:
             self.text(64 + tw + 16, 55, "uit " + sp["context"], 15, 500, TEXT2, anchor="lm", maxw=700)
+        elif sp.get("from"):
+            self.text(64 + tw + 16, 55, "Speelt vanaf " + sp["from"], 15, 500, TEXT2, anchor="lm", maxw=700)
         if clock:
             self.text(1216, 55, clock, 26, 600, anchor="rm")
         # hoes
@@ -2239,7 +2253,7 @@ class AppScreens:
                            fill=lift, width=self.S(8))
         # tekst
         x, w = 560, 624
-        self.text(x, 150, "GEPAUZEERD" if sp["paused"] else "NU OP SPOTIFY", 13, 700, lift)
+        self.text(x, 150, "GEPAUZEERD" if sp["paused"] else (sp.get("now") or "NU OP SPOTIFY"), 13, 700, lift)
         n = self.wrap(x, 176, sp["name"], 44, w, 2, 700, TEXT, lh=1.15)
         y = 176 + n * 51 + 8
         self.text(x, y, sp["artists"], 26, 600, TEXT2, maxw=w)
@@ -2277,8 +2291,10 @@ class AppScreens:
             self.text(x + 330, cy - 22, "HIERNA", 11, 700, TEXT3)
             self.text(x + 330, cy, sp["next"]["name"], 16, 600, TEXT2, maxw=290)
             self.text(x + 330, cy + 22, sp["next"]["artists"], 14, 400, TEXT3, maxw=290)
-        self.text(640, 676, "OK  pauze   ·   ◀ ▶  vorige / volgende   ·   Terug  naar tv   ·   Volume werkt gewoon",
-                  13, 400, TEXT3, anchor="mm")
+        hint = ("Pauze en volgende doe je op je iPhone   ·   Terug  naar tv   ·   Volume werkt gewoon"
+                if sp.get("remote") is False else
+                "OK  pauze   ·   ◀ ▶  vorige / volgende   ·   Terug  naar tv   ·   Volume werkt gewoon")
+        self.text(640, 676, hint, 13, 400, TEXT3, anchor="mm")
 
     def draw_iradio(self, r, clock):
         self.rect(0, 0, 1280, 720, BGA)
