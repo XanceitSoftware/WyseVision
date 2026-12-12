@@ -109,7 +109,24 @@ FIELDS = {
                     "hint": "Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis"},
     "ntfy_token": {"title": "Toegangstoken", "section": "ntfy", "check": lambda t: (t.strip(), None),
                    "hint": "Begint meestal met tk_ · leeg laten = geen token"},
+    "jf_server": {"title": "Jellyfin-server", "section": "Jellyfin", "check": lambda t: _check_jf(t),
+                  "hint": "Adres van je server, bijvoorbeeld 192.168.1.10 of jellyfin.mijnhuis.nl:8096",
+                  "after": "jf_after_server", "back": "jf_field_back"},
+    "jf_user": {"title": "Jellyfin: naam", "section": "Jellyfin", "check": lambda t: (t.strip(), None)
+                if t.strip() else (None, "Vul je gebruikersnaam in"),
+                "hint": "Je gebruikersnaam op de Jellyfin-server", "after": "jf_after_user", "back": "jf_field_back"},
+    "jf_pass": {"title": "Jellyfin: wachtwoord", "section": "Jellyfin", "check": lambda t: (t, None),
+                "hint": "Wordt niet bewaard: de Wyse krijgt er een eigen sleutel voor", "store": False,
+                "secret": True, "after": "jf_after_pass", "back": "jf_field_back"},
 }
+
+
+def _check_jf(txt):
+    from .jellyfin import clean_server
+    url = clean_server(txt)
+    if not url or " " in url:
+        return None, "Dat lijkt geen adres. Bijvoorbeeld 192.168.1.10"
+    return url, None
 
 class SetupMixin:
     def need_setup(self):
@@ -188,7 +205,8 @@ class SetupMixin:
         self.close_overlay()
         self.overlay = "setup"
         self.su = {"step": "field", "field": name, "first": False, "found": [], "sel": 0, "url": "", "user": "",
-                   "pass": "", "text": str(self.settings[name]), "shift": False, "kx": 0, "ky": 1,
+                   "pass": "", "text": "" if FIELDS[name].get("store") is False else str(self.settings[name]),
+                   "shift": False, "kx": 0, "ky": 1,
                    "msg": "", "busy": False, "from_settings": True}
         self.dirty = True
 
@@ -198,11 +216,16 @@ class SetupMixin:
         value, err = spec["check"](txt)
         if err:
             return err
-        if name.startswith("ntfy"):
+        if spec.get("store") is False:
+            pass                                      # bijvoorbeeld een wachtwoord: niet bewaren
+        elif name.startswith("ntfy"):
             self.ntfy_set(name, value)
         else:
             self.change_setting(name, value)
         self.close_overlay()
+        if spec.get("after"):
+            getattr(self, spec["after"])(value)
+            return None
         self.open_settings_at(spec["section"])
         if name == "tmdb_key" and value:
             self.tmdb_test()
@@ -394,7 +417,11 @@ class SetupMixin:
             self.setup_type(key)
         elif key == "BACK" and su["step"] == "field":
             self.close_overlay()
-            self.open_settings_at(FIELDS[su["field"]]["section"])
+            spec = FIELDS[su["field"]]
+            if spec.get("back"):
+                getattr(self, spec["back"])()
+            else:
+                self.open_settings_at(spec["section"])
         elif key == "BACK" and su["step"] == "roomname":
             if su.get("from_settings"):
                 self.close_overlay()
@@ -485,7 +512,8 @@ class SetupMixin:
                 vm["title"], vm["text"] = spec["title"], spec["hint"]
             else:
                 vm["title"], vm["text"] = titles[su["step"]], texts[su["step"]]
-            shown = su["text"] if su["step"] != "pass" else "•" * len(su["text"])
+            secret = su["step"] == "pass" or (su["step"] == "field" and FIELDS[su["field"]].get("secret"))
+            shown = "•" * len(su["text"]) if secret else su["text"]
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]
                               for row in self.kbd_rows("setup")]

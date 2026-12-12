@@ -69,6 +69,7 @@ COLOR_CONTEXT = {
     "iradio": [None, "FAV", None, "SEARCH"],
     "wifi": ["DELETE", None, None, None],
     "youtube": ["REC", "FAV", None, "SEARCH"],
+    "jellyfin": ["REC", "JF_SORT", "JF_PLAYED", "SEARCH"],
     "twitch": [None, "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
     "search": ["REC", "REMIND", "SERIES", None],

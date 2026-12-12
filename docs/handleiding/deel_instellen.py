@@ -22,6 +22,7 @@ CHAPTERS = [
 ["Spotify", "Spotify Connect aan of uit, naam, gedrag", "[[Spotify Connect]]"],
 ["Meldingen", "Welke meldingen je krijgt", "[[Meldingen]]"],
 ["ntfy", "Je eigen meldingen in beeld: server, topics, stille uren", "[[Meldingen van ntfy]]"],
+["Jellyfin", "Server, ingelogd als, uitloggen", "[[Jellyfin]]"],
 ["Updates", "Versie, automatisch bijwerken, nu zoeken", "[[Updates]]"],
 ["Systeem", "Slaaptimer, naam, informatie, herstarten", "dit hoofdstuk"]], [0.2, 0.5, 0.3]),
 ("h2", "Weergave"),

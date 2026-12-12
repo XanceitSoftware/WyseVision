@@ -353,7 +353,7 @@ class Painter:
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
-                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy")
+                 "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -410,6 +410,8 @@ class Painter:
             self.draw_apps(vm["apps"], clock)
         if vm.get("youtube"):
             self.draw_youtube(vm["youtube"], clock)
+        if vm.get("jellyfin"):
+            self.draw_jellyfin(vm["jellyfin"], clock)
         if vm.get("twitch"):
             self.draw_twitch(vm["twitch"], clock)
         if vm.get("twplay"):
@@ -2597,7 +2599,9 @@ class AppScreens:
         self.text(640, y0 + h + 24, "Kies letters met de pijltjes en OK, of typ op een toetsenbord   ·   Terug  sluiten",
                   13, 400, TEXT3, anchor="mm")
 
-for _cls in (ExtraScreens, AppScreens):
+from .jellyfin_ui import JfScreens  # noqa: E402
+
+for _cls in (ExtraScreens, AppScreens, JfScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

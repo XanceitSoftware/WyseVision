@@ -17,6 +17,7 @@ from .apps import AppsMixin
 from .minigids import MinigidsMixin
 from .notify import NotifyMixin
 from .ntfy import NtfyMixin
+from .jellyfin import JellyfinMixin
 from .quickmenu import QuickMenuMixin
 from .longpress import LongPressMixin
 from .proginfo import ProgInfoMixin
@@ -72,7 +73,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -126,6 +127,7 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
         self._init_samen(saved)
         self._init_backup()
         self._init_ntfy()
+        self._init_jellyfin()
 
     def kbd_rows(self, screen):
         return kbd_layout(screen, self.settings["keyboard"])
@@ -202,7 +204,7 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
         """Geeft True als de toets door het huidige scherm is afgehandeld."""
-        if self.yt_raw(name) or self.wifi_raw(name) or self.ir_raw(name) or self.tw_raw(name):
+        if self.yt_raw(name) or self.wifi_raw(name) or self.ir_raw(name) or self.tw_raw(name) or self.jf_raw(name):
             return True
         if self.overlay == "search" and self.s_focus == "kbd":
             if name == "KEY_BACKSPACE":
@@ -567,6 +569,8 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
             return
         if rec.get("kind") == "twitch":
             self.tw_leave()
+        if rec.get("kind") == "jellyfin":
+            self.jf_stopped(rec, finished)
         if rec.get("kind") == "youtube" and self.duration:
             vid = rec["uuid"][3:]
             for h in self.yt_history:
@@ -586,6 +590,8 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
             self.tune(target, show_info=False)
         if reopen and rec.get("kind") == "youtube":
             self.overlay = "youtube"
+        elif reopen and rec.get("kind") == "jellyfin":
+            self.overlay = "jellyfin"
         elif reopen and rec.get("kind") == "twitch":
             self.overlay = "twitch"
             self.tw_check_live(quiet=True)
@@ -1034,7 +1040,7 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
                 or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data) \
                 or self.handle_remote(kind, data) or self.handle_samen(kind, data) \
-                or self.handle_backup(kind, data) or self.handle_ntfy(kind, data):
+                or self.handle_backup(kind, data) or self.handle_ntfy(kind, data) or self.handle_jellyfin(kind, data):
             return True
         if kind == "cover":
             if self.svc == "radio":
@@ -1108,6 +1114,7 @@ class ExtrasMixin(NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin
         self.backup_tick(t)
         self.tmdb_tick(t)
         self.ntfy_tick(t)
+        self.jf_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True                     # tijd in de balk loopt door (alleen getekend als hij verandert)

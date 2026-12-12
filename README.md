@@ -165,6 +165,20 @@ rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
 rood (twee keer drukken).
 
+## Jellyfin
+
+Apps → **Jellyfin** speelt films en series van je eigen Jellyfin-server (10.9 of nieuwer).
+
+- **Inloggen:** de Wyse zoekt servers op het netwerk (UDP 7359) of je typt het adres; daarna Quick Connect
+  (code op de tv, goedkeuren in Jellyfin) of naam en wachtwoord. Het wachtwoord wordt niet bewaard; de
+  Wyse krijgt een eigen sleutel (Authorization-kop `MediaBrowser`).
+- **Bladeren:** verder kijken, volgende afleveringen, bibliotheken (sorteren op naam, nieuw of jaar),
+  series met seizoenen, zoeken (ook met de telefoon), gezien/niet gezien.
+- **Afspelen** via mpv met hervatten; de voortgang gaat elke 10 s naar de server.
+- **Wat de Wyse zelf kan:** H.264 en HEVC 8-bit tot 1080p rechtstreeks. 4K, HEVC 10-bit, AV1 en VP9 zet
+  de server om naar H.264 (HLS).
+- Instellingen → **Jellyfin**: server kiezen, uitloggen. Een back-up neemt het serveradres mee, niet de sleutel.
+
 ## Meldingen van ntfy
 
 Wysevision kan berichten van [ntfy](https://ntfy.sh) in beeld zetten: de deurbel, de wasmachine, je

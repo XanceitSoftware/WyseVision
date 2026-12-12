@@ -4783,3 +4783,165 @@ fy: twadde ynput
 nl: tweede bron
 en: second source
 fy: twadde boarne
+
+# == Jellyfin (1.33) ============================================================
+
+nl: Kies je Jellyfin-server
+en: Choose your Jellyfin server
+fy: Kies dyn Jellyfin-server
+
+nl: Zoeken naar servers op je netwerk…
+en: Looking for servers on your network…
+fy: Sykje nei servers op dyn netwurk…
+
+nl: Geen server gevonden op je netwerk
+en: No server found on your network
+fy: Gjin server fûn op dyn netwurk
+
+nl: Ander adres invullen…
+en: Enter another address…
+fy: In oar adres ynfolje…
+
+nl: Inloggen met Quick Connect
+en: Sign in with Quick Connect
+fy: Ynlogge mei Quick Connect
+
+nl: Open Jellyfin op je telefoon of computer.
+en: Open Jellyfin on your phone or computer.
+fy: Iepenje Jellyfin op dyn telefoan of kompjûter.
+
+nl: Ga naar je profiel  →  Quick Connect.
+en: Go to your profile  →  Quick Connect.
+fy: Gean nei dyn profyl  →  Quick Connect.
+
+nl: Vul deze code in. De Wyse logt dan vanzelf in.
+en: Enter this code. The Wyse then signs in by itself.
+fy: Folje dizze koade yn. De Wyse logt dan fansels yn.
+
+nl: Wachten…
+en: Waiting…
+fy: Wachtsje…
+
+nl: Nieuwe code
+en: New code
+fy: Nije koade
+
+nl: Inloggen bij Jellyfin
+en: Sign in to Jellyfin
+fy: Ynlogge by Jellyfin
+
+nl: Naam en wachtwoord invullen
+en: Enter name and password
+fy: Namme en wachtwurd ynfolje
+
+nl: Verbinden lukt niet
+en: Can't connect
+fy: Ferbine slagget net
+
+nl: Volgende afleveringen
+en: Next up
+fy: Folgjende ôfleverings
+
+nl: Bibliotheken
+en: Libraries
+fy: Bibleteken
+
+nl: Afspelen
+en: Play
+fy: Ôfspylje
+
+nl: Vanaf het begin
+en: From the beginning
+fy: Fan it begjin ôf
+
+nl: Gezien
+en: Watched
+fy: Sjoen
+
+nl: Niet gezien
+en: Not watched
+fy: Net sjoen
+
+nl: Naar de serie
+en: Go to series
+fy: Nei de searje
+
+nl: Afleveringen
+en: Episodes
+fy: Ôfleverings
+
+nl: Alles gezien
+en: All watched
+fy: Alles sjoen
+
+nl: Gemarkeerd als gezien
+en: Marked as watched
+fy: Markearre as sjoen
+
+nl: Gemarkeerd als niet gezien
+en: Marked as not watched
+fy: Markearre as net sjoen
+
+nl: Jellyfin zet deze video om
+en: Jellyfin is converting this video
+fy: Jellyfin set dizze fideo om
+
+nl: De Wyse kan het origineel niet zelf afspelen
+en: The Wyse can't play the original itself
+fy: De Wyse kin it orizjineel net sels ôfspylje
+
+nl: Afspelen lukt niet
+en: Playback failed
+fy: Ôfspylje slagget net
+
+nl: Ingelogd bij Jellyfin
+en: Signed in to Jellyfin
+fy: Ynlogd by Jellyfin
+
+nl: Uitgelogd bij Jellyfin
+en: Signed out of Jellyfin
+fy: Útlogd by Jellyfin
+
+nl: Opnieuw inloggen bij Jellyfin
+en: Sign in to Jellyfin again
+fy: Opnij ynlogge by Jellyfin
+
+nl: Films en series van je eigen Jellyfin-server
+en: Movies and series from your own Jellyfin server
+fy: Films en searjes fan dyn eigen Jellyfin-server
+
+nl: Server kiezen
+en: Choose server
+fy: Server kieze
+
+nl: Jellyfin openen
+en: Open Jellyfin
+fy: Jellyfin iepenje
+
+nl: Uitloggen
+en: Sign out
+fy: Útlogge
+
+nl: Ingelogd als
+en: Signed in as
+fy: Ynlogd as
+
+nl: niet ingelogd
+en: not signed in
+fy: net ynlogd
+
+nl: nog niet gekozen
+en: not chosen yet
+fy: noch net keazen
+
+nl: Zoek in Jellyfin
+en: Search Jellyfin
+fy: Sykje yn Jellyfin
+
+nl: Nieuw toegevoegd
+en: Recently added
+fy: Nij tafoege
+
+nl: Jaar
+en: Year
+fy: Jier

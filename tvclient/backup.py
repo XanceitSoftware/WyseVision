@@ -22,7 +22,7 @@ SUFFIX = ".wvbackup"
 EXTRA_ROOT = "/var/lib/tvclient"
 EXTRA_DIRS = ("fonts", "twitch", "talen")
 FILESYSTEMS = ("vfat", "exfat", "ntfs", "ext2", "ext3", "ext4")
-NOT_IN_BACKUP = ("device_name", "phone_token")
+NOT_IN_BACKUP = ("device_name", "phone_token", "jf_device_id", "jf_token", "jf_user_id")
 MAX_FILE = 20 * 1024 * 1024
 MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 

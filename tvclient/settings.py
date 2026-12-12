@@ -44,6 +44,12 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "jf_server": "",
+    "jf_token": "",
+    "jf_user_id": "",
+    "jf_user": "",
+    "jf_server_name": "",
+    "jf_device_id": "",
     "ntfy": False,
     "ntfy_server": "https://ntfy.sh",
     "ntfy_topics": "",
@@ -580,6 +586,16 @@ def build_menu(app):
                lambda: app.tmdb_clear(), ""),
         info("Gebruikt de TMDB API", "TMDB", "Niet goedgekeurd of gecertificeerd door TMDB"),
     ]
+    jf_items = [
+        info("Server", st["jf_server"].replace("http://", "").replace("https://", "") or "nog niet gekozen"),
+        info("Ingelogd als", st["jf_user"] if st["jf_token"] else "niet ingelogd"),
+        action("jf_server", "Server kiezen", "Een andere Jellyfin-server: adres invullen",
+               lambda: app.open_field_input("jf_server"), ""),
+        action("jf_open", "Jellyfin openen", "Ook te vinden onder Apps", lambda: app.open_jellyfin(), ""),
+    ]
+    if st["jf_token"]:
+        jf_items.append(action("jf_logout", "Uitloggen", "Deze Wyse afmelden bij de server",
+                               lambda: app.jf_logout(), ""))
     state_nl = {"uit": "uit", "onvolledig": "server of topic ontbreekt", "verbinden": "verbinden…",
                 "ok": "verbonden", "down": "geen verbinding", "auth": "toegang geweigerd"}
     ntfy_items = [
@@ -647,7 +663,7 @@ def build_menu(app):
 
     return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
-            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Updates", updates), ("Systeem", systeem)]
+            ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Updates", updates), ("Systeem", systeem)]
 
 
 def accent_choices(current):

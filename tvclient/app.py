@@ -652,7 +652,7 @@ class App(ExtrasMixin, SetupMixin):
             return
         if self.overlay == "twitch" and self.tw["kbd"] and key.isdigit():
             return self.key_twitch(key)
-        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec"):
+        if key.isdigit() and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin"):
             if self.rec_play:
                 self.stop_recording_playback(reopen=False)
             return self.key_digit(key)
@@ -671,7 +671,7 @@ class App(ExtrasMixin, SetupMixin):
             return self.open_settings()
         if key == "HOME":
             return self.close_overlay() if self.overlay == "home" else self.open_home()
-        if key == "RECSTOP" and self.overlay not in ("settings", "search", "youtube", "mrec"):
+        if key == "RECSTOP" and self.overlay not in ("settings", "search", "youtube", "mrec", "jellyfin"):
             return self.rec_stop_key()
         if key == "RECORDINGS" and self.overlay != "recordings":
             return self.open_recordings()
@@ -685,7 +685,7 @@ class App(ExtrasMixin, SetupMixin):
             return
         if key == "APPS":
             return self.close_overlay() if self.overlay == "apps" else self.open_apps()
-        if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube"):
+        if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube", "jellyfin"):
             return self.open_search()
         if self.evpop:
             return self.key_evpop(key)
@@ -693,6 +693,7 @@ class App(ExtrasMixin, SetupMixin):
                    "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
+                   "jellyfin": self.key_jellyfin,
                    "quick": self.key_quick, "pinfo": self.key_pinfo,
                    "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
                    "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
@@ -1059,11 +1060,11 @@ class App(ExtrasMixin, SetupMixin):
                 return vm
             cur = None
         if self.ir_on and self.ir_play and not self.rec_play \
-                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio"):
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin"):
             vm["radio"] = self._vm_ir_playing(t)
             vm["radio"]["list_open"] = False
         elif self.svc == "radio" and not self.rec_play and not self.sp_on \
-                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio"):
+                and self.overlay not in ("guide", "settings", "teletext", "youtube", "iradio", "jellyfin"):
             vm["radio"] = self._vm_radio(cur, t)
             vm["radio"]["list_open"] = self.overlay == "list"
         if self.svc == "tv" and not self.overlay and cur:
@@ -1111,6 +1112,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["apps"] = self._vm_apps()
         elif self.overlay == "youtube":
             vm["youtube"] = self._vm_youtube(t)
+        elif self.overlay == "jellyfin":
+            vm["jellyfin"] = self._vm_jellyfin()
         elif self.overlay == "twitch":
             vm["twitch"] = self._vm_twitch(t)
         elif self.overlay == "tslogin":
