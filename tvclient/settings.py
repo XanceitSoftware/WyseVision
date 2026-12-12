@@ -60,6 +60,7 @@ DEFAULTS = {
     "ntfy_pause": True,
     "tmdb": False,
     "tmdb_key": "",
+    "tmdb_ep_format": "",
     "theme": "nacht",
     "keyboard": "qwerty",
     "arrows": "minigids",
@@ -581,6 +582,15 @@ def build_menu(app):
                lambda: app.open_tmdb_key_input(), "ingevuld" if st["tmdb_key"] else "niet ingevuld"),
         action("tmdb_test", "Sleutel testen", "Kijkt of TMDB de sleutel accepteert",
                lambda: app.tmdb_test(), ""),
+        action("tmdb_ep_format", "Notatie seizoen en aflevering",
+               "Automatisch, of een eigen notatie met {S} en {E}",
+               lambda: app.open_field_input("tmdb_ep_format"), st["tmdb_ep_format"] or "automatisch"),
+    ]
+    ex = app.tmdb_ep_example()
+    if ex:
+        tmdb_items.append(info("Voorbeeld uit je gids", f"{ex[0][:30]}  →  {ex[1]}",
+                               "Zo leest de Wyse seizoen en aflevering in jouw gids"))
+    tmdb_items += [
         info("Opgeslagen", f"{n_tmdb} programma's · {b_tmdb / 1e6:.1f} MB".replace(".", ","),
              "Na 14 dagen weg, opnames blijven · max. 50 MB"),
         action("tmdb_clear", "Opgeslagen plaatjes wissen", "Alles van TMDB van deze Wyse verwijderen",

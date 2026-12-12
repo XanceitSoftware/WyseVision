@@ -56,17 +56,50 @@ def clean_title(title):
 
 
 GENERIC_EP_RE = re.compile(r"^(aflevering|episode|afl\.?|ep\.?)\s*\d+$", re.I)
-EP_PATTERNS = (re.compile(r"\bs(\d{1,2})\s*e(\d{1,3})\b", re.I),
+EP_PATTERNS = (re.compile(r"\bs(\d{1,2})[\s._-]*e(\d{1,3})\b", re.I),          # S03E07, s03.e07, S3 E7
                re.compile(r"\b(\d{1,2})x(\d{1,3})\b"),
                re.compile(r"seizoen\s*(\d{1,2}).{0,12}?(?:aflevering|afl\.?)\s*(\d{1,3})", re.I),
                re.compile(r"season\s*(\d{1,2}).{0,12}?episode\s*(\d{1,3})", re.I))
 
 
-def episode_numbers(ev):
-    """(seizoen, aflevering) uit de gids, of (0, 0). Eerst de losse velden, dan de tekst zoals 'S03E07'."""
+def template_regex(template):
+    """Eigen notatie, bijvoorbeeld 's{S}.e{E}' of 'Seizoen {S} - Afl. {E}', als zoekpatroon.
+    {S} is het seizoen, {E} de aflevering; hoofd- en kleine letters maken niet uit. None als hij niet klopt."""
+    t = (template or "").strip()
+    if t.count("{S}") != 1 or t.count("{E}") != 1:
+        return None
+    parts = re.split(r"(\{S\}|\{E\})", t)
+    order, rx = [], ""
+    for p in parts:
+        if p == "{S}":
+            rx += r"(\d{1,3})"
+            order.append("S")
+        elif p == "{E}":
+            rx += r"(\d{1,4})"
+            order.append("E")
+        else:                                       # letterlijke tekst; spaties mogen er ook niet of dubbel zijn
+            rx += re.sub(r"(\\s\*)+", r"\\s*", "".join(r"\s*" if ch.isspace() else re.escape(ch) for ch in p))
+    try:
+        return re.compile(rx, re.I), order
+    except re.error:
+        return None
+
+
+def episode_numbers(ev, template=""):
+    """(seizoen, aflevering) uit de gids, of (0, 0). Eerst de losse velden, dan een eigen notatie als die is
+    ingesteld, dan de bekende vormen zoals 'S03E07', 's03.e07', '3x07' en 'seizoen 3, aflevering 7'."""
     if ev.season and ev.epnum:
         return ev.season, ev.epnum
-    for text in (ev.episode, ev.subtitle, ev.title):
+    texts = (ev.episode, ev.subtitle, ev.title, getattr(ev, "summary", ""))
+    own = template_regex(template) if template else None
+    if own:
+        rx, order = own
+        for text in texts:
+            m = rx.search(text or "")
+            if m:
+                vals = dict(zip(order, (int(g) for g in m.groups())))
+                return vals["S"], vals["E"]
+    for text in texts:
         for rx in EP_PATTERNS:
             m = rx.search(text or "")
             if m:
@@ -155,7 +188,8 @@ def pick(results, title, year, kind, local=False):
 
 
 class Tmdb:
-    def __init__(self, key, folder, opener=None):
+    def __init__(self, key, folder, opener=None, ep_format=""):
+        self.ep_format = ep_format
         self.key = (key or "").strip()
         self.folder = folder
         self.opener = opener or self._http
@@ -200,7 +234,7 @@ class Tmdb:
         if show is None:
             return None
         out = self._out(show)
-        s, e = episode_numbers(ev)
+        s, e = episode_numbers(ev, self.ep_format)
         if show.get("kind") == "tv" and s and e:
             ep = self._episode(show, s, e, ev, now)
             if ep:

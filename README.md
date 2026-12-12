@@ -229,7 +229,9 @@ nieuws, sport en talkshows (vaak algemene titels zoals *Journaal*) telt alleen e
 Vlaams programma als match. Het plaatje van de gids gaat altijd voor.
 Als de gids geen beschrijving heeft, komt die ook van TMDB (in het Nederlands). Staan seizoen en
 aflevering in de gids (los, of als `S17E04`, `17x04`, "seizoen 17, aflevering 4"), dan komen beeld, naam
-en beschrijving van die aflevering; zonder beeld van de aflevering het beeld van de serie.
+en beschrijving van die aflevering; zonder beeld van de aflevering het beeld van de serie. Ook `s03.e07`
+en `S03 - E07` worden herkend; een eigen notatie stel je in met `{S}` en `{E}` (Instellingen →
+Programma-info → Notatie seizoen en aflevering), met een voorbeeld uit je eigen gids erbij.
 
 Alles wordt bewaard in `~/.local/state/tvclient/tmdb` en ruimt zichzelf op: na 14 dagen zonder
 uitzending of gebruik gaat een programma eruit, behalve als er een opname van is, en de map wordt nooit

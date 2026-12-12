@@ -156,11 +156,35 @@ class ProgInfoMixin:
         key = self.settings["tmdb_key"]
         if not (self.settings["tmdb"] and key):
             return None
+        fmt = self.settings["tmdb_ep_format"]
         cur = getattr(self, "_tmdb", None)
-        if cur is None or cur.key != key:
+        if cur is None or cur.key != key or cur.ep_format != fmt:
             from .tmdb import Tmdb
-            cur = self._tmdb = Tmdb(key, os.path.join(self.state_dir, "tmdb"))
+            cur = self._tmdb = Tmdb(key, os.path.join(self.state_dir, "tmdb"), ep_format=fmt)
         return cur
+
+    def tmdb_ep_example(self):
+        """Een programma uit de gids met seizoen/aflevering in de tekst, en wat de Wyse ervan maakt.
+        Het menu vraagt dit elk beeld op: hooguit eens per 5 s echt zoeken."""
+        fmt = self.settings["tmdb_ep_format"]
+        cached = getattr(self, "_ep_example", None)
+        if cached and cached[0] == fmt and time.time() - cached[1] < 5:
+            return cached[2]
+        val = self._tmdb_ep_example(fmt)
+        self._ep_example = (fmt, time.time(), val)
+        return val
+
+    def _tmdb_ep_example(self, fmt):
+        from .tmdb import episode_numbers
+        for evs in list((getattr(self, "epg", None) or {}).values())[:80]:
+            for ev in evs[:12]:
+                raw = ev.episode or ""
+                if not raw and not (ev.season and ev.epnum):
+                    continue
+                s, e = episode_numbers(ev, fmt)
+                shown = raw or f"seizoen {ev.season}, aflevering {ev.epnum}"
+                return shown, (f"S{s:02d}E{e:02d}" if s and e else "niet herkend")
+        return None
 
     def tmdb_for(self, ev):
         tm = self.tmdb_client()

@@ -154,6 +154,36 @@ def test_seizoen_en_aflevering_uit_de_gids():
     assert tmdb.episode_numbers(ev("X", onscreen="7/12")) == (0, 0)
 
 
+def test_notatie_met_punt_en_eigen_notatie():
+    for txt in ("s03.e07", "S03.E07", "S03 - E07", "s3_e7"):
+        assert tmdb.episode_numbers(ev("X", onscreen=txt)) == (3, 7), txt
+    own = "Seizoen {S} - Afl. {E}"
+    assert tmdb.episode_numbers(ev("X", onscreen="Seizoen 12 - Afl. 4"), own) == (12, 4)
+    assert tmdb.episode_numbers(ev("X", onscreen="[7/3]"), "[{E}/{S}]") == (3, 7)    # andere volgorde
+    assert tmdb.episode_numbers(ev("X", subtitle="De val (s17.e04)")) == (17, 4)
+    assert tmdb.template_regex("geen haakjes") is None and tmdb.template_regex("{S}{S}{E}") is None
+    tm, fake = client()
+    tm.ep_format = "Afl. {E} van seizoen {S}"
+    r = tm.lookup(ev("Flikken Maastricht", onscreen="Afl. 4 van seizoen 17"))
+    assert r["ep_name"] == "De val"
+
+
+def test_notatie_instellen():
+    app = demo.fake_app()
+    app.open_field_input("tmdb_ep_format")
+    app.phone_text("s{S}.e", True)
+    assert app.overlay == "setup" and "{E}" in app.su["msg"]
+    app.phone_text("s{S}.e{E}", True)
+    assert app.settings["tmdb_ep_format"] == "s{S}.e{E}" and app.menu()[app.set_sec][0] == "Programma-info"
+    app.epg = {"u1": [ev("Flikken Maastricht", onscreen="s17.e04")]}
+    app._ep_example = None
+    items = dict(app.menu())["Programma-info"]
+    row = next(i for i in items if i["label"] == "Voorbeeld uit je gids")
+    assert row["value"].endswith("S17E04") and "s17.e04" in row["value"]
+    nota = next(i for i in items if i["label"] == "Notatie seizoen en aflevering")
+    assert nota["value"] == "s{S}.e{E}"
+
+
 def test_aflevering():
     tm, fake = client()
     r = tm.lookup(ev("Flikken Maastricht", season=17, epnum=4))
@@ -231,7 +261,7 @@ def test_in_de_app():
     app = demo.fake_app()
     fake = FakeTmdb()
     real_init = tmdb.Tmdb.__init__
-    tmdb.Tmdb.__init__ = lambda self, key, folder, opener=None: real_init(self, key, folder, opener=fake)
+    tmdb.Tmdb.__init__ = lambda self, key, folder, opener=None, **kw: real_init(self, key, folder, opener=fake, **kw)
     try:
         e = ev("Wie is de Mol?")
         # uit (standaard): niets opzoeken

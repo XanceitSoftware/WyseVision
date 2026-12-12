@@ -109,6 +109,9 @@ FIELDS = {
                     "hint": "Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis"},
     "ntfy_token": {"title": "Toegangstoken", "section": "ntfy", "check": lambda t: (t.strip(), None),
                    "hint": "Begint meestal met tk_ · leeg laten = geen token"},
+    "tmdb_ep_format": {"title": "Notatie seizoen en aflevering", "section": "Programma-info",
+                       "check": lambda t: _check_ep_format(t),
+                       "hint": "Bijvoorbeeld s{S}.e{E} of Seizoen {S} - Afl. {E} · leeg = automatisch herkennen"},
     "jf_server": {"title": "Jellyfin-server", "section": "Jellyfin", "check": lambda t: _check_jf(t),
                   "hint": "Adres van je server, bijvoorbeeld 192.168.1.10 of jellyfin.mijnhuis.nl:8096",
                   "after": "jf_after_server", "back": "jf_field_back"},
@@ -119,6 +122,14 @@ FIELDS = {
                 "hint": "Wordt niet bewaard: de Wyse krijgt er een eigen sleutel voor", "store": False,
                 "secret": True, "after": "jf_after_pass", "back": "jf_field_back"},
 }
+
+
+def _check_ep_format(txt):
+    from .tmdb import template_regex
+    t = txt.strip()
+    if t and not template_regex(t):
+        return None, "Zet er precies één {S} (seizoen) en één {E} (aflevering) in, bijvoorbeeld s{S}.e{E}"
+    return t, None
 
 
 def _check_jf(txt):

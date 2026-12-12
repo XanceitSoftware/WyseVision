@@ -5059,3 +5059,29 @@ fy: Audio-cd's ôfspylje mei in USB-cd-spiler
 nl: titels opzoeken…
 en: looking up titles…
 fy: titels opsykje…
+
+# == Notatie seizoen/aflevering (1.34.1) =======================================
+
+nl: Notatie seizoen en aflevering
+en: Season and episode notation
+fy: Notaasje seizoen en ôflevering
+
+nl: Automatisch, of een eigen notatie met {S} en {E}
+en: Automatic, or your own notation with {S} and {E}
+fy: Automatysk, of in eigen notaasje mei {S} en {E}
+
+nl: automatisch
+en: automatic
+fy: automatysk
+
+nl: Voorbeeld uit je gids
+en: Example from your guide
+fy: Foarbyld út dyn gids
+
+nl: Zo leest de Wyse seizoen en aflevering in jouw gids
+en: This is how the Wyse reads season and episode in your guide
+fy: Sa lêst de Wyse seizoen en ôflevering yn dyn gids
+
+nl: niet herkend
+en: not recognised
+fy: net werkend
