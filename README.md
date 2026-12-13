@@ -399,6 +399,16 @@ poort 3678. go-librespot wordt elke nacht bijgewerkt.
 Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
+## Signaalsterkte
+
+Kijk je via een tuner (kabel, antenne, satelliet), dan staan er in het bronlabel van de
+infobalk streepjes met een percentage, uit `/api/status/inputs` van tvheadend. Groen is
+goed, geel matig, rood zwak. Blijft het signaal zwak, dan komt er een melding. In het
+snelmenu staat de regel **Signaal**: OK opent een paneel met sterkte, kwaliteit (SNR),
+bitrate, fouten in de laatste minuut en een lijntje van twee minuten. Met ▲ ▼ zap je
+terwijl het paneel openblijft. Instellingen → Weergave: Signaalsterkte en Waarschuwen bij
+zwak signaal.
+
 ## Schermbeveiliging
 
 Speelt er alleen geluid (radio, internetradio, Spotify, AirPlay of een cd) en druk je

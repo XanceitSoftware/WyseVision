@@ -10,7 +10,7 @@ LONG_ACTIONS = [("", "Niets"), ("OPTIONS", "Snelmenu"), ("HOME", "Startmenu"), (
                 ("LIST", "Zenderlijst"), ("RECORDINGS", "Opnames"), ("SEARCH", "Zoeken"), ("APPS", "Apps"),
                 ("TVRADIO", "Tv ↔ radio"), ("PREV", "Vorige zender"), ("SUBS", "Ondertitels wisselen"),
                 ("AUDIO", "Audiotaal wisselen"), ("TELETEXT", "Teletekst"), ("SLEEP", "Slaaptimer +15 min"),
-                ("SERIES", "Serie opnemen"), ("RECSTOP", "Opname stoppen"), ("MENU", "Instellingen"), ("STANDBY", "Stand-by")]
+                ("SERIES", "Serie opnemen"), ("RECSTOP", "Opname stoppen"), ("SIGNAL", "Signaal"), ("MENU", "Instellingen"), ("STANDBY", "Stand-by")]
 LONG_KEYS = [("OK", "OK"), ("BACK", "Terug"), ("INFO", "Info"), ("MUTE", "Geluid uit"), ("GUIDE", "Gids"),
              ("REC", "Opnemen (rood)"), ("0", "Toets 0")]
 LONG_DEFAULTS = {"OK": "OPTIONS", "BACK": "HOME", "INFO": "SUBS", "MUTE": "SLEEP", "GUIDE": "RECORDINGS",
@@ -80,6 +80,9 @@ class LongPressMixin:
             self.change_setting("sleep", nxt)
             if not nxt:
                 self.flash("Slaaptimer uit", color=self.painter_accent())
+            return
+        if act == "SIGNAL":
+            self.open_signal()
             return
         if act == "SERIES":
             now, _ = self.now_next(self.current)

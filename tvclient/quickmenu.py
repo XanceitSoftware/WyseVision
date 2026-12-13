@@ -58,6 +58,9 @@ class QuickMenuMixin:
         left = (self.sleep_at - time.time()) / 60
         return min(SLEEP_CHOICES[1:-1], key=lambda m: abs(m - left))
 
+    def qm_keys(self):
+        return [r[0] for r in self.qm_values()]
+
     def qm_values(self):
         """[(sleutel, label, waarde, toelichting, keuzes, huidige keuze-index)]"""
         rows = []
@@ -97,6 +100,16 @@ class QuickMenuMixin:
         fav = self.current in self.favs
         rows.append(("fav", "Favoriet", f"{c.name} staat erin" if fav else "Toevoegen aan favorieten",
                      "OK om weg te halen" if fav else "", [], 0))
+        if self.sig_wanted():
+            m = self.sig
+            if not m:
+                val = "Wordt gemeten…"
+            elif m["level"] is None:
+                val = "Via internet" + (" · haperingen" if m["cc_min"] else "")
+            else:
+                from .sigmeter import VERDICTS
+                val = f"{VERDICTS[m['level']][0]} · {m['score']}%"
+            rows.append(("signal", "Signaal", val, "OK voor details", [], 0))
         return rows
 
     # -- toetsen --
@@ -106,13 +119,15 @@ class QuickMenuMixin:
             self.close_overlay()
             return
         if key == "UP":
-            qm["row"] = (qm["row"] - 1) % len(QM_ROWS)
+            qm["row"] = (qm["row"] - 1) % len(self.qm_keys())
         elif key == "DOWN":
-            qm["row"] = (qm["row"] + 1) % len(QM_ROWS)
+            qm["row"] = (qm["row"] + 1) % len(self.qm_keys())
         elif key in ("LEFT", "RIGHT"):
-            self.qm_change(QM_ROWS[qm["row"]], 1 if key == "RIGHT" else -1)
+            self.qm_change(self.qm_keys()[qm["row"]], 1 if key == "RIGHT" else -1)
         elif key == "OK":
-            row = QM_ROWS[qm["row"]]
+            row = self.qm_keys()[qm["row"]]
+            if row == "signal":
+                return self.open_signal()
             if row == "rec":
                 now, _ = self.now_next(self.current)
                 if self.current_recording():

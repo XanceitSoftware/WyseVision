@@ -720,7 +720,7 @@ class App(ExtrasMixin, SetupMixin):
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "jellyfin": self.key_jellyfin, "cd": self.key_cd,
                    "themes": self.key_themes, "themeedit": self.key_themeedit,
-                   "quick": self.key_quick, "pinfo": self.key_pinfo,
+                   "quick": self.key_quick, "pinfo": self.key_pinfo, "signal": self.key_signal,
                    "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
                    "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
         handler(key)
@@ -1140,6 +1140,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["power"] = self._vm_power()
         elif self.overlay == "quick":
             vm["quick"] = self._vm_quick(t)
+        elif self.overlay == "signal":
+            vm["signal"] = self._vm_signal(t)
         elif self.overlay == "pinfo":
             vm["pinfo"] = self._vm_pinfo(t)
         elif self.overlay == "mrec" and self.mrec:

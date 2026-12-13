@@ -5555,3 +5555,149 @@ fy: Folgje
 nl: Negeren
 en: Ignore
 fy: Negearje
+
+# == Signaalsterkte (1.38) ========================================================
+
+nl: Signaal
+en: Signal
+fy: Sinjaal
+
+nl: Sterkte
+en: Strength
+fy: Sterkte
+
+nl: Kwaliteit (SNR)
+en: Quality (SNR)
+fy: Kwaliteit (SNR)
+
+nl: Bitrate
+en: Bitrate
+fy: Bitrate
+
+nl: Fouten (laatste minuut)
+en: Errors (last minute)
+fy: Flaters (lêste minút)
+
+nl: Onherstelbaar {a}
+en: Uncorrectable {a}
+fy: Net te ferhelpen {a}
+
+nl: Bitfouten {a}
+en: Bit errors {a}
+fy: Bitflaters {a}
+
+nl: Haperingen {a}
+en: Glitches {a}
+fy: Hakkelingen {a}
+
+nl: Haperingen
+en: Glitches
+fy: Hakkelingen
+
+nl: Sterkte, afgelopen 2 minuten
+en: Strength, last 2 minutes
+fy: Sterkte, ôfrûne 2 minuten
+
+nl: Signaal wordt gemeten…
+en: Measuring signal…
+fy: Sinjaal wurdt metten…
+
+nl: live
+en: live
+fy: live
+
+nl: Uitstekend
+en: Excellent
+fy: Treflik
+
+nl: Goed
+en: Good
+fy: Goed
+
+nl: Matig
+en: Fair
+fy: Matich
+
+nl: Zwak
+en: Weak
+fy: Swak
+
+nl: Niets aan doen: dit is een sterk, schoon signaal.
+en: Nothing to do: this is a strong, clean signal.
+fy: Neat oan te dwaan: dit is in sterk, skjin sinjaal.
+
+nl: Prima om naar te kijken.
+en: Fine to watch.
+fy: Prima om nei te sjen.
+
+nl: Het beeld kan af en toe haperen.
+en: The picture may stutter now and then.
+fy: It byld kin sa no en dan hakkelje.
+
+nl: Het beeld hapert waarschijnlijk. Kijk of de kabel goed vastzit, of richt de antenne beter.
+en: The picture will probably stutter. Check that the cable is firmly connected, or aim the antenna better.
+fy: It byld hakkelet nei alle gedachten. Sjoch oft de kabel goed fêst sit, of rjochtsje de antenne better.
+
+nl: Via internet: hier is geen antennesignaal om te meten.
+en: Via the internet: there is no antenna signal to measure here.
+fy: Fia ynternet: hjir is gjin antennesinjaal om te mjitten.
+
+nl: Via internet: er gingen stukjes verloren. Kijk naar je netwerk of wifi.
+en: Via the internet: some pieces were lost. Check your network or Wi-Fi.
+fy: Fia ynternet: der gongen stikjes ferlern. Sjoch nei dyn netwurk of wifi.
+
+nl: Zwak signaal op {a}
+en: Weak signal on {a}
+fy: Swak sinjaal op {a}
+
+nl: Hapert het beeld? Kijk in het snelmenu bij Signaal
+en: Picture stuttering? Look under Signal in the quick menu
+fy: Hakkelet it byld? Sjoch yn it flugmenu by Sinjaal
+
+nl: Wordt gemeten…
+en: Measuring…
+fy: Wurdt metten…
+
+nl: Via internet
+en: Via the internet
+fy: Fia ynternet
+
+nl: haperingen
+en: glitches
+fy: hakkelingen
+
+nl: OK voor details
+en: OK for details
+fy: OK foar details
+
+nl: OK om sterkte, kwaliteit en fouten te zien
+en: OK to see strength, quality and errors
+fy: OK om sterkte, kwaliteit en flaters te sjen
+
+nl: Signaalsterkte
+en: Signal strength
+fy: Sinjaalsterkte
+
+nl: Streepjes bij kabel, antenne of satelliet in de infobalk
+en: Bars for cable, antenna or satellite in the info bar
+fy: Streekjes by kabel, antenne of satellyt yn de ynfobalke
+
+nl: Waarschuwen bij zwak signaal
+en: Warn about weak signal
+fy: Warskôgje by swak sinjaal
+
+nl: Een melding als het signaal een tijdje zwak is
+en: A notice when the signal has been weak for a while
+fy: In melding as it sinjaal in skoftke swak is
+
+nl: Kabel
+en: Cable
+fy: Kabel
+
+nl: Antenne
+en: Antenna
+fy: Antenne
+
+nl: Satelliet
+en: Satellite
+fy: Satellyt

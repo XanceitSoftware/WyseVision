@@ -23,6 +23,7 @@ for mod in (deel_start, deel_kijken, deel_opnemen, deel_apps, deel_instellen, de
     BOOK += [("chapter", title, items) for title, items in mod.CHAPTERS]
 
 GLOSSARY = [
+("SNR", "Signal-to-noise ratio: hoeveel sterker het signaal is dan de ruis, in decibel (dB). Hoe hoger, hoe minder kans op een haperend beeld."),
 ("AirPlay", "De manier waarop iPhones, iPads en Macs muziek en beeld naar andere apparaten sturen. De Wyse kan de muziek ontvangen. AirPlay 2 is de nieuwere versie, met minder vertraging."),
 ("Accentkleur", "De kleur waarmee Wysevision selecties, knoppen en voortgangsbalken tekent. Elk thema heeft er een; je kunt hem aanpassen."),
 ("Audiodescriptie (AD)", "Een extra geluidsspoor waarin een stem vertelt wat er in beeld gebeurt, voor blinden en slechtzienden."),
@@ -149,6 +150,7 @@ INDEX_TERMS = [
 ("Radio", r"\bradio(zender|lijst|gids)?\b"),
 ("Reclame overslaan", r"reclame"),
 ("Schermbeveiliging", r"schermbeveiliging"),
+("Signaalsterkte", r"signaalsterkte|signaal in detail"),
 ("Schermfrequentie (Hz)", r"schermfrequentie|\b[56]0 hz"),
 ("Schermtoetsenbord", r"schermtoetsenbord"),
 ("Slaaptimer", r"slaaptimer"),

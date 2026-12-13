@@ -15,6 +15,7 @@ from .themes import get as _get_theme
 
 WARN = (245, 165, 36, 255)
 REC = (255, 122, 144, 255)
+SIGNAL_WEAK = (236, 190, 60, 255)    # geel: matig signaal
 DARK = (8, 11, 16, 255)
 THEME_NAME = "nacht"
 
@@ -354,7 +355,7 @@ class Painter:
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
-                 "themes", "themeedit", "screensaver")
+                 "themes", "themeedit", "screensaver", "signal")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -412,6 +413,8 @@ class Painter:
             self.draw_pinfo(vm["pinfo"], clock)
         if vm.get("quick"):
             self.draw_quick(vm["quick"])
+        if vm.get("signal"):
+            self.draw_signal(vm["signal"])
         if vm.get("mrec"):
             self.draw_mrec(vm["mrec"])
         if vm.get("apps"):
@@ -778,7 +781,10 @@ class Painter:
         if k in ("subs", "langs"):
             return 10 + 25 + (self.width(b[1], 13, 600) + 4 if b[1] else 0) + 8
         if k == "src":
-            return 10 + 22 + self.width(b[1], 13, 600) + 12
+            w = 10 + 22 + (self.width(b[1], 13, 600) if b[1] else -6) + 12
+            if len(b) > 3:                                  # signaalsterkte: streepjes en percentage
+                w += 6 + 22 + 5 + self.width(f"{b[4]}%", 12, 600)
+            return w
         if k == "rec":
             return 10 + 16 + self.width("REC", 13, 700) + 12
         if k in ("fps", "away", "age"):
@@ -829,7 +835,9 @@ class Painter:
                 self.text(bx + 26, mid, "REC", 13, 700, REC, anchor="lm")
             else:
                 col = self.accent if k == "src" else TEXT
-                self.outline(bx, y, bw, h, r=6, color=self.accent if k == "src" else BORDER)
+                if k == "src" and len(b) > 3 and b[3] <= 2:     # matig of zwak signaal: geel of rood
+                    col = SIGNAL_WEAK if b[3] == 2 else REC
+                self.outline(bx, y, bw, h, r=6, color=col if k == "src" else BORDER)
                 icon = {"audio": b[1] if k == "audio" else "", "subs": "subs", "langs": "langs",
                         "src": b[2] if k == "src" else ""}[k]
                 self._badge_icon(icon, bx + 9, mid - 7.5, col)
@@ -840,6 +848,10 @@ class Painter:
                 if k == "audio" and b[3]:
                     cx = tx + self.width(label, 13, 600) + 6
                     self.text(cx, mid + 1, b[3], 11, 600, TEXT3, anchor="lm")
+                if k == "src" and len(b) > 3:
+                    sx = tx + (self.width(label, 13, 600) + 6 if label else 0)
+                    self.signal_bars(sx, mid + 7, b[3], col)
+                    self.text(sx + 27, mid, f"{b[4]}%", 12, 600, col, anchor="lm")
             bx -= 8
         return bx
 
@@ -1800,7 +1812,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "signal": ("SIGNAAL", "warn"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1836,6 +1848,11 @@ class AppScreens:
             for r in (5, 9):
                 d.arc([P(-r, -r - 2), P(r, r - 2)], 200, 340, fill=col, width=lw)
             d.polygon([P(0, 1), P(6, 8), P(-6, 8)], fill=col)
+        elif kind == "signal":
+            for i in range(4):
+                bh = 4 + i * 4
+                d.rounded_rectangle([P(-9 + i * 5, 8 - bh), P(-6 + i * 5, 8)], radius=S(1),
+                                    fill=col if i < 2 else None, outline=col, width=max(1, S(1)))
         elif kind == "spotify":
             for r in (3, 7, 11):
                 d.arc([P(-6 - r, -r), P(-6 + r, r)], 300, 60, fill=col, width=lw)
@@ -1950,6 +1967,10 @@ class AppScreens:
             d.ellipse([P(-3, -12), P(11, 2)], fill=bg or BG + (255,))
         elif key == "rec":
             d.ellipse([P(-7, -7), P(7, 7)], fill=REC)
+        elif key == "signal":
+            for i in range(4):
+                bh = 5 + i * 4
+                d.rounded_rectangle([P(-8 + i * 5, 8 - bh), P(-5 + i * 5, 8)], radius=S(1), fill=col)
         elif key == "fav":
             pts = []
             for k in range(10):
@@ -1972,7 +1993,8 @@ class AppScreens:
         if q.get("now"):
             self.text(tx, 70, q["now"], 15, 400, TEXT3, maxw=x + w - 36 - tx)
         self.text(x + 36, 116, "Opties", 30, 700)
-        y, h = 172, 66
+        y, h = 172, (66 if len(q["rows"]) <= 6 else 58)
+        oy = (h - 66) / 2
         sel_row = None
         for r in q["rows"]:
             s = r["sel"]
@@ -1984,17 +2006,17 @@ class AppScreens:
             if r["key"] == "fav" and r["fav"]:
                 col = self.accent
             self._qm_icon(r["key"], x + 52, y + h / 2, col, ROW_SEL if s else BG + (255,))
-            self.text(x + 80, y + 14, r["label"], 13, 500, TEXT3)
+            self.text(x + 80, y + 14 + oy, r["label"], 13, 500, TEXT3)
             vw = min(250, self.width(r["value"], 18, 700))
-            self.text(x + 80, y + 34, r["value"], 18, 700 if s else 600, TEXT if s else TEXT2, maxw=250)
+            self.text(x + 80, y + 34 + oy, r["value"], 18, 700 if s else 600, TEXT if s else TEXT2, maxw=250)
             if r["hint"]:
-                self.text(x + 80 + vw + 12, y + 37, r["hint"], 12, 400, TEXT3, maxw=w - 150 - vw)
+                self.text(x + 80 + vw + 12, y + 37 + oy, r["hint"], 12, 400, TEXT3, maxw=w - 150 - vw)
             if s and len(r["choices"]) > 1:
                 for side in (-1, 1):
                     ax = x + w - 48 + (side + 1) * 7 - 7
                     pts = [(ax + 5 * side, y + h / 2), (ax - 3 * side, y + h / 2 - 7), (ax - 3 * side, y + h / 2 + 7)]
                     self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=self.accent)
-            y += h + 8
+            y += h + (8 if h == 66 else 6)
         self.rect(x + 36, y + 6, w - 72, 1, LINE)
         if sel_row and len(sel_row["choices"]) > 1:
             cx, cy = x + 36, y + 24
@@ -2008,9 +2030,10 @@ class AppScreens:
                 self.rect(cx, cy, cw, 34, self.accent if cur else CHIP, r=17)
                 self.text(cx + cw / 2, cy + 17, c, 14, 600, ON_ACCENT if cur else TEXT2, anchor="mm", maxw=cw - 16)
                 cx += cw + 8
-        elif sel_row and sel_row["key"] in ("rec", "fav"):
+        elif sel_row and sel_row["key"] in ("rec", "fav", "signal"):
             msg = {"rec": "OK om op te nemen" if not sel_row["rec_on"] else "Dit programma wordt al opgenomen",
-                   "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen"}
+                   "fav": "OK om weg te halen uit favorieten" if sel_row["fav"] else "OK om toe te voegen",
+                   "signal": "OK om sterkte, kwaliteit en fouten te zien"}
             self.text(x + 36, y + 32, msg[sel_row["key"]], 14, 500, TEXT2)
         self.text(x + 36, 684, "▲ ▼  kiezen   ·   ◀ ▶  wisselen   ·   Opties / Terug  sluiten", 13, 400, TEXT3)
 
@@ -2633,8 +2656,9 @@ from .jellyfin_ui import JfScreens  # noqa: E402
 from .cd_ui import CdScreens  # noqa: E402
 from .themepick_ui import ThemeScreens  # noqa: E402
 from .screensaver_ui import ScreensaverScreens  # noqa: E402
+from .sigmeter_ui import SignalScreens  # noqa: E402
 
-for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens):
+for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

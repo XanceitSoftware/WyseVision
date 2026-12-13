@@ -178,6 +178,18 @@ class Tvheadend:
                 return s["service"].split("/")[0].strip()
         return ""
 
+    def signal_status(self, channel_name):
+        """Abonnement en tuneringang van deze zender (voor de signaalsterkte). Zie sigmeter.py."""
+        from .sigmeter import pick_input
+        subs = self._get("/api/status/subscriptions").get("entries", [])
+        inputs = self._get("/api/status/inputs").get("entries", [])
+        sub, entry = pick_input(subs, inputs, channel_name)
+        if sub is None:
+            return None
+        parts = [p.strip() for p in sub["service"].split("/")]
+        return {"sub": sub, "input": entry, "net": parts[0] if parts else "",
+                "mux": parts[1] if len(parts) > 2 else ""}
+
     # -- opnames -------------------------------------------------------------
     def recordings(self):
         """Afgeronde opnames, nieuwste eerst."""
