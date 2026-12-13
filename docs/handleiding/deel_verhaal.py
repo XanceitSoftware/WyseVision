@@ -90,7 +90,7 @@ DAG7 = [
     ("00:31", "1.36", "AirPlay: muziek van je iPhone, iPad of Mac, met hoes en bediening", True),
     ("01:07", "1.37", "Schermbeveiliging bij radio en muziek: zwevende hoes, grote klok of bijna zwart", True),
     ("01:15", "1.37.1", "De schermbeveiliging staat standaard uit", False),
-    ("11:05", "1.37.2", "Lang indrukken werkt weer bij afstandsbedieningen die stuiteren", False),
+    ("11:01", "1.37.2", "Lang indrukken werkt weer bij afstandsbedieningen die stuiteren", False),
 ]
 
 CHAPTERS = [
