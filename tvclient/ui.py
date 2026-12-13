@@ -1355,8 +1355,10 @@ class ExtraScreens:
             cx = 102 + min(660, self.width(su["input"], 22, 600)) + 3
             self.rect(cx, y + 15, 2, 30, self.accent)
             y += 84
-            y = self.draw_keys(80, y, su["keyboard"], su["kx"], su["ky"], 64, 48, 8,
-                               labels={"⇧": "Aa", "WIS": "wis", "KLAAR": "klaar"},
+            kh = 48 if len(su["keyboard"]) <= 5 else 42          # met speciale tekens één rij extra
+            y = self.draw_keys(80, y, su["keyboard"], su["kx"], su["ky"], 64, kh, 8,
+                               labels={"⇧": "Aa", "#+=": "#+=", "ABC": "abc", "SPATIE": "spatie", "WIS": "wis",
+                                       "KLAAR": "klaar"},
                                active=("⇧",) if su.get("shift") else ())
             hints = "Pijltjes en OK om te typen, of typ op een toetsenbord   ·   Terug  vorige stap"
         if su["msg"]:

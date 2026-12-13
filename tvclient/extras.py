@@ -137,8 +137,8 @@ class ExtrasMixin(ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, Jelly
         self._init_cd()
         self._init_themepick()
 
-    def kbd_rows(self, screen):
-        return kbd_layout(screen, self.settings["keyboard"])
+    def kbd_rows(self, screen, sym=False):
+        return kbd_layout(screen, self.settings["keyboard"], sym=sym)
 
     def stream_badges(self, cur):
         """Kenmerken van de uitzending als badges: (soort, ...) – tuples zodat het beeldmodel vergelijkbaar blijft."""

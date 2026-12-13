@@ -1408,6 +1408,7 @@ class App(ExtrasMixin, SetupMixin):
             if data == getattr(self, "_drop_up", None):    # loslaten van een tegengehouden dubbele druk
                 self._drop_up = None
                 return
+            self.setup_raw_up(data)
             released = self.hold_release(data)      # altijd eerst: anders blijft een toets "vastgehouden"
             if self.remote_raw_up(data) or released:
                 return

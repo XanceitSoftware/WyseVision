@@ -17,7 +17,15 @@ from . import wifi
 from .settings import ip_address, wifi_status
 from .tvh import Tvheadend
 
-EXTRA_TYPE = {"KEY_DOT": ".", "KEY_MINUS": "-", "KEY_SLASH": "/", "KEY_KPDOT": ".", "KEY_SEMICOLON": ":"}
+EXTRA_TYPE = {"KEY_DOT": ".", "KEY_MINUS": "-", "KEY_SLASH": "/", "KEY_KPDOT": ".", "KEY_SEMICOLON": ":",
+              "KEY_EQUAL": "=", "KEY_LEFTBRACE": "[", "KEY_RIGHTBRACE": "]", "KEY_APOSTROPHE": "'",
+              "KEY_GRAVE": "`", "KEY_BACKSLASH": "\\", "KEY_COMMA": ","}
+# met Shift ingedrukt op een echt toetsenbord (Amerikaanse indeling, zoals bij de meeste Nederlanders)
+SHIFT_TYPE = dict(zip([f"KEY_{d}" for d in "1234567890"], "!@#$%^&*()"))
+SHIFT_TYPE.update({"KEY_MINUS": "_", "KEY_EQUAL": "+", "KEY_LEFTBRACE": "{", "KEY_RIGHTBRACE": "}",
+                   "KEY_SEMICOLON": ":", "KEY_APOSTROPHE": '"', "KEY_GRAVE": "~", "KEY_BACKSLASH": "|",
+                   "KEY_COMMA": "<", "KEY_DOT": ">", "KEY_SLASH": "?"})
+SHIFTS = ("KEY_LEFTSHIFT", "KEY_RIGHTSHIFT")
 
 
 def scan_network(port=9981, timeout=0.35):
@@ -287,7 +295,7 @@ class SetupMixin:
         self.dirty = True
 
     def setup_input(self, step, preset=""):
-        self.su.update(step=step, text=preset, kx=0, ky=1, msg=self.su.get("msg", ""), typed=False)
+        self.su.update(step=step, text=preset, kx=0, ky=1, msg=self.su.get("msg", ""), typed=False, sym=False)
 
     def setup_try(self):
         su = self.su
@@ -317,6 +325,12 @@ class SetupMixin:
         su = self.su
         if ch == "⇧":
             su["shift"] = not su["shift"]
+        elif ch in ("#+=", "ABC"):                  # leestekens en speciale tekens, en weer terug
+            su["sym"] = not su.get("sym", False)
+            su["ky"] = len(self.kbd_rows("setup", su["sym"])) - 1
+        elif ch == "SPATIE":
+            if len(su["text"]) < 120:
+                su["text"] += " "
         elif ch == "←":
             su["text"] = su["text"][:-1]
         elif ch == "WIS":
@@ -363,6 +377,13 @@ class SetupMixin:
         if name in ("KEY_ENTER", "KEY_KPENTER") and su.get("typed"):
             self.setup_submit()          # Enter op een echt toetsenbord = bevestigen
             return True
+        if name in SHIFTS:
+            su["kshift"] = True          # Shift op een echt toetsenbord: loslaten zet hem weer uit
+            return True
+        if su.get("kshift") and name in SHIFT_TYPE:
+            su["typed"] = True
+            self.setup_type(SHIFT_TYPE[name])
+            return True
         if name in EXTRA_TYPE:
             su["typed"] = True
             self.setup_type(EXTRA_TYPE[name])
@@ -373,9 +394,14 @@ class SetupMixin:
         if name in TYPE_KEYS and name != "KEY_SPACE":
             su["typed"] = True
             ch = TYPE_KEYS[name]
-            self.setup_type(ch if su["shift"] else ch.lower())
+            self.setup_type(ch if su["shift"] or su.get("kshift") else ch.lower())
             return True
         return False
+
+    def setup_raw_up(self, name):
+        su = getattr(self, "su", None)
+        if name in SHIFTS and su:
+            su["kshift"] = False
 
     def key_setup(self, key):
         su = self.su
@@ -428,7 +454,7 @@ class SetupMixin:
             elif key == "BACK" and not su["first"]:
                 self.close_overlay()
             return
-        rows = self.kbd_rows("setup")
+        rows = self.kbd_rows("setup", self.su.get("sym", False))
         su["ky"] = min(su["ky"], len(rows) - 1)
         if key in ("UP", "DOWN", "LEFT", "RIGHT"):
             su["typed"] = False          # weer met de pijltjes bezig
@@ -538,6 +564,6 @@ class SetupMixin:
             shown = "•" * len(su["text"]) if secret else su["text"]
             vm["input"] = shown
             vm["keyboard"] = [[k.upper() if su["shift"] and len(k) == 1 and k.isalpha() else k for k in row]
-                              for row in self.kbd_rows("setup")]
+                              for row in self.kbd_rows("setup", su.get("sym", False))]
             vm["kx"], vm["ky"], vm["shift"] = su["kx"], su["ky"], su["shift"]
         return vm

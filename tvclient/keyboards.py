@@ -11,11 +11,11 @@ COLS = 10
 SCREENS = {
     "search": ("-'", [" ", "⌫", "WIS", "▸"]),
     "youtube": ("-'.", ["SPATIE", "←", "WIS", "ZOEK"]),
-    "setup": (".-_:", ["⇧", "/", "@", "←", "WIS", "KLAAR"]),
+    "setup": (".-_:", ["⇧", "#+=", "@", "SPATIE", "←", "WIS", "KLAAR"]),
     "wifi": (".-_@", ["⇧", "#+=", "SPATIE", "←", "WIS", "VERBIND"]),
 }
 
-SYMBOLS = ["1234567890", "!@#$%&*()?", "-_=+/\\:;'\"", ",.<>[]{}~^"]
+SYMBOLS = ["1234567890", "!@#$%&*()?", "-_=+/\\:;'\"", ",.<>[]{}~^", "|`€£§°"]
 
 
 def layout(screen, style="qwerty", sym=False):

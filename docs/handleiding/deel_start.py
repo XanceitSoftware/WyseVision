@@ -145,7 +145,7 @@ CHAPTERS = [
 "**Zie je meerdere servers?** Kies de server waar je tuners op zitten. Andere servers kun je later kiezen in **Instellingen → Tvheadend → Server**.",
 ]),
 ("h2", "Stap 3: inloggen"),
-("p", "Vraagt de server om een gebruikersnaam en wachtwoord, typ ze dan met het schermtoetsenbord. Wysevision probeert zelf of de server de veilige manier van inloggen (digest) of de eenvoudige manier (plain) wil. Het wachtwoord blijft alleen op deze Wyse. Gaat inloggen mis, kijk dan in [[Gebruikers en toegang]] welke rechten de gebruiker nodig heeft."),
+("p", "Vraagt de server om een gebruikersnaam en wachtwoord, typ ze dan met het schermtoetsenbord. Staat er een speciaal teken in je wachtwoord, zoals ! of €, druk dan op **#+=**: dan zie je alle leestekens en speciale tekens. Met **abc** ga je terug naar de letters. Wysevision probeert zelf of de server de veilige manier van inloggen (digest) of de eenvoudige manier (plain) wil. Het wachtwoord blijft alleen op deze Wyse. Gaat inloggen mis, kijk dan in [[Gebruikers en toegang]] welke rechten de gebruiker nodig heeft."),
 ("h2", "Stap 4: de kamer"),
 ("p", "Kies in welke kamer de Wyse staat, of typ een eigen naam. De Wyse heet dan bijvoorbeeld `wysevision-woonkamer` in je netwerk, en in de Spotify-app *Wysevision Woonkamer*. Je kunt deze stap overslaan en later kiezen; zie [[Meerdere Wyses in huis]]."),
 ("h2", "Stap 5: de eerste zender"),
@@ -295,7 +295,7 @@ CHAPTERS = [
 ("p", "Terugzetten gaat op dezelfde plek: **Instellingen → Afstandsbediening → Bediening → Volledig**. Heeft de afstandsbediening geen Instellingen-knop, **houd dan Terug vijf seconden vast**. Instellingen opent dan meteen bij Afstandsbediening."),
 ("tip", "Zet een afstandsbediening die je in de eenvoudige stand gebruikt, met de wizard op alleen de knoppen die tellen. Zijn er dan nog knoppen over, zet ze in het testscherm op **Niets**."),
 ("h2", "Het schermtoetsenbord"),
-("p", "Bij zoeken, wifi-wachtwoorden en namen typ je met een schermtoetsenbord. Kies met de pijltjes een letter en druk op OK. Met de knop **#+=** wissel je naar cijfers en tekens, met **⇧** naar hoofdletters. Heb je een echt toetsenbord aangesloten, dan kun je ook gewoon typen."),
+("p", "Bij zoeken, wifi-wachtwoorden en namen typ je met een schermtoetsenbord. Kies met de pijltjes een letter en druk op OK. Met de knop **#+=** wissel je naar cijfers en tekens, met **⇧** naar hoofdletters. Heb je een echt toetsenbord aangesloten, dan kun je ook gewoon typen, met Shift voor hoofdletters en tekens als ! en @."),
 ("p", "In **Instellingen → Weergave → Schermtoetsenbord** kies je de volgorde: **QWERTY**, zoals op een computer, of **ABC**, op alfabet. ABC is vaak sneller voor wie zelden typt."),
 ]),
 

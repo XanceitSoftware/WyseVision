@@ -91,6 +91,7 @@ DAG7 = [
     ("01:07", "1.37", "Schermbeveiliging bij radio en muziek: zwevende hoes, grote klok of bijna zwart", True),
     ("01:15", "1.37.1", "De schermbeveiliging staat standaard uit", False),
     ("11:01", "1.37.2", "Lang indrukken werkt weer bij afstandsbedieningen die stuiteren", False),
+    ("19:15", "1.37.3", "Speciale tekens en spaties in wachtwoorden bij het instellen, ook met Shift op een toetsenbord", False),
 ]
 
 CHAPTERS = [
@@ -134,7 +135,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
-["Tests die bij elke versie draaien", "1", "27"],
+["Tests die bij elke versie draaien", "1", "28"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),
