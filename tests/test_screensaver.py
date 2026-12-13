@@ -27,6 +27,12 @@ def run(shots=None):
     assert abs(a[0] - b[0]) <= 6 and abs(a[1] - b[1]) <= 6
 
     app = demo.fake_app()
+    assert app.settings["ss"] is False                     # standaard uit
+    app.last_input = time.time() - 3600
+    app.tune("u15")
+    app.ss_tick(time.time())
+    assert not app.ss_on
+    app.settings.set("ss", True)
     app.settings.set("ss_night", None)
     # tv: geen schermbeveiliging
     app.tune("u1")

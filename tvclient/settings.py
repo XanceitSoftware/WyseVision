@@ -44,7 +44,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
-    "ss": True,
+    "ss": False,
     "ss_after": 5,
     "ss_style": "hoes",
     "ss_night": 23,

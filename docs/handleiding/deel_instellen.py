@@ -158,6 +158,7 @@ CHAPTERS = [
 
 ("Schermbeveiliging", [
 ("lead", "Luister je naar radio, Spotify, AirPlay of een cd, dan staat er urenlang hetzelfde beeld stil. Na een paar minuten zonder toetsen neemt de schermbeveiliging het over: rustig, en zonder dat er iets inbrandt."),
+("p", "De schermbeveiliging staat standaard uit. Zet hem aan in **Instellingen → Schermbeveiliging**."),
 ("h2", "Drie stijlen"),
 ("img2", "98-scherm-hoes", "98a-scherm-klok", "Zwevende hoes en Grote klok. Het nummer en de hoes zijn verzonnen."),
 ("table", [["Stijl", "Wat je ziet"],
@@ -172,7 +173,7 @@ CHAPTERS = [
 ("p", "De eerste toets die je indrukt, maakt het scherm alleen wakker: je zapt dus niet per ongeluk weg. Volume en geluid uit werken gewoon, zonder dat de schermbeveiliging verdwijnt. Met de aan-uitknop gaat de Wyse zoals altijd in stand-by."),
 ("h2", "Instellingen"),
 ("table", [["Instelling", "Keuzes", "Uitleg"],
-["Schermbeveiliging", "Aan, Uit", "Alleen bij geluid zonder beeld; bij tv nooit"],
+["Schermbeveiliging", "Aan, Uit (standaard)", "Alleen bij geluid zonder beeld; bij tv nooit"],
 ["Na", "2, 5, 10, 20 minuten", "Hoe lang er niets is ingedrukt"],
 ["Stijl", "Zwevende hoes, Grote klok, Bijna zwart", "Wat je overdag ziet"],
 ["'s Avonds donkerder", "Uit, vanaf 22:00, 23:00 of 00:00", "Vanaf dat tijdstip tot 7:00 de avondstijl"],

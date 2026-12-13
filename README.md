@@ -406,7 +406,8 @@ een paar minuten niets in, dan komt er een rustig scherm: een **zwevende hoes**,
 **grote klok** of **bijna zwart**. Alles verschuift langzaam, dus niets brandt in. Een
 nieuw nummer verschijnt een paar seconden als kaartje. De eerste toets maakt alleen
 wakker; volume werkt gewoon. 's Avonds kan hij vanzelf naar een donkerdere stijl.
-Instellingen → Schermbeveiliging, met **Nu bekijken** om het meteen te zien.
+Staat standaard uit: zet hem aan in Instellingen → Schermbeveiliging, met **Nu bekijken**
+om het meteen te zien.
 
 ## AirPlay
 
