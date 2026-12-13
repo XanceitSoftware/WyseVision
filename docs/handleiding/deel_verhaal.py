@@ -91,7 +91,7 @@ DAG7 = [
     ("01:07", "1.37", "Schermbeveiliging bij radio en muziek: zwevende hoes, grote klok of bijna zwart", True),
     ("01:15", "1.37.1", "De schermbeveiliging staat standaard uit", False),
     ("11:01", "1.37.2", "Lang indrukken werkt weer bij afstandsbedieningen die stuiteren", False),
-    ("19:15", "1.37.3", "Speciale tekens en spaties in wachtwoorden bij het instellen, ook met Shift op een toetsenbord", False),
+    ("19:01", "1.37.3", "Speciale tekens en spaties in wachtwoorden bij het instellen, ook met Shift op een toetsenbord", False),
 ]
 
 CHAPTERS = [
