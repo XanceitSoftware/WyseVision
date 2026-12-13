@@ -96,14 +96,14 @@ CHAPTERS = [
 ("h2", "Stap 1: de ISO op een USB-stick zetten"),
 ("p", "De installatie komt als één bestand, een ISO, bijvoorbeeld `wysevision-1.37.3-amd64.iso`. Het versienummer van de ISO maakt weinig uit: een Wyse werkt zichzelf na de installatie bij naar de nieuwste versie."),
 ("ol", [
-"Kreeg je de ISO in delen (`.00.part`, `.01.part`, `.02.part`), voeg ze dan samen. Op Windows, in de map met alle delen:",
+"Kreeg je de ISO in delen (`.00.part` tot en met `.03.part`), voeg ze dan samen. Op Windows, in de map met alle delen:",
 ]),
-("code", ["copy /b wysevision-1.37.3-amd64.iso.00.part + wysevision-1.37.3-amd64.iso.01.part + wysevision-1.37.3-amd64.iso.02.part wysevision-1.37.3-amd64.iso"]),
+("code", ["copy /b wysevision-1.37.3-amd64.iso.00.part + wysevision-1.37.3-amd64.iso.01.part + wysevision-1.37.3-amd64.iso.02.part + wysevision-1.37.3-amd64.iso.03.part wysevision-1.37.3-amd64.iso"]),
 ("p", "Op Linux of macOS gaat dat met:"),
 ("code", ["cat wysevision-1.37.3-amd64.iso.0?.part > wysevision-1.37.3-amd64.iso"]),
 ("ol", ["Controleer of de download klopt. Op Windows:"], 2),
 ("code", ["certutil -hashfile wysevision-1.37.3-amd64.iso SHA256"]),
-("p", "De uitkomst moet zijn: `bdff6e141f061fdc6ae35b2566e478eca0ead167a1145ce933ceeb29ac791320`. Op Linux gebruik je `sha256sum`, op macOS `shasum -a 256`. Komt de uitkomst niet overeen, download dan opnieuw: een kapotte ISO geeft vreemde fouten halverwege de installatie."),
+("p", "De uitkomst moet zijn: `394858ecbdd9a21b87eeb693a817dcff3ee78b0be8a624b6f36cb3631845f1af`. Op Linux gebruik je `sha256sum`, op macOS `shasum -a 256`. Komt de uitkomst niet overeen, download dan opnieuw: een kapotte ISO geeft vreemde fouten halverwege de installatie."),
 ("ol", ["Zet de ISO met **balenaEtcher** of **Rufus** op de stick. Kies in Rufus de **DD-modus** als hij erom vraagt. Kopieer de ISO niet gewoon als bestand naar de stick: dan start de Wyse er niet van."], 3),
 ("h2", "Stap 2: de Wyse vanaf de stick starten"),
 ("ol", [
