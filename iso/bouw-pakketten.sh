@@ -48,6 +48,10 @@ echo "==> Debian-pakketten ophalen"
 "${APT[@]}" update >/dev/null
 # shellcheck disable=SC2086
 "${APT[@]}" install -y --download-only $PACKAGES $FONT_PACKAGES $EXTRA_PACKAGES tailscale >/dev/null
+# AirPlay: Shairport Sync, en nqptp voor AirPlay 2 als Debian dat pakket heeft
+for p in shairport-sync dbus nqptp; do
+    "${APT[@]}" install -y --download-only "$p" >/dev/null 2>&1 && echo "   $p" || echo "   $p niet in Debian"
+done
 
 rm -rf "$UIT"
 mkdir -p "$UIT/debs" "$UIT/wheels" "$UIT/extra"

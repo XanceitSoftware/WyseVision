@@ -46,7 +46,7 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 
 ## Installeren met de installatiestick (makkelijkst)
 
-1. Zet `wysevision-1.25.0-amd64.iso` (±1,2 GB) op een USB-stick van minstens 2 GB met
+1. Zet `wysevision-1.37.3-amd64.iso` (±1,2 GB) op een USB-stick van minstens 2 GB met
    **balenaEtcher** of **Rufus** (in Rufus: "DD-modus" kiezen als hij erom vraagt).
 2. Sluit de Wyse aan op het **netwerk met een kabel**, steek de stick erin en
    zet hem aan. Druk op **F12** voor het opstartmenu en kies de USB-stick.
