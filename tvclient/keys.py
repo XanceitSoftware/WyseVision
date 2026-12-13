@@ -95,6 +95,10 @@ class KeyFilter:
     een tweede ingang binnen 50 ms. Snel tikken (40 ms tussen loslaten en indrukken) en vasthouden om te
     bladeren werken zoals altijd. Sterk is ruimer en laat herhalingen pas na 0,35 s toe.
     Een druk die tegengehouden wordt, neemt zijn herhalingen en loslaten mee.
+
+    Stuiteren wordt samengevoegd: het loslaten wacht heel even (de stuiterduur, 20 ms). Komt dezelfde toets
+    binnen die tijd weer, dan was het één druk die nog steeds ingedrukt is. Zo blijft lang indrukken werken
+    bij afstandsbedieningen die aan het begin van een druk even los en weer in gaan.
     """
     MODES = {"uit": None, "normaal": (0.02, 0.05, 0.0), "sterk": (0.045, 0.12, 0.35)}
 
@@ -105,6 +109,7 @@ class KeyFilter:
         self.up = {}              # (apparaat, toets) -> tijd van loslaten
         self.last = {}            # toets -> (apparaat, tijd) van de laatste doorgelaten druk
         self.dropped = set()
+        self.pending = {}         # (apparaat, toets) -> tijd van een loslaten dat nog even wacht
 
     def set_mode(self, mode):
         self.cfg = self.MODES.get(mode, self.MODES["normaal"])
@@ -117,7 +122,16 @@ class KeyFilter:
                 self.dropped.discard(k)
                 return False, "", 0
             self.up[k] = now
+            if self.cfg is not None and self.cfg[0] > 0:
+                self.pending[k] = now             # even wachten: misschien stuitert hij (zie due())
+                return False, "later", 0
             return True, "", 0
+        if value == 1 and k in self.pending:
+            since_up = now - self.pending.pop(k)
+            if self.cfg is not None and since_up < self.cfg[0]:
+                # los en meteen weer in: één druk die nog loopt. Geen nieuwe druk, geen loslaten.
+                return False, "stuiteren", int(since_up * 1000)
+            self.up[k] = now - since_up           # (komt niet voor: feed() laat eerst los wat klaar is)
         if value == 2 and k in self.dropped:      # herhaling van een tegengehouden druk
             return False, "", 0
         if value == 1:
@@ -140,6 +154,32 @@ class KeyFilter:
         self.down[k] = now
         self.last[name] = (dev, now)
         return True, "", 0
+
+    def due(self, now):
+        """Toetsen waarvan het loslaten lang genoeg gewacht heeft: nu echt loslaten."""
+        wait = self.cfg[0] if self.cfg else 0
+        out = [k for k, t in self.pending.items() if now - t >= wait]
+        for k in out:
+            del self.pending[k]
+        return [name for _, name in out]
+
+    def next_due(self, now):
+        """Seconden tot het volgende wachtende loslaten, of None."""
+        if not self.pending:
+            return None
+        wait = self.cfg[0] if self.cfg else 0
+        return max(0.0, min(self.pending.values()) + wait - now)
+
+    def feed(self, dev, name, value, now):
+        """Eén toetsgebeurtenis door het filter. Geeft een lijst van wat de app moet krijgen:
+        ("down", naam, herhaling), ("up", naam) of ("dropped", naam, reden, ms)."""
+        out = [("up", n) for n in self.due(now)]          # eerst wat al lang genoeg wachtte
+        ok, why, ms = self.check(dev, name, value, now)
+        if ok:
+            out.append(("down", name, value == 2) if value else ("up", name))
+        elif why and why != "later":
+            out.append(("dropped", name, why, ms))
+        return out
 
 
 class KeyReader:
@@ -185,10 +225,13 @@ class KeyReader:
             if not fds:
                 time.sleep(1)
                 continue
+            wait = self.filter.next_due(time.monotonic())
             try:
-                ready, _, _ = select.select(list(fds), [], [], 1.0)
+                ready, _, _ = select.select(list(fds), [], [], 1.0 if wait is None else min(1.0, wait + 0.001))
             except (OSError, ValueError):
                 ready = []
+            for name in self.filter.due(time.monotonic()):
+                self.events.put(("rawkey-up", name))
             for fd in ready:
                 path, dev = fds[fd]
                 try:
@@ -201,19 +244,16 @@ class KeyReader:
                         if name in ("KEY_LEFTCTRL", "KEY_RIGHTCTRL"):
                             self.ctrl = ev.value != 0
                             continue
-                        if ev.value == 0:
-                            if self.filter.check(path, name, 0, time.monotonic())[0]:
-                                self.events.put(("rawkey-up", name))
-                            continue
                         if self.ctrl and name == "KEY_Q" and ev.value == 1:
                             self.events.put(("quit", None))
                             continue
-                        ok, why, ms = self.filter.check(path, name, ev.value, time.monotonic())
-                        if not ok:
-                            if why:
-                                self.events.put(("rawkey-dropped", (name, dev.name, why, ms)))
-                            continue
-                        self.events.put(("rawkey", (name, dev.name, ev.value == 2)))
+                        for out in self.filter.feed(path, name, ev.value, time.monotonic()):
+                            if out[0] == "down":
+                                self.events.put(("rawkey", (out[1], dev.name, out[2])))
+                            elif out[0] == "up":
+                                self.events.put(("rawkey-up", out[1]))
+                            else:
+                                self.events.put(("rawkey-dropped", (out[1], dev.name, out[2], out[3])))
                 except OSError:      # apparaat losgekoppeld
                     try:
                         dev.close()
