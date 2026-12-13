@@ -354,7 +354,7 @@ class Painter:
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
-                 "themes", "themeedit")
+                 "themes", "themeedit", "screensaver")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -365,6 +365,11 @@ class Painter:
         clock = vm.get("clock", "")
         if vm.get("standby"):
             self.draw_standby(vm["standby"], clock)
+            return self.img
+        if vm.get("screensaver"):
+            self.draw_screensaver(vm["screensaver"])
+            if vm.get("volume"):
+                self.draw_volume(vm["volume"])
             return self.img
         if vm.get("wifi"):
             self.draw_wifi(vm["wifi"], clock)
@@ -2625,8 +2630,9 @@ class AppScreens:
 from .jellyfin_ui import JfScreens  # noqa: E402
 from .cd_ui import CdScreens  # noqa: E402
 from .themepick_ui import ThemeScreens  # noqa: E402
+from .screensaver_ui import ScreensaverScreens  # noqa: E402
 
-for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens):
+for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

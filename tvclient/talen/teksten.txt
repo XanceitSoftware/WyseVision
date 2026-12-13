@@ -5445,3 +5445,97 @@ fy: Wurkje Wysevision by om AirPlay te brûken
 nl: Status
 en: Status
 fy: Steat
+
+# == Schermbeveiliging (1.37) ====================================================
+
+nl: Schermbeveiliging
+en: Screensaver
+fy: Skermbefeiliging
+
+nl: Bij radio, Spotify, AirPlay en cd, als je even niets indrukt
+en: With radio, Spotify, AirPlay and CD, when you haven't pressed anything for a while
+fy: By radio, Spotify, AirPlay en cd, as jo efkes neat yndrukke
+
+nl: Na
+en: After
+fy: Nei
+
+nl: Hoe lang er niets ingedrukt is
+en: How long nothing has been pressed
+fy: Hoe lang der neat yndrukt is
+
+nl: 20 minuten
+en: 20 minutes
+fy: 20 minuten
+
+nl: Stijl
+en: Style
+fy: Styl
+
+nl: Zwevende hoes, grote klok of bijna zwart
+en: Floating cover, big clock or almost black
+fy: Sweevjende hoes, grutte klok of hast swart
+
+nl: Zwevende hoes
+en: Floating cover
+fy: Sweevjende hoes
+
+nl: Grote klok
+en: Big clock
+fy: Grutte klok
+
+nl: 's Avonds donkerder
+en: Darker in the evening
+fy: Jûns tsjusterder
+
+nl: Vanaf dit tijdstip de avondstijl, tot 7:00
+en: The evening style from this time on, until 7:00
+fy: Fan dizze tiid ôf de jûnsstyl, oant 7:00
+
+nl: Vanaf 22:00
+en: From 22:00
+fy: Fan 22:00 ôf
+
+nl: Vanaf 23:00
+en: From 23:00
+fy: Fan 23:00 ôf
+
+nl: Vanaf 00:00
+en: From 00:00
+fy: Fan 00:00 ôf
+
+nl: Avondstijl
+en: Evening style
+fy: Jûnsstyl
+
+nl: Wat je 's avonds ziet
+en: What you see in the evening
+fy: Wat jo jûns sjogge
+
+nl: Nieuw nummer tonen
+en: Show new song
+fy: Nij nûmer sjen litte
+
+nl: Titel en hoes een paar seconden in beeld
+en: Title and cover on screen for a few seconds
+fy: Titel en hoes in pear sekonden yn byld
+
+nl: Nu bekijken
+en: Preview now
+fy: No besjen
+
+nl: Laat de gekozen stijl meteen zien; een toets maakt weer wakker
+en: Shows the chosen style right away; any button wakes it up
+fy: Lit de keazen styl daliks sjen; in knop makket wer wekker
+
+nl: Zo ziet de schermbeveiliging eruit
+en: This is what the screensaver looks like
+fy: Sa sjocht de skermbefeiliging der út
+
+nl: Voorbeeld
+en: Preview
+fy: Foarbyld
+
+nl: Cd
+en: CD
+fy: Cd

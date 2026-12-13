@@ -550,6 +550,8 @@ class App(ExtrasMixin, SetupMixin):
     def on_raw_key(self, name, repeat=False, dev=None):
         """Een toets van evdev (of HDMI-CEC): eerst leren, dan vertalen naar een actie."""
         self.last_raw_key = name
+        if self.ss_on and not repeat and self.ss_wake(self.action_of(name, dev)):
+            return
         if self.remote_raw(name, dev, repeat):
             self.last_input = time.time()
             return
@@ -623,6 +625,8 @@ class App(ExtrasMixin, SetupMixin):
     def on_key(self, key):
         self.last_input = time.time()
         self.dirty = True
+        if self.ss_wake(key):
+            return                        # schermbeveiliging: de eerste toets maakt alleen wakker
         if self.standby:
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return
@@ -1066,6 +1070,11 @@ class App(ExtrasMixin, SetupMixin):
             vm["boot"] = {"text": "Even geduld…" if not self.retry_at else "Verbinden met tvheadend…"}
             if self.toast and self.retry_at:
                 vm["toast"] = self.toast
+            return vm
+        if self.ss_on:
+            vm["screensaver"] = self._vm_screensaver(t)
+            if self.visible("volume"):
+                vm["volume"] = {"value": self.volume, "muted": self.muted}
             return vm
         cur = self.chan(self.current)
         if self.rec_play:

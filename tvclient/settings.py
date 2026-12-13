@@ -44,6 +44,12 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
 DEFAULTS = {
+    "ss": True,
+    "ss_after": 5,
+    "ss_style": "hoes",
+    "ss_night": 23,
+    "ss_night_style": "zwart",
+    "ss_song": True,
     "airplay": True,
     "airplay_name": "Wysevision",
     "airplay_switch": "auto",
@@ -660,6 +666,24 @@ def build_menu(app):
     else:
         spot = [info("Spotify Connect", "nog niet geïnstalleerd", "Werk Wysevision bij om Spotify te gebruiken")]
 
+    from .screensaver import STYLES, NIGHT_STYLES
+    schermbev = [
+        choice("ss", "Schermbeveiliging", "Bij radio, Spotify, AirPlay en cd, als je even niets indrukt",
+               ONOFF, st["ss"], s("ss")),
+        choice("ss_after", "Na", "Hoe lang er niets ingedrukt is",
+               [(2, "2 minuten"), (5, "5 minuten"), (10, "10 minuten"), (20, "20 minuten")], st["ss_after"],
+               s("ss_after")),
+        choice("ss_style", "Stijl", "Zwevende hoes, grote klok of bijna zwart", STYLES, st["ss_style"], s("ss_style")),
+        choice("ss_night", "'s Avonds donkerder", "Vanaf dit tijdstip de avondstijl, tot 7:00",
+               [(None, "Uit"), (22, "Vanaf 22:00"), (23, "Vanaf 23:00"), (0, "Vanaf 00:00")], st["ss_night"],
+               s("ss_night")),
+        choice("ss_night_style", "Avondstijl", "Wat je 's avonds ziet", NIGHT_STYLES, st["ss_night_style"],
+               s("ss_night_style")),
+        choice("ss_song", "Nieuw nummer tonen", "Titel en hoes een paar seconden in beeld", ONOFF, st["ss_song"],
+               s("ss_song")),
+        action("ss_try", "Nu bekijken", "Laat de gekozen stijl meteen zien; een toets maakt weer wakker",
+               app.ss_try, ""),
+    ]
     from . import airplay as apl
     if apl.installed():
         ver, ap2 = apl.version()
@@ -706,7 +730,7 @@ def build_menu(app):
                app.check_update),
     ]
 
-    return [("Weergave", weergave), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
+    return [("Weergave", weergave), ("Schermbeveiliging", schermbev), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
             ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("AirPlay", ap_items), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem)]
 

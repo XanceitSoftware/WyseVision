@@ -399,6 +399,15 @@ poort 3678. go-librespot wordt elke nacht bijgewerkt.
 Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
+## Schermbeveiliging
+
+Speelt er alleen geluid (radio, internetradio, Spotify, AirPlay of een cd) en druk je
+een paar minuten niets in, dan komt er een rustig scherm: een **zwevende hoes**, een
+**grote klok** of **bijna zwart**. Alles verschuift langzaam, dus niets brandt in. Een
+nieuw nummer verschijnt een paar seconden als kaartje. De eerste toets maakt alleen
+wakker; volume werkt gewoon. 's Avonds kan hij vanzelf naar een donkerdere stijl.
+Instellingen → Schermbeveiliging, met **Nu bekijken** om het meteen te zien.
+
 ## AirPlay
 
 Kies op je iPhone, iPad of Mac in het AirPlay-menu **Wysevision** (of de kamernaam) en

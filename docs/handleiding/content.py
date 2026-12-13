@@ -148,6 +148,7 @@ INDEX_TERMS = [
 ("Programma-info", r"programma-info"),
 ("Radio", r"\bradio(zender|lijst|gids)?\b"),
 ("Reclame overslaan", r"reclame"),
+("Schermbeveiliging", r"schermbeveiliging"),
 ("Schermfrequentie (Hz)", r"schermfrequentie|\b[56]0 hz"),
 ("Schermtoetsenbord", r"schermtoetsenbord"),
 ("Slaaptimer", r"slaaptimer"),
