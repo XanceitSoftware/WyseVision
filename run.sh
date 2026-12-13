@@ -8,7 +8,8 @@ cd /opt/tvclient || exit 1
 # niets op het scherm zetten: het opstartbeeld blijft staan tot mpv het overneemt
 setterm --cursor off --blank 0 --powersave off 2>/dev/null || true
 splash() {   # zie tvclient/splash.py; mag nooit de start tegenhouden
-    timeout 10 python3 -m tvclient.splash "$1" 2>>"$LOG" || true
+    # altijd vanuit /opt/tvclient: na een update is de oude map weg en vindt python tvclient niet
+    ( cd /opt/tvclient 2>/dev/null && timeout 10 python3 -m tvclient.splash "$1" 2>>"$LOG" ) || true
 }
 while true; do
     # logbestand klein houden

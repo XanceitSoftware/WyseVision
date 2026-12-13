@@ -143,7 +143,7 @@ CHAPTERS = [
 ("ul", [
 "De versie van Wysevision (Instellingen → Systeem).",
 "Wat je deed, wat je verwachtte en wat er gebeurde.",
-"De laatste regels van het logboek: `sudo journalctl -u tvclient -n 50 --no-pager`.",
+"De laatste regels van het logboek: `sudo tail -n 50 /home/tv/.local/state/tvclient/tvclient.log`.",
 "Bij beeldproblemen: een paar regels van `zaptest.py kijk`.",
 "Bij serverproblemen: de versie van tvheadend en wat er onder Status → Subscriptions staat.",
 ]),
