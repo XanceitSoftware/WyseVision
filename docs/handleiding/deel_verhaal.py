@@ -92,7 +92,7 @@ DAG7 = [
     ("01:15", "1.37.1", "De schermbeveiliging staat standaard uit", False),
     ("11:01", "1.37.2", "Lang indrukken werkt weer bij afstandsbedieningen die stuiteren", False),
     ("19:01", "1.37.3", "Speciale tekens en spaties in wachtwoorden bij het instellen, ook met Shift op een toetsenbord", False),    ("22:44", "1.37.4", "Na een update weer het opstartlogo in plaats van tekens op het scherm", False),    ("22:49", "1.37.5", "AirPlay: het volume van de iPhone volgen of negeren", False),
-    ("23:05", "1.38", "Signaalsterkte: streepjes in de infobalk, een waarschuwing bij zwak signaal en details in het snelmenu", True),
+    ("23:05", "1.38", "Signaalsterkte: streepjes in de infobalk, een waarschuwing bij zwak signaal en details in het snelmenu", True),    ("23:12", "1.38.1", "Signaal: alles aan of uit, en het percentage in de infobalk alleen als je wilt", False),
 ]
 
 CHAPTERS = [

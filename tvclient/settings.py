@@ -45,6 +45,7 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 
 DEFAULTS = {
     "signal": True,
+    "signal_pct": False,
     "signal_warn": True,
     "ss": False,
     "ss_after": 5,
@@ -290,10 +291,17 @@ def build_menu(app):
                 (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),
-        choice("signal", "Signaalsterkte", "Streepjes bij kabel, antenne of satelliet in de infobalk",
+        choice("signal", "Signaal meten", "Uit als je alleen IPTV kijkt, of als het je niet interesseert",
                ONOFF, st["signal"], s("signal")),
-        choice("signal_warn", "Waarschuwen bij zwak signaal", "Een melding als het signaal een tijdje zwak is",
-               ONOFF, st["signal_warn"], s("signal_warn")),
+    ]
+    if st["signal"]:
+        weergave += [
+            choice("signal_pct", "Percentage in de infobalk", "Naast de streepjes ook het getal",
+                   ONOFF, st["signal_pct"], s("signal_pct")),
+            choice("signal_warn", "Waarschuwen bij zwak signaal", "Een melding als het signaal een tijdje zwak is",
+                   ONOFF, st["signal_warn"], s("signal_warn")),
+        ]
+    weergave += [
         choice("ui_quality", "Menu's tekenen", "Snel tekent op 720p en laat de grafische chip vergroten",
                [("fast", "Snel"), ("sharp", "Scherp (trager)")], st["ui_quality"], s("ui_quality")),
         choice("show_logos", "Zenderlogo's", "Logo's uit tvheadend tonen",

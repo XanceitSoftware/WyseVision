@@ -5701,3 +5701,19 @@ fy: Antenne
 nl: Satelliet
 en: Satellite
 fy: Satellyt
+
+nl: Signaal meten
+en: Measure signal
+fy: Sinjaal mjitte
+
+nl: Uit als je alleen IPTV kijkt, of als het je niet interesseert
+en: Off if you only watch IPTV, or if you don't care about it
+fy: Ut as jo allinnich IPTV sjogge, of as it dy net ynteressearret
+
+nl: Percentage in de infobalk
+en: Percentage in the info bar
+fy: Persintaazje yn de ynfobalke
+
+nl: Naast de streepjes ook het getal
+en: The number next to the bars
+fy: It getal neist de streekjes

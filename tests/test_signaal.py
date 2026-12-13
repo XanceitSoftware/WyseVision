@@ -57,7 +57,17 @@ def run(shots=None):
     poll()
     assert calls == [c.name] and app.sig["level"] == 4
     badge = next(b for b in app.stream_badges(c) if b[0] == "src")
-    assert badge[1] == "Ziggo" and badge[3] == 4 and badge[4] == 98
+    assert badge[1] == "Ziggo" and badge[3] == 4 and badge[4] is None        # percentage standaard uit
+    app.settings.set("signal_pct", True)
+    badge = next(b for b in app.stream_badges(c) if b[0] == "src")
+    assert badge[4] == 98
+    # instellingen: percentage en waarschuwing alleen als meten aan staat
+    ids = [i["id"] for i in dict(app.menu())["Weergave"]]
+    assert {"signal", "signal_pct", "signal_warn"} <= set(ids)
+    app.settings.set("signal", False)
+    ids = [i["id"] for i in dict(app.menu())["Weergave"]]
+    assert "signal" in ids and "signal_pct" not in ids and "signal_warn" not in ids
+    app.settings.set("signal", True)
     if shots:
         from tvclient.ui import Painter
         p = Painter(1280, 720, app.settings["accent"], demo.FakeIcons())
@@ -130,12 +140,17 @@ def run(shots=None):
     v = app.screen_vm()["signal"]
     assert v["verdict"] == "Goed" and v["rows"][0][0] == "Bitrate"
 
-    # uitgezet: niets meten
+    # uitgezet: niets meten, geen streepjes, geen regel in het snelmenu
     app.close_overlay()
     calls.clear()
     app.settings.set("signal", False)
     poll()
-    assert calls == [] and app.sig is None
+    assert calls == [] and app.sig is None and app.sig_badge() is None
+    app.open_quickmenu()
+    assert "signal" not in app.qm_keys()
+    app.run_long("SIGNAL")
+    assert app.overlay != "signal"
+    app.close_overlay()
 
     # tekenen in alle talen
     from tvclient import taal

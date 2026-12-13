@@ -198,7 +198,7 @@ class SignalMixin:
         m = self.sig
         if not m or not self.settings["signal"] or m.get("level") is None:
             return None
-        return m["level"], m["score"]
+        return m["level"], (m["score"] if self.settings["signal_pct"] else None)
 
     # -- paneel --
     def open_signal(self):

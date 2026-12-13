@@ -406,8 +406,8 @@ infobalk streepjes met een percentage, uit `/api/status/inputs` van tvheadend. G
 goed, geel matig, rood zwak. Blijft het signaal zwak, dan komt er een melding. In het
 snelmenu staat de regel **Signaal**: OK opent een paneel met sterkte, kwaliteit (SNR),
 bitrate, fouten in de laatste minuut en een lijntje van twee minuten. Met ▲ ▼ zap je
-terwijl het paneel openblijft. Instellingen → Weergave: Signaalsterkte en Waarschuwen bij
-zwak signaal.
+terwijl het paneel openblijft. Instellingen → Weergave: Signaal meten (alles aan/uit, bijvoorbeeld
+bij alleen IPTV), Percentage in de infobalk (standaard uit) en Waarschuwen bij zwak signaal.
 
 ## Schermbeveiliging
 

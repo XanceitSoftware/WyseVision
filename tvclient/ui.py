@@ -782,8 +782,8 @@ class Painter:
             return 10 + 25 + (self.width(b[1], 13, 600) + 4 if b[1] else 0) + 8
         if k == "src":
             w = 10 + 22 + (self.width(b[1], 13, 600) if b[1] else -6) + 12
-            if len(b) > 3:                                  # signaalsterkte: streepjes en percentage
-                w += 6 + 22 + 5 + self.width(f"{b[4]}%", 12, 600)
+            if len(b) > 3:                                  # signaalsterkte: streepjes (en percentage)
+                w += 6 + 22 + (5 + self.width(f"{b[4]}%", 12, 600) if b[4] is not None else -4)
             return w
         if k == "rec":
             return 10 + 16 + self.width("REC", 13, 700) + 12
@@ -851,7 +851,8 @@ class Painter:
                 if k == "src" and len(b) > 3:
                     sx = tx + (self.width(label, 13, 600) + 6 if label else 0)
                     self.signal_bars(sx, mid + 7, b[3], col)
-                    self.text(sx + 27, mid, f"{b[4]}%", 12, 600, col, anchor="lm")
+                    if b[4] is not None:
+                        self.text(sx + 27, mid, f"{b[4]}%", 12, 600, col, anchor="lm")
             bx -= 8
         return bx
 
