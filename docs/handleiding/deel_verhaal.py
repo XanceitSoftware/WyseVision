@@ -88,7 +88,7 @@ DAG6 = [
 DAG7 = [
     ("00:17", "1.35", "Thema kiezen met voorbeeld en accentkleur, en je eigen thema's maken", True),
     ("00:31", "1.36", "AirPlay: muziek van je iPhone, iPad of Mac, met hoes en bediening", True),
-    ("01:30", "1.37", "Schermbeveiliging bij radio en muziek: zwevende hoes, grote klok of bijna zwart", True),
+    ("01:07", "1.37", "Schermbeveiliging bij radio en muziek: zwevende hoes, grote klok of bijna zwart", True),
 ]
 
 CHAPTERS = [
