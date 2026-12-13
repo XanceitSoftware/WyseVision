@@ -5539,3 +5539,19 @@ fy: Foarbyld
 nl: Cd
 en: CD
 fy: Cd
+
+nl: Volume van de iPhone
+en: iPhone volume
+fy: Folume fan de iPhone
+
+nl: Volgen: de schuif op je iPhone telt mee · Negeren: altijd vol, je regelt het met de afstandsbediening
+en: Follow: the slider on your iPhone counts · Ignore: always full, you use the remote
+fy: Folgje: de skúf op dyn iPhone telt mei · Negearje: altyd fol, do regelst it mei de ôfstânsbetsjinning
+
+nl: Volgen
+en: Follow
+fy: Folgje
+
+nl: Negeren
+en: Ignore
+fy: Negearje

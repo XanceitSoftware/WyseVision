@@ -422,8 +422,9 @@ klassieke AirPlay, met zo'n twee seconden vertraging). Het geluid gaat net als b
 Spotify als ruwe PCM via een FIFO naar mpv; titels en hoes komen via de metadata-pipe,
 pauze en volgende gaan via D-Bus terug naar de iPhone.
 
-Instellingen → AirPlay: aan/uit, naam, meteen overschakelen of eerst vragen, en of het
-AirPlay 2 is.
+Instellingen → AirPlay: aan/uit, naam, meteen overschakelen of eerst vragen, het volume van
+de iPhone volgen of negeren (dan altijd vol en regel je het met de afstandsbediening), en of
+het AirPlay 2 is.
 
 ## Wifi
 

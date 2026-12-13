@@ -50,12 +50,13 @@ def version():
     return _VERSION["v"]
 
 
-def config_text(name):
-    """De instellingen van Shairport Sync. Alleen de naam verschilt per Wyse."""
+def config_text(name, ignore_volume=False):
+    """De instellingen van Shairport Sync. Per Wyse verschillen de naam en of het iPhone-volume telt."""
     name = re.sub(r'["\\\n]', "", str(name or "Wysevision"))[:40] or "Wysevision"
-    return f"""// Gemaakt door Wysevision; wordt overschreven als je de naam verandert.
+    ignore = '\n    ignore_volume_control = "yes";' if ignore_volume else ""
+    return f"""// Gemaakt door Wysevision; wordt overschreven als je de naam of het volume verandert.
 general = {{
-    name = "{name}";
+    name = "{name}";{ignore}
     output_backend = "pipe";
     interpolation = "basic";
     dbus_service_bus = "system";
@@ -76,12 +77,26 @@ sessioncontrol = {{
 """
 
 
-def set_device_name(name):
-    """Naam in de instellingen zetten en de dienst herstarten (dan staat de nieuwe naam op je iPhone)."""
+def current_config():
+    """(naam, iPhone-volume negeren) uit het instellingenbestand, voor zover het er staat."""
+    try:
+        with open(CONF) as f:
+            txt = f.read()
+    except OSError:
+        return None, False
+    m = re.search(r'^\s*name = "([^"]*)";', txt, re.M)
+    return (m.group(1) if m else None), bool(re.search(r'ignore_volume_control\s*=\s*"yes"', txt))
+
+
+def set_device_name(name, ignore_volume=None):
+    """Naam (en eventueel het iPhone-volume) in de instellingen zetten en de dienst herstarten.
+    ignore_volume None: laten zoals het was."""
+    if ignore_volume is None:
+        ignore_volume = current_config()[1]
     try:
         os.makedirs(STATE, exist_ok=True)
         with open(CONF + ".tmp", "w") as f:
-            f.write(config_text(name))
+            f.write(config_text(name, ignore_volume))
         os.replace(CONF + ".tmp", CONF)
     except OSError:
         return False

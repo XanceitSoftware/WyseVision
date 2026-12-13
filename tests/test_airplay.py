@@ -71,6 +71,20 @@ def run(shots=None):
     txt = ap.config_text('Wy"se\\vision')
     assert 'name = "Wysevision";' in txt and 'output_backend = "pipe";' in txt and ap.META in txt
 
+    # -- iPhone-volume volgen of negeren; de naam veranderen laat die keuze staan --
+    assert "ignore_volume_control" not in ap.config_text("W") and 'ignore_volume_control = "yes";' in ap.config_text("W", True)
+    tmp = tempfile.mkdtemp()
+    old = (ap.STATE, ap.CONF, ap.service)
+    ap.STATE, ap.CONF, ap.service = tmp, os.path.join(tmp, "shairport-sync.conf"), lambda action: None
+    assert ap.current_config() == (None, False)
+    ap.set_device_name("Wysevision", True)
+    assert ap.current_config() == ("Wysevision", True)
+    ap.set_device_name("Wysevision Woonkamer")
+    assert ap.current_config() == ("Wysevision Woonkamer", True)
+    ap.set_device_name("Wysevision Woonkamer", False)
+    assert ap.current_config() == ("Wysevision Woonkamer", False)
+    ap.STATE, ap.CONF, ap.service = old
+
     # -- de lezer leest een echte FIFO --
     d = tempfile.mkdtemp()
     fifo = os.path.join(d, "metadata")
@@ -161,7 +175,12 @@ def run(shots=None):
     # instellingen
     sec = dict(app.menu())["AirPlay"]
     ids = [i["id"] for i in sec]
-    assert ids[:3] == ["airplay", "airplay_name", "airplay_switch"]
+    assert ids[:4] == ["airplay", "airplay_name", "airplay_switch", "airplay_volume"]
+    vol = next(i for i in sec if i["id"] == "airplay_volume")
+    got = []
+    ap.set_device_name = lambda n, ignore=None: got.append((n, ignore))
+    vol["on_set"]("negeren")
+    assert app.settings["airplay_volume"] == "negeren" and got == [(app.settings["airplay_name"], True)]
     status = next(i for i in sec if i["label"] == "Status")
     assert "AirPlay 2" in status["desc"]
     # kamernaam geeft ook AirPlay een naam (zolang die nog standaard is)
