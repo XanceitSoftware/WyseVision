@@ -402,10 +402,11 @@ overschakelt of eerst vraagt.
 ## USB-geluidskaart
 
 Steek een USB-geluidskaart of USB-koptelefoon in, ook terwijl de Wyse aan staat: Wysevision kijkt
-elke 3 seconden in `/proc/asound`. Instellingen → Geluid → Audio-uitgang: **Automatisch (HDMI)**,
-**USB als die er is, anders HDMI**, of een vaste uitgang met een duidelijke naam (HDMI 1,
-USB: …, Koptelefoon). Is een vaste uitgang weg, dan valt het geluid terug op HDMI in plaats van
-stil te vallen. Elke wissel geeft een melding. Met een USB-kaart aangesloten staat in het
+elke 3 seconden in `/proc/asound`. Instellingen → Geluid → Audio-uitgang: **Automatisch (de tv)**,
+**USB als die er is, anders de tv**, of een vaste uitgang met een duidelijke naam (Scherm: SAMSUNG,
+USB: …, Koptelefoon). De drie "HDMI"-pijpen van de geluidschip (de Wyse heeft twee DisplayPorts)
+krijgen de naam van het aangesloten scherm uit de ELD, of "(geen scherm)". Is een vaste uitgang weg,
+dan valt het geluid terug op de tv in plaats van stil te vallen. Elke wissel geeft een melding. Met een USB-kaart aangesloten staat in het
 snelmenu **Geluid via: TV / USB**.
 
 ## Signaalsterkte

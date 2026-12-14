@@ -5751,3 +5751,35 @@ fy: Koptillefoan / analooch
 nl: {a} (niet aangesloten)
 en: {a} (not connected)
 fy: {a} (net oansletten)
+
+nl: Tv
+en: TV
+fy: Tv
+
+nl: Geluid via de tv
+en: Sound via the TV
+fy: Lûd fia de tv
+
+nl: Automatisch (de tv)
+en: Automatic (the TV)
+fy: Automatysk (de tv)
+
+nl: USB als die er is, anders de tv
+en: USB when connected, otherwise the TV
+fy: USB as dy der is, oars de tv
+
+nl: Scherm: {a}
+en: Screen: {a}
+fy: Skerm: {a}
+
+nl: Scherm-uitgang {a}
+en: Screen output {a}
+fy: Skermútgong {a}
+
+nl: Scherm-uitgang {a} (geen scherm)
+en: Screen output {a} (no screen)
+fy: Skermútgong {a} (gjin skerm)
+
+nl: Scherm-uitgang
+en: Screen output
+fy: Skermútgong
