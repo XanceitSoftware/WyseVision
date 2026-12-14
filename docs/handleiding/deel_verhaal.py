@@ -101,7 +101,7 @@ DAG8 = [
     ("20:54", "1.40", "Weerwaarschuwingen van het KNMI in het startmenu, voor je eigen provincie", True),
     ("21:11", "1.41", "Duits als vierde taal, met een QWERTZ-toetsenbord", True),
     ("21:17", "1.41.1", "Taal kiezen in een venstertje met OK; het toetsenbord gaat mee terug naar QWERTY", False),
-    ("21:45", "1.42", "Lange keuzelijsten in een venstertje, lettertypes in hun eigen letter", True),
+    ("21:30", "1.42", "Lange keuzelijsten in een venstertje, lettertypes in hun eigen letter", True),
 ]
 
 CHAPTERS = [
