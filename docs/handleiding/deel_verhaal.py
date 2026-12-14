@@ -96,7 +96,7 @@ DAG7 = [
 ]
 
 DAG8 = [
-    ("19:10", "1.39", "USB-geluidskaart: insteken en klaar, terugval op HDMI, duidelijke namen en TV/USB in het snelmenu", True),
+    ("18:58", "1.39", "USB-geluidskaart: insteken en klaar, terugval op HDMI, duidelijke namen en TV/USB in het snelmenu", True),
 ]
 
 CHAPTERS = [
