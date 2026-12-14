@@ -67,6 +67,14 @@ RENDER = {
              "correct-downscaling": True, "linear-downscaling": True, "sigmoid-upscaling": True},
 }
 
+
+# instellingen met een lijst namen: OK opent een venstertje (Taal heeft er een eigen)
+LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name"}
+
+
+def is_list_choice(item_id):
+    return item_id in LIST_CHOICES or item_id.startswith("long-")
+
 class App(ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
@@ -1027,6 +1035,8 @@ class App(ExtrasMixin, SetupMixin):
         elif key == "OK":
             if it["id"] == "language":
                 self.open_language_picker()
+            elif it["kind"] == "choice" and is_list_choice(it["id"]):
+                self.open_choice_picker(it)
             elif it["kind"] == "choice":
                 self._step_choice(it, 1)
             elif it["kind"] == "learn":
@@ -1055,6 +1065,22 @@ class App(ExtrasMixin, SetupMixin):
             if self.settings["language"] in WELCOME else 0
         self.open_picker("Taal", "Taal van de menu's", items,
                          lambda v: self.change_setting("language", v), back="settings", sel=cur)
+
+    def open_choice_picker(self, it):
+        """Lange lijst met namen kiezen in een venstertje (getallen houden ◀ ▶). Terug verandert niets."""
+        font = it["id"] == "font"
+        if font:
+            from .fonts import describe, USER_DIR
+            items = [(v, lbl, describe(v) or "") for v, lbl in it["choices"]]
+            sub = f"Eigen lettertype: zet het in {USER_DIR}"
+        else:
+            items = [(v, lbl, "") for v, lbl in it["choices"]]
+            sub = it["desc"]
+        vals = [v for v, _l, _d in items]
+        sel = vals.index(it["value"]) if it["value"] in vals else 0
+        self.open_picker(it["label"], sub, items, it["on_set"], back="settings", sel=sel)
+        if font:
+            self.picker["fonts"] = vals          # elke naam in zijn eigen letter
 
     def _step_choice(self, it, step):
         vals = [v for v, _ in it["choices"]]

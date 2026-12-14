@@ -6,7 +6,7 @@ CHAPTERS = [
 ("Instellingen", [
 ("lead", "Open Instellingen met de Instellingen-toets of via het startmenu. Links staan de onderdelen, rechts de instellingen. Kies met ▲ ▼, open met ▶ of OK, en verander een waarde met ◀ ▶."),
 ("img", "08-instellingen", "Instellingen, onderdeel Weergave.", 0.5),
-("p", "Wijzigingen gelden direct; er is geen knop om op te slaan. Onder elke instelling staat een korte uitleg. Regels zonder pijltjes zijn informatie: daar kun je niets veranderen. Regels die een actie uitvoeren, zoals **Wyse herstarten**, doe je met OK; de gevaarlijke vragen om een tweede keer OK."),
+("p", "Wijzigingen gelden direct; er is geen knop om op te slaan. Onder elke instelling staat een korte uitleg. Regels zonder pijltjes zijn informatie: daar kun je niets veranderen. Een keuze verander je met ◀ ▶. Bij een lange lijst met namen opent OK een venstertje met alle keuzes: Taal, Lettertype (elke naam in zijn eigen letter), Weerwaarschuwingen, Soort afstandsbediening, de toetsen voor lang indrukken en Naam van dit apparaat. Kies met ▲ ▼ en OK; Terug laat alles zoals het was. Bij getallen, zoals Audiovertraging, schuift OK gewoon één stap verder, zodat je meteen hoort of ziet wat het doet. Regels die een actie uitvoeren, zoals **Wyse herstarten**, doe je met OK; de gevaarlijke vragen om een tweede keer OK."),
 ("table", [["Onderdeel", "Wat je er regelt", "Meer in"],
 ["Weergave", "Thema, kleuren, infobalk, klok, logo's, lettertype, animaties, toetsenbord", "[[Thema's, lettertype en animaties]]"],
 ["Schermbeveiliging", "Rustig scherm bij radio en muziek: stijl, tijd, 's avonds donkerder", "[[Schermbeveiliging]]"],

@@ -101,6 +101,7 @@ DAG8 = [
     ("20:54", "1.40", "Weerwaarschuwingen van het KNMI in het startmenu, voor je eigen provincie", True),
     ("21:11", "1.41", "Duits als vierde taal, met een QWERTZ-toetsenbord", True),
     ("21:17", "1.41.1", "Taal kiezen in een venstertje met OK; het toetsenbord gaat mee terug naar QWERTY", False),
+    ("21:45", "1.42", "Lange keuzelijsten in een venstertje, lettertypes in hun eigen letter", True),
 ]
 
 CHAPTERS = [
@@ -146,7 +147,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "31"],
+["Tests die bij elke versie draaien", "1", "32"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

@@ -601,12 +601,31 @@ class Painter:
             self.rect(x + 20, yy, w - 40, rowh - 6, ROW_SEL if on else CHIP, r=10)
             if on:
                 self.rect(x + 20, yy, 4, rowh - 6, self.accent)
-            self.text(x + 44, yy + (rowh - 6) / 2, label, 17, 600, anchor="lm", maxw=300)
+            fonts = v.get("fonts")
+            if fonts:                                   # lettertype kiezen: de naam in die letter zelf
+                self._label_in_font(fonts[i], x + 44, yy + (rowh - 6) / 2, label, 21)
+            else:
+                self.text(x + 44, yy + (rowh - 6) / 2, label, 17, 600, anchor="lm", maxw=300)
             if desc:
                 self.text(x + w - 44, yy + (rowh - 6) / 2, desc, 13, 400, TEXT3, anchor="rm", maxw=360)
             yy += rowh
         if len(items) > rows:
             self.text(x + w - 44, y + 52, f"{sel + 1} / {len(items)}", 13, 500, TEXT3, anchor="ra")
+
+    def _label_in_font(self, key, x, y, s, size):
+        """Eén regel in een ander lettertype, zonder het menu-lettertype te wisselen (dat leegt alle caches)."""
+        cache = self.__dict__.setdefault("_pickfonts", {})
+        f = cache.get((key, size, self.s))
+        if f is None:
+            from .fonts import resolve
+            res = resolve(key) if key and key != "inter" else None
+            path = res[600][0] if res else _find_font(self.WEIGHTS[600])
+            try:
+                f = ImageFont.truetype(path, self.S(size))
+            except (OSError, TypeError):
+                f = self.font(size, 600)
+            cache[(key, size, self.s)] = f
+        self.d.text((self.S(x), self.S(y)), s, font=f, fill=TEXT, anchor="lm")
 
     def draw_phoneqr(self, v):
         w, h = 900, 470

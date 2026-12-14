@@ -366,6 +366,13 @@ Bij Deutsch hoort het schermtoetsenbord QWERTZ (Ö Ä Ü ß op de lettertoetsen)
 meteen goed, en Instellingen ook (bij een andere taal weer QWERTY; een eigen keuze voor ABC blijft).
 In Instellingen opent OK op **Taal** een venstertje met alle talen.
 
+## Keuzevensters
+
+Instellingen met een lijst namen openen met OK een venstertje (`open_picker`): Taal, Lettertype (elke naam in
+zijn eigen letter), Weerwaarschuwingen, Soort afstandsbediening, Lang op … en Naam van dit apparaat
+(`LIST_CHOICES` in `app.py`). Pas OK in het venster verandert iets; Terug laat alles staan. Getallen zoals
+Audiovertraging houden ◀ ▶ en OK als stap, zodat je het effect meteen hoort. ◀ ▶ werkt overal.
+
 ## Onderweg kijken (Tailscale)
 
 Instellingen → Onderweg → Koppelen toont een QR-code; inloggen met je telefoon koppelt de Wyse aan
