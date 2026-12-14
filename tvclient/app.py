@@ -460,7 +460,8 @@ class App(ExtrasMixin, SetupMixin):
             elif k == "zoom":
                 self.player.set("video-zoom", math.log2(1 + v / 100))
             elif k == "audio_device":
-                self.player.set("audio-device", v)
+                self.snd_applied = None              # opnieuw kiezen: USB, vast, of terug op HDMI
+                self.apply_audio_device()
             elif k == "audio_delay":
                 self.player.set("audio-delay", v / 1000)
             elif k == "start_buffer":

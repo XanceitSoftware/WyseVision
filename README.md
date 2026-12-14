@@ -399,6 +399,15 @@ poort 3678. go-librespot wordt elke nacht bijgewerkt.
 Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
+## USB-geluidskaart
+
+Steek een USB-geluidskaart of USB-koptelefoon in, ook terwijl de Wyse aan staat: Wysevision kijkt
+elke 3 seconden in `/proc/asound`. Instellingen → Geluid → Audio-uitgang: **Automatisch (HDMI)**,
+**USB als die er is, anders HDMI**, of een vaste uitgang met een duidelijke naam (HDMI 1,
+USB: …, Koptelefoon). Is een vaste uitgang weg, dan valt het geluid terug op HDMI in plaats van
+stil te vallen. Elke wissel geeft een melding. Met een USB-kaart aangesloten staat in het
+snelmenu **Geluid via: TV / USB**.
+
 ## Signaalsterkte
 
 Kijk je via een tuner (kabel, antenne, satelliet), dan staan er in het bronlabel van de

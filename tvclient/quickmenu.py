@@ -68,9 +68,17 @@ class QuickMenuMixin:
         cur = next((t for t in audio if t.get("id") == self.aid), audio[0] if audio else None)
         ch = {1: "Mono", 2: "2.0 · Stereo", 6: "5.1", 8: "7.1"}.get(self.audio_ch, "")
         codec = CODECS.get((cur or {}).get("codec", ""), "")
+        out_choices = self.qm_output_choices()
+        rows_after_audio = []
+        if out_choices:
+            want = self.settings["audio_device"]
+            sel = 1 if want == "usb" or (want not in ("auto",) and self.audio_target() != "auto") else 0
+            rows_after_audio.append(("output", "Geluid via", self.audio_label(), "",
+                                     [lab for _, lab in out_choices], sel))
         rows.append(("audio", "Audiotaal", lang_label(cur, 1) if cur else "Geen geluid",
                      " · ".join(x for x in (ch, codec) if x),
                      [lang_label(t, i + 1) for i, t in enumerate(audio)], audio.index(cur) if cur in audio else 0))
+        rows += rows_after_audio
         subs = self._tracks("sub")
         cur_s = next((t for t in subs if t.get("id") == self.sid), None)
         opts = ["Uit"] + [lang_label(t, i + 1) + (" (TXT)" if t.get("codec") == "dvb_teletext" else "")
@@ -152,6 +160,12 @@ class QuickMenuMixin:
         self.dirty = True
 
     def qm_change(self, row, step):
+        if row == "output":
+            vals = [v for v, _ in self.qm_output_choices()]
+            if vals:
+                cur = 1 if self.settings["audio_device"] == "usb" else 0
+                self.change_setting("audio_device", vals[(cur + step) % len(vals)])
+            return
         if row == "audio":
             audio = self._tracks("audio")
             if len(audio) > 1:

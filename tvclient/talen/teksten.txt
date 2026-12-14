@@ -5717,3 +5717,37 @@ fy: Persintaazje yn de ynfobalke
 nl: Naast de streepjes ook het getal
 en: The number next to the bars
 fy: It getal neist de streekjes
+
+# == Audio-uitgang (1.39) =========================================================
+
+nl: Geluid via
+en: Sound via
+fy: Lûd fia
+
+nl: Geluid via {a}
+en: Sound via {a}
+fy: Lûd fia {a}
+
+nl: De gekozen uitgang is er niet meer
+en: The chosen output is gone
+fy: De keazen útgong is der net mear
+
+nl: HDMI (tv)
+en: HDMI (TV)
+fy: HDMI (tv)
+
+nl: Automatisch (HDMI)
+en: Automatic (HDMI)
+fy: Automatysk (HDMI)
+
+nl: USB als die er is, anders HDMI
+en: USB when connected, otherwise HDMI
+fy: USB as dy der is, oars HDMI
+
+nl: Koptelefoon / analoog
+en: Headphones / analogue
+fy: Koptillefoan / analooch
+
+nl: {a} (niet aangesloten)
+en: {a} (not connected)
+fy: {a} (net oansletten)

@@ -95,6 +95,10 @@ DAG7 = [
     ("23:05", "1.38", "Signaalsterkte: streepjes in de infobalk, een waarschuwing bij zwak signaal en details in het snelmenu", True),    ("23:09", "1.38.1", "Signaal: alles aan of uit, en het percentage in de infobalk alleen als je wilt", False),
 ]
 
+DAG8 = [
+    ("19:10", "1.39", "USB-geluidskaart: insteken en klaar, terugval op HDMI, duidelijke namen en TV/USB in het snelmenu", True),
+]
+
 CHAPTERS = [
 ("Hoe Wysevision ontstond", [
 ("lead", "Wysevision is in drie dagen gemaakt. Op zondagochtend 6 december 2026 waren er vier schetsen van schermen; "
@@ -131,12 +135,14 @@ CHAPTERS = [
 ("timeline", DAG6),
 ("h3", "Zondag 13 december"),
 ("timeline", DAG7),
+("h3", "Maandag 14 december"),
+("timeline", DAG8),
 ("h2", "In cijfers"),
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
-["Tests die bij elke versie draaien", "1", "29"],
+["Tests die bij elke versie draaien", "1", "30"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

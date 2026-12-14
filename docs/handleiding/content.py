@@ -151,6 +151,7 @@ INDEX_TERMS = [
 ("Reclame overslaan", r"reclame"),
 ("Schermbeveiliging", r"schermbeveiliging"),
 ("Signaalsterkte", r"signaalsterkte|signaal in detail"),
+("USB-geluidskaart", r"usb-geluidskaart"),
 ("Schermfrequentie (Hz)", r"schermfrequentie|\b[56]0 hz"),
 ("Schermtoetsenbord", r"schermtoetsenbord"),
 ("Slaaptimer", r"slaaptimer"),

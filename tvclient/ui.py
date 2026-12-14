@@ -1813,7 +1813,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "signal": ("SIGNAAL", "warn"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "signal": ("SIGNAAL", "warn"), "sound": ("GELUID", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1849,6 +1849,10 @@ class AppScreens:
             for r in (5, 9):
                 d.arc([P(-r, -r - 2), P(r, r - 2)], 200, 340, fill=col, width=lw)
             d.polygon([P(0, 1), P(6, 8), P(-6, 8)], fill=col)
+        elif kind == "sound":
+            d.rectangle([P(-9, -3), P(-4, 3)], fill=col)
+            d.polygon([P(-4, -3), P(2, -9), P(2, 9), P(-4, 3)], fill=col)
+            d.arc([P(0, -6), P(10, 6)], 300, 60, fill=col, width=lw)
         elif kind == "signal":
             for i in range(4):
                 bh = 4 + i * 4
@@ -1968,6 +1972,10 @@ class AppScreens:
             d.ellipse([P(-3, -12), P(11, 2)], fill=bg or BG + (255,))
         elif key == "rec":
             d.ellipse([P(-7, -7), P(7, 7)], fill=REC)
+        elif key == "output":
+            d.rectangle([P(-9, -3), P(-4, 3)], fill=col)
+            d.polygon([P(-4, -3), P(2, -8), P(2, 8), P(-4, 3)], fill=col)
+            d.rounded_rectangle([P(5, -4), P(11, 4)], radius=S(1), outline=col, width=max(1, S(2)))
         elif key == "signal":
             for i in range(4):
                 bh = 5 + i * 4
@@ -1994,7 +2002,8 @@ class AppScreens:
         if q.get("now"):
             self.text(tx, 70, q["now"], 15, 400, TEXT3, maxw=x + w - 36 - tx)
         self.text(x + 36, 116, "Opties", 30, 700)
-        y, h = 172, (66 if len(q["rows"]) <= 6 else 58)
+        n = len(q["rows"])
+        y, h = 172, (66 if n <= 6 else 58 if n == 7 else 50)
         oy = (h - 66) / 2
         sel_row = None
         for r in q["rows"]:
@@ -2017,7 +2026,7 @@ class AppScreens:
                     ax = x + w - 48 + (side + 1) * 7 - 7
                     pts = [(ax + 5 * side, y + h / 2), (ax - 3 * side, y + h / 2 - 7), (ax - 3 * side, y + h / 2 + 7)]
                     self.d.polygon([(self.S(a), self.S(b)) for a, b in pts], fill=self.accent)
-            y += h + (8 if h == 66 else 6)
+            y += h + (8 if h == 66 else 6 if h == 58 else 5)
         self.rect(x + 36, y + 6, w - 72, 1, LINE)
         if sel_row and len(sel_row["choices"]) > 1:
             cx, cy = x + 36, y + 24

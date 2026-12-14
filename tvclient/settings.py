@@ -341,15 +341,14 @@ def build_menu(app):
 
     a_tracks = [(t["id"], app.track_label(t)) for t in app.tracks if t.get("type") == "audio"]
     s_tracks = [("no", "Uit")] + [(t["id"], app.track_label(t)) for t in app.tracks if t.get("type") == "sub"]
-    devices = [("auto", "Automatisch")] + [(d["name"], d.get("description") or d["name"])
-                                            for d in app.audio_devices if d.get("name") != "auto"]
+    devices = app.audio_choices()
     geluid = [
         choice("aid", "Audiospoor", "Taal of geluidsspoor van deze zender",
                a_tracks or [(None, "Geen")], app.aid, lambda v: app.player_set("aid", v)),
         choice("sid", "Ondertiteling", "Ondertiteling of teletekst-ondertitels van deze zender",
                s_tracks, app.sid if app.sid not in (None, False) else "no",
                lambda v: app.player_set("sid", v)),
-        choice("audio_device", "Audio-uitgang", "HDMI, DisplayPort of de koptelefoonaansluiting",
+        choice("audio_device", "Audio-uitgang", "Nu: " + app.audio_label(),
                devices, st["audio_device"], s("audio_device")),
         choice("start_volume", "Volume bij opstarten", "",
                [(v, f"{v}") for v in range(30, 101, 10)], st["start_volume"], s("start_volume")),

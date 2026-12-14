@@ -27,6 +27,7 @@ from .spotify import SpotifyMixin
 from .airplay import AirPlayMixin
 from .screensaver import ScreensaverMixin
 from .sigmeter import SignalMixin
+from .audioout import AudioOutMixin
 from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
@@ -78,7 +79,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -128,6 +129,7 @@ class ExtrasMixin(SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, C
         self._init_airplay()
         self._init_screensaver()
         self._init_signal()
+        self._init_audioout()
         self._init_iradio(saved)
         self._init_twitch(saved)
         self._init_onderweg()
@@ -1135,6 +1137,7 @@ class ExtrasMixin(SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, C
         self.cd_tick(t)
         self.ss_tick(t)
         self.signal_tick(t)
+        self.audio_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True

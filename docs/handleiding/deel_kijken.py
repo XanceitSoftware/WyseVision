@@ -146,6 +146,7 @@ CHAPTERS = [
 ["Slaaptimer", "Uit, een tijd, of na dit programma"],
 ["Opnemen", "Dit programma, de hele serie, of Handmatig…; neemt de zender al op, dan stopt OK de opname"],
 ["Favoriet", "Deze zender bij je favorieten zetten of eraf halen"],
+["Geluid via", "TV of USB; alleen als er een USB-geluidskaart is aangesloten"],
 ["Signaal", "Hoe goed de zender binnenkomt; OK opent de details"]], [0.25, 0.75]),
 ("p", "Kies een regel met ▲ ▼ en wissel de waarde met ◀ ▶. Met OK voer je een actie uit. Terug of de Snelmenu-toets sluit het menu."),
 ("h2", "Signaal in detail"),
