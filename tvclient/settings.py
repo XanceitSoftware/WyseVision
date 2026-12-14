@@ -45,6 +45,8 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 
 DEFAULTS = {
     "signal": True,
+    "weather_area": "",
+    "weather_min": "geel",
     "signal_pct": False,
     "signal_warn": True,
     "ss": False,
@@ -698,6 +700,24 @@ def build_menu(app):
         action("ss_try", "Nu bekijken", "Laat de gekozen stijl meteen zien; een toets maakt weer wakker",
                app.ss_try, ""),
     ]
+    from .weather import AREAS
+    weer = [
+        choice("weather_area", "Weerwaarschuwingen", "Van het KNMI, op het startscherm. Kies je provincie",
+               [("", "Uit")] + AREAS, st["weather_area"],
+               lambda v: (app.change_setting("weather_area", v), setattr(app, "wx_next", 0))),
+    ]
+    if st["weather_area"]:
+        n = len(app.weather_now())
+        weer += [
+            choice("weather_min", "Tonen vanaf", "Welke codes je op het startscherm ziet",
+                   [("geel", "Code geel"), ("oranje", "Code oranje"), ("rood", "Alleen code rood")],
+                   st["weather_min"], s("weather_min")),
+            info("Nu", app.wx_error or ("Geen waarschuwingen" if not n else
+                                        "1 waarschuwing" if n == 1 else f"{n} waarschuwingen"),
+                 "Bron: KNMI via MeteoAlarm, elke 10 minuten"),
+        ]
+    weer.append(action("weather_demo", "Proefwaarschuwing tonen",
+                       "Twee minuten op het startscherm, om te zien hoe het eruitziet", app.weather_demo, ""))
     from . import airplay as apl
     if apl.installed():
         ver, ap2 = apl.version()
@@ -749,7 +769,7 @@ def build_menu(app):
                app.check_update),
     ]
 
-    return [("Weergave", weergave), ("Schermbeveiliging", schermbev), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
+    return [("Weergave", weergave), ("Schermbeveiliging", schermbev), ("Weer", weer), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
             ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("AirPlay", ap_items), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem)]
 

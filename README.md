@@ -399,6 +399,14 @@ poort 3678. go-librespot wordt elke nacht bijgewerkt.
 Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
+## Weerwaarschuwingen
+
+Instellingen → Weer → kies je provincie (standaard uit). Wysevision leest elke 10 minuten de
+MeteoAlarm-feed voor Nederland (KNMI, geen account of sleutel nodig) en laat code geel, oranje of
+rood voor die provincie zien als strook onder de tegels in het startmenu, niet op het tv-beeld.
+OK op de strook opent het overzicht met de uitleg van het KNMI (uit het CAP-bericht). **Tonen vanaf**
+kiest de laagste code; **Proefwaarschuwing tonen** laat twee minuten een verzonnen waarschuwing zien.
+
 ## USB-geluidskaart
 
 Steek een USB-geluidskaart of USB-koptelefoon in, ook terwijl de Wyse aan staat: Wysevision kijkt

@@ -355,7 +355,7 @@ class Painter:
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
-                 "themes", "themeedit", "screensaver", "signal")
+                 "themes", "themeedit", "screensaver", "signal", "weather")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -415,6 +415,8 @@ class Painter:
             self.draw_quick(vm["quick"])
         if vm.get("signal"):
             self.draw_signal(vm["signal"])
+        if vm.get("weather"):
+            self.draw_weather(vm["weather"], clock)
         if vm.get("mrec"):
             self.draw_mrec(vm["mrec"])
         if vm.get("apps"):
@@ -1508,8 +1510,11 @@ class ExtraScreens:
         if h.get("now"):
             self.text(96, 156, "Nu op tv: " + h["now"], 16, 400, TEXT2, maxw=900)
         cards = h.get("house") or []
+        warn = h.get("warn")
         tw, th, gap = 254, (142 if cards else 170), 22
         ty = 200 if cards else 220
+        if warn and cards:                             # weerwaarschuwing én andere kamers: iets compacter
+            th, ty = 124, 190
         x0 = (1280 - (4 * tw + 3 * gap)) / 2
         for i, (label, icon) in enumerate(zip(h["tiles"], h["icons"])):
             x = x0 + (i % 4) * (tw + gap)
@@ -1536,8 +1541,13 @@ class ExtraScreens:
                 self.text(x + 16, sy + 46, c["line"], 13, 600, TEXT2 if sel else TEXT3, anchor="lm", maxw=cw - 30)
                 if c["sub"]:
                     self.text(x + 16, sy + 66, c["sub"], 12, 400, TEXT3, anchor="lm", maxw=cw - 30)
+        if warn:
+            wy = (ty + 2 * th + gap + 34 + 84 + 14) if cards else (ty + 2 * th + gap + 22)
+            self.draw_home_warn(warn, x0, wy, 4 * tw + 3 * gap, 56, h["sel"] == 99)
         hint = "◀ ▶ ▲ ▼  kiezen   ·   OK  openen   ·   Terug  sluiten"
-        if h["sel"] >= 8:
+        if h["sel"] == 99:
+            hint = "OK  alle waarschuwingen   ·   ▲  terug naar de tegels   ·   Terug  sluiten"
+        elif h["sel"] >= 8:
             hint = "OK  meekijken   ·   ◀ ▶  andere kamer   ·   Terug  sluiten"
         self.text(96, 694 if cards else 680, hint, 14, 400, TEXT3)
         self.text(1184, 694 if cards else 680, h.get("version", ""), 13, 400, TEXT3, anchor="ra")
@@ -2667,8 +2677,10 @@ from .cd_ui import CdScreens  # noqa: E402
 from .themepick_ui import ThemeScreens  # noqa: E402
 from .screensaver_ui import ScreensaverScreens  # noqa: E402
 from .sigmeter_ui import SignalScreens  # noqa: E402
+from .weather_ui import WeatherScreens  # noqa: E402
 
-for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens):
+for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
+             WeatherScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

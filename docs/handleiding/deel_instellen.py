@@ -10,6 +10,7 @@ CHAPTERS = [
 ("table", [["Onderdeel", "Wat je er regelt", "Meer in"],
 ["Weergave", "Thema, kleuren, infobalk, klok, logo's, lettertype, animaties, toetsenbord", "[[Thema's, lettertype en animaties]]"],
 ["Schermbeveiliging", "Rustig scherm bij radio en muziek: stijl, tijd, 's avonds donkerder", "[[Schermbeveiliging]]"],
+["Weer", "Weerwaarschuwingen van het KNMI voor je provincie", "[[Startmenu, stand-by en aan/uit]]"],
 ["Beeld", "Decoder, deinterlacing, beeldverwerking, beeldverhouding, inzoomen", "[[Beeld en geluid afstemmen]]"],
 ["Geluid", "Audiospoor, ondertiteling, uitgang, volume, vertraging, nachtmodus", "[[Beeld en geluid afstemmen]]"],
 ["Kijken", "Pijltjestoetsen, pauzebuffer, startbuffer, herinneringen, teletekst", "[[Pauzeren en terugspoelen]]"],

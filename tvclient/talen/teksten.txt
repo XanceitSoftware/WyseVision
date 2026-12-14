@@ -5783,3 +5783,253 @@ fy: Skermútgong {a} (gjin skerm)
 nl: Scherm-uitgang
 en: Screen output
 fy: Skermútgong
+
+# == Weerwaarschuwingen (1.40) ====================================================
+
+nl: Weer
+en: Weather
+fy: Waar
+
+nl: Weerwaarschuwingen
+en: Weather warnings
+fy: Waarwarskôgingen
+
+nl: Van het KNMI, op het startscherm. Kies je provincie
+en: From the KNMI, on the home screen. Choose your province
+fy: Fan it KNMI, op it startskerm. Kies dyn provinsje
+
+nl: Friesland
+en: Friesland
+fy: Fryslân
+
+nl: Waddeneilanden
+en: Wadden Islands
+fy: Waadeilannen
+
+nl: IJsselmeergebied
+en: IJsselmeer area
+fy: IJsselmargebiet
+
+nl: Tonen vanaf
+en: Show from
+fy: Sjen litte fan
+
+nl: Welke codes je op het startscherm ziet
+en: Which codes you see on the home screen
+fy: Hokker koades oft jo op it startskerm sjogge
+
+nl: Code geel
+en: Code yellow
+fy: Koade giel
+
+nl: Code oranje
+en: Code orange
+fy: Koade oranje
+
+nl: Code rood
+en: Code red
+fy: Koade read
+
+nl: Alleen code rood
+en: Only code red
+fy: Allinnich koade read
+
+nl: Nu
+en: Now
+fy: No
+
+nl: Geen waarschuwingen
+en: No warnings
+fy: Gjin warskôgingen
+
+nl: 1 waarschuwing
+en: 1 warning
+fy: 1 warskôging
+
+nl: {a} waarschuwingen
+en: {a} warnings
+fy: {a} warskôgingen
+
+nl: Bron: KNMI via MeteoAlarm, elke 10 minuten
+en: Source: KNMI via MeteoAlarm, every 10 minutes
+fy: Boarne: KNMI fia MeteoAlarm, elke 10 minuten
+
+nl: Proefwaarschuwing tonen
+en: Show a test warning
+fy: Proefwarskôging sjen litte
+
+nl: Twee minuten op het startscherm, om te zien hoe het eruitziet
+en: Two minutes on the home screen, to see what it looks like
+fy: Twa minuten op it startskerm, om te sjen hoe't it der útsjocht
+
+nl: Code {a} voor {b}: {c}
+en: Code {a} for {b}: {c}
+fy: Koade {a} foar {b}: {c}
+
+nl: geel
+en: yellow
+fy: giel
+
+nl: oranje
+en: orange
+fy: oranje
+
+nl: rood
+en: red
+fy: read
+
+nl: jouw provincie
+en: your province
+fy: dyn provinsje
+
+nl: + {a} andere
+en: + {a} more
+fy: + {a} oare
+
+nl: OK  details
+en: OK  details
+fy: OK  details
+
+nl: {a} · van het KNMI · bijgewerkt {b}
+en: {a} · from the KNMI · updated {b}
+fy: {a} · fan it KNMI · bywurke {b}
+
+nl: Op dit moment zijn er geen waarschuwingen.
+en: There are no warnings right now.
+fy: Op dit stuit binne der gjin warskôgingen.
+
+nl: Wind
+en: Wind
+fy: Wyn
+
+nl: wind
+en: wind
+fy: wyn
+
+nl: Sneeuw en gladheid
+en: Snow and ice
+fy: Snie en glêdens
+
+nl: sneeuw en gladheid
+en: snow and ice
+fy: snie en glêdens
+
+nl: Onweer
+en: Thunderstorms
+fy: Tongerwaar
+
+nl: onweer
+en: thunderstorms
+fy: tongerwaar
+
+nl: Mist
+en: Fog
+fy: Dize
+
+nl: mist
+en: fog
+fy: dize
+
+nl: Hitte
+en: Heat
+fy: Hjittens
+
+nl: hitte
+en: heat
+fy: hjittens
+
+nl: Kou
+en: Cold
+fy: Kjeld
+
+nl: kou
+en: cold
+fy: kjeld
+
+nl: Regen
+en: Rain
+fy: Rein
+
+nl: regen
+en: rain
+fy: rein
+
+nl: Hoogwater aan de kust
+en: High water on the coast
+fy: Heechwetter oan de kust
+
+nl: hoogwater aan de kust
+en: high water on the coast
+fy: heechwetter oan de kust
+
+nl: Overstroming
+en: Flooding
+fy: Oerstreaming
+
+nl: overstroming
+en: flooding
+fy: oerstreaming
+
+nl: Regen en overstroming
+en: Rain and flooding
+fy: Rein en oerstreaming
+
+nl: regen en overstroming
+en: rain and flooding
+fy: rein en oerstreaming
+
+nl: Natuurbrand
+en: Wildfire
+fy: Natoerbrân
+
+nl: natuurbrand
+en: wildfire
+fy: natoerbrân
+
+nl: Bron: KNMI via MeteoAlarm. De Wyse kijkt elke 10 minuten. Verlopen waarschuwingen verdwijnen vanzelf.
+en: Source: KNMI via MeteoAlarm. The Wyse checks every 10 minutes. Expired warnings disappear by themselves.
+fy: Boarne: KNMI fia MeteoAlarm. De Wyse sjocht elke 10 minuten. Ferrûne warskôgingen ferdwine fansels.
+
+nl: Dit is een proefwaarschuwing: zo ziet het eruit als het KNMI waarschuwt.
+en: This is a test warning: this is what it looks like when the KNMI issues a warning.
+fy: Dit is in proefwarskôging: sa sjocht it der út as it KNMI warskôget.
+
+nl: MeteoAlarm is nu niet bereikbaar
+en: MeteoAlarm can't be reached right now
+fy: MeteoAlarm is no net te berikken
+
+nl: De waarschuwingen konden niet gelezen worden
+en: The warnings could not be read
+fy: De warskôgingen koene net lêzen wurde
+
+nl: {a}. Ik probeer het over een paar minuten opnieuw.
+en: {a}. I'll try again in a few minutes.
+fy: {a}. Ik besykje it oer in pear minuten opnij.
+
+nl: Terug  naar het startscherm
+en: Back  to the home screen
+fy: Werom  nei it startskerm
+
+nl: OK  alle waarschuwingen
+en: OK  all warnings
+fy: OK  alle warskôgingen
+
+nl: ▲  terug naar de tegels
+en: ▲  back to the tiles
+fy: ▲  werom nei de tegels
+
+nl: Zware windstoten van 90 tot 110 km/u
+en: Severe gusts of 90 to 110 km/h
+fy: Swiere wynstjitten fan 90 oant 110 km/o
+
+nl: Dit is een proefwaarschuwing, geen echte. Zo ziet een waarschuwing van het KNMI eruit: wat er komt, wanneer, en de uitleg.
+en: This is a test warning, not a real one. This is what a KNMI warning looks like: what's coming, when, and the explanation.
+fy: Dit is in proefwarskôging, gjin echte. Sa sjocht in warskôging fan it KNMI der út: wat der komt, wannear, en de útlis.
+
+nl: Plaatselijk glad
+en: Slippery in places
+fy: Hjir en dêr glêd
+
+nl: Ook dit is een proefwaarschuwing.
+en: This is a test warning too.
+fy: Ek dit is in proefwarskôging.

@@ -722,6 +722,7 @@ class App(ExtrasMixin, SetupMixin):
                    "jellyfin": self.key_jellyfin, "cd": self.key_cd,
                    "themes": self.key_themes, "themeedit": self.key_themeedit,
                    "quick": self.key_quick, "pinfo": self.key_pinfo, "signal": self.key_signal,
+                   "weather": self.key_weather,
                    "iradio": self.key_iradio, "mrec": self.key_mrec, "tslogin": self.key_tslogin,
                    "picker": self.key_picker, "phoneqr": self.key_phoneqr}[self.overlay]
         handler(key)
@@ -1143,6 +1144,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["quick"] = self._vm_quick(t)
         elif self.overlay == "signal":
             vm["signal"] = self._vm_signal(t)
+        elif self.overlay == "weather":
+            vm["weather"] = self._vm_weather(t)
         elif self.overlay == "pinfo":
             vm["pinfo"] = self._vm_pinfo(t)
         elif self.overlay == "mrec" and self.mrec:

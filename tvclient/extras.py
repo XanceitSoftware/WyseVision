@@ -28,6 +28,7 @@ from .airplay import AirPlayMixin
 from .screensaver import ScreensaverMixin
 from .sigmeter import SignalMixin
 from .audioout import AudioOutMixin
+from .weather import WeatherMixin, WARN_SEL
 from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
@@ -79,7 +80,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -130,6 +131,7 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
         self._init_screensaver()
         self._init_signal()
         self._init_audioout()
+        self._init_weather()
         self._init_iradio(saved)
         self._init_twitch(saved)
         self._init_onderweg()
@@ -940,13 +942,27 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
     def open_home(self):
         self.close_overlay()
         self.overlay = "home"
-        self.home_sel = min(getattr(self, "home_sel", 0), len(HOME_TILES) - 1)
+        sel = getattr(self, "home_sel", 0)
+        self.home_sel = sel if sel == WARN_SEL and self.weather_now() else min(sel, len(HOME_TILES) - 1)
         self.house_refresh(force=True)
 
     def key_home(self, key):
         n = len(HOME_TILES)
         k = len(self.house_cards()) if self.house else 0
         sel = self.home_sel
+        warn = self._vm_home_warn(time.time()) is not None
+        if sel == WARN_SEL:                            # op de strook met de weerwaarschuwing
+            if not warn:
+                self.home_sel = 4
+            elif key == "UP":
+                self.home_sel = n + min(3, k - 1) if k else 4
+            elif key == "DOWN":
+                self.home_sel = 0
+            elif key == "OK":
+                self.open_weather()
+            elif key in ("BACK", "HOME"):
+                self.close_overlay()
+            return
         if sel >= n:                                   # in de strook "In huis"
             i = sel - n
             if key == "LEFT":
@@ -956,7 +972,7 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
             elif key == "UP":
                 self.home_sel = 4 + min(i, 3)
             elif key == "DOWN":
-                self.home_sel = min(i, 3)
+                self.home_sel = WARN_SEL if warn else min(i, 3)
             elif key == "OK":
                 self.house_take(i)
             elif key in ("BACK", "HOME"):
@@ -968,6 +984,10 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
             self.home_sel = (self.home_sel + 1) % n
         elif key == "DOWN" and sel >= 4 and k:
             self.home_sel = n + min(sel - 4, k - 1)
+        elif key == "DOWN" and sel >= 4 and warn:
+            self.home_sel = WARN_SEL
+        elif key == "UP" and sel < 4 and not k and warn:
+            self.home_sel = WARN_SEL
         elif key == "UP" and sel < 4 and k:
             self.home_sel = n + min(sel, k - 1)
         elif key in ("UP", "DOWN"):
@@ -987,7 +1007,7 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
         return {"tiles": [x[0] for x in HOME_TILES], "icons": [x[1] for x in HOME_TILES], "sel": self.home_sel,
                 "now": (f"{cur.name} · {now.title}" if now else cur.name) if cur else "",
                 "version": "Wysevision " + VERSION,
-                "house": self.house_cards() if self.house else []}
+                "house": self.house_cards() if self.house else [], "warn": self._vm_home_warn(t)}
 
     # == aan/uit ==============================================================
     def power_press(self, name):
@@ -1055,7 +1075,7 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
     # == gebeurtenissen en tik ================================================
     def handle_extra(self, kind, data):
         if self.handle_apps(kind, data) or self.handle_wifi(kind, data) or self.handle_notify(kind, data) \
-                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) or self.handle_airplay(kind, data) or self.handle_signal(kind, data) \
+                or self.handle_pinfo(kind, data) or self.handle_spotify(kind, data) or self.handle_airplay(kind, data) or self.handle_signal(kind, data) or self.handle_weather(kind, data) \
                 or self.handle_iradio(kind, data) or self.handle_recstop(kind, data) \
                 or self.handle_twitch(kind, data) or self.handle_onderweg(kind, data) \
                 or self.handle_remote(kind, data) or self.handle_samen(kind, data) \
@@ -1138,6 +1158,7 @@ class ExtrasMixin(AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, Th
         self.ss_tick(t)
         self.signal_tick(t)
         self.audio_tick(t)
+        self.weather_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True
