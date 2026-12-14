@@ -161,7 +161,7 @@ def run(shots=None):
     app.painter = p
     app.leave_standby() if app.standby else None
     app.tune("u15")
-    for lang in ("nl", "en", "fy"):
+    for lang in ("nl", "en", "fy", "de"):
         taal.set_language(lang)
         for st in ("hoes", "klok", "zwart"):
             app.settings.set("ss_style", st)

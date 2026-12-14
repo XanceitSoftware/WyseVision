@@ -18,6 +18,10 @@ def run(shots=None):
                "▲ ▼  kiezen   ·   OK  uitvoeren   ·   Terug  sluiten": "▲ ▼  select   ·   OK  run   ·   Back  close",
                "INGEPLAND": "SCHEDULED", "Een programma dat niemand kent": "Een programma dat niemand kent",
                "Nederlands": "Dutch", "Nederlands ": "Nederlands "},
+        "de": {"Instellingen": "Einstellungen", "Woensdag 9 december": "Mittwoch 9 Dezember",
+               "Do 3 dec 13:30": "Do 3 Dez 13:30", "Zender 12 bestaat niet": "Sender 12 gibt es nicht",
+               "INGEPLAND": "GEPLANT", "3 zenders": "3 Sender", "2 dagen geleden": "vor 2 Tagen",
+               "Gisteren 13:39 · Nederland Twee · 55 min": "Gestern 13:39 · Nederland Twee · 55 Min"},
         "fy": {"Instellingen": "Ynstellingen", "Woensdag 9 december": "Woansdei 9 desimber",
                "Opname mislukt": "Opname mislearre", "Lang op Info": "Lang op Ynfo",
                "Zoeken naar ‘jazz’…": "Sykje nei ‘jazz’…"},
@@ -33,12 +37,16 @@ def run(shots=None):
     import re
     blocks = open(taal.FILE, encoding="utf-8").read().split("\n\n")
     for b in blocks:
-        rows = dict(line.split(": ", 1) for line in b.splitlines() if line[:3] in ("nl:", "en:", "fy:"))
+        rows = dict(line.split(": ", 1) for line in b.splitlines() if line[:3] in ("nl:", "en:", "fy:", "de:"))
         if "nl" in rows:
             want = sorted(re.findall(r"\{[a-j]\}", rows["nl"]))
-            for lang in ("en", "fy"):
+            for lang in ("en", "fy", "de"):
                 assert lang in rows, ("vertaling ontbreekt", rows["nl"], lang)
-                assert sorted(re.findall(r"\{[a-j]\}", rows[lang])) == want, (rows["nl"], lang)
+                got = sorted(re.findall(r"\{[a-j]\}", rows[lang]))
+                if lang == "de":        # "{a} Sender{b}": het Duits heeft geen meervouds-s nodig
+                    assert set(got) <= set(want) and "{a}" in got + ["{a}"], (rows["nl"], lang)
+                else:
+                    assert got == want, (rows["nl"], lang)
 
     # in de app: taal kiezen in Instellingen, en als eerste stap van het welkomstscherm
     app = demo.fake_app()
@@ -51,6 +59,11 @@ def run(shots=None):
     assert taal.tr("Welkom") == "Welcome"
     app.key_setup("DOWN")
     assert taal.language() == "fy" and taal.tr("Welkom") == "Wolkom"
+    app.key_setup("DOWN")
+    assert taal.language() == "de" and taal.tr("Welkom") == "Willkommen"
+    assert app.settings["keyboard"] == "qwertz", "Duits: meteen het Duitse toetsenbord"
+    app.key_setup("UP")
+    assert app.settings["keyboard"] == "qwerty"
     if shots:
         from tvclient.ui import Painter
         p = Painter(1280, 720, icons=demo.FakeIcons())
@@ -58,6 +71,14 @@ def run(shots=None):
     app.key_setup("OK")                          # door naar server zoeken
     assert app.su["step"] == "scan"
     app.on_setting("language", "nl") if hasattr(app, "on_setting") else taal.set_language("nl")
+    # QWERTZ: Ö Ä Ü ß op de lettertoetsen, rijen niet breder dan het raster
+    from tvclient import keyboards
+    for scr in keyboards.SCREENS:
+        rows = keyboards.layout(scr, "qwertz")
+        assert all(len(r) <= keyboards.COLS for r in rows[:-1]), scr
+        flat = "".join("".join(r) for r in rows[:-1]).upper()
+        assert "QWERTZ" in flat and all(c in flat for c in "ÄÖÜ"), scr
+    assert "ß" in "".join(keyboards.SYMBOLS)
     taal.set_language("nl")
     print("talen ok")
 

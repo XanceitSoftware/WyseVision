@@ -1,4 +1,4 @@
-"""Schermtoetsenborden: QWERTY of ABC, met navigatie die de vorm volgt.
+"""Schermtoetsenborden: QWERTY, QWERTZ (Duits) of ABC, met navigatie die de vorm volgt.
 
 Elke indeling is een lijst rijen; de laatste rij bevat de brede functietoetsen.
 Lettertoetsen hebben allemaal dezelfde breedte (1 eenheid, het raster is 10 breed)
@@ -15,7 +15,7 @@ SCREENS = {
     "wifi": (".-_@", ["⇧", "#+=", "SPATIE", "←", "WIS", "VERBIND"]),
 }
 
-SYMBOLS = ["1234567890", "!@#$%&*()?", "-_=+/\\:;'\"", ",.<>[]{}~^", "|`€£§°"]
+SYMBOLS = ["1234567890", "!@#$%&*()?", "-_=+/\\:;'\"", ",.<>[]{}~^", "|`€£§°äöüß"]
 
 
 def layout(screen, style="qwerty", sym=False):
@@ -23,7 +23,9 @@ def layout(screen, style="qwerty", sym=False):
     lower = screen in ("setup", "wifi")
     if sym:
         return [list(r) for r in SYMBOLS] + [["ABC" if k == "#+=" else k for k in specials]]
-    if style == "abc":
+    if style == "qwertz":           # Duits: Ö Ä Ü ß op de plaats van de leestekens
+        rows = ["1234567890", "QWERTZUIOP", "ASDFGHJKLÖ", "YXCVBNMÄÜß"]
+    elif style == "abc":
         rows = ["1234567890", "ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ" + extra]
     else:
         rows = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" + extra[:3]]

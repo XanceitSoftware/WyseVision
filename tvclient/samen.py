@@ -132,7 +132,7 @@ class SamenMixin:
                 sub = w.get("title", "")
             elif kind == "rec":
                 line = "Opname: " + w.get("title", "")
-                sub = clock(w.get("pos")) + (f" van {clock(w.get('dur'))}" if w.get("dur") else "")
+                sub = clock(w.get("pos")) + (f" / {clock(w.get('dur'))}" if w.get("dur") else "")
             elif kind in ("youtube", "twitch"):
                 line = ("YouTube: " if kind == "youtube" else "Twitch: ") + w.get("title", "")
                 sub = ""

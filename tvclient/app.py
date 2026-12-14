@@ -449,8 +449,11 @@ class App(ExtrasMixin, SetupMixin):
             elif k == "deinterlace":
                 self.apply_deint()
             elif k == "language":
+                if v == "de" and self.settings["keyboard"] == "qwerty":
+                    self.settings.set("keyboard", "qwertz")     # Duits: meteen het Duitse toetsenbord
                 # geluid in je eigen taal als de zender dat heeft; anders Nederlands (ondertitels niet automatisch)
-                self.player.set("alang", {"en": "eng,en,dut,nld,nl", "fy": "fry,fy,dut,nld,nl"}
+                self.player.set("alang", {"en": "eng,en,dut,nld,nl", "fy": "fry,fy,dut,nld,nl",
+                                 "de": "ger,deu,de,dut,nld,nl"}
                                 .get(v, "dut,nld,nl"))
             elif k == "render":
                 for prop, val in RENDER[v if v in RENDER else "licht"].items():

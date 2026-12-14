@@ -161,7 +161,7 @@ def run(shots=None):
     state["e"] = entry()
     app.source = "Ziggo"
     poll()
-    for lang in ("nl", "en", "fy"):
+    for lang in ("nl", "en", "fy", "de"):
         taal.set_language(lang)
         app.open_signal()
         p.render(app.screen_vm())

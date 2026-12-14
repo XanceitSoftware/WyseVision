@@ -99,6 +99,7 @@ DAG8 = [
     ("18:58", "1.39", "USB-geluidskaart: insteken en klaar, terugval op de tv, duidelijke namen en Tv/USB in het snelmenu", True),
     ("19:01", "1.39.1", "Geluid: de scherm-uitgangen heten naar je tv, want de Wyse heeft DisplayPort en geen HDMI", False),
     ("20:54", "1.40", "Weerwaarschuwingen van het KNMI in het startmenu, voor je eigen provincie", True),
+    ("22:00", "1.41", "Duits als vierde taal, met een QWERTZ-toetsenbord", True),
 ]
 
 CHAPTERS = [
@@ -143,7 +144,7 @@ CHAPTERS = [
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
-["Teksten in het Nederlands, Engels en Fries", "alleen Nederlands", "ruim 1.000, in drie talen"],
+["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
 ["Tests die bij elke versie draaien", "1", "31"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),

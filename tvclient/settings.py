@@ -318,7 +318,7 @@ def build_menu(app):
         choice("anim_speed", "Snelheid animaties", "Hoe vlot menu's in en uit beeld komen",
                [("rustig", "Rustig"), ("normaal", "Normaal"), ("vlot", "Vlot")], st["anim_speed"], s("anim_speed")),
         choice("keyboard", "Schermtoetsenbord", "Volgorde van de letters bij zoeken en typen",
-               [("qwerty", "QWERTY"), ("abc", "ABC")], st["keyboard"], s("keyboard")),
+               [("qwerty", "QWERTY"), ("qwertz", "QWERTZ"), ("abc", "ABC")], st["keyboard"], s("keyboard")),
     ]
 
     beeld = [

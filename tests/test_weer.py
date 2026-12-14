@@ -164,7 +164,7 @@ def run(shots=None):
     p = Painter(1280, 720, "#4fd1c5", demo.FakeIcons())
     app.painter = p
     app.settings.set("weather_area", "friesland")
-    for lang in ("nl", "en", "fy"):
+    for lang in ("nl", "en", "fy", "de"):
         taal.set_language(lang)
         app.open_home()
         p.render(app.screen_vm())

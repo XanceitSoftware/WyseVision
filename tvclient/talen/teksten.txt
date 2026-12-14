@@ -1,6 +1,6 @@
 # Wysevision – vertalingen
 #
-# Per tekst een blok met drie regels: nl (zoals in de code), en (Engels) en fy (Frysk).
+# Per tekst een blok: nl (zoals in de code), en (Engels), fy (Frysk) en de (Deutsch).
 # Blokken staan los van elkaar door een lege regel. {a}, {b}, … zijn plaatshouders: laat ze staan.
 # Een regel die met # begint, telt niet mee. Ontbreekt een vertaling, dan toont Wysevision het Nederlands.
 #
@@ -11,6025 +11,7556 @@
 nl: Terug
 en: Back
 fy: Werom
+de: Zurück
 
 nl: sluiten
 en: close
 fy: slute
+de: schließen
 
 nl: openen
 en: open
 fy: iepenje
+de: öffnen
 
 nl: kiezen
 en: select
 fy: kieze
+de: wählen
 
 nl: kijken
 en: watch
 fy: sjen
+de: ansehen
 
 nl: afspelen
 en: play
 fy: ôfspylje
+de: abspielen
 
 nl: favoriet
 en: favourite
 fy: favoryt
+de: Favorit
 
 nl: tabblad
 en: tab
 fy: ljepper
+de: Tab
 
 nl: lijst
 en: list
 fy: list
+de: Liste
 
 nl: lijst →
 en: list →
 fy: list →
+de: Liste →
 
 nl: wijzigen
 en: change
 fy: feroarje
+de: ändern
 
 nl: wisselen
 en: switch
 fy: wikselje
+de: wechseln
 
 nl: uitvoeren
 en: run
 fy: útfiere
+de: ausführen
 
 nl: verbinden
 en: connect
 fy: ferbine
+de: verbinden
 
 nl: annuleren
 en: cancel
 fy: annulearje
+de: abbrechen
 
 nl: vorige
 en: previous
 fy: foarige
+de: zurück
 
 nl: vorige stap
 en: previous step
 fy: foarige stap
+de: vorheriger Schritt
 
 nl: andere netwerken
 en: other networks
 fy: oare netwurken
+de: andere Netzwerke
 
 nl: klaar
 en: done
 fy: klear
+de: fertig
 
 nl: stoppen
 en: stop
 fy: stopje
+de: stoppen
 
 nl: keuzes
 en: options
 fy: karren
+de: Optionen
 
 nl: herinnering
 en: reminder
 fy: oantinken
+de: Erinnerung
 
 nl: herinnering uit
 en: reminder off
 fy: oantinken út
+de: Erinnerung aus
 
 nl: zenderlijst
 en: channel list
 fy: stjoerderlist
+de: Senderliste
 
 nl: zenders
 en: channels
 fy: stjoerders
+de: Sender
 
 nl: zender
 en: channel
 fy: stjoerder
+de: Sender
 
 nl: programma's
 en: programmes
 fy: programma's
+de: Sendungen
 
 nl: onderdeel
 en: section
 fy: ûnderdiel
+de: Bereich
 
 nl: startmenu
 en: home menu
 fy: startmenu
+de: Startmenü
 
 nl: apps
 en: apps
 fy: apps
+de: Apps
 
 nl: tijd
 en: time
 fy: tiid
+de: Zeit
 
 nl: dag
 en: day
 fy: dei
+de: Tag
 
 nl: « »  dag
 en: « »  day
 fy: « »  dei
+de: « »  Tag
 
 nl: 10 min
 en: 10 min
 fy: 10 min
+de: 10 Min
 
 nl: naar tv
 en: back to TV
 fy: nei tv
+de: zum Fernsehen
 
 nl: radiogids
 en: radio guide
 fy: radiogids
+de: Radioprogramm
 
 nl: alle zenders
 en: all channels
 fy: alle stjoerders
+de: alle Sender
 
 nl: volgende zender
 en: next channel
 fy: folgjende stjoerder
+de: nächster Sender
 
 nl: ander live kanaal
 en: other live channel
 fy: oar live kanaal
+de: anderer Live-Kanal
 
 nl: volgen / ontvolgen
 en: follow / unfollow
 fy: folgje / net mear folgje
+de: folgen / entfolgen
 
 nl: kanaal volgen
 en: follow channel
 fy: kanaal folgje
+de: Kanal folgen
 
 nl: ontvolgen
 en: unfollow
 fy: net mear folgje
+de: entfolgen
 
 nl: niet meer volgen
 en: unfollow
 fy: net mear folgje
+de: nicht mehr folgen
 
 nl: video's van dit kanaal
 en: videos from this channel
 fy: fideo's fan dit kanaal
+de: Videos dieses Kanals
 
 nl: uit de lijst
 en: remove from list
 fy: út de list
+de: aus der Liste
 
 nl: verder kijken
 en: continue watching
 fy: fierder sjen
+de: weiterschauen
 
 nl: nu speelt
 en: now playing
 fy: no oan it spyljen
+de: läuft gerade
 
 nl: zoeken
 en: search
 fy: sykje
+de: suchen
 
 nl: categorie openen
 en: open category
 fy: kategory iepenje
+de: Kategorie öffnen
 
 nl: pauze
 en: pause
 fy: skoft
+de: Pause
 
 nl: chat
 en: chat
 fy: chat
+de: Chat
 
 nl: chat uit
 en: chat off
 fy: chat út
+de: Chat aus
 
 nl: vorige / volgende
 en: previous / next
 fy: foarige / folgjende
+de: zurück / weiter
 
 nl: Volume werkt gewoon
 en: Volume works as usual
 fy: Folume wurket gewoan
+de: Lautstärke funktioniert wie gewohnt
 
 nl: vergeten
 en: forget
 fy: ferjitte
+de: vergessen
 
 nl: wissen
 en: delete
 fy: wiskje
+de: löschen
 
 nl: Rood / Delete  wissen
 en: Red / Delete  delete
 fy: Read / Delete  wiskje
+de: Rot / Entf  löschen
 
 nl: OK
 en: OK
 fy: OK
+de: OK
 
 nl: Opties / Terug  sluiten
 en: Options / Back  close
 fy: Opsjes / Werom  slute
+de: Optionen / Zurück  schließen
 
 nl: OK / ▶  openen
 en: OK / ▶  open
 fy: OK / ▶  iepenje
+de: OK / ▶  öffnen
 
 nl: Info/Terug  sluiten
 en: Info/Back  close
 fy: Info/Werom  slute
+de: Info/Zurück  schließen
 
 nl: ◀ ▶  kiezen · OK · Info/Terug  sluiten
 en: ◀ ▶  select · OK · Info/Back  close
 fy: ◀ ▶  kieze · OK · Info/Werom  slute
+de: ◀ ▶  wählen · OK · Info/Zurück  schließen
 
 nl: ▲ ▼ kiezen · OK kijken · ◀ ▶ lijst · F favoriet
 en: ▲ ▼ select · OK watch · ◀ ▶ list · F favourite
 fy: ▲ ▼ kieze · OK sjen · ◀ ▶ list · F favoryt
+de: ▲ ▼ wählen · OK ansehen · ◀ ▶ Liste · F Favorit
 
 nl: OK  kijken, opnemen, herinnering, info
 en: OK  watch, record, reminder, info
 fy: OK  sjen, opnimme, oantinken, ynfo
+de: OK  ansehen, aufnehmen, Erinnerung, Info
 
 nl: ● rood opnemen
 en: ● red record
 fy: ● read opnimme
+de: ● Rot aufnehmen
 
 nl: ● geel serie
 en: ● yellow series
 fy: ● giel searje
+de: ● Gelb Serie
 
 nl: ● groen
 en: ● green
 fy: ● grien
+de: ● Grün
 
 nl: ● rood
 en: ● red
 fy: ● read
+de: ● Rot
 
 nl: ● geel
 en: ● yellow
 fy: ● giel
+de: ● Gelb
 
 nl: ● blauw
 en: ● blue
 fy: ● blau
+de: ● Blau
 
 nl: G  tv-gids
 en: G  TV guide
 fy: G  tv-gids
+de: G  TV-Programm
 
 nl: S  instellingen
 en: S  settings
 fy: S  ynstellingen
+de: S  Einstellungen
 
 nl: T  naar tv
 en: T  back to TV
 fy: T  nei tv
+de: T  zum Fernsehen
 
 nl: Stop  naar live
 en: Stop  back to live
 fy: Stop  nei live
+de: Stop  zurück zu live
 
 nl: Pauze  hervat
 en: Pause  resume
 fy: Skoft  fierder
+de: Pause  fortsetzen
 
 nl: ← wis
 en: ← delete
 fy: ← wiskje
+de: ← löschen
 
 nl: spatie
 en: space
 fy: spaasje
+de: Leerzeichen
 
 nl: wis alles
 en: clear all
 fy: alles wiskje
+de: alles löschen
 
 nl: Kies letters met de pijltjes en OK, of typ op een toetsenbord
 en: Pick letters with the arrows and OK, or type on a keyboard
 fy: Kies letters mei de pylkjes en OK, of typ op in toetseboerd
+de: Wähle Buchstaben mit den Pfeilen und OK, oder tippe auf einer Tastatur
 
 nl: Pijltjes en OK om te typen, of typ op een toetsenbord
 en: Arrows and OK to type, or use a keyboard
 fy: Pylkjes en OK om te typen, of typ op in toetseboerd
+de: Pfeile und OK zum Tippen, oder nimm eine Tastatur
 
 nl: via {a}
 en: via {a}
 fy: fia {a}
+de: über {a}
 
 # == Startmenu en hoofdonderdelen ================================================
 
 nl: Tv kijken
 en: Watch TV
 fy: Tv sjen
+de: Fernsehen
 
 nl: Radio
 en: Radio
 fy: Radio
+de: Radio
 
 nl: Tv-gids
 en: TV guide
 fy: Tv-gids
+de: TV-Programm
 
 nl: Gids
 en: Guide
 fy: Gids
+de: Programm
 
 nl: Radiogids
 en: Radio guide
 fy: Radiogids
+de: Radioprogramm
 
 nl: Opnames
 en: Recordings
 fy: Opnames
+de: Aufnahmen
 
 nl: Zoeken
 en: Search
 fy: Sykje
+de: Suchen
 
 nl: Apps
 en: Apps
 fy: Apps
+de: Apps
 
 nl: Instellingen
 en: Settings
 fy: Ynstellingen
+de: Einstellungen
 
 nl: Aan/uit
 en: Power
 fy: Oan/út
+de: Ein/Aus
 
 nl: Startmenu
 en: Home menu
 fy: Startmenu
+de: Startmenü
 
 nl: Zenderlijst
 en: Channel list
 fy: Stjoerderlist
+de: Senderliste
 
 nl: Minigids
 en: Mini guide
 fy: Minygids
+de: Mini-Programm
 
 nl: Snelmenu
 en: Quick menu
 fy: Fluchmenu
+de: Schnellmenü
 
 nl: Snelmenu (opties)
 en: Quick menu (options)
 fy: Fluchmenu (opsjes)
+de: Schnellmenü (Optionen)
 
 nl: Programma-info
 en: Programme info
 fy: Programma-ynfo
+de: Sendungsinfo
 
 nl: Teletekst
 en: Teletext
 fy: Teletekst
+de: Videotext
 
 nl: Internetradio
 en: Internet radio
 fy: Ynternetradio
+de: Internetradio
 
 nl: Welkom
 en: Welcome
 fy: Wolkom
+de: Willkommen
 
 nl: Info
 en: Info
 fy: Ynfo
+de: Info
 
 nl: Opties
 en: Options
 fy: Opsjes
+de: Optionen
 
 # == Algemene woorden ===========================================================
 
 nl: Aan
 en: On
 fy: Oan
+de: Ein
 
 nl: Uit
 en: Off
 fy: Út
+de: Aus
 
 nl: Alle
 en: All
 fy: Alle
+de: Alle
 
 nl: Recent
 en: Recent
 fy: Resint
+de: Zuletzt
 
 nl: Favorieten
 en: Favourites
 fy: Favoriten
+de: Favoriten
 
 nl: Favoriet
 en: Favourite
 fy: Favoryt
+de: Favorit
 
 nl: ★ favoriet
 en: ★ favourite
 fy: ★ favoryt
+de: ★ Favorit
 
 nl: ★ gevolgd
 en: ★ following
 fy: ★ folge
+de: ★ gefolgt
 
 nl: Geen
 en: None
 fy: Gjin
+de: Keine
 
 nl: Niets
 en: Nothing
 fy: Neat
+de: Nichts
 
 nl: Onbekend
 en: Unknown
 fy: Ûnbekend
+de: Unbekannt
 
 nl: Overig
 en: Other
 fy: Oars
+de: Sonstiges
 
 nl: Automatisch
 en: Automatic
 fy: Automatysk
+de: Automatisch
 
 nl: Standaard
 en: Default
 fy: Standert
+de: Standard
 
 nl: Normaal
 en: Normal
 fy: Normaal
+de: Normal
 
 nl: Tonen
 en: Show
 fy: Toane
+de: Anzeigen
 
 nl: Niet tonen
 en: Don't show
 fy: Net toane
+de: Nicht anzeigen
 
 nl: Verbergen
 en: Hide
 fy: Ferbergje
+de: Ausblenden
 
 nl: Sluiten
 en: Close
 fy: Slute
+de: Schließen
 
 nl: Annuleren
 en: Cancel
 fy: Annulearje
+de: Abbrechen
 
 nl: Overslaan
 en: Skip
 fy: Oerslaan
+de: Überspringen
 
 nl: Installeren
 en: Install
 fy: Ynstallearje
+de: Installieren
 
 nl: Koppelen
 en: Link
 fy: Keppelje
+de: Verknüpfen
 
 nl: Ontkoppelen
 en: Unlink
 fy: Ûntkeppelje
+de: Trennen
 
 nl: Opnieuw zoeken
 en: Search again
 fy: Opnij sykje
+de: Erneut suchen
 
 nl: Opnieuw starten
 en: Restart
 fy: Opnij starte
+de: Neu starten
 
 nl: Opnieuw opstarten
 en: Restart
 fy: Opnij opstarte
+de: Neu starten
 
 nl: Laden…
 en: Loading…
 fy: Oan it laden…
+de: Laden…
 
 nl: Even geduld…
 en: Please wait…
 fy: Eefkes geduld…
+de: Einen Moment…
 
 nl: even geduld…
 en: please wait…
 fy: eefkes geduld…
+de: einen Moment…
 
 nl: Zoeken…
 en: Searching…
 fy: Oan it sykjen…
+de: Suche…
 
 nl: zoeken…
 en: searching…
 fy: oan it sykjen…
+de: suche…
 
 nl: Verbinden…
 en: Connecting…
 fy: Oan it ferbinen…
+de: Verbinde…
 
 nl: verbinden…
 en: connecting…
 fy: oan it ferbinen…
+de: verbinde…
 
 nl: Lukt niet
 en: Didn't work
 fy: Slagget net
+de: Hat nicht geklappt
 
 nl: Lukt niet: {a}
 en: Didn't work: {a}
 fy: Slagget net: {a}
+de: Hat nicht geklappt: {a}
 
 nl: Niets gevonden
 en: Nothing found
 fy: Neat fûn
+de: Nichts gefunden
 
 nl: Niets gevonden.
 en: Nothing found.
 fy: Neat fûn.
+de: Nichts gefunden.
 
 nl: {a} gevonden
 en: {a} found
 fy: {a} fûn
+de: {a} gefunden
 
 nl: Nog een keer OK
 en: Press OK again
 fy: Noch ien kear OK
+de: Noch einmal OK
 
 nl: Nog een keer om te bevestigen
 en: Once more to confirm
 fy: Noch ien kear om te befêstigjen
+de: Noch einmal zum Bestätigen
 
 nl: Druk twee keer op OK om te bevestigen
 en: Press OK twice to confirm
 fy: Druk twa kear op OK om te befêstigjen
+de: Drücke zweimal OK zum Bestätigen
 
 nl: onbekende fout
 en: unknown error
 fy: ûnbekende flater
+de: unbekannter Fehler
 
 nl: onbekende reden
 en: unknown reason
 fy: ûnbekende reden
+de: unbekannter Grund
 
 nl: niet geïnstalleerd
 en: not installed
 fy: net ynstallearre
+de: nicht installiert
 
 nl: nog niet geïnstalleerd
 en: not installed yet
 fy: noch net ynstallearre
+de: noch nicht installiert
 
 nl: niet ingesteld
 en: not set
 fy: net ynsteld
+de: nicht eingestellt
 
 nl: nog niet opgehaald
 en: not fetched yet
 fy: noch net ophelle
+de: noch nicht abgerufen
 
 nl: bestand ontbreekt
 en: file missing
 fy: bestân ûntbrekt
+de: Datei fehlt
 
 nl: start niet
 en: doesn't start
 fy: start net
+de: startet nicht
 
 nl: alleen lezen
 en: read only
 fy: allinnich lêze
+de: nur lesen
 
 # == Tijd en datum =============================================================
 
 nl: Vandaag
 en: Today
 fy: Hjoed
+de: Heute
 
 nl: Morgen
 en: Tomorrow
 fy: Moarn
+de: Morgen
 
 nl: Gisteren
 en: Yesterday
 fy: Juster
+de: Gestern
 
 nl: vandaag
 en: today
 fy: hjoed
+de: heute
 
 nl: morgen
 en: tomorrow
 fy: moarn
+de: morgen
 
 nl: gisteren
 en: yesterday
 fy: juster
+de: gestern
 
 nl: Dag
 en: Day
 fy: Dei
+de: Tag
 
 nl: Begin
 en: Start
 fy: Begjin
+de: Anfang
 
 nl: Einde
 en: End
 fy: Ein
+de: Ende
 
 nl: volgende dag
 en: next day
 fy: folgjende dei
+de: nächster Tag
 
 nl: 1 dag
 en: 1 day
 fy: 1 dei
+de: 1 Tag
 
 nl: 2 dagen
 en: 2 days
 fy: 2 dagen
+de: 2 Tage
 
 nl: 3 dagen
 en: 3 days
 fy: 3 dagen
+de: 3 Tage
 
 nl: 1 uur
 en: 1 hour
 fy: 1 oere
+de: 1 Stunde
 
 nl: 2 uur
 en: 2 hours
 fy: 2 oere
+de: 2 Stunden
 
 nl: 6 uur
 en: 6 hours
 fy: 6 oere
+de: 6 Stunden
 
 nl: 12 uur
 en: 12 hours
 fy: 12 oere
+de: 12 Stunden
 
 nl: 1,5 uur
 en: 1.5 hours
 fy: 1,5 oere
+de: 1,5 Stunden
 
 nl: 1 minuut
 en: 1 minute
 fy: 1 minút
+de: 1 Minute
 
 nl: 2 minuten
 en: 2 minutes
 fy: 2 minuten
+de: 2 Minuten
 
 nl: 5 minuten
 en: 5 minutes
 fy: 5 minuten
+de: 5 Minuten
 
 nl: 10 minuten
 en: 10 minutes
 fy: 10 minuten
+de: 10 Minuten
 
 nl: 1 seconde
 en: 1 second
 fy: 1 sekonde
+de: 1 Sekunde
 
 nl: 1,5 seconde
 en: 1.5 seconds
 fy: 1,5 sekonde
+de: 1,5 Sekunden
 
 nl: 2 seconden
 en: 2 seconds
 fy: 2 sekonden
+de: 2 Sekunden
 
 nl: 3 seconden
 en: 3 seconds
 fy: 3 sekonden
+de: 3 Sekunden
 
 nl: 5 seconden
 en: 5 seconds
 fy: 5 sekonden
+de: 5 Sekunden
 
 nl: 8 seconden
 en: 8 seconds
 fy: 8 sekonden
+de: 8 Sekunden
 
 nl: 12 seconden
 en: 12 seconds
 fy: 12 sekonden
+de: 12 Sekunden
 
 nl: {a} min
 en: {a} min
 fy: {a} min
+de: {a} Min
 
 nl: {a} u {b} min
 en: {a} h {b} min
 fy: {a} o {b} min
+de: {a} Std {b} Min
 
 nl:  ({a} min)
 en:  ({a} min)
 fy:  ({a} min)
+de:  ({a} Min)
 
 nl: nog {a} min
 en: {a} min left
 fy: noch {a} min
+de: noch {a} Min
 
 nl: {a} min geleden
 en: {a} min ago
 fy: {a} min lyn
+de: vor {a} Min
 
 nl: {a} uur geleden
 en: {a} hours ago
 fy: {a} oere lyn
+de: vor {a} Std
 
 nl: {a} dag{b} geleden
 en: {a} day{b} ago
 fy: {a} dei{b} lyn
+de: vor {a} Tag{b}
 
 nl: {a} maand{b} geleden
 en: {a} month{b} ago
 fy: {a} moanne{b} lyn
+de: vor {a} Monat{b}
 
 nl: {a} jaar geleden
 en: {a} years ago
 fy: {a} jier lyn
+de: vor {a} Jahren
 
 nl: Begint om {a}
 en: Starts at {a}
 fy: Begjint om {a}
+de: Beginnt um {a}
 
 nl: Begint nu
 en: Starting now
 fy: Begjint no
+de: Beginnt jetzt
 
 nl: Begint nu: {a}
 en: Starting now: {a}
 fy: Begjint no: {a}
+de: Beginnt jetzt: {a}
 
 nl: Straks {a}
 en: Later {a}
 fy: Strakjes {a}
+de: Gleich {a}
 
 nl: Straks: {a}
 en: Later: {a}
 fy: Strakjes: {a}
+de: Gleich: {a}
 
 nl: Daarna {a}
 en: Next {a}
 fy: Dêrnei {a}
+de: Danach {a}
 
 nl: Nu op tv: {a}
 en: Now on TV: {a}
 fy: No op tv: {a}
+de: Jetzt im TV: {a}
 
 nl: Je kijkt: {a}
 en: Watching: {a}
 fy: Do sjochst: {a}
+de: Du siehst: {a}
 
 nl: vanaf {a}
 en: from {a}
 fy: fan {a} ôf
+de: ab {a}
 
 nl: voor {a}
 en: before {a}
 fy: foar {a}
+de: vor {a}
 
 nl: Elke {a}
 en: Every {a}
 fy: Elke {a}
+de: Jeden {a}
 
 nl: elke {a}
 en: every {a}
 fy: elke {a}
+de: jeden {a}
 
 nl: Elke dag
 en: Every day
 fy: Elke dei
+de: Jeden Tag
 
 nl: elke dag
 en: every day
 fy: elke dei
+de: jeden Tag
 
 nl: Elke week
 en: Every week
 fy: Elke wike
+de: Jede Woche
 
 nl: Werkdagen
 en: Weekdays
 fy: Wurkdagen
+de: Werktage
 
 nl: Weekend
 en: Weekend
 fy: Wykein
+de: Wochenende
 
 nl: Eenmalig
 en: Once
 fy: Ien kear
+de: Einmalig
 
 nl: Seizoen {a} · aflevering {b}
 en: Season {a} · episode {b}
 fy: Seizoen {a} · ôflevering {b}
+de: Staffel {a} · Folge {b}
 
 nl: Seizoen {a} ·
 en: Season {a} ·
 fy: Seizoen {a} ·
+de: Staffel {a} ·
 
 nl: aflevering {a}
 en: episode {a}
 fy: ôflevering {a}
+de: Folge {a}
 
 # == Instellingen: onderdelen ==================================================
 
 nl: Weergave
 en: Display
 fy: Werjefte
+de: Anzeige
 
 nl: Beeld
 en: Picture
 fy: Byld
+de: Bild
 
 nl: Geluid
 en: Sound
 fy: Lûd
+de: Ton
 
 nl: Kijken
 en: Watching
 fy: Sjen
+de: Fernsehen
 
 nl: Zenders & gids
 en: Channels & guide
 fy: Stjoerders & gids
+de: Sender & Programm
 
 nl: Tvheadend
 en: Tvheadend
 fy: Tvheadend
+de: Tvheadend
 
 nl: Afstandsbediening
 en: Remote control
 fy: Ôfstânsbetsjinning
+de: Fernbedienung
 
 nl: Netwerk
 en: Network
 fy: Netwurk
+de: Netzwerk
 
 nl: Onderweg
 en: Away
 fy: Ûnderweis
+de: Unterwegs
 
 nl: YouTube
 en: YouTube
 fy: YouTube
+de: YouTube
 
 nl: Twitch
 en: Twitch
 fy: Twitch
+de: Twitch
 
 nl: Spotify
 en: Spotify
 fy: Spotify
+de: Spotify
 
 nl: Meldingen
 en: Notifications
 fy: Meldingen
+de: Meldungen
 
 nl: Updates
 en: Updates
 fy: Fernijingen
+de: Updates
 
 nl: Systeem
 en: System
 fy: Systeem
+de: System
 
 # == Instellingen: Weergave =====================================================
 
 nl: Taal
 en: Language
 fy: Taal
+de: Sprache
 
 nl: Taal van de menu's
 en: Language of the menus
 fy: Taal fan de menu's
+de: Sprache der Menüs
 
 nl: Thema
 en: Theme
 fy: Tema
+de: Design
 
 nl: Accentkleur
 en: Accent colour
 fy: Aksintkleur
+de: Akzentfarbe
 
 nl: Het thema kiest er al een; hier kun je die aanpassen
 en: The theme picks one; you can change it here
 fy: It tema kiest der al ien; hjir kinst dy oanpasse
+de: Das Design wählt schon eine; hier kannst du sie ändern
 
 nl: Van thema {a}
 en: From theme {a}
 fy: Fan tema {a}
+de: Aus Design {a}
 
 nl: Eigen kleur
 en: Custom colour
 fy: Eigen kleur
+de: Eigene Farbe
 
 nl: Turkoois
 en: Turquoise
 fy: Turkoois
+de: Türkis
 
 nl: Oranje
 en: Orange
 fy: Oranje
+de: Orange
 
 nl: Blauw
 en: Blue
 fy: Blau
+de: Blau
 
 nl: Roze
 en: Pink
 fy: Roze
+de: Rosa
 
 nl: Groen
 en: Green
 fy: Grien
+de: Grün
 
 nl: Infobalk tonen
 en: Show info bar
 fy: Ynfobalke toane
+de: Infoleiste anzeigen
 
 nl: Hoe lang de infobalk blijft staan na zappen
 en: How long the info bar stays after zapping
 fy: Hoe lang de ynfobalke stean bliuwt nei it zappen
+de: Wie lange die Infoleiste nach dem Umschalten bleibt
 
 nl: Klok altijd in beeld
 en: Always show clock
 fy: Klok altyd yn byld
+de: Uhr immer anzeigen
 
 nl: Ook als er geen infobalk is
 en: Even without the info bar
 fy: Ek as der gjin ynfobalke is
+de: Auch ohne Infoleiste
 
 nl: Menu's tekenen
 en: Menu rendering
 fy: Menu's tekenje
+de: Menüs zeichnen
 
 nl: Snel
 en: Fast
 fy: Fluch
+de: Schnell
 
 nl: Scherp (trager)
 en: Sharp (slower)
 fy: Skerp (stadiger)
+de: Scharf (langsamer)
 
 nl: Snel tekent op 720p en laat de grafische chip vergroten
 en: Fast draws at 720p and lets the graphics chip scale it up
 fy: Fluch tekenet op 720p en lit de grafyske chip it fergrutsje
+de: Schnell zeichnet in 720p und lässt den Grafikchip hochskalieren
 
 nl: Zenderlogo's
 en: Channel logos
 fy: Stjoerderlogo's
+de: Senderlogos
 
 nl: Logo's uit tvheadend tonen
 en: Show logos from tvheadend
 fy: Logo's út tvheadend toane
+de: Logos aus tvheadend anzeigen
 
 nl: Zendernummers
 en: Channel numbers
 fy: Stjoerdernûmers
+de: Sendernummern
 
 nl: Nummers tonen in lijst en gids
 en: Show numbers in list and guide
 fy: Nûmers toane yn list en gids
+de: Nummern in Liste und Programm anzeigen
 
 nl: Kleur van de zender
 en: Channel colour
 fy: Kleur fan de stjoerder
+de: Farbe des Senders
 
 nl: Infobalk en zenderlijst kleuren mee met het zenderlogo
 en: Info bar and channel list take on the colour of the channel logo
 fy: Ynfobalke en stjoerderlist kleurje mei it stjoerderlogo mei
+de: Infoleiste und Senderliste färben sich nach dem Senderlogo
 
 nl: Lettertype
 en: Font
 fy: Lettertype
+de: Schriftart
 
 nl: Eigen lettertype: zet het in {a}
 en: Your own font: put it in {a}
 fy: Eigen lettertype: set it yn {a}
+de: Eigene Schriftart: lege sie in {a}
 
 nl:  (eigen)
 en:  (custom)
 fy:  (eigen)
+de:  (eigene)
 
 nl: Strak en neutraal (standaard)
 en: Clean and neutral (default)
 fy: Strak en neutraal (standert)
+de: Klar und neutral (Standard)
 
 nl: Vriendelijk en rond, rustig voor lange teksten
 en: Friendly and round, calm for long texts
 fy: Freonlik en rûn, rêstich foar lange teksten
+de: Freundlich und rund, ruhig für lange Texte
 
 nl: Technisch, met karakter
 en: Technical, with character
 fy: Technysk, mei karakter
+de: Technisch, mit Charakter
 
 nl: Extra goed leesbaar van afstand
 en: Extra legible from a distance
 fy: Ekstra goed te lêzen fan fierren
+de: Besonders gut lesbar aus der Ferne
 
 nl: Breed en modern, opvallend
 en: Wide and modern, eye-catching
 fy: Breed en modern, opfallend
+de: Breit und modern, auffällig
 
 nl: Bekend van Android en Google TV
 en: Known from Android and Google TV
 fy: Bekend fan Android en Google TV
+de: Bekannt von Android und Google TV
 
 nl: Animaties
 en: Animations
 fy: Animaasjes
+de: Animationen
 
 nl: Menu's schuiven in beeld; Vol laat schermen ook vervagen
 en: Menus slide in; Full also fades screens
 fy: Menu's skowe yn byld; Fol lit skermen ek ferfage
+de: Menüs gleiten ins Bild; Voll lässt auch Bildschirme überblenden
 
 nl: Subtiel (schuiven)
 en: Subtle (slide)
 fy: Subtyl (skowe)
+de: Dezent (gleiten)
 
 nl: Vol
 en: Full
 fy: Fol
+de: Voll
 
 nl: Snelheid animaties
 en: Animation speed
 fy: Faasje fan animaasjes
+de: Animationsgeschwindigkeit
 
 nl: Hoe vlot menu's in en uit beeld komen
 en: How quickly menus appear and disappear
 fy: Hoe flot menu's yn en út byld komme
+de: Wie schnell Menüs erscheinen und verschwinden
 
 nl: Rustig
 en: Relaxed
 fy: Rêstich
+de: Ruhig
 
 nl: Vlot
 en: Brisk
 fy: Flot
+de: Zügig
 
 nl: Schermtoetsenbord
 en: On-screen keyboard
 fy: Skermtoetseboerd
+de: Bildschirmtastatur
 
 nl: Volgorde van de letters bij zoeken en typen
 en: Letter order for searching and typing
 fy: Folchoarder fan de letters by sykjen en typen
+de: Reihenfolge der Buchstaben beim Suchen und Tippen
 
 # == Thema's ==================================================================
 
 nl: Nacht
 en: Night
 fy: Nacht
+de: Nacht
 
 nl: Grafiet
 en: Graphite
 fy: Grafyt
+de: Graphit
 
 nl: Oceaan
 en: Ocean
 fy: Oseaan
+de: Ozean
 
 nl: Wadden
 en: Wadden
 fy: Waad
+de: Watt
 
 nl: Retro
 en: Retro
 fy: Retro
+de: Retro
 
 nl: Bos
 en: Forest
 fy: Bosk
+de: Wald
 
 nl: Aubergine
 en: Aubergine
 fy: Aubergine
+de: Aubergine
 
 nl: Koffie
 en: Coffee
 fy: Kofje
+de: Kaffee
 
 nl: Fryslân
 en: Fryslân
 fy: Fryslân
+de: Fryslân
 
 nl: Mint
 en: Mint
 fy: Mint
+de: Mint
 
 nl: Licht
 en: Light
 fy: Ljocht
+de: Hell
 
 nl: Zand
 en: Sand
 fy: Sân
+de: Sand
 
 nl: Hoog contrast
 en: High contrast
 fy: Heech kontrast
+de: Hoher Kontrast
 
 nl: Donker, rustig, blauwzwart
 en: Dark, calm, blue-black
 fy: Tsjuster, rêstich, blauswart
+de: Dunkel, ruhig, blauschwarz
 
 nl: Neutraal grijs met oranje
 en: Neutral grey with orange
 fy: Neutraal griis mei oranje
+de: Neutrales Grau mit Orange
 
 nl: Diep marineblauw
 en: Deep navy blue
 fy: Djip marineblau
+de: Tiefes Marineblau
 
 nl: Zeegroen met zandkleur
 en: Sea green with sand
 fy: Seegrien mei sânkleur
+de: Meeresgrün mit Sandfarbe
 
 nl: Zoals teletekst vroeger: blauw met geel
 en: Like old teletext: blue with yellow
 fy: Lykas teletekst froeger: blau mei giel
+de: Wie früher der Videotext: Blau mit Gelb
 
 nl: Diep dennengroen met mosgroen
 en: Deep pine green with moss green
 fy: Djip dinnegrien mei moasgrien
+de: Tiefes Tannengrün mit Moosgrün
 
 nl: Donkerpaars met roze
 en: Dark purple with pink
 fy: Donkerpears mei roze
+de: Dunkelviolett mit Rosa
 
 nl: Warm donkerbruin met karamel
 en: Warm dark brown with caramel
 fy: Waarm donkerbrún mei karamel
+de: Warmes Dunkelbraun mit Karamell
 
 nl: Blauw en wit van de Friese vlag, met pompeblêdrood
 en: Blue and white of the Frisian flag, with pompeblêd red
 fy: Blau en wyt fan de Fryske flagge, mei pompeblêdread
+de: Blau und Weiß der friesischen Flagge, mit Pompeblêd-Rot
 
 nl: Licht en fris, mintgroen met zeeblauw
 en: Light and fresh, mint green with sea blue
 fy: Ljocht en fris, mintgrien mei seeblau
+de: Hell und frisch, Mintgrün mit Meeresblau
 
 nl: Licht, zacht roze met framboos
 en: Light, soft pink with raspberry
 fy: Ljocht, sêft roze mei framboas
+de: Hell, zartes Rosa mit Himbeere
 
 nl: Lichte panelen; witte zenderlogo's zijn minder goed te zien
 en: Light panels; white channel logos are harder to see
 fy: Ljochte panielen; wite stjoerderlogo's binne minder goed te sjen
+de: Helle Flächen; weiße Senderlogos sind schlechter zu sehen
 
 nl: Warm en licht, crème met terracotta
 en: Warm and light, cream with terracotta
 fy: Waarm en ljocht, crème mei terrakotta
+de: Warm und hell, Creme mit Terrakotta
 
 nl: Zwart, wit en geel; extra goed leesbaar
 en: Black, white and yellow; extra legible
 fy: Swart, wyt en giel; ekstra goed te lêzen
+de: Schwarz, Weiß und Gelb; besonders gut lesbar
 
 # == Instellingen: Beeld ======================================================
 
 nl: Hardwaredecoding
 en: Hardware decoding
 fy: Hardwaredekodearring
+de: Hardware-Dekodierung
 
 nl: VAAPI ontlast de Atom; uit alleen bij problemen
 en: VAAPI takes load off the Atom; only turn off if there are problems
 fy: VAAPI ûntlêst de Atom; allinnich út by problemen
+de: VAAPI entlastet den Atom; nur bei Problemen ausschalten
 
 nl: VAAPI (kopie)
 en: VAAPI (copy)
 fy: VAAPI (kopy)
+de: VAAPI (Kopie)
 
 nl: Uit (software)
 en: Off (software)
 fy: Út (software)
+de: Aus (Software)
 
 nl: Deinterlacing
 en: Deinterlacing
 fy: Deinterlacing
+de: Deinterlacing
 
 nl: Nodig voor 1080i/576i; Licht hapert minder bij HD
 en: Needed for 1080i/576i; Light stutters less with HD
 fy: Nedich foar 1080i/576i; Ljocht hapert minder by HD
+de: Nötig für 1080i/576i; Leicht ruckelt bei HD weniger
 
 nl: Beste kwaliteit
 en: Best quality
 fy: Bêste kwaliteit
+de: Beste Qualität
 
 nl: Licht (bob)
 en: Light (bob)
 fy: Ljocht (bob)
+de: Leicht (bob)
 
 nl: Beeldverwerking
 en: Picture processing
 fy: Byldferwurking
+de: Bildverarbeitung
 
 nl: Licht: eenvoudiger schalen, geeft de Atom lucht bij 1080
 en: Light: simpler scaling, eases the Atom at 1080
 fy: Ljocht: ienfâldiger skaalje, jout de Atom lucht by 1080
+de: Leicht: einfacher skalieren, entlastet den Atom bei 1080
 
 nl: Mooi
 en: Pretty
 fy: Moai
+de: Schön
 
 nl: Beeldverhouding
 en: Aspect ratio
 fy: Byldferhâlding
+de: Seitenverhältnis
 
 nl: Forceer als een zender verkeerd wordt weergegeven
 en: Force it if a channel is shown wrongly
 fy: Twing it ôf as in stjoerder ferkeard werjûn wurdt
+de: Erzwingen, wenn ein Sender falsch angezeigt wird
 
 nl: Inzoomen
 en: Zoom
 fy: Ynzoome
+de: Zoomen
 
 nl: Zwarte randen wegwerken
 en: Remove black borders
 fy: Swarte rânen fuortwurkje
+de: Schwarze Ränder entfernen
 
 nl: Decoder nu
 en: Current decoder
 fy: Dekoder no
+de: Decoder jetzt
 
 nl: Schermresolutie
 en: Screen resolution
 fy: Skermresolúsje
+de: Bildschirmauflösung
 
 nl: Schermfrequentie
 en: Refresh rate
 fy: Skermfrekwinsje
+de: Bildwiederholrate
 
 nl: Zenders zenden 50 beelden per seconde; 60 Hz geeft schokjes
 en: Channels send 50 frames per second; 60 Hz causes judder
 fy: Stjoerders stjoere 50 bylden per sekonde; 60 Hz jout skokjes
+de: Sender senden 50 Bilder pro Sekunde; 60 Hz ruckelt
 
 nl: Origineel
 en: Original
 fy: Orizjineel
+de: Original
 
 nl: Vullen
 en: Fill
 fy: Folje
+de: Füllen
 
 nl: Zoomen
 en: Zoom
 fy: Zoome
+de: Zoomen
 
 nl: Rekken
 en: Stretch
 fy: Rekke
+de: Strecken
 
 nl: Uitrekken
 en: Stretch
 fy: Útrekke
+de: Strecken
 
 nl: zoals uitgezonden
 en: as broadcast
 fy: sa't it útstjoerd is
+de: wie gesendet
 
 nl: scherm vol, randen vallen weg
 en: full screen, edges are cut off
 fy: skerm fol, rânen falle wei
+de: Bild voll, Ränder fallen weg
 
 nl: uitrekken tot schermvullend
 en: stretched to fill the screen
 fy: útrekke oant skermfoljend
+de: auf Bildschirmgröße gestreckt
 
 nl: voor 4:3 met balken
 en: for 4:3 with bars
 fy: foar 4:3 mei balken
+de: für 4:3 mit Balken
 
 # == Instellingen: Geluid =====================================================
 
 nl: Audiospoor
 en: Audio track
 fy: Lûdspoar
+de: Tonspur
 
 nl: Audiotaal
 en: Audio language
 fy: Lûdstaal
+de: Audiosprache
 
 nl: Taal of geluidsspoor van deze zender
 en: Language or audio track of this channel
 fy: Taal of lûdspoar fan dizze stjoerder
+de: Sprache oder Tonspur dieses Senders
 
 nl: Ondertiteling
 en: Subtitles
 fy: Ûndertiteling
+de: Untertitel
 
 nl: Ondertitels
 en: Subtitles
 fy: Ûndertitels
+de: Untertitel
 
 nl: Ondertiteling of teletekst-ondertitels van deze zender
 en: Subtitles or teletext subtitles of this channel
 fy: Ûndertiteling of teletekst-ûndertitels fan dizze stjoerder
+de: Untertitel oder Videotext-Untertitel dieses Senders
 
 nl: Audio-uitgang
 en: Audio output
 fy: Lûdsútgong
+de: Audioausgang
 
 nl: HDMI, DisplayPort of de koptelefoonaansluiting
 en: HDMI, DisplayPort or the headphone jack
 fy: HDMI, DisplayPort of de koptelefoanoansluting
+de: HDMI, DisplayPort oder Kopfhöreranschluss
 
 nl: Volume bij opstarten
 en: Volume at start-up
 fy: Folume by it opstarten
+de: Lautstärke beim Start
 
 nl: Audiovertraging
 en: Audio delay
 fy: Lûdsfertraging
+de: Tonverzögerung
 
 nl: Als het geluid niet gelijk loopt met het beeld
 en: If sound and picture are out of sync
 fy: As it lûd net gelyk rint mei it byld
+de: Wenn Ton und Bild nicht synchron sind
 
 nl: Nachtmodus
 en: Night mode
 fy: Nachtmodus
+de: Nachtmodus
 
 nl: Harde geluiden zachter, zachte geluiden harder
 en: Loud sounds softer, soft sounds louder
 fy: Hurde lûden sêfter, sêfte lûden hurder
+de: Laute Töne leiser, leise Töne lauter
 
 nl: Geluid uit
 en: Mute
 fy: Lûd út
+de: Ton aus
 
 # == Instellingen: Kijken =====================================================
 
 nl: Pijltjestoetsen
 en: Arrow keys
 fy: Pylktoetsen
+de: Pfeiltasten
 
 nl: Waar ▲ ▼ doorheen gaat tijdens tv kijken
 en: What ▲ ▼ does while watching TV
 fy: Wat ▲ ▼ docht by it tv-sjen
+de: Was ▲ ▼ beim Fernsehen macht
 
 nl: Minigids: ▲ ▼ bladert door zenders en ◀ ▶ door programma's, OK kijkt. Zappen: ▲ ▼ zapt meteen
 en: Mini guide: ▲ ▼ browses channels and ◀ ▶ programmes, OK watches. Zap: ▲ ▼ changes channel right away
 fy: Minygids: ▲ ▼ blêdet troch stjoerders en ◀ ▶ troch programma's, OK sjocht. Zappe: ▲ ▼ zappet daliks
+de: Mini-Programm: ▲ ▼ blättert durch Sender und ◀ ▶ durch Sendungen, OK schaut. Umschalten: ▲ ▼ schaltet sofort um
 
 nl: Zappen
 en: Zap
 fy: Zappe
+de: Umschalten
 
 nl: Pauzeren en terugspoelen
 en: Pause and rewind
 fy: Pauzearje en weromspiele
+de: Pausieren und zurückspulen
 
 nl: Buffer voor live tv; geldt vanaf de volgende zender
 en: Buffer for live TV; applies from the next channel
 fy: Buffer foar live tv; jildt fan de folgjende stjoerder ôf
+de: Puffer für Live-TV; gilt ab dem nächsten Sender
 
 nl: Geheugen · ca. 5 min
 en: Memory · approx. 5 min
 fy: Ûnthâld · sa'n 5 min
+de: Speicher · ca. 5 Min
 
 nl: Schijf 2 GB · ca. 30 min
 en: Disk 2 GB · approx. 30 min
 fy: Skiif 2 GB · sa'n 30 min
+de: Festplatte 2 GB · ca. 30 Min
 
 nl: Schijf 4 GB · ca. 1 uur
 en: Disk 4 GB · approx. 1 hour
 fy: Skiif 4 GB · sa'n 1 oere
+de: Festplatte 4 GB · ca. 1 Stunde
 
 nl: Startbuffer bij zappen
 en: Start buffer when zapping
 fy: Startbuffer by it zappen
+de: Startpuffer beim Umschalten
 
 nl: Iets later beginnen, zodat het beeld daarna niet even bevriest
 en: Start slightly later so the picture doesn't freeze afterwards
 fy: Wat letter begjinne, sadat it byld dêrnei net efkes befriest
+de: Etwas später beginnen, damit das Bild danach nicht kurz einfriert
 
 nl: Herinnering vooraf
 en: Remind me before
 fy: Oantinken foarôf
+de: Erinnerung vorher
 
 nl: Hoe lang voor het begin je een melding krijgt
 en: How long before the start you are notified
 fy: Hoe lang foar it begjin asto in melding krijst
+de: Wie lange vor Beginn du eine Meldung bekommst
 
 nl: Bij het begin
 en: At the start
 fy: By it begjin
+de: Zum Beginn
 
 nl: Teletekst-tekens
 en: Teletext characters
 fy: Teletekst-tekens
+de: Videotext-Zeichen
 
 nl: Nationale tekens (ä, é, £) of gewone tekens
 en: National characters (ä, é, £) or plain characters
 fy: Nasjonale tekens (ä, é, £) of gewoane tekens
+de: Nationale Zeichen (ä, é, £) oder einfache Zeichen
 
 nl: Nationaal
 en: National
 fy: Nasjonaal
+de: National
 
 # == Instellingen: Zenders & gids =============================================
 
 nl: Bij opstarten
 en: At start-up
 fy: By it opstarten
+de: Beim Start
 
 nl: Laatst bekeken zender
 en: Last watched channel
 fy: Lêst besjoene stjoerder
+de: Zuletzt gesehener Sender
 
 nl: Eerste zender
 en: First channel
 fy: Earste stjoerder
+de: Erster Sender
 
 nl: Zappen tv
 en: Zapping TV
 fy: Zappe tv
+de: Umschalten TV
 
 nl: Zappen radio
 en: Zapping radio
 fy: Zappe radio
+de: Umschalten Radio
 
 nl: Alle zenders
 en: All channels
 fy: Alle stjoerders
+de: Alle Sender
 
 nl: Alleen favorieten
 en: Favourites only
 fy: Allinnich favoriten
+de: Nur Favoriten
 
 nl: Gids vooruit
 en: Guide ahead
 fy: Gids foarút
+de: Programm im Voraus
 
 nl: Hoe ver vooruit de gids wordt opgehaald
 en: How far ahead the guide is fetched
 fy: Hoe fier foarút de gids ophelle wurdt
+de: Wie weit im Voraus das Programm geladen wird
 
 nl: Lijst: {a}
 en: List: {a}
 fy: List: {a}
+de: Liste: {a}
 
 nl: Tag uit tvheadend als tabblad in de zenderlijst
 en: Tag from tvheadend as a tab in the channel list
 fy: Tag út tvheadend as ljepper yn de stjoerderlist
+de: Tag aus tvheadend als Tab in der Senderliste
 
 nl: Zenders en gids verversen
 en: Refresh channels and guide
 fy: Stjoerders en gids ferfarskje
+de: Sender und Programm aktualisieren
 
 nl: Haalt alles opnieuw op bij tvheadend
 en: Fetches everything again from tvheadend
 fy: Hellet alles opnij op by tvheadend
+de: Lädt alles neu von tvheadend
 
 nl: Zenders en gids worden ververst
 en: Refreshing channels and guide
 fy: Stjoerders en gids wurde ferfarske
+de: Sender und Programm werden aktualisiert
 
 nl: Favorieten wissen
 en: Clear favourites
 fy: Favoriten wiskje
+de: Favoriten löschen
 
 nl: Favorieten gewist
 en: Favourites cleared
 fy: Favoriten wiske
+de: Favoriten gelöscht
 
 # == Instellingen: Tvheadend ==================================================
 
 nl: Server
 en: Server
 fy: Tsjinner
+de: Server
 
 nl: OK om een andere tvheadend te kiezen of te zoeken
 en: OK to choose or search for another tvheadend
 fy: OK om in oare tvheadend te kiezen of te sykjen
+de: OK, um einen anderen tvheadend zu wählen oder zu suchen
 
 nl: Gebruiker
 en: User
 fy: Brûker
+de: Benutzer
 
 nl: Streamprofiel
 en: Stream profile
 fy: Streamprofyl
+de: Streamprofil
 
 nl: ‘pass’ stuurt alles ongewijzigd door; kies een transcodeerprofiel voor zenders die de Wyse niet aankan
 en: ‘pass’ forwards everything unchanged; pick a transcoding profile for channels the Wyse can't handle
 fy: ‘pass’ stjoert alles ûnferoare troch; kies in transkodearprofyl foar stjoerders dy't de Wyse net oankin
+de: ‘pass’ leitet alles unverändert weiter; wähle ein Transcodier-Profil für Sender, die die Wyse nicht schafft
 
 nl: Zenders
 en: Channels
 fy: Stjoerders
+de: Sender
 
 nl: Radio herkend via
 en: Radio recognised by
 fy: Radio werkend troch
+de: Radio erkannt über
 
 nl: servicetype en tags
 en: service type and tags
 fy: tsjinsttype en tags
+de: Servicetyp und Tags
 
 nl: Geef radiozenders in tvheadend een tag met ‘radio’ in de naam
 en: Give radio channels in tvheadend a tag with ‘radio’ in the name
 fy: Jou radiostjoerders yn tvheadend in tag mei ‘radio’ yn de namme
+de: Gib Radiosendern in tvheadend einen Tag mit ‘radio’ im Namen
 
 nl: {a} zenders
 en: {a} channels
 fy: {a} stjoerders
+de: {a} Sender
 
 nl: {a} zender{b}
 en: {a} channel{b}
 fy: {a} stjoerder{b}
+de: {a} Sender
 
 nl: {a} programma's · bijgewerkt {b}
 en: {a} programmes · updated {b}
 fy: {a} programma's · bywurke {b}
+de: {a} Sendungen · aktualisiert {b}
 
 nl: verbonden · tvheadend {a}
 en: connected · tvheadend {a}
 fy: ferbûn · tvheadend {a}
+de: verbunden · tvheadend {a}
 
 nl: niet verbonden
 en: not connected
 fy: net ferbûn
+de: nicht verbunden
 
 nl: nog niet verbonden
 en: not connected yet
 fy: noch net ferbûn
+de: noch nicht verbunden
 
 nl: geen verbinding
 en: no connection
 fy: gjin ferbining
+de: keine Verbindung
 
 nl: wachtwoord nodig
 en: password required
 fy: wachtwurd nedich
+de: Passwort nötig
 
 nl: huidige server houden
 en: keep current server
 fy: hjoeddeistige tsjinner hâlde
+de: aktuellen Server behalten
 
 nl: Bron
 en: Source
 fy: Boarne
+de: Quelle
 
 nl: Bronnen
 en: Sources
 fy: Boarnen
+de: Quellen
 
 nl: Netwerken in tvheadend, zoals Ziggo en IPTV
 en: Networks in tvheadend, such as cable and IPTV
 fy: Netwurken yn tvheadend, lykas kabel en IPTV
+de: Netzwerke in tvheadend, etwa Kabel und IPTV
 
 nl: HTSP gebruikt de indeling van tvheadend zelf
 en: HTSP uses tvheadend's own classification
 fy: HTSP brûkt de yndieling fan tvheadend sels
+de: HTSP nutzt die Einteilung von tvheadend selbst
 
 nl: {a} radio
 en: {a} radio
 fy: {a} radio
+de: {a} Radio
 
 nl: {a} tv · 
 en: {a} TV · 
 fy: {a} tv · 
+de: {a} TV · 
 
 nl: {a} gepland
 en: {a} scheduled
 fy: {a} pland
+de: {a} geplant
 
 # == Instellingen: Afstandsbediening ===========================================
 
 nl: Toets: {a}
 en: Key: {a}
 fy: Toets: {a}
+de: Taste: {a}
 
 nl: Laatste toets
 en: Last key
 fy: Lêste toets
+de: Letzte Taste
 
 nl: Handig om te zien wat je afstandsbediening stuurt
 en: Handy to see what your remote sends
 fy: Handich om te sjen wat dyn ôfstânsbetsjinning stjoert
+de: Praktisch, um zu sehen, was deine Fernbedienung sendet
 
 nl: Invoerapparaten
 en: Input devices
 fy: Ynfierapparaten
+de: Eingabegeräte
 
 nl: Toetsenborden en afstandsbedieningen die nu zijn aangesloten
 en: Keyboards and remotes connected right now
 fy: Toetseboerden en ôfstânsbetsjinningen dy't no oansletten binne
+de: Tastaturen und Fernbedienungen, die gerade angeschlossen sind
 
 nl: Lang indrukken
 en: Long press
 fy: Lang yndrukke
+de: Lange drücken
 
 nl: Een tweede functie onder een toets door hem vast te houden
 en: A second function under a key by holding it
 fy: In twadde funksje ûnder in toets troch him fêst te hâlden
+de: Eine zweite Funktion unter einer Taste, indem du sie gedrückt hältst
 
 nl: Hoe lang vasthouden
 en: How long to hold
 fy: Hoe lang fêsthâlde
+de: Wie lange halten
 
 nl: Tot de tweede functie start
 en: Until the second function starts
 fy: Oant de twadde funksje begjint
+de: Bis die zweite Funktion startet
 
 nl: Lang op {a}
 en: Long press {a}
 fy: Lang op {a}
+de: Lange auf {a}
 
 nl: Alleen tijdens het kijken
 en: Only while watching
 fy: Allinnich by it sjen
+de: Nur beim Fernsehen
 
 nl: Overal
 en: Everywhere
 fy: Oeral
+de: Überall
 
 nl: Toetsen terugzetten
 en: Reset keys
 fy: Toetsen weromsette
+de: Tasten zurücksetzen
 
 nl: Alle geleerde toetsen wissen
 en: Delete all learned keys
 fy: Alle learde toetsen wiskje
+de: Alle gelernten Tasten löschen
 
 nl: Toetsen teruggezet naar standaard
 en: Keys reset to default
 fy: Toetsen weromset nei standert
+de: Tasten auf Standard zurückgesetzt
 
 nl: {a} geleerd
 en: {a} learned
 fy: {a} leard
+de: {a} gelernt
 
 nl: Druk nu op een toets…
 en: Press a key now…
 fy: Druk no op in toets…
+de: Drücke jetzt eine Taste…
 
 nl: OK en dan de toets op je afstandsbediening indrukken
 en: OK, then press the key on your remote
 fy: OK en dan de toets op dyn ôfstânsbetsjinning yndrukke
+de: OK und dann die Taste auf deiner Fernbedienung drücken
 
 nl: Omhoog
 en: Up
 fy: Omheech
+de: Hoch
 
 nl: Omlaag
 en: Down
 fy: Omleech
+de: Runter
 
 nl: Links
 en: Left
 fy: Lofts
+de: Links
 
 nl: Rechts
 en: Right
 fy: Rjochts
+de: Rechts
 
 nl: Toets 0
 en: Key 0
 fy: Toets 0
+de: Taste 0
 
 nl: Cijfer {a}
 en: Digit {a}
 fy: Sifer {a}
+de: Ziffer {a}
 
 nl: Zender +
 en: Channel +
 fy: Stjoerder +
+de: Sender +
 
 nl: Zender −
 en: Channel −
 fy: Stjoerder −
+de: Sender −
 
 nl: Volume +
 en: Volume +
 fy: Folume +
+de: Lautstärke +
 
 nl: Volume −
 en: Volume −
 fy: Folume −
+de: Lautstärke −
 
 nl: Terugspoelen
 en: Rewind
 fy: Weromspiele
+de: Zurückspulen
 
 nl: Vooruitspoelen
 en: Fast forward
 fy: Foarútspiele
+de: Vorspulen
 
 nl: Opnemen (rood)
 en: Record (red)
 fy: Opnimme (read)
+de: Aufnehmen (rot)
 
 nl: Ondertitels wisselen
 en: Switch subtitles
 fy: Ûndertitels wikselje
+de: Untertitel wechseln
 
 nl: Audiotaal wisselen
 en: Switch audio language
 fy: Lûdstaal wikselje
+de: Audiosprache wechseln
 
 nl: Vorige zender
 en: Previous channel
 fy: Foarige stjoerder
+de: Vorheriger Sender
 
 nl: Tv ↔ radio
 en: TV ↔ radio
 fy: Tv ↔ radio
+de: TV ↔ Radio
 
 nl: Opname stoppen
 en: Stop recording
 fy: Opname stopje
+de: Aufnahme stoppen
 
 nl: Serie opnemen
 en: Record series
 fy: Searje opnimme
+de: Serie aufnehmen
 
 nl: Aan/uit-knop
 en: Power button
 fy: Oan/út-knop
+de: Ein/Aus-Taste
 
 nl: kort: stand-by · vasthouden: menu
 en: short: standby · hold: menu
 fy: koart: stand-by · fêsthâlde: menu
+de: kurz: Standby · halten: Menü
 
 nl: Ook via het startmenu → Aan/uit
 en: Also via the home menu → Power
 fy: Ek fia it startmenu → Oan/út
+de: Auch über das Startmenü → Ein/Aus
 
 # == Instellingen: Netwerk ====================================================
 
 nl: Verbinding
 en: Connection
 fy: Ferbining
+de: Verbindung
 
 nl: Een kabel heeft altijd voorrang op wifi
 en: A cable always takes priority over wifi
 fy: In kabel giet altyd foar wifi
+de: Ein Kabel hat immer Vorrang vor WLAN
 
 nl: IP-adres
 en: IP address
 fy: IP-adres
+de: IP-Adresse
 
 nl: Wifi
 en: Wifi
 fy: Wifi
+de: WLAN
 
 nl: OK om netwerken te zoeken en te verbinden
 en: OK to search for networks and connect
 fy: OK om netwurken te sykjen en te ferbinen
+de: OK, um Netzwerke zu suchen und zu verbinden
 
 nl: Werk Wysevision bij om wifi te gebruiken
 en: Update Wysevision to use wifi
 fy: Wurkje Wysevision by om wifi te brûken
+de: Aktualisiere Wysevision, um WLAN zu nutzen
 
 nl: kabel
 en: cable
 fy: kabel
+de: Kabel
 
 nl: wifi · {a}
 en: wifi · {a}
 fy: wifi · {a}
+de: WLAN · {a}
 
 nl: geen netwerk
 en: no network
 fy: gjin netwurk
+de: kein Netzwerk
 
 nl: geen wifi gevonden
 en: no wifi found
 fy: gjin wifi fûn
+de: kein WLAN gefunden
 
 nl: Wifi instellen
 en: Set up wifi
 fy: Wifi ynstelle
+de: WLAN einrichten
 
 nl: wifi instellen
 en: set up wifi
 fy: wifi ynstelle
+de: WLAN einrichten
 
 nl: Netwerken zoeken…
 en: Searching for networks…
 fy: Netwurken sykje…
+de: Suche Netzwerke…
 
 nl: Geen netwerken gevonden
 en: No networks found
 fy: Gjin netwurken fûn
+de: Keine Netzwerke gefunden
 
 nl: Netwerk niet gevonden
 en: Network not found
 fy: Netwurk net fûn
+de: Netzwerk nicht gefunden
 
 nl: Netwerk vergeten
 en: Forget network
 fy: Netwurk ferjitte
+de: Netzwerk vergessen
 
 nl: Het netwerk wordt onthouden
 en: The network will be remembered
 fy: It netwurk wurdt ûnthâlden
+de: Das Netzwerk wird gespeichert
 
 nl: Verbinden met {a}…
 en: Connecting to {a}…
 fy: Ferbine mei {a}…
+de: Verbinde mit {a}…
 
 nl: Verbonden met {a}
 en: Connected to {a}
 fy: Ferbûn mei {a}
+de: Verbunden mit {a}
 
 nl: Je bent al verbonden met {a}
 en: You're already connected to {a}
 fy: Do bist al ferbûn mei {a}
+de: Du bist schon mit {a} verbunden
 
 nl: Nog een keer rood om {a} te vergeten
 en: Press red again to forget {a}
 fy: Noch ien kear read om {a} te ferjitten
+de: Noch einmal Rot, um {a} zu vergessen
 
 nl: Verbinden mislukt: {a}
 en: Connection failed: {a}
 fy: Ferbinen mislearre: {a}
+de: Verbindung fehlgeschlagen: {a}
 
 nl: Wachtwoord
 en: Password
 fy: Wachtwurd
+de: Passwort
 
 nl: Wachtwoord klopt niet
 en: Wrong password
 fy: Wachtwurd klopt net
+de: Passwort stimmt nicht
 
 nl: Een wifi-wachtwoord heeft minstens 8 tekens
 en: A wifi password has at least 8 characters
 fy: In wifi-wachtwurd hat op syn minst 8 tekens
+de: Ein WLAN-Passwort hat mindestens 8 Zeichen
 
 nl: Geen wifi gevonden. Sluit een USB-wifistick aan en zoek opnieuw.
 en: No wifi found. Plug in a USB wifi stick and search again.
 fy: Gjin wifi fûn. Slút in USB-wifistick oan en sykje opnij.
+de: Kein WLAN gefunden. Stecke einen USB-WLAN-Stick ein und suche erneut.
 
 nl: Geen netwerk. Sluit een kabel aan of kies Wifi instellen
 en: No network. Plug in a cable or choose Set up wifi
 fy: Gjin netwurk. Slút in kabel oan of kies Wifi ynstelle
+de: Kein Netzwerk. Stecke ein Kabel ein oder wähle WLAN einrichten
 
 nl: Geen netwerk. Sluit een netwerkkabel aan
 en: No network. Plug in a network cable
 fy: Gjin netwurk. Slút in netwurkkabel oan
+de: Kein Netzwerk. Stecke ein Netzwerkkabel ein
 
 nl: Nu: {a}
 en: Now: {a}
 fy: No: {a}
+de: Jetzt: {a}
 
 nl: kabel (wifi {a}
 en: cable (wifi {a}
 fy: kabel (wifi {a}
+de: Kabel (WLAN {a}
 
 # == Instellingen: Onderweg ===================================================
 
 nl: Tailscale
 en: Tailscale
 fy: Tailscale
+de: Tailscale
 
 nl: Veilige verbinding met je tvheadend thuis, ook op vakantie
 en: Secure connection to your tvheadend at home, also on holiday
 fy: Feilige ferbining mei dyn tvheadend thús, ek op fakânsje
+de: Sichere Verbindung zu deinem tvheadend zu Hause, auch im Urlaub
 
 nl: Server onderweg
 en: Server when away
 fy: Tsjinner ûnderweis
+de: Server unterwegs
 
 nl: Welk apparaat in Tailscale tvheadend draait
 en: Which device in Tailscale runs tvheadend
 fy: Hokker apparaat yn Tailscale tvheadend draait
+de: Welches Gerät in Tailscale tvheadend ausführt
 
 nl: Het Tailscale-adres van je tvheadend-server
 en: The Tailscale address of your tvheadend server
 fy: It Tailscale-adres fan dyn tvheadend-tsjinner
+de: Die Tailscale-Adresse deines tvheadend-Servers
 
 nl: nog niet gevonden
 en: not found yet
 fy: noch net fûn
+de: noch nicht gefunden
 
 nl: Server zoeken
 en: Find server
 fy: Tsjinner sykje
+de: Server suchen
 
 nl: Zoekt tvheadend tussen je Tailscale-apparaten
 en: Looks for tvheadend among your Tailscale devices
 fy: Siket tvheadend tusken dyn Tailscale-apparaten
+de: Sucht tvheadend unter deinen Tailscale-Geräten
 
 nl: Nu verbonden via
 en: Connected via
 fy: No ferbûn fia
+de: Jetzt verbunden über
 
 nl: Thuis gaat het altijd rechtstreeks; Tailscale alleen als thuis niet lukt
 en: At home it always connects directly; Tailscale only when that fails
 fy: Thús giet it altyd streekrjocht; Tailscale allinnich as thús net slagget
+de: Zu Hause geht es immer direkt; Tailscale nur, wenn das nicht klappt
 
 nl: Tailscale (onderweg)
 en: Tailscale (away)
 fy: Tailscale (ûnderweis)
+de: Tailscale (unterwegs)
 
 nl: thuisnetwerk
 en: home network
 fy: thúsnetwurk
+de: Heimnetz
 
 nl: Koppeling verloopt
 en: Link expires
 fy: Keppeling ferrint
+de: Verknüpfung läuft ab
 
 nl: Zet 'key expiry' uit voor deze Wyse op login.tailscale.com
 en: Turn off 'key expiry' for this Wyse at login.tailscale.com
 fy: Set 'key expiry' út foar dizze Wyse op login.tailscale.com
+de: Schalte 'key expiry' für diese Wyse auf login.tailscale.com aus
 
 nl: verloopt niet
 en: doesn't expire
 fy: ferrint net
+de: läuft nicht ab
 
 nl: Toont een QR-code; scan die met je telefoon
 en: Shows a QR code; scan it with your phone
 fy: Toant in QR-koade; scan dy mei dyn telefoan
+de: Zeigt einen QR-Code; scanne ihn mit deinem Handy
 
 nl: Installeren
 en: Installing
 fy: Ynstallearje
+de: Installieren
 
 nl: werk Wysevision bij
 en: update Wysevision
 fy: wurkje Wysevision by
+de: aktualisiere Wysevision
 
 nl: Tailscale komt mee met de volgende update
 en: Tailscale comes with the next update
 fy: Tailscale komt mei de folgjende fernijing
+de: Tailscale kommt mit dem nächsten Update
 
 nl: gekoppeld
 en: linked
 fy: keppele
+de: verknüpft
 
 nl: niet gekoppeld
 en: not linked
 fy: net keppele
+de: nicht verknüpft
 
 nl: wacht op goedkeuring
 en: awaiting approval
 fy: wachtet op goedkarring
+de: wartet auf Freigabe
 
 nl: uitgezet
 en: turned off
 fy: útset
+de: ausgeschaltet
 
 nl: bezig…
 en: busy…
 fy: dwaande…
+de: läuft…
 
 nl: gekoppeld als {a}
 en: linked as {a}
 fy: keppele as {a}
+de: verknüpft als {a}
 
 nl: Onderweg kijken
 en: Watch away from home
 fy: Ûnderweis sjen
+de: Unterwegs schauen
 
 nl: Onderweg kijken: koppelen met Tailscale
 en: Watching away: link with Tailscale
 fy: Ûnderweis sjen: keppelje mei Tailscale
+de: Unterwegs schauen: mit Tailscale verknüpfen
 
 nl: Scan de code met de camera van je telefoon.
 en: Scan the code with your phone's camera.
 fy: Scan de koade mei de kamera fan dyn telefoan.
+de: Scanne den Code mit der Kamera deines Handys.
 
 nl: Log in bij Tailscale, of maak een gratis account.
 en: Log in to Tailscale, or create a free account.
 fy: Meld dy oan by Tailscale, of meitsje in fergees akkount.
+de: Melde dich bei Tailscale an oder erstelle ein kostenloses Konto.
 
 nl: Keur dit apparaat goed. De rest gaat vanzelf.
 en: Approve this device. The rest happens automatically.
 fy: Keur dit apparaat goed. De rest giet fansels.
+de: Gib dieses Gerät frei. Der Rest geht von selbst.
 
 nl: Gebruik hetzelfde account op je tvheadend-server.
 en: Use the same account on your tvheadend server.
 fy: Brûk itselde akkount op dyn tvheadend-tsjinner.
+de: Nutze dasselbe Konto auf deinem tvheadend-Server.
 
 nl: Of open op een computer:
 en: Or open on a computer:
 fy: Of iepenje op in kompjûter:
+de: Oder öffne auf einem Computer:
 
 nl: QR niet beschikbaar
 en: QR not available
 fy: QR net beskikber
+de: QR nicht verfügbar
 
 nl: Koppeling aanvragen…
 en: Requesting link…
 fy: Keppeling oanfreegje…
+de: Verknüpfung wird angefordert…
 
 nl: Wachten tot je inlogt…
 en: Waiting for you to log in…
 fy: Wachtsje oant do oanmeldst…
+de: Warte auf deine Anmeldung…
 
 nl: Gekoppeld! Wysevision zoekt nu je server.
 en: Linked! Wysevision is now looking for your server.
 fy: Keppele! Wysevision siket no dyn tsjinner.
+de: Verknüpft! Wysevision sucht jetzt deinen Server.
 
 nl: Koppelen is niet gelukt. Druk op Terug en probeer het opnieuw.
 en: Linking failed. Press Back and try again.
 fy: Keppeljen is net slagge. Druk op Werom en besykje it opnij.
+de: Verknüpfen hat nicht geklappt. Drücke Zurück und versuche es erneut.
 
 nl: OK  klaar
 en: OK  done
 fy: OK  klear
+de: OK  fertig
 
 nl: Terug  annuleren
 en: Back  cancel
 fy: Werom  annulearje
+de: Zurück  abbrechen
 
 nl: Onderweg kijken staat uit
 en: Watching away is off
 fy: Ûnderweis sjen stiet út
+de: Unterwegs schauen ist aus
 
 nl: Tailscale ontkoppeld
 en: Tailscale unlinked
 fy: Tailscale ûntkeppele
+de: Tailscale getrennt
 
 nl: Tailscale is niet geïnstalleerd
 en: Tailscale is not installed
 fy: Tailscale is net ynstallearre
+de: Tailscale ist nicht installiert
 
 nl: Werk Wysevision bij en probeer het opnieuw
 en: Update Wysevision and try again
 fy: Wurkje Wysevision by en besykje it opnij
+de: Aktualisiere Wysevision und versuche es erneut
 
 nl: Eerst koppelen
 en: Link first
 fy: Earst keppelje
+de: Erst verknüpfen
 
 nl: Instellingen → Onderweg → Koppelen
 en: Settings → Away → Link
 fy: Ynstellingen → Ûnderweis → Keppelje
+de: Einstellungen → Unterwegs → Verknüpfen
 
 nl: Server zoeken…
 en: Finding server…
 fy: Tsjinner sykje…
+de: Suche Server…
 
 nl: Alle apparaten in je Tailscale-netwerk langs
 en: Checking every device in your Tailscale network
 fy: Alle apparaten yn dyn Tailscale-netwurk lâns
+de: Alle Geräte in deinem Tailscale-Netz werden geprüft
 
 nl: Geen server gevonden
 en: No server found
 fy: Gjin tsjinner fûn
+de: Kein Server gefunden
 
 nl: Installeer Tailscale op de tvheadend-server en log in met hetzelfde account
 en: Install Tailscale on the tvheadend server and log in with the same account
 fy: Ynstallearje Tailscale op de tvheadend-tsjinner en meld dy oan mei itselde akkount
+de: Installiere Tailscale auf dem tvheadend-Server und melde dich mit demselben Konto an
 
 nl: Server gevonden
 en: Server found
 fy: Tsjinner fûn
+de: Server gefunden
 
 nl: {a} · onderweg kijken staat klaar
 en: {a} · watching away is ready
 fy: {a} · ûnderweis sjen stiet klear
+de: {a} · unterwegs schauen ist bereit
 
 nl: Verbonden met tvheadend thuis via Tailscale
 en: Connected to tvheadend at home via Tailscale
 fy: Ferbûn mei tvheadend thús fia Tailscale
+de: Mit tvheadend zu Hause über Tailscale verbunden
 
 nl: Weer thuis
 en: Back home
 fy: Wer thús
+de: Wieder zu Hause
 
 nl: Verbonden via het thuisnetwerk
 en: Connected via the home network
 fy: Ferbûn fia it thúsnetwurk
+de: Über das Heimnetz verbunden
 
 nl: Deze wifi vraagt om inloggen
 en: This wifi asks you to log in
 fy: Dizze wifi freget om oanmelden
+de: Dieses WLAN verlangt eine Anmeldung
 
 nl: Dat kan de Wyse niet zelf. Gebruik de hotspot van je telefoon of een reisrouter
 en: The Wyse can't do that itself. Use your phone's hotspot or a travel router
 fy: Dat kin de Wyse net sels. Brûk de hotspot fan dyn telefoan of in reisrouter
+de: Das kann die Wyse nicht selbst. Nutze den Hotspot deines Handys oder einen Reiserouter
 
 nl: Geen internet
 en: No internet
 fy: Gjin ynternet
+de: Kein Internet
 
 nl: Controleer de wifi onder Instellingen → Netwerk
 en: Check the wifi under Settings → Network
 fy: Kontrolearje de wifi ûnder Ynstellingen → Netwurk
+de: Prüfe das WLAN unter Einstellungen → Netzwerk
 
 nl: Tailscale is niet gekoppeld
 en: Tailscale is not linked
 fy: Tailscale is net keppele
+de: Tailscale ist nicht verknüpft
 
 nl: Server thuis niet bereikbaar via Tailscale
 en: Server at home can't be reached via Tailscale
 fy: Tsjinner thús net te berikken fia Tailscale
+de: Server zu Hause über Tailscale nicht erreichbar
 
 nl: Staat de server aan, met Tailscale ingelogd?
 en: Is the server on, and logged in to Tailscale?
 fy: Stiet de tsjinner oan, mei Tailscale oanmeld?
+de: Ist der Server an und bei Tailscale angemeldet?
 
 nl: Tailscale-koppeling verloopt
 en: Tailscale link expires
 fy: Tailscale-keppeling ferrint
+de: Tailscale-Verknüpfung läuft ab
 
 nl: over {a} dagen. Zet 'key expiry' uit voor deze Wyse op login.tailscale.com
 en: in {a} days. Turn off 'key expiry' for this Wyse at login.tailscale.com
 fy: oer {a} dagen. Set 'key expiry' út foar dizze Wyse op login.tailscale.com
+de: in {a} Tagen. Schalte 'key expiry' für diese Wyse auf login.tailscale.com aus
 
 nl: Lukt niet: {a}
 en: Didn't work: {a}
 fy: Slagget net: {a}
+de: Hat nicht geklappt: {a}
 
 # == Instellingen: YouTube, Twitch, Spotify ====================================
 
 nl: Kwaliteit
 en: Quality
 fy: Kwaliteit
+de: Qualität
 
 nl: 720p start sneller, 1080p is scherper
 en: 720p starts faster, 1080p is sharper
 fy: 720p begjint flugger, 1080p is skerper
+de: 720p startet schneller, 1080p ist schärfer
 
 nl: 720p is lichter voor de Wyse; 1080p60 is scherper maar zwaarder
 en: 720p is lighter for the Wyse; 1080p60 is sharper but heavier
 fy: 720p is lichter foar de Wyse; 1080p60 is skerper mar swierder
+de: 720p ist leichter für die Wyse; 1080p60 ist schärfer, aber schwerer
 
 nl: Rekenhulp
 en: Script helper
 fy: Rekkenhelp
+de: Rechenhilfe
 
 nl: Deno (snel)
 en: Deno (fast)
 fy: Deno (fluch)
+de: Deno (schnell)
 
 nl: QuickJS (traag)
 en: QuickJS (slow)
 fy: QuickJS (stadich)
+de: QuickJS (langsam)
 
 nl: Gevolgde kanalen
 en: Followed channels
 fy: Folge kanalen
+de: Gefolgte Kanäle
 
 nl: Volgen en ontvolgen met groen in de Twitch-app
 en: Follow and unfollow with green in the Twitch app
 fy: Folgje en net mear folgje mei grien yn de Twitch-app
+de: Folgen und entfolgen mit Grün in der Twitch-App
 
 nl: Chat naast het beeld
 en: Chat beside the picture
 fy: Chat neist it byld
+de: Chat neben dem Bild
 
 nl: Anoniem meelezen; tijdens het kijken zet ◀ ▶ de chat aan of uit
 en: Read along anonymously; while watching, ◀ ▶ turns the chat on or off
 fy: Anonym meilêze; by it sjen set ◀ ▶ de chat oan of út
+de: Anonym mitlesen; beim Schauen schaltet ◀ ▶ den Chat an oder aus
 
 nl: Melding als een kanaal live gaat
 en: Notify when a channel goes live
 fy: Melding as in kanaal live giet
+de: Meldung, wenn ein Kanal live geht
 
 nl: Wysevision kijkt elke 5 minuten naar je gevolgde kanalen
 en: Wysevision checks your followed channels every 5 minutes
 fy: Wysevision sjocht elke 5 minuten nei dyn folge kanalen
+de: Wysevision schaut alle 5 Minuten nach deinen gefolgten Kanälen
 
 nl: Twitch-sleutel
 en: Twitch key
 fy: Twitch-kaai
+de: Twitch-Schlüssel
 
 nl: ingevuld
 en: filled in
 fy: ynfolle
+de: eingetragen
 
 nl: niet ingevuld
 en: not filled in
 fy: net ynfolle
+de: nicht eingetragen
 
 nl: Spotify Connect
 en: Spotify Connect
 fy: Spotify Connect
+de: Spotify Connect
 
 nl: Wysevision verschijnt als speaker in de Spotify-app (Premium nodig)
 en: Wysevision appears as a speaker in the Spotify app (Premium required)
 fy: Wysevision ferskynt as lûdsprekker yn de Spotify-app (Premium nedich)
+de: Wysevision erscheint als Lautsprecher in der Spotify-App (Premium nötig)
 
 nl: Naam in Spotify
 en: Name in Spotify
 fy: Namme yn Spotify
+de: Name in Spotify
 
 nl: Als iemand Spotify start
 en: When someone starts Spotify
 fy: As immen Spotify begjint
+de: Wenn jemand Spotify startet
 
 nl: Meteen overschakelen, of eerst vragen
 en: Switch right away, or ask first
 fy: Daliks oerskeakelje, of earst freegje
+de: Sofort umschalten oder erst fragen
 
 nl: Meteen overschakelen
 en: Switch right away
 fy: Daliks oerskeakelje
+de: Sofort umschalten
 
 nl: Eerst vragen
 en: Ask first
 fy: Earst freegje
+de: Erst fragen
 
 nl: Status
 en: Status
 fy: Status
+de: Status
 
 nl: Spotify-dienst herstarten
 en: Restart Spotify service
 fy: Spotify-tsjinst opnij starte
+de: Spotify-Dienst neu starten
 
 nl: Spotify wordt herstart
 en: Restarting Spotify
 fy: Spotify wurdt opnij start
+de: Spotify wird neu gestartet
 
 nl: Werk Wysevision bij om Spotify te gebruiken
 en: Update Wysevision to use Spotify
 fy: Wurkje Wysevision by om Spotify te brûken
+de: Aktualisiere Wysevision, um Spotify zu nutzen
 
 nl: klaar, kies de Wyse in de Spotify-app
 en: ready, pick the Wyse in the Spotify app
 fy: klear, kies de Wyse yn de Spotify-app
+de: bereit, wähle die Wyse in der Spotify-App
 
 nl: Spotify wil afspelen · OK om te wisselen
 en: Spotify wants to play · OK to switch
 fy: Spotify wol ôfspylje · OK om te wikseljen
+de: Spotify möchte abspielen · OK zum Wechseln
 
 # == Instellingen: Meldingen, Updates, Systeem =================================
 
 nl: Gestart, klaar, mislukt en nieuwe afleveringen van series
 en: Started, finished, failed and new episodes of series
 fy: Begûn, klear, mislearre en nije ôfleverings fan searjes
+de: Gestartet, fertig, fehlgeschlagen und neue Folgen von Serien
 
 nl: Schijfruimte
 en: Disk space
 fy: Skiifromte
+de: Speicherplatz
 
 nl: Waarschuwing als de schijf van de server bijna vol is
 en: Warning when the server's disk is nearly full
 fy: Warskôging as de skiif fan de tsjinner hast fol is
+de: Warnung, wenn die Festplatte des Servers fast voll ist
 
 nl: Als tvheadend niet bereikbaar is, en weer terug
 en: When tvheadend can't be reached, and when it's back
 fy: As tvheadend net te berikken is, en wer werom
+de: Wenn tvheadend nicht erreichbar ist, und wieder da
 
 nl: Testmelding
 en: Test notification
 fy: Testmelding
+de: Testmeldung
 
 nl: OK om te zien hoe een melding eruitziet
 en: OK to see what a notification looks like
 fy: OK om te sjen hoe't in melding derút sjocht
+de: OK, um zu sehen, wie eine Meldung aussieht
 
 nl: Zo ziet een melding eruit
 en: This is what a notification looks like
 fy: Sa sjocht in melding derút
+de: So sieht eine Meldung aus
 
 nl: Wysevision · testmelding
 en: Wysevision · test notification
 fy: Wysevision · testmelding
+de: Wysevision · Testmeldung
 
 nl: Versie
 en: Version
 fy: Ferzje
+de: Version
 
 nl: Automatisch bijwerken
 en: Update automatically
 fy: Automatysk bywurkje
+de: Automatisch aktualisieren
 
 nl: Elke nacht rond 04:30 zoeken en installeren
 en: Search and install every night around 04:30
 fy: Elke nacht om 04:30 hinne sykje en ynstallearje
+de: Jede Nacht gegen 04:30 suchen und installieren
 
 nl: Nu zoeken naar updates
 en: Check for updates now
 fy: No sykje nei fernijingen
+de: Jetzt nach Updates suchen
 
 nl: Installeert meteen als er een nieuwe versie is
 en: Installs right away if there's a new version
 fy: Ynstallearret daliks as der in nije ferzje is
+de: Installiert sofort, wenn es eine neue Version gibt
 
 nl: Zoeken naar updates…
 en: Checking for updates…
 fy: Sykje nei fernijingen…
+de: Suche nach Updates…
 
 nl: Laatst gecontroleerd
 en: Last checked
 fy: Lêst kontrolearre
+de: Zuletzt geprüft
 
 nl: nog niet gecontroleerd
 en: not checked yet
 fy: noch net kontrolearre
+de: noch nicht geprüft
 
 nl: Bezig: {a}
 en: Busy: {a}
 fy: Dwaande: {a}
+de: Läuft: {a}
 
 nl: pakketlijsten ophalen
 en: fetching package lists
 fy: pakketlisten ophelje
+de: Paketlisten abrufen
 
 nl: pakketten installeren (duurt het langst)
 en: installing packages (takes longest)
 fy: pakketten ynstallearje (duorret it langst)
+de: Pakete installieren (dauert am längsten)
 
 nl: YouTube-onderdelen installeren
 en: installing YouTube components
 fy: YouTube-ûnderdielen ynstallearje
+de: YouTube-Teile installieren
 
 nl: opstartscherm bijwerken
 en: updating the boot screen
 fy: opstartskerm bywurkje
+de: Startbildschirm aktualisieren
 
 nl: Bij een nieuwe versie start Wysevision vanzelf opnieuw
 en: Wysevision restarts by itself when there's a new version
 fy: By in nije ferzje start Wysevision fansels opnij
+de: Bei einer neuen Version startet Wysevision von selbst neu
 
 nl: Geen toestemming (installeer de update opnieuw)
 en: No permission (install the update again)
 fy: Gjin tastimming (ynstallearje de fernijing opnij)
+de: Keine Berechtigung (installiere das Update erneut)
 
 nl: Werk Wysevision bij via Instellingen → Updates
 en: Update Wysevision via Settings → Updates
 fy: Wurkje Wysevision by fia Ynstellingen → Fernijingen
+de: Aktualisiere Wysevision über Einstellungen → Updates
 
 nl: Wysevision is bijgewerkt naar versie {a}
 en: Wysevision has been updated to version {a}
 fy: Wysevision is bywurke nei ferzje {a}
+de: Wysevision wurde auf Version {a} aktualisiert
 
 nl: Slaaptimer
 en: Sleep timer
 fy: Sliepklok
+de: Sleep-Timer
 
 nl: Gaat na deze tijd naar stand-by
 en: Goes to standby after this time
 fy: Giet nei dizze tiid nei stand-by
+de: Geht nach dieser Zeit in Standby
 
 nl: Slaaptimer uit
 en: Sleep timer off
 fy: Sliepklok út
+de: Sleep-Timer aus
 
 nl: Slaaptimer +15 min
 en: Sleep timer +15 min
 fy: Sliepklok +15 min
+de: Sleep-Timer +15 Min
 
 nl: Slaaptimer: stand-by over {a} minuten
 en: Sleep timer: standby in {a} minutes
 fy: Sliepklok: stand-by oer {a} minuten
+de: Sleep-Timer: Standby in {a} Minuten
 
 nl: Na dit programma
 en: After this programme
 fy: Nei dit programma
+de: Nach dieser Sendung
 
 nl: stand-by om {a}
 en: standby at {a}
 fy: stand-by om {a}
+de: Standby um {a}
 
 nl: Stand-by
 en: Standby
 fy: Stand-by
+de: Standby
 
 nl: Beeld en geluid uit; druk op een toets om verder te kijken
 en: Picture and sound off; press a key to keep watching
 fy: Byld en lûd út; druk op in toets om fierder te sjen
+de: Bild und Ton aus; drücke eine Taste, um weiterzuschauen
 
 nl: Beeld en geluid uit, snel weer aan met een toets
 en: Picture and sound off, quickly back on with a key
 fy: Byld en lûd út, gau wer oan mei in toets
+de: Bild und Ton aus, mit einer Taste schnell wieder an
 
 nl: Stand-by · druk op een toets om verder te kijken
 en: Standby · press a key to keep watching
 fy: Stand-by · druk op in toets om fierder te sjen
+de: Standby · drücke eine Taste, um weiterzuschauen
 
 nl: Naam van dit apparaat
 en: Name of this device
 fy: Namme fan dit apparaat
+de: Name dieses Geräts
 
 nl: Zo kun je meerdere Wyses in huis uit elkaar houden (inloggen, WinSCP, apps)
 en: So you can tell several Wyses at home apart (login, WinSCP, apps)
 fy: Sa kinst meardere Wyses yn hûs útinoar hâlde (oanmelde, WinSCP, apps)
+de: So kannst du mehrere Wyses im Haus auseinanderhalten (Anmeldung, WinSCP, Apps)
 
 nl: Eigen naam typen
 en: Type a custom name
 fy: Eigen namme type
+de: Eigenen Namen tippen
 
 nl: Eigen naam…
 en: Custom name…
 fy: Eigen namme…
+de: Eigener Name…
 
 nl: Voor een kamer die niet in de lijst staat
 en: For a room that isn't in the list
 fy: Foar in keamer dy't net yn de list stiet
+de: Für einen Raum, der nicht in der Liste steht
 
 nl: Zo heet de Wyse in de lijst met apparaten
 en: That's the Wyse's name in the list of devices
 fy: Sa hjit de Wyse yn de list mei apparaten
+de: So heißt die Wyse in der Geräteliste
 
 nl: In het netwerk: {a}  ·  inloggen: beheer@{b}.local
 en: On the network: {a}  ·  login: beheer@{b}.local
 fy: Yn it netwurk: {a}  ·  oanmelde: beheer@{b}.local
+de: Im Netzwerk: {a}  ·  Anmeldung: beheer@{b}.local
 
 nl: Dit apparaat heet nu {a}
 en: This device is now called {a}
 fy: Dit apparaat hjit no {a}
+de: Dieses Gerät heißt jetzt {a}
 
 nl: Naam ingesteld
 en: Name set
 fy: Namme ynsteld
+de: Name eingestellt
 
 nl: Naam wijzigen lukte niet
 en: Couldn't change the name
 fy: Namme feroarje slagge net
+de: Name ändern hat nicht geklappt
 
 nl: Geen (wysevision)
 en: None (wysevision)
 fy: Gjin (wysevision)
+de: Keiner (wysevision)
 
 nl: blijft wysevision; later te wijzigen in Instellingen → Systeem
 en: stays wysevision; change it later in Settings → System
 fy: bliuwt wysevision; letter te feroarjen yn Ynstellingen → Systeem
+de: bleibt wysevision; später änderbar unter Einstellungen → System
 
 nl: In welke kamer staat deze Wyse?
 en: Which room is this Wyse in?
 fy: Yn hokker keamer stiet dizze Wyse?
+de: In welchem Raum steht diese Wyse?
 
 nl: Woonkamer
 en: Living room
 fy: Wenkeamer
+de: Wohnzimmer
 
 nl: Slaapkamer
 en: Bedroom
 fy: Sliepkeamer
+de: Schlafzimmer
 
 nl: Keuken
 en: Kitchen
 fy: Koken
+de: Küche
 
 nl: Zolder
 en: Attic
 fy: Souder
+de: Dachboden
 
 nl: Kinderkamer
 en: Kids' room
 fy: Bernekeamer
+de: Kinderzimmer
 
 nl: Logeerkamer
 en: Guest room
 fy: Logearkeamer
+de: Gästezimmer
 
 nl: Kantoor
 en: Office
 fy: Kantoar
+de: Büro
 
 nl: Hobbykamer
 en: Hobby room
 fy: Hobbykeamer
+de: Hobbyraum
 
 nl: Garage
 en: Garage
 fy: Garaazje
+de: Garage
 
 nl: Tuinhuis
 en: Garden shed
 fy: Túnhûs
+de: Gartenhaus
 
 nl: Caravan
 en: Caravan
 fy: Karavan
+de: Wohnwagen
 
 nl: Temperatuur
 en: Temperature
 fy: Temperatuer
+de: Temperatur
 
 nl: Geheugen
 en: Memory
 fy: Ûnthâld
+de: Arbeitsspeicher
 
 nl: {a} van {b} MB in gebruik
 en: {a} of {b} MB in use
 fy: {a} fan {b} MB yn gebrûk
+de: {a} von {b} MB belegt
 
 nl: Aan sinds
 en: Up since
 fy: Oan sûnt
+de: Läuft seit
 
 nl: Vrije schijfruimte
 en: Free disk space
 fy: Frije skiifromte
+de: Freier Speicherplatz
 
 nl: Nodig voor de schijfbuffer
 en: Needed for the disk buffer
 fy: Nedich foar de skiifbuffer
+de: Nötig für den Festplattenpuffer
 
 nl: Wat mpv op dit moment gebruikt
 en: What mpv is using right now
 fy: Wat mpv op dit stuit brûkt
+de: Was mpv gerade nutzt
 
 nl: Wysevision herstarten
 en: Restart Wysevision
 fy: Wysevision opnij starte
+de: Wysevision neu starten
 
 nl: Wyse herstarten
 en: Restart Wyse
 fy: Wyse opnij starte
+de: Wyse neu starten
 
 nl: Uitschakelen
 en: Shut down
 fy: Útsette
+de: Ausschalten
 
 nl: De Wyse gaat helemaal uit; aanzetten met de knop op de Wyse
 en: The Wyse turns off completely; switch it on with the button on the Wyse
 fy: De Wyse giet hielendal út; oansette mei de knop op de Wyse
+de: Die Wyse geht ganz aus; einschalten mit dem Knopf an der Wyse
 
 nl: De Wyse herstart
 en: The Wyse restarts
 fy: De Wyse start opnij
+de: Die Wyse startet neu
 
 nl: Wyse wordt herstart
 en: Restarting the Wyse
 fy: Wyse wurdt opnij start
+de: Wyse wird neu gestartet
 
 nl: Wyse wordt uitgeschakeld
 en: Shutting down the Wyse
 fy: Wyse wurdt útset
+de: Wyse wird ausgeschaltet
 
 nl: Wysevision start opnieuw op…
 en: Wysevision is restarting…
 fy: Wysevision start opnij op…
+de: Wysevision startet neu…
 
 nl: Wysevision wordt uitgeschakeld…
 en: Wysevision is shutting down…
 fy: Wysevision wurdt útset…
+de: Wysevision wird ausgeschaltet…
 
 # == Kijken: infobalk, lijst, gids ============================================
 
 nl: Zender
 en: Channel
 fy: Stjoerder
+de: Sender
 
 nl: Programma
 en: Programme
 fy: Programma
+de: Sendung
 
 nl: Live
 en: Live
 fy: Live
+de: Live
 
 nl: Zender {a} bestaat niet
 en: Channel {a} doesn't exist
 fy: Stjoerder {a} bestiet net
+de: Sender {a} gibt es nicht
 
 nl: Onbekende zender
 en: Unknown channel
 fy: Ûnbekende stjoerder
+de: Unbekannter Sender
 
 nl: Geen zender gekozen
 en: No channel selected
 fy: Gjin stjoerder keazen
+de: Kein Sender gewählt
 
 nl: Geen zenders
 en: No channels
 fy: Gjin stjoerders
+de: Keine Sender
 
 nl: Geen zenders in deze lijst
 en: No channels in this list
 fy: Gjin stjoerders yn dizze list
+de: Keine Sender in dieser Liste
 
 nl: Nog geen favorieten. Druk op F bij een zender.
 en: No favourites yet. Press F on a channel.
 fy: Noch gjin favoriten. Druk op F by in stjoerder.
+de: Noch keine Favoriten. Drücke F bei einem Sender.
 
 nl: Geen tv-zenders gevonden
 en: No TV channels found
 fy: Gjin tv-stjoerders fûn
+de: Keine TV-Sender gefunden
 
 nl: Geen radiozenders gevonden
 en: No radio channels found
 fy: Gjin radiostjoerders fûn
+de: Keine Radiosender gefunden
 
 nl: Geen programma-informatie
 en: No programme information
 fy: Gjin programma-ynformaasje
+de: Keine Sendungsinformationen
 
 nl: geen programma-informatie
 en: no programme information
 fy: gjin programma-ynformaasje
+de: keine Sendungsinformationen
 
 nl: Geen gids-informatie
 en: No guide information
 fy: Gjin gids-ynformaasje
+de: Keine Programminformationen
 
 nl: Geen informatie
 en: No information
 fy: Gjin ynformaasje
+de: Keine Informationen
 
 nl: Geen beschrijving beschikbaar
 en: No description available
 fy: Gjin beskriuwing beskikber
+de: Keine Beschreibung verfügbar
 
 nl: Geen programma gekozen
 en: No programme selected
 fy: Gjin programma keazen
+de: Keine Sendung gewählt
 
 nl: Toegevoegd aan favorieten
 en: Added to favourites
 fy: Tafoege oan favoriten
+de: Zu Favoriten hinzugefügt
 
 nl: Toegevoegd aan
 en: Added to
 fy: Tafoege oan
+de: Hinzugefügt zu
 
 nl: Verwijderd uit
 en: Removed from
 fy: Fuorthelle út
+de: Entfernt aus
 
 nl:  favorieten
 en:  favourites
 fy:  favoriten
+de:  Favoriten
 
 nl: Uit favorieten
 en: Remove from favourites
 fy: Út favoriten
+de: Aus Favoriten entfernen
 
 nl: Toevoegen aan favorieten
 en: Add to favourites
 fy: Tafoegje oan favoriten
+de: Zu Favoriten hinzufügen
 
 nl: OK om toe te voegen
 en: OK to add
 fy: OK om ta te foegjen
+de: OK zum Hinzufügen
 
 nl: OK om weg te halen
 en: OK to remove
 fy: OK om fuort te heljen
+de: OK zum Entfernen
 
 nl: OK om weg te halen uit favorieten
 en: OK to remove from favourites
 fy: OK om út favoriten fuort te heljen
+de: OK zum Entfernen aus den Favoriten
 
 nl: Wordt opgenomen
 en: Recording
 fy: Wurdt opnommen
+de: Wird aufgenommen
 
 nl:  wordt opgenomen
 en:  is recording
 fy:  wurdt opnommen
+de:  wird aufgenommen
 
 nl: {a} wordt opgenomen
 en: {a} is recording
 fy: {a} wurdt opnommen
+de: {a} wird aufgenommen
 
 nl: ● opname gepland
 en: ● recording scheduled
 fy: ● opname pland
+de: ● Aufnahme geplant
 
 nl: • herinnering
 en: • reminder
 fy: • oantinken
+de: • Erinnerung
 
 nl:  · herinnering
 en:  · reminder
 fy:  · oantinken
+de:  · Erinnerung
 
 nl:  · ingepland
 en:  · scheduled
 fy:  · ynpland
+de:  · geplant
 
 nl: speelt nu
 en: playing now
 fy: spilet no
+de: läuft jetzt
 
 nl: Uitgesteld kijken
 en: Time-shifted
 fy: Útsteld sjen
+de: Zeitversetzt
 
 nl: Gepauzeerd
 en: Paused
 fy: Pauzearre
+de: Pausiert
 
 nl: Pauzeren staat uit
 en: Pausing is off
 fy: Pauzearjen stiet út
+de: Pausieren ist aus
 
 nl: Zet het aan in Instellingen → Kijken
 en: Turn it on in Settings → Watching
 fy: Set it oan yn Ynstellingen → Sjen
+de: Schalte es ein unter Einstellungen → Fernsehen
 
 nl: druk op OK om te kijken
 en: press OK to watch
 fy: druk op OK om te sjen
+de: drücke OK zum Ansehen
 
 nl: Druk op OK om te kijken
 en: Press OK to watch
 fy: Druk op OK om te sjen
+de: Drücke OK zum Ansehen
 
 nl: {a} · druk op OK om te kijken
 en: {a} · press OK to watch
 fy: {a} · druk op OK om te sjen
+de: {a} · drücke OK zum Ansehen
 
 nl: Zoek een zender
 en: Find a channel
 fy: Sykje in stjoerder
+de: Sender suchen
 
 nl: Geen geluid
 en: No sound
 fy: Gjin lûd
+de: Kein Ton
 
 nl: Stereo
 en: Stereo
 fy: Stereo
+de: Stereo
 
 nl: Mono
 en: Mono
 fy: Mono
+de: Mono
 
 nl: {a} talen
 en: {a} languages
 fy: {a} talen
+de: {a} Sprachen
 
 nl: Audiodescriptie
 en: Audio description
 fy: Audiobeskriuwing
+de: Audiodeskription
 
 nl: Spoor {a}
 en: Track {a}
 fy: Spoar {a}
+de: Spur {a}
 
 nl: Audiospoor: {a}
 en: Audio track: {a}
 fy: Lûdspoar: {a}
+de: Tonspur: {a}
 
 nl: Ondertiteling: {a}
 en: Subtitles: {a}
 fy: Ûndertiteling: {a}
+de: Untertitel: {a}
 
 nl: Ondertiteling uit
 en: Subtitles off
 fy: Ûndertiteling út
+de: Untertitel aus
 
 nl: Geen andere audiosporen
 en: No other audio tracks
 fy: Gjin oare lûdsporen
+de: Keine anderen Tonspuren
 
 nl: Geen ondertiteling op deze zender
 en: No subtitles on this channel
 fy: Gjin ûndertiteling op dizze stjoerder
+de: Keine Untertitel auf diesem Sender
 
 nl: via teletekst
 en: via teletext
 fy: fia teletekst
+de: über Videotext
 
 nl: Originele taal
 en: Original language
 fy: Oarspronklike taal
+de: Originalsprache
 
 nl: Meertalig
 en: Multilingual
 fy: Meartalich
+de: Mehrsprachig
 
 nl: Nederlands
 en: Dutch
 fy: Nederlânsk
+de: Niederländisch
 
 nl: Nederlands (TXT)
 en: Dutch (TXT)
 fy: Nederlânsk (TXT)
+de: Niederländisch (TXT)
 
 nl: Engels
 en: English
 fy: Ingelsk
+de: Englisch
 
 nl: Duits
 en: German
 fy: Dútsk
+de: Deutsch
 
 nl: Frans
 en: French
 fy: Frânsk
+de: Französisch
 
 nl: Fries
 en: Frisian
 fy: Frysk
+de: Friesisch
 
 nl: Spaans
 en: Spanish
 fy: Spaansk
+de: Spanisch
 
 nl: Italiaans
 en: Italian
 fy: Italjaansk
+de: Italienisch
 
 nl: Turks
 en: Turkish
 fy: Turksk
+de: Türkisch
 
 nl: Arabisch
 en: Arabic
 fy: Arabysk
+de: Arabisch
 
 nl: Zender niet bereikbaar
 en: Channel unavailable
 fy: Stjoerder net te berikken
+de: Sender nicht erreichbar
 
 nl: {a} geeft nog geen beeld
 en: {a} isn't showing a picture yet
 fy: {a} jout noch gjin byld
+de: {a} zeigt noch kein Bild
 
 nl: Wysevision blijft het proberen · of kies een andere zender
 en: Wysevision keeps trying · or pick another channel
 fy: Wysevision bliuwt it besykjen · of kies in oare stjoerder
+de: Wysevision versucht es weiter · oder wähle einen anderen Sender
 
 nl: {a} hapert, opnieuw verbinden…
 en: {a} is stalling, reconnecting…
 fy: {a} hapert, opnij ferbine…
+de: {a} hakt, verbinde neu…
 
 nl: {a} hapert, andere bron proberen…
 en: {a} is stalling, trying another source…
 fy: {a} hapert, oare boarne besykje…
+de: {a} hakt, versuche andere Quelle…
 
 nl: Geen {a} van tvheadend
 en: No {a} from tvheadend
 fy: Gjin {a} fan tvheadend
+de: Kein {a} von tvheadend
 
 nl: beeld
 en: picture
 fy: byld
+de: Bild
 
 nl: geluid
 en: sound
 fy: lûd
+de: Ton
 
 nl: geen signaal
 en: no signal
 fy: gjin sinjaal
+de: kein Signal
 
 nl: geen tuner vrij
 en: no tuner free
 fy: gjin tuner frij
+de: kein Tuner frei
 
 nl: kan {a} niet coderen
 en: can't encode {a}
 fy: kin {a} net kodearje
+de: kann {a} nicht kodieren
 
 nl: tvheadend reageert niet
 en: tvheadend isn't responding
 fy: tvheadend reagearret net
+de: tvheadend antwortet nicht
 
 nl: tvheadend is weer bereikbaar
 en: tvheadend is reachable again
 fy: tvheadend is wer te berikken
+de: tvheadend ist wieder erreichbar
 
 nl: Geen verbinding met tvheadend
 en: No connection to tvheadend
 fy: Gjin ferbining mei tvheadend
+de: Keine Verbindung zu tvheadend
 
 nl: Geen verbinding
 en: No connection
 fy: Gjin ferbining
+de: Keine Verbindung
 
 nl: Weer verbonden
 en: Connected again
 fy: Wer ferbûn
+de: Wieder verbunden
 
 nl: Opnieuw proberen over 5 s
 en: Retrying in 5 s
 fy: Opnij besykje oer 5 s
+de: Neuer Versuch in 5 s
 
 nl: Opnieuw proberen over 5 s · laatste zender wordt hervat
 en: Retrying in 5 s · last channel will resume
 fy: Opnij besykje oer 5 s · lêste stjoerder wurdt hervat
+de: Neuer Versuch in 5 s · letzter Sender wird fortgesetzt
 
 nl: verbinding met tvheadend (HTSP) verbroken
 en: connection to tvheadend (HTSP) lost
 fy: ferbining mei tvheadend (HTSP) ferbrutsen
+de: Verbindung zu tvheadend (HTSP) unterbrochen
 
 nl: Server antwoordt met fout {a}
 en: Server replied with error {a}
 fy: Tsjinner antwurdet mei flater {a}
+de: Server antwortet mit Fehler {a}
 
 nl: Verbinden met tvheadend…
 en: Connecting to tvheadend…
 fy: Ferbine mei tvheadend…
+de: Verbinde mit tvheadend…
 
 nl: Zenders ophalen…
 en: Fetching channels…
 fy: Stjoerders ophelje…
+de: Lade Sender…
 
 nl: mpv is gestopt
 en: mpv has stopped
 fy: mpv is stoppe
+de: mpv wurde beendet
 
 nl: mpv start niet (geen IPC-socket)
 en: mpv doesn't start (no IPC socket)
 fy: mpv begjint net (gjin IPC-socket)
+de: mpv startet nicht (kein IPC-Socket)
 
 # == Gids, keuzevenster, programma-info =======================================
 
 nl: Nu kijken
 en: Watch now
 fy: No sjen
+de: Jetzt ansehen
 
 nl: Naar deze zender
 en: Go to this channel
 fy: Nei dizze stjoerder
+de: Zu diesem Sender
 
 nl: Opnemen
 en: Record
 fy: Opnimme
+de: Aufnehmen
 
 nl: Hele serie opnemen
 en: Record whole series
 fy: Hiele searje opnimme
+de: Ganze Serie aufnehmen
 
 nl: Hele serie
 en: Whole series
 fy: Hiele searje
+de: Ganze Serie
 
 nl: Herinnering
 en: Reminder
 fy: Oantinken
+de: Erinnerung
 
 nl: Herinnering weghalen
 en: Remove reminder
 fy: Oantinken fuorthelje
+de: Erinnerung entfernen
 
 nl: Herinneringen
 en: Reminders
 fy: Oantinkens
+de: Erinnerungen
 
 nl: Beschrijving, afleveringen en herhalingen
 en: Description, episodes and repeats
 fy: Beskriuwing, ôfleverings en werhellingen
+de: Beschreibung, Folgen und Wiederholungen
 
 nl: Alleen deze uitzending
 en: Only this broadcast
 fy: Allinnich dizze útstjoering
+de: Nur diese Ausstrahlung
 
 nl: Alle afleveringen op deze zender
 en: All episodes on this channel
 fy: Alle ôfleverings op dizze stjoerder
+de: Alle Folgen auf diesem Sender
 
 nl: Je krijgt een melding voor het begint
 en: You'll be notified before it starts
 fy: Do krijst in melding foardat it begjint
+de: Du bekommst eine Meldung, bevor es beginnt
 
 nl: Melding voordat het begint
 en: Notify before it starts
 fy: Melding foardat it begjint
+de: Meldung, bevor es beginnt
 
 nl: Je krijgt nu een melding vooraf
 en: You'll now be notified beforehand
 fy: Do krijst no in melding foarôf
+de: Du bekommst jetzt vorher eine Meldung
 
 nl: Herinnering gezet: {a}
 en: Reminder set: {a}
 fy: Oantinken set: {a}
+de: Erinnerung gesetzt: {a}
 
 nl: Herinnering verwijderd
 en: Reminder removed
 fy: Oantinken fuorthelle
+de: Erinnerung entfernt
 
 nl: Herinnering uit
 en: Reminder off
 fy: Oantinken út
+de: Erinnerung aus
 
 nl: Dit programma is al begonnen
 en: This programme has already started
 fy: Dit programma is al begûn
+de: Diese Sendung hat schon begonnen
 
 nl: Dit programma wordt al opgenomen
 en: This programme is already being recorded
 fy: Dit programma wurdt al opnommen
+de: Diese Sendung wird schon aufgenommen
 
 nl: Staat al ingepland
 en: Already scheduled
 fy: Stiet al ynpland
+de: Ist schon geplant
 
 nl: Staat al klaar in Opnames
 en: Already in Recordings
 fy: Stiet al klear yn Opnames
+de: Liegt schon in Aufnahmen
 
 nl: Volgens de gids: {a}
 en: According to the guide: {a}
 fy: Neffens de gids: {a}
+de: Laut Programm: {a}
 
 nl: Gids sluiten en {a}
 en: Close guide and {a}
 fy: Gids slute en {a}
+de: Programm schließen und {a}
 
 # == Opnemen ==================================================================
 
 nl: Opname
 en: Recording
 fy: Opname
+de: Aufnahme
 
 nl: Serie
 en: Series
 fy: Searje
+de: Serie
 
 nl: Series
 en: Series
 fy: Searjes
+de: Serien
 
 nl: Gepland
 en: Scheduled
 fy: Pland
+de: Geplant
 
 nl: Tijdopname
 en: Timer recording
 fy: Tiidopname
+de: Zeitaufnahme
 
 nl: Dit programma
 en: This programme
 fy: Dit programma
+de: Diese Sendung
 
 nl: Handmatig…
 en: Manual…
 fy: Mei de hân…
+de: Manuell…
 
 nl: Handmatig opnemen
 en: Manual recording
 fy: Mei de hân opnimme
+de: Manuell aufnehmen
 
 nl: ＋  Handmatig opnemen
 en: ＋  Manual recording
 fy: ＋  Mei de hân opnimme
+de: ＋  Manuell aufnehmen
 
 nl: Zender, dag en tijd zelf kiezen
 en: Choose channel, day and time yourself
 fy: Stjoerder, dei en tiid sels kieze
+de: Sender, Tag und Zeit selbst wählen
 
 nl: Herhalen
 en: Repeat
 fy: Werhelje
+de: Wiederholen
 
 nl: Opname inplannen
 en: Schedule recording
 fy: Opname ynplanne
+de: Aufnahme planen
 
 nl: Opname ingepland
 en: Recording scheduled
 fy: Opname ynpland
+de: Aufnahme geplant
 
 nl: Opname ingepland: {a}
 en: Recording scheduled: {a}
 fy: Opname ynpland: {a}
+de: Aufnahme geplant: {a}
 
 nl: Opname gepland
 en: Recording scheduled
 fy: Opname pland
+de: Aufnahme geplant
 
 nl: Herhalende opname ingesteld
 en: Repeating recording set
 fy: Werhellende opname ynsteld
+de: Wiederholende Aufnahme eingestellt
 
 nl: Neemt {a} op van {b} tot {c}
 en: Records {a} from {b} to {c}
 fy: Nimt {a} op fan {b} oant {c}
+de: Nimmt {a} von {b} bis {c} auf
 
 nl: Die tijd is al voorbij
 en: That time has already passed
 fy: Dy tiid is al foarby
+de: Diese Zeit ist schon vorbei
 
 nl: Kies een latere eindtijd of een andere dag
 en: Choose a later end time or another day
 fy: Kies in lettere eintiid of in oare dei
+de: Wähle eine spätere Endzeit oder einen anderen Tag
 
 nl: OK om op te nemen
 en: OK to record
 fy: OK om op te nimmen
+de: OK zum Aufnehmen
 
 nl: Geen programma om op te nemen
 en: No programme to record
 fy: Gjin programma om op te nimmen
+de: Keine Sendung zum Aufnehmen
 
 nl: Alle afleveringen worden opgenomen
 en: All episodes will be recorded
 fy: Alle ôfleverings wurde opnommen
+de: Alle Folgen werden aufgenommen
 
 nl: Neemt alle afleveringen op
 en: Records all episodes
 fy: Nimt alle ôfleverings op
+de: Nimmt alle Folgen auf
 
 nl: Serie-opname: {a}
 en: Series recording: {a}
 fy: Searje-opname: {a}
+de: Serienaufnahme: {a}
 
 nl: Serie-opname mislukt
 en: Series recording failed
 fy: Searje-opname mislearre
+de: Serienaufnahme fehlgeschlagen
 
 nl: Opname gestart
 en: Recording started
 fy: Opname begûn
+de: Aufnahme gestartet
 
 nl: Opname gestopt
 en: Recording stopped
 fy: Opname stoppe
+de: Aufnahme gestoppt
 
 nl: Opname mislukt
 en: Recording failed
 fy: Opname mislearre
+de: Aufnahme fehlgeschlagen
 
 nl: Opname stoppen? Druk nogmaals
 en: Stop recording? Press again
 fy: Opname stopje? Druk nochris
+de: Aufnahme stoppen? Nochmal drücken
 
 nl: Er loopt nu geen opname
 en: No recording in progress
 fy: Der rint no gjin opname
+de: Gerade läuft keine Aufnahme
 
 nl: Er lopen meerdere opnames
 en: Several recordings in progress
 fy: Der rinne meardere opnames
+de: Es laufen mehrere Aufnahmen
 
 nl: Opnames ophalen mislukt
 en: Couldn't fetch recordings
 fy: Opnames ophelje mislearre
+de: Aufnahmen laden fehlgeschlagen
 
 nl: Opname kan niet worden afgespeeld
 en: Recording can't be played
 fy: Opname kin net ôfspile wurde
+de: Aufnahme kann nicht abgespielt werden
 
 nl: Opname hapert, opnieuw laden…
 en: Recording is stalling, reloading…
 fy: Opname hapert, opnij lade…
+de: Aufnahme hakt, lade neu…
 
 nl: Einde van de opname
 en: End of recording
 fy: Ein fan de opname
+de: Ende der Aufnahme
 
 nl: Verder kijken
 en: Continue watching
 fy: Fierder sjen
+de: Weiterschauen
 
 nl: Verder vanaf {a}
 en: Continue from {a}
 fy: Fierder fan {a} ôf
+de: Weiter ab {a}
 
 nl: Wissen mislukt
 en: Couldn't delete
 fy: Wiskjen mislearre
+de: Löschen fehlgeschlagen
 
 nl: Schijf bijna vol
 en: Disk nearly full
 fy: Skiif hast fol
+de: Festplatte fast voll
 
 nl: nog {a} vrij van {b}
 en: {a} free of {b}
 fy: noch {a} frij fan {b}
+de: noch {a} frei von {b}
 
 nl: {a} · {b} haperingen in het signaal
 en: {a} · {b} glitches in the signal
 fy: {a} · {b} haperingen yn it sinjaal
+de: {a} · {b} Störungen im Signal
 
 nl: schijf vol
 en: disk full
 fy: skiif fol
+de: Festplatte voll
 
 nl: tijd gemist
 en: time missed
 fy: tiid mist
+de: Zeit verpasst
 
 nl: te klein
 en: too small
 fy: te lyts
+de: zu klein
 
 nl: Nieuwe aflevering
 en: New episode
 fy: Nije ôflevering
+de: Neue Folge
 
 nl: Opname klaar
 en: Recording finished
 fy: Opname klear
+de: Aufnahme fertig
 
 nl: Opname klaar · met haperingen
 en: Recording finished · with glitches
 fy: Opname klear · mei haperingen
+de: Aufnahme fertig · mit Störungen
 
 # == Snelmenu, slaaptimer, aan/uit ============================================
 
 nl: Opnemen (snelmenu)
 en: Record (quick menu)
 fy: Opnimme (fluchmenu)
+de: Aufnehmen (Schnellmenü)
 
 nl: Neemt nu op · OK = stoppen
 en: Recording now · OK = stop
 fy: Nimt no op · OK = stopje
+de: Nimmt gerade auf · OK = stoppen
 
 nl: Favoriet
 en: Favourite
 fy: Favoryt
+de: Favorit
 
 nl: Uit 
 en: Off 
 fy: Út 
+de: Aus 
 
 nl: uit {a}
 en: off {a}
 fy: út {a}
+de: aus {a}
 
 # == Teletekst ================================================================
 
 nl: Deze zender heeft geen teletekst
 en: This channel has no teletext
 fy: Dizze stjoerder hat gjin teletekst
+de: Dieser Sender hat keinen Videotext
 
 nl: Geen teletekst beschikbaar
 en: No teletext available
 fy: Gjin teletekst beskikber
+de: Kein Videotext verfügbar
 
 nl: Teletekst niet beschikbaar: {a}
 en: Teletext not available: {a}
 fy: Teletekst net beskikber: {a}
+de: Videotext nicht verfügbar: {a}
 
 nl: Pagina {a} wordt gezocht…
 en: Looking for page {a}…
 fy: Side {a} wurdt socht…
+de: Suche Seite {a}…
 
 nl: Subpagina {a}
 en: Subpage {a}
 fy: Subside {a}
+de: Unterseite {a}
 
 nl: Subpagina {a} · komt eraan…
 en: Subpage {a} · coming…
 fy: Subside {a} · komt der oan…
+de: Unterseite {a} · kommt gleich…
 
 nl:  · komt eraan…
 en:  · coming…
 fy:  · komt der oan…
+de:  · kommt gleich…
 
 nl:  · {a} binnen
 en:  · {a} received
 fy:  · {a} binnen
+de:  · {a} empfangen
 
 nl: komt eraan…
 en: coming…
 fy: komt der oan…
+de: kommt gleich…
 
 nl: {a} binnen
 en: {a} received
 fy: {a} binnen
+de: {a} empfangen
 
 # == Radio en internetradio ===================================================
 
 nl: Radiozender
 en: Radio station
 fy: Radiostjoerder
+de: Radiosender
 
 nl: Nu te horen
 en: Now playing
 fy: No te hearren
+de: Jetzt zu hören
 
 nl: Radiotekst
 en: Radio text
 fy: Radiotekst
+de: Radiotext
 
 nl: Album · {a}
 en: Album · {a}
 fy: Album · {a}
+de: Album · {a}
 
 nl: Duizenden zenders van over de hele wereld
 en: Thousands of stations from all over the world
 fy: Tûzenen stjoerders fan oer de hiele wrâld
+de: Tausende Sender aus der ganzen Welt
 
 nl: Nederland
 en: Netherlands
 fy: Nederlân
+de: Niederlande
 
 nl: Populair
 en: Popular
 fy: Populêr
+de: Beliebt
 
 nl: Genres
 en: Genres
 fy: Sjenres
+de: Genres
 
 nl: {a} genres
 en: {a} genres
 fy: {a} sjenres
+de: {a} Genres
 
 nl: {a} kbit/s {b}
 en: {a} kbit/s {b}
 fy: {a} kbit/s {b}
+de: {a} kbit/s {b}
 
 nl: radio-browser niet bereikbaar ({a})
 en: radio-browser can't be reached ({a})
 fy: radio-browser net te berikken ({a})
+de: radio-browser nicht erreichbar ({a})
 
 nl: Zoeken naar ‘{a}’…
 en: Searching for ‘{a}’…
 fy: Sykje nei ‘{a}’…
+de: Suche nach ‘{a}’…
 
 nl: Zoeken naar {a}…
 en: Searching for {a}…
 fy: Sykje nei {a}…
+de: Suche nach {a}…
 
 nl: Typ minstens twee letters
 en: Type at least two letters
 fy: Typ op syn minst twa letters
+de: Tippe mindestens zwei Buchstaben
 
 nl: {a} staat erin
 en: {a} added
 fy: {a} stiet deryn
+de: {a} ist drin
 
 nl: Nieuws
 en: News
 fy: Nijs
+de: Nachrichten
 
 nl: Muziek
 en: Music
 fy: Muzyk
+de: Musik
 
 nl: Sport
 en: Sport
 fy: Sport
+de: Sport
 
 nl: Praat
 en: Talk
 fy: Praat
+de: Talk
 
 nl: Klassiek
 en: Classical
 fy: Klassyk
+de: Klassik
 
 nl: Regionaal
 en: Regional
 fy: Regionaal
+de: Regional
 
 nl: Kinderen
 en: Children
 fy: Bern
+de: Kinder
 
 nl: Christelijk
 en: Christian
 fy: Kristlik
+de: Christlich
 
 nl: Jaren 60
 en: 60s
 fy: Jierren 60
+de: 60er
 
 nl: Jaren 70
 en: 70s
 fy: Jierren 70
+de: 70er
 
 nl: Jaren 80
 en: 80s
 fy: Jierren 80
+de: 80er
 
 nl: Jaren 90
 en: 90s
 fy: Jierren 90
+de: 90er
 
 nl: Nederlandstalig
 en: Dutch-language
 fy: Nederlânsktalich
+de: Niederländischsprachig
 
 nl: Elektronisch
 en: Electronic
 fy: Elektroanysk
+de: Elektronisch
 
 nl: Bijzonder
 en: Special
 fy: Bysûnder
+de: Besonders
 
 # == Genres in de gids ========================================================
 
 nl: Film · drama
 en: Film · drama
 fy: Film · drama
+de: Film · Drama
 
 nl: Nieuws · actualiteiten
 en: News · current affairs
 fy: Nijs · aktualiteiten
+de: Nachrichten · Aktuelles
 
 nl: Show · spel
 en: Show · game
 fy: Show · spultsje
+de: Show · Spiel
 
 nl: Kinderen · jeugd
 en: Children · youth
 fy: Bern · jeugd
+de: Kinder · Jugend
 
 nl: Muziek · dans
 en: Music · dance
 fy: Muzyk · dûns
+de: Musik · Tanz
 
 nl: Kunst · cultuur
 en: Arts · culture
 fy: Keunst · kultuer
+de: Kunst · Kultur
 
 nl: Maatschappij
 en: Society
 fy: Mienskip
+de: Gesellschaft
 
 nl: Educatie · wetenschap
 en: Education · science
 fy: Ûnderwiis · wittenskip
+de: Bildung · Wissenschaft
 
 nl: Vrije tijd
 en: Leisure
 fy: Frije tiid
+de: Freizeit
 
 # == Apps =====================================================================
 
 nl: Video's zoeken en kanalen volgen
 en: Search videos and follow channels
 fy: Fideo's sykje en kanalen folgje
+de: Videos suchen und Kanälen folgen
 
 nl: Live streams van kanalen die je volgt, met chat
 en: Live streams from channels you follow, with chat
 fy: Live streams fan kanalen dy'tst folgest, mei chat
+de: Livestreams von Kanälen, denen du folgst, mit Chat
 
 nl: Gevolgd
 en: Following
 fy: Folge
+de: Gefolgt
 
 nl: Kanalen
 en: Channels
 fy: Kanalen
+de: Kanäle
 
 nl: Kanaal
 en: Channel
 fy: Kanaal
+de: Kanal
 
 nl: Video
 en: Video
 fy: Fideo
+de: Video
 
 nl: Video wordt geladen…
 en: Loading video…
 fy: Fideo wurdt laden…
+de: Video wird geladen…
 
 nl: Video hapert, opnieuw laden…
 en: Video is stalling, reloading…
 fy: Fideo hapert, opnij lade…
+de: Video hakt, lade neu…
 
 nl: Video kan niet worden afgespeeld
 en: Video can't be played
 fy: Fideo kin net ôfspile wurde
+de: Video kann nicht abgespielt werden
 
 nl: Einde van de video
 en: End of video
 fy: Ein fan de fideo
+de: Ende des Videos
 
 nl: Nieuwste video's ophalen…
 en: Fetching latest videos…
 fy: Nijste fideo's ophelje…
+de: Lade neueste Videos…
 
 nl: Video's van {a} ophalen…
 en: Fetching videos from {a}…
 fy: Fideo's fan {a} ophelje…
+de: Lade Videos von {a}…
 
 nl: YouTube is nog niet klaar
 en: YouTube isn't ready yet
 fy: YouTube is noch net klear
+de: YouTube ist noch nicht bereit
 
 nl: yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Updates.
 en: yt-dlp isn't installed yet. Update Wysevision via Settings → Updates.
 fy: yt-dlp is noch net ynstallearre. Wurkje Wysevision by fia Ynstellingen → Fernijingen.
+de: yt-dlp ist noch nicht installiert. Aktualisiere Wysevision über Einstellungen → Updates.
 
 nl: Kanaal gevolgd
 en: Channel followed
 fy: Kanaal folge
+de: Kanal gefolgt
 
 nl: Niet meer gevolgd
 en: Unfollowed
 fy: Net mear folge
+de: Nicht mehr gefolgt
 
 nl: Dit kanaal kan niet gevolgd worden
 en: This channel can't be followed
 fy: Dit kanaal kin net folge wurde
+de: Diesem Kanal kann man nicht folgen
 
 nl: Laden lukte niet: {a}
 en: Loading failed: {a}
 fy: Laden slagge net: {a}
+de: Laden fehlgeschlagen: {a}
 
 nl: Zoeken lukt niet: {a}
 en: Search failed: {a}
 fy: Sykjen slagget net: {a}
+de: Suche fehlgeschlagen: {a}
 
 nl: {a} live · {b} offline
 en: {a} live · {b} offline
 fy: {a} live · {b} offline
+de: {a} live · {b} offline
 
 nl: Offline
 en: Offline
 fy: Offline
+de: Offline
 
 nl: {a} is live
 en: {a} is live
 fy: {a} is live
+de: {a} ist live
 
 nl: {a} is nu niet live
 en: {a} isn't live right now
 fy: {a} is no net live
+de: {a} ist gerade nicht live
 
 nl: Kanaal is niet live
 en: Channel isn't live
 fy: Kanaal is net live
+de: Kanal ist nicht live
 
 nl: Laatst live: gisteren
 en: Last live: yesterday
 fy: Lêst live: juster
+de: Zuletzt live: gestern
 
 nl: Laatst live: net nog
 en: Last live: just now
 fy: Lêst live: krekt noch
+de: Zuletzt live: gerade eben
 
 nl: Laatst live: {a} uur geleden
 en: Last live: {a} hours ago
 fy: Lêst live: {a} oere lyn
+de: Zuletzt live: vor {a} Stunden
 
 nl: Laatst live: {a} dagen geleden
 en: Last live: {a} days ago
 fy: Lêst live: {a} dagen lyn
+de: Zuletzt live: vor {a} Tagen
 
 nl: {a} staat nu bij Gevolgd
 en: {a} is now under Following
 fy: {a} stiet no by Folge
+de: {a} steht jetzt bei Gefolgt
 
 nl: Gevolgd kanaal
 en: Followed channel
 fy: Folge kanaal
+de: Gefolgter Kanal
 
 nl: Geen ander gevolgd kanaal live
 en: No other followed channel is live
 fy: Gjin oar folge kanaal live
+de: Kein anderer gefolgter Kanal live
 
 nl: Je volgt nog geen kanalen. Ga naar Zoeken, typ een kanaalnaam en druk op groen.
 en: You're not following any channels yet. Go to Search, type a channel name and press green.
 fy: Do folgest noch gjin kanalen. Gean nei Sykje, typ in kanaalnamme en druk op grien.
+de: Du folgst noch keinen Kanälen. Geh zu Suchen, tippe einen Kanalnamen und drücke Grün.
 
 nl: Kanaal of streamer zoeken
 en: Search channel or streamer
 fy: Kanaal of streamer sykje
+de: Kanal oder Streamer suchen
 
 nl: Kanaal openen
 en: Open channel
 fy: Kanaal iepenje
+de: Kanal öffnen
 
 nl: Kanaal onbekend
 en: Channel unknown
 fy: Kanaal ûnbekend
+de: Kanal unbekannt
 
 nl: Kanalen controleren…
 en: Checking channels…
 fy: Kanalen kontrolearje…
+de: Prüfe Kanäle…
 
 nl: Categorieën
 en: Categories
 fy: Kategoryen
+de: Kategorien
 
 nl: Categorieën laden…
 en: Loading categories…
 fy: Kategoryen lade…
+de: Lade Kategorien…
 
 nl: Populaire streams laden…
 en: Loading popular streams…
 fy: Populêre streams lade…
+de: Lade beliebte Streams…
 
 nl: Streams laden…
 en: Loading streams…
 fy: Streams lade…
+de: Lade Streams…
 
 nl: Stream wordt geladen…
 en: Loading stream…
 fy: Stream wurdt laden…
+de: Stream wird geladen…
 
 nl: Stream starten lukte niet
 en: Couldn't start stream
 fy: Stream begjinne slagge net
+de: Stream konnte nicht starten
 
 nl: Stream van {a}
 en: Stream from {a}
 fy: Stream fan {a}
+de: Stream von {a}
 
 nl: Chat
 en: Chat
 fy: Chat
+de: Chat
 
 nl: Chat wordt geladen…
 en: Loading chat…
 fy: Chat wurdt laden…
+de: Chat wird geladen…
 
 nl: Meelezen zonder account · ◀ ▶ verbergt de chat
 en: Reading along without an account · ◀ ▶ hides the chat
 fy: Meilêze sûnder akkount · ◀ ▶ ferberget de chat
+de: Mitlesen ohne Konto · ◀ ▶ blendet den Chat aus
 
 nl:  kijkers
 en:  viewers
 fy:  sjoggers
+de:  Zuschauer
 
 nl: {a} kijkers
 en: {a} viewers
 fy: {a} sjoggers
+de: {a} Zuschauer
 
 nl: live sinds {a}
 en: live for {a}
 fy: live sûnt {a}
+de: live seit {a}
 
 nl: Twitch is nog niet klaar
 en: Twitch isn't ready yet
 fy: Twitch is noch net klear
+de: Twitch ist noch nicht bereit
 
 nl: Twitch-sleutel werkt niet: {a}
 en: Twitch key doesn't work: {a}
 fy: Twitch-kaai wurket net: {a}
+de: Twitch-Schlüssel funktioniert nicht: {a}
 
 nl: Voor Populair en Categorieën is een eigen Twitch-sleutel nodig. Zie de handleiding, hoofdstuk YouTube en Twitch. Gevolgde kanalen werken zonder.
 en: Popular and Categories need your own Twitch key. See the manual, Twitch chapter. Followed channels work without one.
 fy: Foar Populêr en Kategoryen is in eigen Twitch-kaai nedich. Sjoch de hantlieding, haadstik Twitch. Folge kanalen wurkje sûnder.
+de: Für Beliebt und Kategorien ist ein eigener Twitch-Schlüssel nötig. Siehe das Handbuch, Kapitel YouTube und Twitch. Gefolgte Kanäle funktionieren ohne.
 
 nl: Je krijgt een melding als het kanaal live gaat
 en: You'll be notified when the channel goes live
 fy: Do krijst in melding as it kanaal live giet
+de: Du bekommst eine Meldung, wenn der Kanal live geht
 
 # == Welkomstscherm ===========================================================
 
 nl: We koppelen Wysevision aan je tvheadend-server. Daarna kun je meteen kijken.
 en: Let's connect Wysevision to your tvheadend server. Then you can start watching.
 fy: Wy keppelje Wysevision oan dyn tvheadend-tsjinner. Dêrnei kinst daliks sjen.
+de: Wir verbinden Wysevision mit deinem tvheadend-Server. Danach kannst du sofort fernsehen.
 
 nl: Kies je tvheadend-server
 en: Choose your tvheadend server
 fy: Kies dyn tvheadend-tsjinner
+de: Wähle deinen tvheadend-Server
 
 nl: Tvheadend zoeken
 en: Find tvheadend
 fy: Tvheadend sykje
+de: Tvheadend suchen
 
 nl: Zoeken op je netwerk…
 en: Searching your network…
 fy: Sykje op dyn netwurk…
+de: Suche in deinem Netzwerk…
 
 nl: Geen tvheadend gevonden op je netwerk
 en: No tvheadend found on your network
 fy: Gjin tvheadend fûn op dyn netwurk
+de: Kein tvheadend in deinem Netzwerk gefunden
 
 nl: Geen tvheadend gevonden op dit adres
 en: No tvheadend found at this address
 fy: Gjin tvheadend fûn op dit adres
+de: Kein tvheadend unter dieser Adresse gefunden
 
 nl: Zoeken lukte niet. Vul het adres zelf in.
 en: Search failed. Enter the address yourself.
 fy: Sykjen slagge net. Folje it adres sels yn.
+de: Suche hat nicht geklappt. Gib die Adresse selbst ein.
 
 nl: Adres zelf invullen
 en: Enter address manually
 fy: Adres sels ynfolje
+de: Adresse selbst eingeben
 
 nl: Adres van tvheadend
 en: Address of tvheadend
 fy: Adres fan tvheadend
+de: Adresse von tvheadend
 
 nl: bijvoorbeeld 192.168.1.10
 en: for example 192.168.1.10
 fy: bygelyks 192.168.1.10
+de: zum Beispiel 192.168.1.10
 
 nl: Deze server vraagt om een gebruikersnaam en wachtwoord
 en: This server asks for a username and password
 fy: Dizze tsjinner freget om in brûkersnamme en wachtwurd
+de: Dieser Server verlangt Benutzername und Passwort
 
 nl: Gebruikersnaam
 en: Username
 fy: Brûkersnamme
+de: Benutzername
 
 nl: Gebruikersnaam of wachtwoord klopt niet
 en: Username or password is incorrect
 fy: Brûkersnamme of wachtwurd klopt net
+de: Benutzername oder Passwort stimmt nicht
 
 nl: gebruiker instellen
 en: set user
 fy: brûker ynstelle
+de: Benutzer einstellen
 
 nl: zelf typen
 en: type it yourself
 fy: sels type
+de: selbst tippen
 
 nl: toetsenbord via terminal
 en: keyboard via terminal
 fy: toetseboerd fia terminal
+de: Tastatur über Terminal
 
 nl: Gekoppeld aan {a}
 en: Connected to {a}
 fy: Keppele oan {a}
+de: Verbunden mit {a}
 
 nl: Scan
 en: Scan
 fy: Scan
+de: Scan
 
 # == Overige meldingen ========================================================
 
 nl: Wysevision blijft het proberen
 en: Wysevision keeps trying
 fy: Wysevision bliuwt it besykjen
+de: Wysevision versucht es weiter
 
 nl: YouTube · {a}
 en: YouTube · {a}
 fy: YouTube · {a}
+de: YouTube · {a}
 
 nl: Wysevision · handmatig
 en: Wysevision · manual
 fy: Wysevision · mei de hân
+de: Wysevision · manuell
 
 nl: Naar {a}
 en: To {a}
 fy: Nei {a}
+de: Zu {a}
 
 # == Meervouden (los van "{a} dag{b} geleden") =================================
 
 nl: {a} dagen geleden
 en: {a} days ago
 fy: {a} dagen lyn
+de: vor {a} Tagen
 
 nl: 1 dag geleden
 en: 1 day ago
 fy: 1 dei lyn
+de: vor 1 Tag
 
 nl: {a} maanden geleden
 en: {a} months ago
 fy: {a} moannen lyn
+de: vor {a} Monaten
 
 nl: 1 maand geleden
 en: 1 month ago
 fy: 1 moanne lyn
+de: vor 1 Monat
 
 nl: 1 jaar geleden
 en: 1 year ago
 fy: 1 jier lyn
+de: vor 1 Jahr
 
 nl: 1 uur geleden
 en: 1 hour ago
 fy: 1 oere lyn
+de: vor 1 Stunde
 
 nl: Begint om {a}
 en: Starts at {a}
 fy: Begjint om {a}
+de: Beginnt um {a}
 
 # == Bijwerken (fasen) ========================================================
 
 nl: Opstartscherm
 en: Boot screen
 fy: Opstartskerm
+de: Startbildschirm
 
 nl: Pakketbronnen
 en: Package sources
 fy: Pakketboarnen
+de: Paketquellen
 
 nl: Pakketten
 en: Packages
 fy: Pakketten
+de: Pakete
 
 nl: programma kopiëren
 en: copying the program
 fy: programma kopiearje
+de: Programm kopieren
 
 nl: Uit (snelst)
 en: Off (fastest)
 fy: Út (fluchst)
+de: Aus (am schnellsten)
 
 # == Losse woorden (labels, legenda) ==========================================
 
 nl: nu
 en: now
 fy: no
+de: jetzt
 
 nl: ingepland
 en: scheduled
 fy: ynpland
+de: geplant
 
 nl: opname
 en: recording
 fy: opname
+de: Aufnahme
 
 nl: opnemen
 en: record
 fy: opnimme
+de: aufnehmen
 
 nl: serie
 en: series
 fy: searje
+de: Serie
 
 nl: herhaling
 en: repeat
 fy: werhelling
+de: Wiederholung
 
 nl: live
 en: live
 fy: live
+de: live
 
 nl: radio
 en: radio
 fy: radio
+de: Radio
 
 nl: bevestigen
 en: confirm
 fy: befêstigje
+de: bestätigen
 
 nl: IP-adres of naam, bijvoorbeeld 192.168.1.10
 en: IP address or name, for example 192.168.1.10
 fy: IP-adres of namme, bygelyks 192.168.1.10
+de: IP-Adresse oder Name, zum Beispiel 192.168.1.10
 
 nl: Zoals ingesteld in tvheadend
 en: As set up in tvheadend
 fy: Sa't ynsteld yn tvheadend
+de: Wie in tvheadend eingestellt
 
 nl: Wordt alleen op deze Wyse bewaard
 en: Only stored on this Wyse
 fy: Wurdt allinnich op dizze Wyse bewarre
+de: Wird nur auf dieser Wyse gespeichert
 
 nl: Bijvoorbeeld Studio of Kamer Anna · wordt wysevision-…
 en: For example Studio or Anna's room · becomes wysevision-…
 fy: Bygelyks Studio of Keamer Anna · wurdt wysevision-…
+de: Zum Beispiel Studio oder Zimmer Anna · wird wysevision-…
 
 nl: later
 en: later
 fy: letter
+de: später
 
 # == Reclame in opnames ======================================================
 
 nl: Reclame in opnames
 en: Ads in recordings
 fy: Reklame yn opnames
+de: Werbung in Aufnahmen
 
 nl: Als de server reclame markeert (Comskip, zie het handboek)
 en: If the server marks ads (Comskip, see the handbook)
 fy: As de tsjinner reklame markearret (Comskip, sjoch it hânboek)
+de: Wenn der Server Werbung markiert (Comskip, siehe Handbuch)
 
 nl: Automatisch overslaan
 en: Skip automatically
 fy: Automatysk oerslaan
+de: Automatisch überspringen
 
 nl: Vragen
 en: Ask
 fy: Freegje
+de: Fragen
 
 nl: Reclame
 en: Ads
 fy: Reklame
+de: Werbung
 
 nl: OK slaat over
 en: OK skips
 fy: OK slacht oer
+de: OK überspringt
 
 nl: Reclame overgeslagen
 en: Ads skipped
 fy: Reklame oerslein
+de: Werbung übersprungen
 
 nl: ◀ gaat terug
 en: ◀ goes back
 fy: ◀ giet werom
+de: ◀ geht zurück
 
 nl: {a} reclameblok
 en: {a} ad break
 fy: {a} reklameblok
+de: {a} Werbeblock
 
 nl: {a} reclameblokken
 en: {a} ad breaks
 fy: {a} reklameblokken
+de: {a} Werbeblöcke
 
 nl: worden overgeslagen
 en: will be skipped
 fy: wurde oerslein
+de: werden übersprungen
 
 # == Afstandsbediening makkelijker (1.28) =====================================
 
 nl: Afstandsbediening herkend
 en: Remote control recognised
 fy: Ôfstânsbetsjinning werkenne
+de: Fernbedienung erkannt
 
 nl: Afstandsbediening instellen
 en: Set up remote control
 fy: Ôfstânsbetsjinning ynstelle
+de: Fernbedienung einrichten
 
 nl: Air-mouse (G20, G10, MX3)
 en: Air mouse (G20, G10, MX3)
 fy: Air-mouse (G20, G10, MX3)
+de: Air-Mouse (G20, G10, MX3)
 
 nl: Andere Wyses zoeken…
 en: Looking for other Wyses…
 fy: Oare Wyses sykje…
+de: Suche andere Wyses…
 
 nl: Apparaat
 en: Device
 fy: Apparaat
+de: Gerät
 
 nl: Automatisch herkennen
 en: Recognise automatically
 fy: Automatysk werkenne
+de: Automatisch erkennen
 
 nl: Bediening
 en: Controls
 fy: Betsjinning
+de: Bedienung
 
 nl: De belangrijkste knoppen één voor één aanleren
 en: Teach the most important buttons one by one
 fy: De wichtichste knoppen ien foar ien oanleare
+de: Die wichtigsten Tasten einzeln anlernen
 
 nl: De knoppen blijven zoals ze waren
 en: The buttons stay as they were
 fy: De knoppen bliuwe sa't se wiene
+de: Die Tasten bleiben, wie sie waren
 
 nl: Deze knop doet niets in Eenvoudige bediening
 en: This button does nothing in Simple controls
 fy: Dizze knop docht neat yn Ienfâldige betsjinning
+de: Diese Taste macht nichts in der einfachen Bedienung
 
 nl: Deze knop uitzetten
 en: Turn this button off
 fy: Dizze knop útsette
+de: Diese Taste ausschalten
 
 nl: Doet niets
 en: Does nothing
 fy: Docht neat
+de: Macht nichts
 
 nl: Druk een knop en zie of wijzig meteen wat hij doet
 en: Press a button to see or change what it does
 fy: Druk in knop en sjoch of feroarje daalk wat er docht
+de: Drücke eine Taste und sieh oder ändere sofort, was sie macht
 
 nl: Druk op de knop voor
 en: Press the button for
 fy: Druk op de knop foar
+de: Drücke die Taste für
 
 nl: Druk op een knop om te beginnen
 en: Press any button to start
 fy: Druk op in knop om te begjinnen
+de: Drücke eine Taste, um zu beginnen
 
 nl: Druk op een knop van je afstandsbediening. Er gebeurt verder niets.
 en: Press a button on your remote. Nothing else will happen.
 fy: Druk op in knop fan dyn ôfstânsbetsjinning. Fierder bart der neat.
+de: Drücke eine Taste deiner Fernbedienung. Sonst passiert nichts.
 
 nl: Eenvoudig
 en: Simple
 fy: Ienfâldich
+de: Einfach
 
 nl: Eenvoudig: alleen zenders, volume, OK, Terug, gids en cijfers
 en: Simple: only channels, volume, OK, Back, guide and numbers
 fy: Ienfâldich: allinnich stjoerders, lûd, OK, Werom, gids en sifers
+de: Einfach: nur Sender, Lautstärke, OK, Zurück, Programm und Ziffern
 
 nl: Eerder: {a}
 en: Earlier: {a}
 fy: Earder: {a}
+de: Vorher: {a}
 
 nl: FLIRC (Kodi-indeling)
 en: FLIRC (Kodi layout)
 fy: FLIRC (Kodi-yndieling)
+de: FLIRC (Kodi-Belegung)
 
 nl: Gaat de tv uit, dan gaat Wysevision in stand-by (via CEC)
 en: When the TV turns off, Wysevision goes to standby (via CEC)
 fy: Giet de tv út, dan giet Wysevision yn stand-by (fia CEC)
+de: Geht der Fernseher aus, geht Wysevision in Standby (über CEC)
 
 nl: Geen (standaard)
 en: None (default)
 fy: Gjin (standert)
+de: Keine (Standard)
 
 nl: Geen standaardfunctie: de knop doet dan niets
 en: No default function: the button will do nothing
 fy: Gjin standertfunksje: de knop docht dan neat
+de: Keine Standardfunktion: die Taste macht dann nichts
 
 nl: Gekoppelde telefoons moeten daarna opnieuw scannen
 en: Paired phones will need to scan again
 fy: Keppele tillefoans moatte dêrnei opnij scanne
+de: Verknüpfte Handys müssen danach neu scannen
 
 nl: Gekoppelde telefoons moeten de QR-code opnieuw scannen
 en: Paired phones need to scan the QR code again
 fy: Keppele tillefoans moatte de QR-koade opnij scanne
+de: Verknüpfte Handys müssen den QR-Code neu scannen
 
 nl: Herkend: {a}
 en: Recognised: {a}
 fy: Werkenne: {a}
+de: Erkannt: {a}
 
 nl: Houd OK vast: functie van de vorige knop wijzigen
 en: Hold OK: change what the previous button does
 fy: Hâld OK fêst: funksje fan de foarige knop feroarje
+de: OK halten: Funktion der vorigen Taste ändern
 
 nl: Houd Terug vast: stoppen
 en: Hold Back: stop
 fy: Hâld Werom fêst: stopje
+de: Zurück halten: beenden
 
 nl: Je kunt Wysevision nu ook met je telefoon bedienen
 en: You can now also control Wysevision with your phone
 fy: Do kinst Wysevision no ek mei dyn tillefoan betsjinje
+de: Du kannst Wysevision jetzt auch mit deinem Handy bedienen
 
 nl: Kies wat deze knop moet doen
 en: Choose what this button should do
 fy: Kies wat dizze knop dwaan moat
+de: Wähle, was diese Taste tun soll
 
 nl: Klaar met knoppen testen
 en: Done testing buttons
 fy: Klear mei knoppen teste
+de: Fertig mit Tasten testen
 
 nl: Klaar! Dit heb je ingesteld:
 en: Done! This is what you set up:
 fy: Klear! Dit hast ynsteld:
+de: Fertig! Das hast du eingestellt:
 
 nl: Mee uit met de tv
 en: Turn off with the TV
 fy: Mei út mei de tv
+de: Mit dem Fernseher ausschalten
 
 nl: Met een USB-CEC-adapter tussen Wyse en tv
 en: With a USB CEC adapter between Wyse and TV
 fy: Mei in USB-CEC-adapter tusken Wyse en tv
+de: Mit einem USB-CEC-Adapter zwischen Wyse und Fernseher
 
 nl: Neemt de toetsindeling over van een Wyse waarop de telefoon-webserver aan staat
 en: Copies the button layout from a Wyse with the phone web server switched on
 fy: Nimt de toetsyndieling oer fan in Wyse dêr't de tillefoan-webserver oan stiet
+de: Übernimmt die Tastenbelegung von einer Wyse, auf der der Handy-Webserver an ist
 
 nl: Niets veranderd
 en: Nothing changed
 fy: Neat feroare
+de: Nichts geändert
 
 nl: Nieuwe koppelcode
 en: New pairing code
 fy: Nije keppelkoade
+de: Neuer Kopplungscode
 
 nl: opslaan
 en: save
 fy: bewarje
+de: speichern
 
 nl: vervangen
 en: replace
 fy: ferfange
+de: ersetzen
 
 nl: laten zoals het is
 en: leave as it is
 fy: litte sa't it is
+de: so lassen
 
 nl: niet opslaan
 en: don't save
 fy: net bewarje
+de: nicht speichern
 
 nl: Open de pagina. Bewaar hem op je beginscherm, dan heb je hem altijd bij de hand.
 en: Open the page. Add it to your home screen so it's always at hand.
 fy: Iepenje de side. Set him op dyn begjinskerm, dan hast him altyd by de hân.
+de: Öffne die Seite. Lege sie auf deinen Startbildschirm, dann hast du sie immer zur Hand.
 
 nl: Ophalen mislukt
 en: Fetching failed
 fy: Ophelje mislearre
+de: Abrufen fehlgeschlagen
 
 nl: Opname: {a}
 en: Recording: {a}
 fy: Opname: {a}
+de: Aufnahme: {a}
 
 nl: Overgeslagen (blijft zoals het was): {a}
 en: Skipped (stays as it was): {a}
 fy: Oerslein (bliuwt sa't it wie): {a}
+de: Übersprungen (bleibt, wie es war): {a}
 
 nl: Profiel: {a}
 en: Profile: {a}
 fy: Profyl: {a}
+de: Profil: {a}
 
 nl: QR-code tonen
 en: Show QR code
 fy: QR-koade sjen litte
+de: QR-Code anzeigen
 
 nl: Scan met je telefoon; die moet op hetzelfde netwerk zitten
 en: Scan with your phone; it must be on the same network
 fy: Scan mei dyn tillefoan; dy moat op itselde netwurk sitte
+de: Mit dem Handy scannen; es muss im selben Netzwerk sein
 
 nl: Soort afstandsbediening
 en: Type of remote
 fy: Soarte ôfstânsbetsjinning
+de: Art der Fernbedienung
 
 nl: Status van de CEC-adapter
 en: Status of the CEC adapter
 fy: Status fan de CEC-adapter
+de: Status des CEC-Adapters
 
 nl: Stil
 en: Mute
 fy: Stil
+de: Stumm
 
 nl: Telefoon als afstandsbediening
 en: Phone as remote control
 fy: Tillefoan as ôfstânsbetsjinning
+de: Handy als Fernbedienung
 
 nl: Telefoon verbonden
 en: Phone connected
 fy: Tillefoan ferbûn
+de: Handy verbunden
 
 nl: Toetsen ophalen
 en: Fetch buttons
 fy: Toetsen ophelje
+de: Tasten übernehmen
 
 nl: Toetsen ophalen van andere Wyse
 en: Fetch buttons from another Wyse
 fy: Toetsen ophelje fan in oare Wyse
+de: Tasten von anderer Wyse übernehmen
 
 nl: Tv-afstandsbediening (HDMI-CEC)
 en: TV remote (HDMI-CEC)
 fy: Tv-ôfstânsbetsjinning (HDMI-CEC)
+de: TV-Fernbedienung (HDMI-CEC)
 
 nl: Uitzetten: Instellingen → Afstandsbediening
 en: Turn off: Settings → Remote control
 fy: Útsette: Ynstellingen → Ôfstânsbetsjinning
+de: Ausschalten: Einstellungen → Fernbedienung
 
 nl: Van welke Wyse wil je de toetsindeling overnemen?
 en: Which Wyse do you want to copy the button layout from?
 fy: Fan hokker Wyse wolsto de toetsyndieling oernimme?
+de: Von welcher Wyse willst du die Tastenbelegung übernehmen?
 
 nl: Volledig
 en: Full
 fy: Folslein
+de: Vollständig
 
 nl: Wacht op een knop…
 en: Waiting for a button…
 fy: Wachtet op in knop…
+de: Warte auf eine Taste…
 
 nl: Wat doet deze knop?
 en: What does this button do?
 fy: Wat docht dizze knop?
+de: Was macht diese Taste?
 
 nl: We lopen samen de belangrijkste knoppen langs. Druk telkens op de knop die
 en: Together we'll go through the most important buttons. Each time, press the button
 fy: Wy rinne tegearre de wichtichste knoppen lâns. Druk eltse kear op de knop dy't
+de: Wir gehen gemeinsam die wichtigsten Tasten durch. Drücke jeweils die Taste, nach der
 
 nl: Wysevision vraagt. Heeft je afstandsbediening die knop niet, wacht dan even:
 en: Wysevision asks for. If your remote doesn't have that button, just wait:
 fy: Wysevision freget. Hat dyn ôfstânsbetsjinning dy knop net, wachtsje dan efkes:
+de: Wysevision fragt. Hat deine Fernbedienung diese Taste nicht, warte kurz:
 
 nl: na tien seconden gaat hij vanzelf door naar de volgende.
 en: after ten seconds it moves on to the next one by itself.
 fy: nei tsien sekonden giet er fansels troch nei de folgjende.
+de: nach zehn Sekunden geht es von selbst zur nächsten.
 
 nl: Webserver op de Wyse; alleen telefoons met de koppelcode mogen bedienen
 en: Web server on the Wyse; only phones with the pairing code can control it
 fy: Webserver op de Wyse; allinnich tillefoans mei de keppelkoade meie betsjinje
+de: Webserver auf der Wyse; nur Handys mit dem Kopplungscode dürfen bedienen
 
 nl: Webserver start niet
 en: Web server doesn't start
 fy: Webserver start net
+de: Webserver startet nicht
 
 nl: Werkt er geen enkele knop? Kies dan Afstandsbediening instellen.
 en: No button works at all? Then choose Set up remote control.
 fy: Wurket gjin inkele knop? Kies dan Ôfstânsbetsjinning ynstelle.
+de: Funktioniert gar keine Taste? Dann wähle Fernbedienung einrichten.
 
 nl: Wijzigen kan altijd in Instellingen → Afstandsbediening
 en: You can always change this in Settings → Remote control
 fy: Feroarje kin altyd yn Ynstellingen → Ôfstânsbetsjinning
+de: Ändern kannst du das jederzeit unter Einstellungen → Fernbedienung
 
 nl: Windows Media Center (MCE)
 en: Windows Media Center (MCE)
 fy: Windows Media Center (MCE)
+de: Windows Media Center (MCE)
 
 nl: Wysevision kent een paar van je knoppen nog niet.
 en: Wysevision doesn't know some of your buttons yet.
 fy: Wysevision ken in pear fan dyn knoppen noch net.
+de: Wysevision kennt ein paar deiner Tasten noch nicht.
 
 nl: Zelf ingesteld
 en: Set by you
 fy: Sels ynsteld
+de: Selbst eingestellt
 
 nl: Zen +
 en: Ch +
 fy: Stj +
+de: Send +
 
 nl: Zen −
 en: Ch −
 fy: Stj −
+de: Send −
 
 nl: Zet daar Telefoon als afstandsbediening aan; die Wyse moet op hetzelfde netwerk zitten
 en: Switch on Phone as remote control there; that Wyse must be on the same network
 fy: Set dêr Tillefoan as ôfstânsbetsjinning oan; dy Wyse moat op itselde netwurk sitte
+de: Schalte dort Handy als Fernbedienung ein; diese Wyse muss im selben Netzwerk sein
 
 nl: Zet je telefoon op hetzelfde wifi-netwerk als de Wyse.
 en: Put your phone on the same Wi-Fi network as the Wyse.
 fy: Set dyn tillefoan op itselde wifi-netwurk as de Wyse.
+de: Verbinde dein Handy mit demselben WLAN wie die Wyse.
 
 nl: Zo laten
 en: Leave as is
 fy: Sa litte
+de: So lassen
 
 nl: Zoeken lukt niet
 en: Searching failed
 fy: Sykje slagget net
+de: Suche fehlgeschlagen
 
 nl: cec-utils niet geïnstalleerd
 en: cec-utils not installed
 fy: cec-utils net ynstallearre
+de: cec-utils nicht installiert
 
 nl: Adres zonder koppelcode:
 en: Address without pairing code:
 fy: Adres sûnder keppelkoade:
+de: Adresse ohne Kopplungscode:
 
 nl: Klaar: knoppen, zenders kiezen en typen in zoekschermen.
 en: Done: buttons, picking channels and typing in search screens.
 fy: Klear: knoppen, stjoerders kieze en type yn sykskermen.
+de: Fertig: Tasten, Sender wählen und Tippen in Suchbildschirmen.
 
 nl: {a} is nu ‘{b}’
 en: {a} is now ‘{b}’
 fy: {a} is no ‘{b}’
+de: {a} ist jetzt ‘{b}’
 
 nl: {a} doet al iets
 en: {a} already does something
 fy: {a} docht al wat
+de: {a} macht schon etwas
 
 nl: Nu: {a}.  Vervangen door: {b}?
 en: Now: {a}.  Replace with: {b}?
 fy: No: {a}.  Ferfange troch: {b}?
+de: Jetzt: {a}.  Ersetzen durch: {b}?
 
 nl: Let op: ‘{a}’ heeft daarna geen knop meer.
 en: Note: ‘{a}’ will then have no button left.
 fy: Tink derom: ‘{a}’ hat dêrnei gjin knop mear.
+de: Achtung: ‘{a}’ hat danach keine Taste mehr.
 
 nl: Let op: ‘{a}’ heeft nu geen knop meer
 en: Note: ‘{a}’ now has no button left
 fy: Tink derom: ‘{a}’ hat no gjin knop mear
+de: Achtung: ‘{a}’ hat jetzt keine Taste mehr
 
 nl: Knop {a} van {b}
 en: Button {a} of {b}
 fy: Knop {a} fan {b}
+de: Taste {a} von {b}
 
 nl: Geen knop hiervoor? Over {a} s gaat hij vanzelf verder.
 en: No button for this? It moves on by itself in {a} s.
 fy: Gjin knop hjirfoar? Oer {a} s giet er fansels fierder.
+de: Keine Taste dafür? In {a} s geht es von selbst weiter.
 
 nl: Functie voor {a}
 en: Function for {a}
 fy: Funksje foar {a}
+de: Funktion für {a}
 
 nl: {a} knoppen ingesteld
 en: {a} buttons set up
 fy: {a} knoppen ynsteld
+de: {a} Tasten eingestellt
 
 nl: 1 knop ingesteld
 en: 1 button set up
 fy: 1 knop ynsteld
+de: 1 Taste eingestellt
 
 nl: Toetsen overgenomen van {a}
 en: Buttons copied from {a}
 fy: Toetsen oernommen fan {a}
+de: Tasten übernommen von {a}
 
 nl: {a} zelf ingestelde knoppen
 en: {a} buttons set by you
 fy: {a} sels ynstelde knoppen
+de: {a} selbst eingestellte Tasten
 
 nl: Toetsen ophalen van {a}…
 en: Fetching buttons from {a}…
 fy: Toetsen ophelje fan {a}…
+de: Lade Tasten von {a}…
 
 nl: Die knop is al ‘{a}’. Kies een andere.
 en: That button is already ‘{a}’. Choose another one.
 fy: Dy knop is al ‘{a}’. Kies in oare.
+de: Diese Taste ist schon ‘{a}’. Wähle eine andere.
 
 nl: {a} doet weer het standaardwerk
 en: {a} does its default job again
 fy: {a} docht wer it standertwurk
+de: {a} macht wieder das Standardding
 
 nl: {a} blijft ‘{b}’
 en: {a} stays ‘{b}’
 fy: {a} bliuwt ‘{b}’
+de: {a} bleibt ‘{b}’
 
 nl: Standaardfunctie: {a}
 en: Default function: {a}
 fy: Standertfunksje: {a}
+de: Standardfunktion: {a}
 
 nl: Geen andere Wyse gevonden
 en: No other Wyse found
 fy: Gjin oare Wyse fûn
+de: Keine andere Wyse gefunden
 
 nl: Vol +
 en: Vol +
 fy: Lûd +
+de: Laut +
 
 nl: Vol −
 en: Vol −
 fy: Lûd −
+de: Laut −
 
 nl: Instellingen geopend
 en: Settings opened
 fy: Ynstellingen iepene
+de: Einstellungen geöffnet
 
 nl: Hier zet je Eenvoudige bediening uit
 en: Turn off Simple controls here
 fy: Hjir setsto Ienfâldige betsjinning út
+de: Hier schaltest du die einfache Bedienung aus
 
 # == Samen met andere Wyses (1.29) ============================================
 
 nl: In huis
 en: At home
 fy: Yn hûs
+de: Im Haus
 
 nl: Samen met andere Wyses
 en: Together with other Wyses
 fy: Tegearre mei oare Wyses
+de: Zusammen mit anderen Wyses
 
 nl: Meekijken met andere kamers en verder kijken waar je daar was in een opname
 en: Watch along with other rooms and continue recordings where you left off there
 fy: Meisjen mei oare keamers en fierder sjen wêrst dêr wiest yn in opname
+de: Bei anderen Räumen mitschauen und Aufnahmen dort weiterschauen, wo du warst
 
 nl: Je kijkt mee met de {a}
 en: You're watching along with the {a}
 fy: Do sjochst mei mei de {a}
+de: Du schaust mit bei {a}
 
 nl: In de {a} speelt niets om over te nemen
 en: Nothing is playing in the {a} to take over
 fy: Yn de {a} spilet neat om oer te nimmen
+de: In {a} läuft nichts zum Übernehmen
 
 nl: Die zender is hier niet bekend
 en: That channel isn't known here
 fy: Dy stjoerder is hjir net bekend
+de: Dieser Sender ist hier nicht bekannt
 
 nl: Opname ophalen…
 en: Fetching recording…
 fy: Opname ophelje…
+de: Lade Aufnahme…
 
 nl: Die opname staat niet (meer) op de server
 en: That recording isn't on the server (any more)
 fy: Dy opname stiet net (mear) op de tsjinner
+de: Diese Aufnahme ist nicht (mehr) auf dem Server
 
 nl: Opname ophalen mislukt
 en: Fetching recording failed
 fy: Opname ophelje mislearre
+de: Aufnahme laden fehlgeschlagen
 
 nl: Waar je in de {a} was
 en: Where you were in the {a}
 fy: Wêrst yn de {a} wiest
+de: Wo du in {a} warst
 
 nl: meekijken
 en: watch along
 fy: meisjen
+de: mitschauen
 
 nl: andere kamer
 en: other room
 fy: oare keamer
-
-nl: {a} van {b}
-en: {a} of {b}
-fy: {a} fan {b}
+de: anderer Raum
 
 nl: Niets aan
 en: Nothing on
 fy: Neat oan
+de: Nichts an
 
 nl: YouTube: {a}
 en: YouTube: {a}
 fy: YouTube: {a}
+de: YouTube: {a}
 
 nl: Twitch: {a}
 en: Twitch: {a}
 fy: Twitch: {a}
+de: Twitch: {a}
 
 # == Back-up naar USB-stick (1.30) =============================================
 
 nl: Back-up naar USB-stick
 en: Back up to USB stick
 fy: Reservekopy nei USB-stick
+de: Backup auf USB-Stick
 
 nl: Instellingen, favorieten en toetsen op een stick zetten
 en: Put settings, favourites and buttons on a stick
 fy: Ynstellingen, favoriten en toetsen op in stick sette
+de: Einstellungen, Favoriten und Tasten auf einen Stick speichern
 
 nl: Terugzetten van USB-stick
 en: Restore from USB stick
 fy: Weromsette fan USB-stick
+de: Vom USB-Stick wiederherstellen
 
 nl: Een back-up terugzetten; Wysevision start daarna opnieuw
 en: Restore a backup; Wysevision restarts afterwards
 fy: In reservekopy weromsette; Wysevision start dêrnei opnij
+de: Ein Backup wiederherstellen; Wysevision startet danach neu
 
 nl: Back-up maken…
 en: Making backup…
 fy: Reservekopy meitsje…
+de: Erstelle Backup…
 
 nl: Laat de stick erin zitten
 en: Leave the stick in
 fy: Lit de stick deryn sitte
+de: Lass den Stick drin
 
 nl: USB-stick lezen…
 en: Reading USB stick…
 fy: USB-stick lêze…
+de: Lese USB-Stick…
 
 nl: Back-up gemaakt op {a}
 en: Backup made on {a}
 fy: Reservekopy makke op {a}
+de: Backup erstellt auf {a}
 
 nl: de stick mag eruit
 en: you can remove the stick
 fy: de stick mei der út
+de: der Stick darf raus
 
 nl: Geen USB-stick gevonden
 en: No USB stick found
 fy: Gjin USB-stick fûn
+de: Kein USB-Stick gefunden
 
 nl: Steek een stick in de Wyse (FAT32, exFAT of NTFS)
 en: Insert a stick into the Wyse (FAT32, exFAT or NTFS)
 fy: Stek in stick yn de Wyse (FAT32, exFAT of NTFS)
+de: Stecke einen Stick in die Wyse (FAT32, exFAT oder NTFS)
 
 nl: Back-up mislukt
 en: Backup failed
 fy: Reservekopy mislearre
+de: Backup fehlgeschlagen
 
 nl: Stick lezen mislukt
 en: Reading the stick failed
 fy: Stick lêze mislearre
+de: Stick lesen fehlgeschlagen
 
 nl: Geen back-up op de stick
 en: No backup on the stick
 fy: Gjin reservekopy op de stick
+de: Kein Backup auf dem Stick
 
 nl: Wysevision zoekt in de map {a}
 en: Wysevision looks in the folder {a}
 fy: Wysevision siket yn de map {a}
+de: Wysevision sucht im Ordner {a}
 
 nl: Terugzetten mislukt
 en: Restore failed
 fy: Weromsette mislearre
+de: Wiederherstellen fehlgeschlagen
 
 nl: Back-up teruggezet
 en: Backup restored
 fy: Reservekopy weromset
+de: Backup wiederhergestellt
 
 nl: Wysevision start opnieuw…
 en: Wysevision is restarting…
 fy: Wysevision start opnij…
+de: Wysevision startet neu…
 
 nl: Deze back-up terugzetten?
 en: Restore this backup?
 fy: Dizze reservekopy weromsette?
+de: Dieses Backup wiederherstellen?
 
 nl: alle instellingen worden vervangen
 en: all settings will be replaced
 fy: alle ynstellingen wurde ferfongen
+de: alle Einstellungen werden ersetzt
 
 nl: Ja, terugzetten
 en: Yes, restore
 fy: Ja, weromsette
+de: Ja, wiederherstellen
 
 nl: Wysevision start daarna opnieuw
 en: Wysevision restarts afterwards
 fy: Wysevision start dêrnei opnij
+de: Wysevision startet danach neu
 
 nl: Back-ups op {a}
 en: Backups on {a}
 fy: Reservekopyen op {a}
+de: Backups auf {a}
 
 nl: Back-up gevonden
 en: Backup found
 fy: Reservekopy fûn
+de: Backup gefunden
 
 nl: Op je USB-stick ({a}) staat een back-up. Terugzetten, of opnieuw instellen?
 en: There's a backup on your USB stick ({a}). Restore it, or set up from scratch?
 fy: Op dyn USB-stick ({a}) stiet in reservekopy. Weromsette, of opnij ynstelle?
+de: Auf deinem USB-Stick ({a}) ist ein Backup. Wiederherstellen oder neu einrichten?
 
 nl: Nee, opnieuw instellen
 en: No, set up from scratch
 fy: Nee, opnij ynstelle
+de: Nein, neu einrichten
 
 nl: Back-up teruggezet. Nog één vraag:
 en: Backup restored. One more question:
 fy: Reservekopy weromset. Noch ien fraach:
+de: Backup wiederhergestellt. Noch eine Frage:
 
 nl: Klaar
 en: Done
 fy: Klear
+de: Fertig
 
 nl: Wysevision start opnieuw met je oude instellingen
 en: Wysevision restarts with your old settings
 fy: Wysevision start opnij mei dyn âlde ynstellingen
+de: Wysevision startet mit deinen alten Einstellungen neu
 
 nl: Wysevision {a}
 en: Wysevision {a}
 fy: Wysevision {a}
+de: Wysevision {a}
 
 # == Plaatjes van TMDB (1.31) ===================================================
 
 nl: Plaatjes van TMDB
 en: Images from TMDB
 fy: Ofbyldings fan TMDB
+de: Bilder von TMDB
 
 nl: Als de gids er geen heeft · stuurt de titel naar TMDB
 en: When the guide has none · sends the title to TMDB
 fy: As de gids der gjin hat · stjoert de titel nei TMDB
+de: Wenn das Programm keine hat · schickt den Titel an TMDB
 
 nl: TMDB-sleutel
 en: TMDB key
 fy: TMDB-kaai
+de: TMDB-Schlüssel
 
 nl: Gratis op themoviedb.org · typen kan met je telefoon
 en: Free at themoviedb.org · you can type it on your phone
 fy: Fergees op themoviedb.org · type kin mei dyn telefoan
+de: Kostenlos auf themoviedb.org · tippen geht mit deinem Handy
 
 nl: Sleutel testen
 en: Test key
 fy: Kaai teste
+de: Schlüssel testen
 
 nl: Kijkt of TMDB de sleutel accepteert
 en: Checks whether TMDB accepts the key
 fy: Sjocht oft TMDB de kaai akseptearret
+de: Prüft, ob TMDB den Schlüssel akzeptiert
 
 nl: Opgeslagen
 en: Stored
 fy: Bewarre
+de: Gespeichert
 
 nl: Na 14 dagen weg, opnames blijven · max. 50 MB
 en: Removed after 14 days, recordings stay · max. 50 MB
 fy: Nei 14 dagen fuort, opnames bliuwe · max. 50 MB
+de: Nach 14 Tagen weg, Aufnahmen bleiben · max. 50 MB
 
 nl: Opgeslagen plaatjes wissen
 en: Clear stored images
 fy: Bewarre ofbyldings wiskje
+de: Gespeicherte Bilder löschen
 
 nl: Alles van TMDB van deze Wyse verwijderen
 en: Remove everything from TMDB from this Wyse
 fy: Alles fan TMDB fan dizze Wyse fuorthelje
+de: Alles von TMDB von dieser Wyse entfernen
 
 nl: Gebruikt de TMDB API
 en: Uses the TMDB API
 fy: Brûkt de TMDB API
+de: Nutzt die TMDB-API
 
 nl: Niet goedgekeurd of gecertificeerd door TMDB
 en: Not endorsed or certified by TMDB
 fy: Net goedkard of sertifisearre troch TMDB
+de: Nicht von TMDB unterstützt oder zertifiziert
 
 nl: TMDB-sleutel werkt
 en: TMDB key works
 fy: TMDB-kaai wurket
+de: TMDB-Schlüssel funktioniert
 
 nl: TMDB-sleutel werkt niet
 en: TMDB key doesn't work
 fy: TMDB-kaai wurket net
+de: TMDB-Schlüssel funktioniert nicht
 
 nl: Controleer de sleutel (API-sleutel, 32 tekens)
 en: Check the key (API key, 32 characters)
 fy: Kontrolearje de kaai (API-kaai, 32 tekens)
+de: Prüfe den Schlüssel (API-Schlüssel, 32 Zeichen)
 
 nl: Nog een TMDB-sleutel nodig
 en: A TMDB key is still needed
 fy: Noch in TMDB-kaai nedich
+de: Noch ein TMDB-Schlüssel nötig
 
 nl: Vul hem in bij TMDB-sleutel, hieronder
 en: Enter it under TMDB key, below
 fy: Folje him yn by TMDB-kaai, hjirûnder
+de: Trage ihn unten bei TMDB-Schlüssel ein
 
 nl: Nog geen TMDB-sleutel ingevuld
 en: No TMDB key entered yet
 fy: Noch gjin TMDB-kaai ynfolle
+de: Noch kein TMDB-Schlüssel eingetragen
 
 nl: Opgeslagen plaatjes gewist
 en: Stored images cleared
 fy: Bewarre ofbyldings wiske
+de: Gespeicherte Bilder gelöscht
 
 nl: Plaatje en tekst: TMDB
 en: Image and text: TMDB
 fy: Ofbylding en tekst: TMDB
+de: Bild und Text: TMDB
 
 nl: De API-sleutel (v3) van themoviedb.org, 32 tekens · leeg laten = wissen
 en: The API key (v3) from themoviedb.org, 32 characters · leave empty = clear
 fy: De API-kaai (v3) fan themoviedb.org, 32 tekens · leech litte = wiskje
+de: Der API-Schlüssel (v3) von themoviedb.org, 32 Zeichen · leer lassen = löschen
 
 nl: Dat lijkt geen TMDB API-sleutel: die is 32 tekens, alleen 0-9 en a-f
 en: That doesn't look like a TMDB API key: it has 32 characters, only 0-9 and a-f
 fy: Dat liket gjin TMDB API-kaai: dy hat 32 tekens, allinnich 0-9 en a-f
+de: Das sieht nicht nach einem TMDB-API-Schlüssel aus: der hat 32 Zeichen, nur 0-9 und a-f
 
 # == Meldingen van ntfy (1.32) ===================================================
 
 nl: Meldingen van ntfy
 en: Notifications from ntfy
 fy: Meldings fan ntfy
+de: Meldungen von ntfy
 
 nl: Berichten van je ntfy-topics in beeld · iedereen die kijkt ziet ze
 en: Messages from your ntfy topics on screen · everyone watching sees them
 fy: Berjochten fan dyn ntfy-topics yn byld · elkenien dy't sjocht, sjocht se
+de: Nachrichten deiner ntfy-Topics im Bild · alle, die zuschauen, sehen sie
 
 nl: ntfy.sh of je eigen server
 en: ntfy.sh or your own server
 fy: ntfy.sh of dyn eigen server
+de: ntfy.sh oder dein eigener Server
 
 nl: Topics
 en: Topics
 fy: Topics
+de: Topics
 
 nl: Een of meer, gescheiden door komma's · bijvoorbeeld deurbel, huis
 en: One or more, separated by commas · for example doorbell, home
 fy: Ien of mear, skieden troch komma's · bygelyks doarbel, hûs
+de: Eines oder mehrere, durch Kommas getrennt · zum Beispiel klingel, haus
 
 nl: Toegangstoken
 en: Access token
 fy: Tagongstoken
+de: Zugangstoken
 
 nl: Alleen nodig bij een beveiligde server of topic
 en: Only needed for a protected server or topic
 fy: Allinnich nedich by in befeilige server of topic
+de: Nur nötig bei einem geschützten Server oder Topic
 
 nl: Tijdens het kijken
 en: While watching
 fy: Wylst it sjen
+de: Beim Fernsehen
 
 nl: Welke meldingen over het beeld mogen komen
 en: Which notifications may appear over the picture
 fy: Hokker meldings oer it byld komme meie
+de: Welche Meldungen über dem Bild erscheinen dürfen
 
 nl: alles
 en: everything
 fy: alles
+de: alle
 
 nl: vanaf prioriteit 2
 en: priority 2 and up
 fy: fan prioriteit 2 ôf
+de: ab Priorität 2
 
 nl: vanaf prioriteit 3
 en: priority 3 and up
 fy: fan prioriteit 3 ôf
+de: ab Priorität 3
 
 nl: alleen hoog en dringend
 en: only high and urgent
 fy: allinnich heech en driuwend
+de: nur hoch und dringend
 
 nl: alleen dringend
 en: only urgent
 fy: allinnich driuwend
+de: nur dringend
 
 nl: Stille uren
 en: Quiet hours
 fy: Stille oeren
+de: Ruhezeiten
 
 nl: Dan komen alleen dringende meldingen (prioriteit 5) door
 en: Only urgent notifications (priority 5) come through then
 fy: Dan komme allinnich driuwende meldings (prioriteit 5) troch
+de: Dann kommen nur dringende Meldungen (Priorität 5) durch
 
 nl: Pauzeren bij dringend
 en: Pause when urgent
 fy: Skoftsje by driuwend
+de: Pausieren bei dringend
 
 nl: Bij prioriteit 5 pauzeert het beeld tot je OK of Terug drukt
 en: At priority 5 the picture pauses until you press OK or Back
 fy: By prioriteit 5 skoftet it byld oant do OK of Werom drukst
+de: Bei Priorität 5 pausiert das Bild, bis du OK oder Zurück drückst
 
 nl: Laat zien hoe een belangrijke melding eruitziet
 en: Shows what an important notification looks like
 fy: Lit sjen hoe't in wichtige melding derút sjocht
+de: Zeigt, wie eine wichtige Meldung aussieht
 
 nl: Zo ziet een belangrijke melding van ntfy eruit. Druk op OK of Terug.
 en: This is what an important ntfy notification looks like. Press OK or Back.
 fy: Sa sjocht in wichtige melding fan ntfy derút. Druk op OK of Werom.
+de: So sieht eine wichtige Meldung von ntfy aus. Drücke OK oder Zurück.
 
 nl: server of topic ontbreekt
 en: server or topic missing
 fy: server of topic ûntbrekt
+de: Server oder Topic fehlt
 
 nl: verbonden
 en: connected
 fy: ferbûn
+de: verbunden
 
 nl: toegang geweigerd
 en: access denied
 fy: tagong wegere
+de: Zugriff verweigert
 
 nl: DRINGEND
 en: URGENT
 fy: DRIUWEND
+de: DRINGEND
 
 nl: MELDING
 en: NOTIFICATION
 fy: MELDING
+de: MELDUNG
 
 nl: OK  live beeld
 en: OK  live view
 fy: OK  live byld
+de: OK  Livebild
 
 nl: OK  link openen
 en: OK  open link
 fy: OK  keppeling iepenje
+de: OK  Link öffnen
 
 nl: OK  sluiten
 en: OK  close
 fy: OK  slute
+de: OK  schließen
 
 nl: Deze link kan de Wyse niet openen
 en: The Wyse can't open this link
 fy: Dizze keppeling kin de Wyse net iepenje
+de: Diesen Link kann die Wyse nicht öffnen
 
 nl: ntfy-server
 en: ntfy server
 fy: ntfy-server
+de: ntfy-Server
 
 nl: ntfy-topics
 en: ntfy topics
 fy: ntfy-topics
+de: ntfy-Topics
 
 nl: Bijvoorbeeld ntfy.sh of het adres van je eigen server · leeg = ntfy.sh
 en: For example ntfy.sh or your own server's address · empty = ntfy.sh
 fy: Bygelyks ntfy.sh of it adres fan dyn eigen server · leech = ntfy.sh
+de: Zum Beispiel ntfy.sh oder die Adresse deines eigenen Servers · leer = ntfy.sh
 
 nl: Begint meestal met tk_ · leeg laten = geen token
 en: Usually starts with tk_ · leave empty = no token
 fy: Begjint meastal mei tk_ · leech litte = gjin token
+de: Beginnt meist mit tk_ · leer lassen = kein Token
 
 nl: Dat lijkt geen adres. Bijvoorbeeld ntfy.sh of ntfy.mijnhuis.nl
 en: That doesn't look like an address. For example ntfy.sh or ntfy.myhome.nl
 fy: Dat liket gjin adres. Bygelyks ntfy.sh of ntfy.myn-hûs.nl
+de: Das sieht nicht nach einer Adresse aus. Zum Beispiel ntfy.sh oder ntfy.meinhaus.de
 
 nl: Een topic mag alleen letters, cijfers, - en _ bevatten
 en: A topic may only contain letters, digits, - and _
 fy: In topic mei allinnich letters, sifers, - en _ befetsje
+de: Ein Topic darf nur Buchstaben, Ziffern, - und _ enthalten
 
 # == Dubbele toetsen (1.32.3) ===================================================
 
 nl: Dubbele toetsen tegengaan
 en: Prevent double key presses
 fy: Dûbele toetsen tsjingean
+de: Doppelte Tastendrücke verhindern
 
 nl: Voor afstandsbedieningen die een druk soms twee keer doorgeven
 en: For remotes that sometimes pass on a press twice
 fy: Foar ôfstânsbetsjinnings dy't in druk soms twa kear trochjouwe
+de: Für Fernbedienungen, die einen Druck manchmal doppelt senden
 
 nl: normaal
 en: normal
 fy: normaal
+de: normal
 
 nl: sterk
 en: strong
 fy: sterk
+de: stark
 
 nl: Laatst tegengehouden
 en: Last blocked
 fy: Lêst tsjinholden
+de: Zuletzt abgefangen
 
 nl: stuiteren
 en: bounce
 fy: stuiterjen
+de: Prellen
 
 nl: tweede ingang
 en: second input
 fy: twadde ynput
+de: zweiter Eingang
 
 nl: tweede bron
 en: second source
 fy: twadde boarne
+de: zweite Quelle
 
 # == Jellyfin (1.33) ============================================================
 
 nl: Kies je Jellyfin-server
 en: Choose your Jellyfin server
 fy: Kies dyn Jellyfin-server
+de: Wähle deinen Jellyfin-Server
 
 nl: Zoeken naar servers op je netwerk…
 en: Looking for servers on your network…
 fy: Sykje nei servers op dyn netwurk…
+de: Suche Server in deinem Netzwerk…
 
 nl: Geen server gevonden op je netwerk
 en: No server found on your network
 fy: Gjin server fûn op dyn netwurk
+de: Kein Server in deinem Netzwerk gefunden
 
 nl: Ander adres invullen…
 en: Enter another address…
 fy: In oar adres ynfolje…
+de: Andere Adresse eingeben…
 
 nl: Inloggen met Quick Connect
 en: Sign in with Quick Connect
 fy: Ynlogge mei Quick Connect
+de: Anmelden mit Quick Connect
 
 nl: Open Jellyfin op je telefoon of computer.
 en: Open Jellyfin on your phone or computer.
 fy: Iepenje Jellyfin op dyn telefoan of kompjûter.
+de: Öffne Jellyfin auf deinem Handy oder Computer.
 
 nl: Ga naar je profiel  →  Quick Connect.
 en: Go to your profile  →  Quick Connect.
 fy: Gean nei dyn profyl  →  Quick Connect.
+de: Geh zu deinem Profil  →  Quick Connect.
 
 nl: Vul deze code in. De Wyse logt dan vanzelf in.
 en: Enter this code. The Wyse then signs in by itself.
 fy: Folje dizze koade yn. De Wyse logt dan fansels yn.
+de: Gib diesen Code ein. Die Wyse meldet sich dann von selbst an.
 
 nl: Wachten…
 en: Waiting…
 fy: Wachtsje…
+de: Warte…
 
 nl: Nieuwe code
 en: New code
 fy: Nije koade
+de: Neuer Code
 
 nl: Inloggen bij Jellyfin
 en: Sign in to Jellyfin
 fy: Ynlogge by Jellyfin
+de: Bei Jellyfin anmelden
 
 nl: Naam en wachtwoord invullen
 en: Enter name and password
 fy: Namme en wachtwurd ynfolje
+de: Name und Passwort eingeben
 
 nl: Verbinden lukt niet
 en: Can't connect
 fy: Ferbine slagget net
+de: Verbindung klappt nicht
 
 nl: Volgende afleveringen
 en: Next up
 fy: Folgjende ôfleverings
+de: Nächste Folgen
 
 nl: Bibliotheken
 en: Libraries
 fy: Bibleteken
+de: Bibliotheken
 
 nl: Afspelen
 en: Play
 fy: Ôfspylje
+de: Abspielen
 
 nl: Vanaf het begin
 en: From the beginning
 fy: Fan it begjin ôf
+de: Von Anfang an
 
 nl: Gezien
 en: Watched
 fy: Sjoen
+de: Gesehen
 
 nl: Niet gezien
 en: Not watched
 fy: Net sjoen
+de: Nicht gesehen
 
 nl: Naar de serie
 en: Go to series
 fy: Nei de searje
+de: Zur Serie
 
 nl: Afleveringen
 en: Episodes
 fy: Ôfleverings
+de: Folgen
 
 nl: Alles gezien
 en: All watched
 fy: Alles sjoen
+de: Alles gesehen
 
 nl: Gemarkeerd als gezien
 en: Marked as watched
 fy: Markearre as sjoen
+de: Als gesehen markiert
 
 nl: Gemarkeerd als niet gezien
 en: Marked as not watched
 fy: Markearre as net sjoen
+de: Als nicht gesehen markiert
 
 nl: Jellyfin zet deze video om
 en: Jellyfin is converting this video
 fy: Jellyfin set dizze fideo om
+de: Jellyfin wandelt dieses Video um
 
 nl: De Wyse kan het origineel niet zelf afspelen
 en: The Wyse can't play the original itself
 fy: De Wyse kin it orizjineel net sels ôfspylje
+de: Die Wyse kann das Original nicht selbst abspielen
 
 nl: Afspelen lukt niet
 en: Playback failed
 fy: Ôfspylje slagget net
+de: Abspielen klappt nicht
 
 nl: Ingelogd bij Jellyfin
 en: Signed in to Jellyfin
 fy: Ynlogd by Jellyfin
+de: Bei Jellyfin angemeldet
 
 nl: Uitgelogd bij Jellyfin
 en: Signed out of Jellyfin
 fy: Útlogd by Jellyfin
+de: Bei Jellyfin abgemeldet
 
 nl: Opnieuw inloggen bij Jellyfin
 en: Sign in to Jellyfin again
 fy: Opnij ynlogge by Jellyfin
+de: Erneut bei Jellyfin anmelden
 
 nl: Films en series van je eigen Jellyfin-server
 en: Movies and series from your own Jellyfin server
 fy: Films en searjes fan dyn eigen Jellyfin-server
+de: Filme und Serien von deinem eigenen Jellyfin-Server
 
 nl: Server kiezen
 en: Choose server
 fy: Server kieze
+de: Server wählen
 
 nl: Jellyfin openen
 en: Open Jellyfin
 fy: Jellyfin iepenje
+de: Jellyfin öffnen
 
 nl: Uitloggen
 en: Sign out
 fy: Útlogge
+de: Abmelden
 
 nl: Ingelogd als
 en: Signed in as
 fy: Ynlogd as
+de: Angemeldet als
 
 nl: niet ingelogd
 en: not signed in
 fy: net ynlogd
+de: nicht angemeldet
 
 nl: nog niet gekozen
 en: not chosen yet
 fy: noch net keazen
+de: noch nicht gewählt
 
 nl: Zoek in Jellyfin
 en: Search Jellyfin
 fy: Sykje yn Jellyfin
+de: In Jellyfin suchen
 
 nl: Nieuw toegevoegd
 en: Recently added
 fy: Nij tafoege
+de: Neu hinzugefügt
 
 nl: Jaar
 en: Year
 fy: Jier
+de: Jahr
 
 # == Cd-speler (1.34) ===========================================================
 
 nl: Cd-speler
 en: CD player
 fy: Cd-spiler
+de: CD-Player
 
 nl: Plaats een cd
 en: Insert a CD
 fy: Doch in cd deryn
+de: Lege eine CD ein
 
 nl: Zodra er een audio-cd in zit, verschijnen de nummers hier.
 en: As soon as an audio CD is inserted, the tracks appear here.
 fy: Sadree't der in audio-cd yn sit, ferskine de nûmers hjir.
+de: Sobald eine Audio-CD drin ist, erscheinen die Titel hier.
 
 nl: Geen cd-speler gevonden
 en: No CD player found
 fy: Gjin cd-spiler fûn
+de: Kein CD-Laufwerk gefunden
 
 nl: Sluit een USB-cd- of dvd-speler aan op de Wyse.
 en: Connect a USB CD or DVD drive to the Wyse.
 fy: Slút in USB-cd- of dvd-spiler oan op de Wyse.
+de: Schließe ein USB-CD- oder DVD-Laufwerk an die Wyse an.
 
 nl: De lade is open
 en: The tray is open
 fy: De laad is iepen
+de: Die Lade ist offen
 
 nl: Leg een cd erin en sluit de lade.
 en: Put in a CD and close the tray.
 fy: Lis der in cd yn en slút de laad.
+de: Lege eine CD ein und schließe die Lade.
 
 nl: Cd wordt gelezen…
 en: Reading CD…
 fy: Cd wurdt lêzen…
+de: CD wird gelesen…
 
 nl: Dit is geen audio-cd
 en: This is not an audio CD
 fy: Dit is gjin audio-cd
+de: Das ist keine Audio-CD
 
 nl: Alleen muziek-cd's kunnen worden afgespeeld.
 en: Only music CDs can be played.
 fy: Allinnich muzyk-cd's kinne ôfspile wurde.
+de: Nur Musik-CDs können abgespielt werden.
 
 nl: Druk op OK om af te spelen
 en: Press OK to play
 fy: Druk op OK om ôf te spyljen
+de: Drücke OK zum Abspielen
 
 nl: Willekeurig
 en: Shuffle
 fy: Willekeurich
+de: Zufällig
 
 nl: Hele cd herhalen
 en: Repeat whole CD
 fy: Hiele cd werhelje
+de: Ganze CD wiederholen
 
 nl: Nummer herhalen
 en: Repeat track
 fy: Nûmer werhelje
+de: Titel wiederholen
 
 nl: Dit nummer herhalen
 en: Repeat this track
 fy: Dit nûmer werhelje
+de: Diesen Titel wiederholen
 
 nl: Herhalen uit
 en: Repeat off
 fy: Werheljen út
+de: Wiederholen aus
 
 nl: Willekeurig aan
 en: Shuffle on
 fy: Willekeurich oan
+de: Zufällig an
 
 nl: Willekeurig uit
 en: Shuffle off
 fy: Willekeurich út
+de: Zufällig aus
 
 nl: Cd geplaatst
 en: CD inserted
 fy: Cd pleatst
+de: CD eingelegt
 
 nl: Cd verwijderd
 en: CD removed
 fy: Cd fuorthelle
+de: CD entfernt
 
 nl: Cd afgelopen
 en: CD finished
 fy: Cd ôfrûn
+de: CD zu Ende
 
 nl: Cd wordt uitgeworpen
 en: Ejecting CD
 fy: Cd wurdt útsmiten
+de: CD wird ausgeworfen
 
 nl: Uitwerpen lukt niet
 en: Eject failed
 fy: Útsmiten slagget net
+de: Auswerfen klappt nicht
 
 nl: Cd kan niet worden gelezen
 en: Can't read the CD
 fy: Cd kin net lêzen wurde
+de: CD kann nicht gelesen werden
 
 nl: Titels opzoeken
 en: Look up titles
 fy: Titels opsykje
+de: Titel nachschlagen
 
 nl: Cd-speler openen
 en: Open CD player
 fy: Cd-spiler iepenje
+de: CD-Player öffnen
 
 nl: Audio-cd's afspelen met een USB-cd-speler
 en: Play audio CDs with a USB CD drive
 fy: Audio-cd's ôfspylje mei in USB-cd-spiler
+de: Audio-CDs mit einem USB-CD-Laufwerk abspielen
 
 nl: titels opzoeken…
 en: looking up titles…
 fy: titels opsykje…
+de: schlage Titel nach…
 
 # == Notatie seizoen/aflevering (1.34.1) =======================================
 
 nl: Notatie seizoen en aflevering
 en: Season and episode notation
 fy: Notaasje seizoen en ôflevering
+de: Schreibweise Staffel und Folge
 
 nl: Automatisch, of een eigen notatie met {S} en {E}
 en: Automatic, or your own notation with {S} and {E}
 fy: Automatysk, of in eigen notaasje mei {S} en {E}
+de: Automatisch, oder eine eigene Schreibweise mit {S} und {E}
 
 nl: automatisch
 en: automatic
 fy: automatysk
+de: automatisch
 
 nl: Voorbeeld uit je gids
 en: Example from your guide
 fy: Foarbyld út dyn gids
+de: Beispiel aus deinem Programm
 
 nl: Zo leest de Wyse seizoen en aflevering in jouw gids
 en: This is how the Wyse reads season and episode in your guide
 fy: Sa lêst de Wyse seizoen en ôflevering yn dyn gids
+de: So liest die Wyse Staffel und Folge in deinem Programm
 
 nl: niet herkend
 en: not recognised
 fy: net werkend
+de: nicht erkannt
 
 # == Thema kiezen en eigen thema's (1.35) ======================================
 
 nl: Kiezen met voorbeeld, accentkleur aanpassen of een eigen thema maken
 en: Choose with a preview, change the accent colour or make your own theme
 fy: Kieze mei in foarbyld, aksintkleur oanpasse of in eigen tema meitsje
+de: Mit Vorschau wählen, Akzentfarbe ändern oder ein eigenes Design machen
 
 nl: Voorbeeld: {a}
 en: Preview: {a}
 fy: Foarbyld: {a}
+de: Vorschau: {a}
 
 nl: thema
 en: theme
 fy: tema
+de: Design
 
 nl: Maak je eigen thema
 en: Make your own theme
 fy: Meitsje dyn eigen tema
+de: Mach dein eigenes Design
 
 nl: Kies een kleur, hoe licht of donker, de accentkleur
 en: Choose a colour, how light or dark, the accent colour
 fy: Kies in kleur, hoe ljocht of tsjuster, de aksintkleur
+de: Wähle eine Farbe, wie hell oder dunkel, die Akzentfarbe
 
 nl: en hoe doorzichtig de panelen zijn. Druk op OK.
 en: and how see-through the panels are. Press OK.
 fy: en hoe trochsichtich de panielen binne. Druk op OK.
+de: und wie durchsichtig die Flächen sind. Drücke OK.
 
 nl: Nieuw eigen thema
 en: New custom theme
 fy: Nij eigen tema
+de: Neues eigenes Design
 
 nl: Kies zelf kleur, helderheid en accent
 en: Pick your own colour, brightness and accent
 fy: Kies sels kleur, helderheid en aksint
+de: Farbe, Helligkeit und Akzent selbst wählen
 
 nl: Eigen thema bewerken
 en: Edit custom theme
 fy: Eigen tema bewurkje
+de: Eigenes Design bearbeiten
 
 nl: Naam
 en: Name
 fy: Namme
+de: Name
 
 nl: Kleur
 en: Colour
 fy: Kleur
+de: Farbe
 
 nl: Helderheid
 en: Brightness
 fy: Helderheid
+de: Helligkeit
 
 nl: Panelen
 en: Panels
 fy: Panielen
+de: Flächen
 
 nl: Tekst
 en: Text
 fy: Tekst
+de: Text
 
 nl: Opslaan
 en: Save
 fy: Bewarje
+de: Speichern
 
 nl: Opslaan en gebruiken
 en: Save and use
 fy: Bewarje en brûke
+de: Speichern und nutzen
 
 nl: Alle andere kleuren rekent Wysevision zelf uit, zodat het leesbaar blijft
 en: Wysevision works out all other colours itself, so everything stays readable
 fy: Alle oare kleuren rekkenet Wysevision sels út, sadat it lêsber bliuwt
+de: Alle anderen Farben rechnet Wysevision selbst aus, damit alles lesbar bleibt
 
 nl: Kiezen
 en: Choose
 fy: Kieze
+de: Wählen
 
 nl: Maken
 en: Create
 fy: Meitsje
+de: Erstellen
 
 nl: Bewerken
 en: Edit
 fy: Bewurkje
+de: Bearbeiten
 
 nl: Verwijderen
 en: Delete
 fy: Fuortsmite
+de: Löschen
 
 nl: Nieuw
 en: New
 fy: Nij
+de: Neu
 
 nl: Kopie
 en: Copy
 fy: Kopy
+de: Kopie
 
 nl: Aanpassen
 en: Adjust
 fy: Oanpasse
+de: Anpassen
 
 nl: Naam typen
 en: Type name
 fy: Namme type
+de: Namen tippen
 
 nl: Opgeslagen en in gebruik
 en: Saved and in use
 fy: Bewarre en yn gebrûk
+de: Gespeichert und in Gebrauch
 
 nl: Nog een keer op rood om {a} te verwijderen
 en: Press red again to delete {a}
 fy: Noch ien kear op read om {a} fuort te smiten
+de: Noch einmal Rot, um {a} zu löschen
 
 nl: Je hebt al {a} eigen thema's; verwijder er eerst een
 en: You already have {a} custom themes; delete one first
 fy: Do hast al {a} eigen tema's; smyt der earst ien fuort
+de: Du hast schon {a} eigene Designs; lösche erst eines
 
 nl: Eigen thema: {a}, {b}
 en: Custom theme: {a}, {b}
 fy: Eigen tema: {a}, {b}
+de: Eigenes Design: {a}, {b}
 
 nl: Mijn thema
 en: My theme
 fy: Myn tema
+de: Mein Design
 
 nl: Mijn thema {a}
 en: My theme {a}
 fy: Myn tema {a}
+de: Mein Design {a}
 
 nl: Naam van je thema
 en: Name of your theme
 fy: Namme fan dyn tema
+de: Name deines Designs
 
 nl: Bijvoorbeeld Avond of Ons thema · hoogstens 24 tekens
 en: For example Evening or Our theme · at most 24 characters
 fy: Bygelyks Jûn of Us tema · op syn heechst 24 tekens
+de: Zum Beispiel Abend oder Unser Design · höchstens 24 Zeichen
 
 nl: Geef je thema een naam
 en: Give your theme a name
 fy: Jou dyn tema in namme
+de: Gib deinem Design einen Namen
 
 nl: Neutraal grijs
 en: Neutral grey
 fy: Neutraal griis
+de: Neutralgrau
 
 nl: Nachtblauw
 en: Midnight blue
 fy: Nachtblau
+de: Nachtblau
 
 nl: Petrol
 en: Petrol blue
 fy: Petrol
+de: Petrol
 
 nl: Olijf
 en: Olive
 fy: Oliif
+de: Oliv
 
 nl: Bruin
 en: Brown
 fy: Brún
+de: Braun
 
 nl: Wijnrood
 en: Wine red
 fy: Wynread
+de: Weinrot
 
 nl: Paars
 en: Purple
 fy: Pears
+de: Violett
 
 nl: Bijna zwart
 en: Almost black
 fy: Hast swart
+de: Fast schwarz
 
 nl: Donker
 en: Dark
 fy: Tsjuster
+de: Dunkel
 
 nl: Gedempt
 en: Muted
 fy: Dimme
+de: Gedämpft
 
 nl: Doorzichtig
 en: See-through
 fy: Trochsichtich
+de: Durchsichtig
 
 nl: Dicht
 en: Solid
 fy: Ticht
+de: Deckend
 
 nl: Zacht
 en: Soft
 fy: Sêft
+de: Sanft
 
 nl: Sterk
 en: Strong
 fy: Sterk
+de: Kräftig
 
 nl: Geel
 en: Yellow
 fy: Giel
+de: Gelb
 
 nl: Rood
 en: Red
 fy: Read
+de: Rot
 
 nl: Lila
 en: Lilac
 fy: Lila
+de: Lila
 
 nl: Wit
 en: White
 fy: Wyt
+de: Weiß
 
 nl: neutraal grijs
 en: neutral grey
 fy: neutraal griis
+de: Neutralgrau
 
 nl: blauw
 en: blue
 fy: blau
+de: Blau
 
 nl: nachtblauw
 en: midnight blue
 fy: nachtblau
+de: Nachtblau
 
 nl: petrol
 en: petrol blue
 fy: petrol
+de: Petrol
 
 nl: groen
 en: green
 fy: grien
+de: Grün
 
 nl: olijf
 en: olive
 fy: oliif
+de: Oliv
 
 nl: bruin
 en: brown
 fy: brún
+de: Braun
 
 nl: wijnrood
 en: wine red
 fy: wynread
+de: Weinrot
 
 nl: paars
 en: purple
 fy: pears
+de: Violett
 
 nl: roze
 en: pink
 fy: roze
+de: Rosa
 
 nl: zand
 en: sand
 fy: sân
+de: Sand
 
 nl: bijna zwart
 en: almost black
 fy: hast swart
+de: fast schwarz
 
 nl: donker
 en: dark
 fy: tsjuster
+de: dunkel
 
 nl: gedempt
 en: muted
 fy: dimme
+de: gedämpft
 
 nl: licht
 en: light
 fy: ljocht
+de: hell
 
 # == AirPlay (1.36) =============================================================
 
 nl: NU VIA AIRPLAY
 en: NOW ON AIRPLAY
 fy: NO FIA AIRPLAY
+de: JETZT ÜBER AIRPLAY
 
 nl: Speelt vanaf {a}
 en: Playing from {a}
 fy: Spilet fan {a}
+de: Spielt von {a}
 
 nl: Bedien AirPlay op je iPhone
 en: Control AirPlay on your iPhone
 fy: Betsjinje AirPlay op dyn iPhone
+de: Bediene AirPlay auf deinem iPhone
 
 nl: Deze iPhone laat pauze en volgende niet toe
 en: This iPhone doesn't allow pause and next
 fy: Dizze iPhone lit skoft en folgjende net ta
+de: Dieses iPhone erlaubt Pause und Weiter nicht
 
 nl: AirPlay wil afspelen · OK om te wisselen
 en: AirPlay wants to play · OK to switch
 fy: AirPlay wol ôfspylje · OK om te wikseljen
+de: AirPlay möchte abspielen · OK zum Wechseln
 
 nl: Wysevision verschijnt als speaker op je iPhone, iPad of Mac
 en: Wysevision shows up as a speaker on your iPhone, iPad or Mac
 fy: Wysevision ferskynt as speaker op dyn iPhone, iPad of Mac
+de: Wysevision erscheint als Lautsprecher auf deinem iPhone, iPad oder Mac
 
 nl: Naam in AirPlay
 en: Name in AirPlay
 fy: Namme yn AirPlay
+de: Name in AirPlay
 
 nl: Zo heet de Wyse in het AirPlay-menu
 en: This is what the Wyse is called in the AirPlay menu
 fy: Sa hjit de Wyse yn it AirPlay-menu
+de: So heißt die Wyse im AirPlay-Menü
 
 nl: Als iemand AirPlay start
 en: When someone starts AirPlay
 fy: As immen AirPlay begjint
+de: Wenn jemand AirPlay startet
 
 nl: AirPlay 2: ongeveer een halve seconde vertraging
 en: AirPlay 2: about half a second of delay
 fy: AirPlay 2: sawat in heale sekonde fertraging
+de: AirPlay 2: etwa eine halbe Sekunde Verzögerung
 
 nl: AirPlay (klassiek): ongeveer twee seconden vertraging
 en: AirPlay (classic): about two seconds of delay
 fy: AirPlay (klassyk): sawat twa sekonden fertraging
+de: AirPlay (klassisch): etwa zwei Sekunden Verzögerung
 
 nl: AirPlay 2: ongeveer een halve seconde vertraging · Shairport Sync {a}
 en: AirPlay 2: about half a second of delay · Shairport Sync {a}
 fy: AirPlay 2: sawat in heale sekonde fertraging · Shairport Sync {a}
+de: AirPlay 2: etwa eine halbe Sekunde Verzögerung · Shairport Sync {a}
 
 nl: AirPlay (klassiek): ongeveer twee seconden vertraging · Shairport Sync {a}
 en: AirPlay (classic): about two seconds of delay · Shairport Sync {a}
 fy: AirPlay (klassyk): sawat twa sekonden fertraging · Shairport Sync {a}
+de: AirPlay (klassisch): etwa zwei Sekunden Verzögerung · Shairport Sync {a}
 
 nl: AirPlay-dienst herstarten
 en: Restart the AirPlay service
 fy: AirPlay-tsjinst opnij starte
+de: AirPlay-Dienst neu starten
 
 nl: AirPlay wordt herstart
 en: AirPlay is restarting
 fy: AirPlay wurdt opnij starte
+de: AirPlay wird neu gestartet
 
 nl: klaar, kies de Wyse in het AirPlay-menu
 en: ready, pick the Wyse in the AirPlay menu
 fy: klear, kies de Wyse yn it AirPlay-menu
+de: bereit, wähle die Wyse im AirPlay-Menü
 
 nl: gestopt met een fout
 en: stopped with an error
 fy: stoppe mei in flater
+de: mit einem Fehler beendet
 
 nl: draait niet
 en: not running
 fy: draait net
+de: läuft nicht
 
 nl: start op…
 en: starting…
 fy: start op…
+de: startet…
 
 nl: uit
 en: off
 fy: út
+de: aus
 
 nl: Werk Wysevision bij om AirPlay te gebruiken
 en: Update Wysevision to use AirPlay
 fy: Wurkje Wysevision by om AirPlay te brûken
+de: Aktualisiere Wysevision, um AirPlay zu nutzen
 
 nl: Status
 en: Status
 fy: Steat
+de: Status
 
 # == Schermbeveiliging (1.37) ====================================================
 
 nl: Schermbeveiliging
 en: Screensaver
 fy: Skermbefeiliging
+de: Bildschirmschoner
 
 nl: Bij radio, Spotify, AirPlay en cd, als je even niets indrukt
 en: With radio, Spotify, AirPlay and CD, when you haven't pressed anything for a while
 fy: By radio, Spotify, AirPlay en cd, as jo efkes neat yndrukke
+de: Bei Radio, Spotify, AirPlay und CD, wenn du eine Weile nichts drückst
 
 nl: Na
 en: After
 fy: Nei
+de: Nach
 
 nl: Hoe lang er niets ingedrukt is
 en: How long nothing has been pressed
 fy: Hoe lang der neat yndrukt is
+de: Wie lange nichts gedrückt wurde
 
 nl: 20 minuten
 en: 20 minutes
 fy: 20 minuten
+de: 20 Minuten
 
 nl: Stijl
 en: Style
 fy: Styl
+de: Stil
 
 nl: Zwevende hoes, grote klok of bijna zwart
 en: Floating cover, big clock or almost black
 fy: Sweevjende hoes, grutte klok of hast swart
+de: Schwebendes Cover, große Uhr oder fast schwarz
 
 nl: Zwevende hoes
 en: Floating cover
 fy: Sweevjende hoes
+de: Schwebendes Cover
 
 nl: Grote klok
 en: Big clock
 fy: Grutte klok
+de: Große Uhr
 
 nl: 's Avonds donkerder
 en: Darker in the evening
 fy: Jûns tsjusterder
+de: Abends dunkler
 
 nl: Vanaf dit tijdstip de avondstijl, tot 7:00
 en: The evening style from this time on, until 7:00
 fy: Fan dizze tiid ôf de jûnsstyl, oant 7:00
+de: Ab dieser Uhrzeit der Abendstil, bis 7:00
 
 nl: Vanaf 22:00
 en: From 22:00
 fy: Fan 22:00 ôf
+de: Ab 22:00
 
 nl: Vanaf 23:00
 en: From 23:00
 fy: Fan 23:00 ôf
+de: Ab 23:00
 
 nl: Vanaf 00:00
 en: From 00:00
 fy: Fan 00:00 ôf
+de: Ab 00:00
 
 nl: Avondstijl
 en: Evening style
 fy: Jûnsstyl
+de: Abendstil
 
 nl: Wat je 's avonds ziet
 en: What you see in the evening
 fy: Wat jo jûns sjogge
+de: Was du abends siehst
 
 nl: Nieuw nummer tonen
 en: Show new song
 fy: Nij nûmer sjen litte
+de: Neuen Titel zeigen
 
 nl: Titel en hoes een paar seconden in beeld
 en: Title and cover on screen for a few seconds
 fy: Titel en hoes in pear sekonden yn byld
+de: Titel und Cover ein paar Sekunden im Bild
 
 nl: Nu bekijken
 en: Preview now
 fy: No besjen
+de: Jetzt ansehen
 
 nl: Laat de gekozen stijl meteen zien; een toets maakt weer wakker
 en: Shows the chosen style right away; any button wakes it up
 fy: Lit de keazen styl daliks sjen; in knop makket wer wekker
+de: Zeigt den gewählten Stil sofort; eine Taste weckt wieder auf
 
 nl: Zo ziet de schermbeveiliging eruit
 en: This is what the screensaver looks like
 fy: Sa sjocht de skermbefeiliging der út
+de: So sieht der Bildschirmschoner aus
 
 nl: Voorbeeld
 en: Preview
 fy: Foarbyld
+de: Vorschau
 
 nl: Cd
 en: CD
 fy: Cd
+de: CD
 
 nl: Volume van de iPhone
 en: iPhone volume
 fy: Folume fan de iPhone
+de: Lautstärke des iPhones
 
 nl: Volgen: de schuif op je iPhone telt mee · Negeren: altijd vol, je regelt het met de afstandsbediening
 en: Follow: the slider on your iPhone counts · Ignore: always full, you use the remote
 fy: Folgje: de skúf op dyn iPhone telt mei · Negearje: altyd fol, do regelst it mei de ôfstânsbetsjinning
+de: Folgen: der Regler auf deinem iPhone zählt mit · Ignorieren: immer voll, du regelst mit der Fernbedienung
 
 nl: Volgen
 en: Follow
 fy: Folgje
+de: Folgen
 
 nl: Negeren
 en: Ignore
 fy: Negearje
+de: Ignorieren
 
 # == Signaalsterkte (1.38) ========================================================
 
 nl: Signaal
 en: Signal
 fy: Sinjaal
+de: Signal
 
 nl: Sterkte
 en: Strength
 fy: Sterkte
+de: Stärke
 
 nl: Kwaliteit (SNR)
 en: Quality (SNR)
 fy: Kwaliteit (SNR)
+de: Qualität (SNR)
 
 nl: Bitrate
 en: Bitrate
 fy: Bitrate
+de: Bitrate
 
 nl: Fouten (laatste minuut)
 en: Errors (last minute)
 fy: Flaters (lêste minút)
+de: Fehler (letzte Minute)
 
 nl: Onherstelbaar {a}
 en: Uncorrectable {a}
 fy: Net te ferhelpen {a}
+de: Nicht korrigierbar {a}
 
 nl: Bitfouten {a}
 en: Bit errors {a}
 fy: Bitflaters {a}
+de: Bitfehler {a}
 
 nl: Haperingen {a}
 en: Glitches {a}
 fy: Hakkelingen {a}
+de: Störungen {a}
 
 nl: Haperingen
 en: Glitches
 fy: Hakkelingen
+de: Störungen
 
 nl: Sterkte, afgelopen 2 minuten
 en: Strength, last 2 minutes
 fy: Sterkte, ôfrûne 2 minuten
+de: Stärke, letzte 2 Minuten
 
 nl: Signaal wordt gemeten…
 en: Measuring signal…
 fy: Sinjaal wurdt metten…
+de: Signal wird gemessen…
 
 nl: live
 en: live
 fy: live
+de: live
 
 nl: Uitstekend
 en: Excellent
 fy: Treflik
+de: Ausgezeichnet
 
 nl: Goed
 en: Good
 fy: Goed
+de: Gut
 
 nl: Matig
 en: Fair
 fy: Matich
+de: Mäßig
 
 nl: Zwak
 en: Weak
 fy: Swak
+de: Schwach
 
 nl: Niets aan doen: dit is een sterk, schoon signaal.
 en: Nothing to do: this is a strong, clean signal.
 fy: Neat oan te dwaan: dit is in sterk, skjin sinjaal.
+de: Nichts zu tun: das ist ein starkes, sauberes Signal.
 
 nl: Prima om naar te kijken.
 en: Fine to watch.
 fy: Prima om nei te sjen.
+de: Gut zum Anschauen.
 
 nl: Het beeld kan af en toe haperen.
 en: The picture may stutter now and then.
 fy: It byld kin sa no en dan hakkelje.
+de: Das Bild kann ab und zu ruckeln.
 
 nl: Het beeld hapert waarschijnlijk. Kijk of de kabel goed vastzit, of richt de antenne beter.
 en: The picture will probably stutter. Check that the cable is firmly connected, or aim the antenna better.
 fy: It byld hakkelet nei alle gedachten. Sjoch oft de kabel goed fêst sit, of rjochtsje de antenne better.
+de: Das Bild ruckelt wahrscheinlich. Prüfe, ob das Kabel fest sitzt, oder richte die Antenne besser aus.
 
 nl: Via internet: hier is geen antennesignaal om te meten.
 en: Via the internet: there is no antenna signal to measure here.
 fy: Fia ynternet: hjir is gjin antennesinjaal om te mjitten.
+de: Über Internet: hier gibt es kein Antennensignal zu messen.
 
 nl: Via internet: er gingen stukjes verloren. Kijk naar je netwerk of wifi.
 en: Via the internet: some pieces were lost. Check your network or Wi-Fi.
 fy: Fia ynternet: der gongen stikjes ferlern. Sjoch nei dyn netwurk of wifi.
+de: Über Internet: es gingen Stückchen verloren. Prüfe dein Netzwerk oder WLAN.
 
 nl: Zwak signaal op {a}
 en: Weak signal on {a}
 fy: Swak sinjaal op {a}
+de: Schwaches Signal auf {a}
 
 nl: Hapert het beeld? Kijk in het snelmenu bij Signaal
 en: Picture stuttering? Look under Signal in the quick menu
 fy: Hakkelet it byld? Sjoch yn it flugmenu by Sinjaal
+de: Ruckelt das Bild? Schau im Schnellmenü bei Signal
 
 nl: Wordt gemeten…
 en: Measuring…
 fy: Wurdt metten…
+de: Wird gemessen…
 
 nl: Via internet
 en: Via the internet
 fy: Fia ynternet
+de: Über Internet
 
 nl: haperingen
 en: glitches
 fy: hakkelingen
+de: Störungen
 
 nl: OK voor details
 en: OK for details
 fy: OK foar details
+de: OK für Details
 
 nl: OK om sterkte, kwaliteit en fouten te zien
 en: OK to see strength, quality and errors
 fy: OK om sterkte, kwaliteit en flaters te sjen
+de: OK, um Stärke, Qualität und Fehler zu sehen
 
 nl: Signaalsterkte
 en: Signal strength
 fy: Sinjaalsterkte
+de: Signalstärke
 
 nl: Streepjes bij kabel, antenne of satelliet in de infobalk
 en: Bars for cable, antenna or satellite in the info bar
 fy: Streekjes by kabel, antenne of satellyt yn de ynfobalke
+de: Balken bei Kabel, Antenne oder Satellit in der Infoleiste
 
 nl: Waarschuwen bij zwak signaal
 en: Warn about weak signal
 fy: Warskôgje by swak sinjaal
+de: Bei schwachem Signal warnen
 
 nl: Een melding als het signaal een tijdje zwak is
 en: A notice when the signal has been weak for a while
 fy: In melding as it sinjaal in skoftke swak is
+de: Eine Meldung, wenn das Signal eine Weile schwach ist
 
 nl: Kabel
 en: Cable
 fy: Kabel
+de: Kabel
 
 nl: Antenne
 en: Antenna
 fy: Antenne
+de: Antenne
 
 nl: Satelliet
 en: Satellite
 fy: Satellyt
+de: Satellit
 
 nl: Signaal meten
 en: Measure signal
 fy: Sinjaal mjitte
+de: Signal messen
 
 nl: Uit als je alleen IPTV kijkt, of als het je niet interesseert
 en: Off if you only watch IPTV, or if you don't care about it
 fy: Ut as jo allinnich IPTV sjogge, of as it dy net ynteressearret
+de: Aus, wenn du nur IPTV schaust oder es dich nicht interessiert
 
 nl: Percentage in de infobalk
 en: Percentage in the info bar
 fy: Persintaazje yn de ynfobalke
+de: Prozent in der Infoleiste
 
 nl: Naast de streepjes ook het getal
 en: The number next to the bars
 fy: It getal neist de streekjes
+de: Neben den Balken auch die Zahl
 
 # == Audio-uitgang (1.39) =========================================================
 
 nl: Geluid via
 en: Sound via
 fy: Lûd fia
+de: Ton über
 
 nl: Geluid via {a}
 en: Sound via {a}
 fy: Lûd fia {a}
+de: Ton über {a}
 
 nl: De gekozen uitgang is er niet meer
 en: The chosen output is gone
 fy: De keazen útgong is der net mear
+de: Der gewählte Ausgang ist nicht mehr da
 
 nl: HDMI (tv)
 en: HDMI (TV)
 fy: HDMI (tv)
+de: HDMI (TV)
 
 nl: Automatisch (HDMI)
 en: Automatic (HDMI)
 fy: Automatysk (HDMI)
+de: Automatisch (HDMI)
 
 nl: USB als die er is, anders HDMI
 en: USB when connected, otherwise HDMI
 fy: USB as dy der is, oars HDMI
+de: USB, wenn vorhanden, sonst HDMI
 
 nl: Koptelefoon / analoog
 en: Headphones / analogue
 fy: Koptillefoan / analooch
+de: Kopfhörer / analog
 
 nl: {a} (niet aangesloten)
 en: {a} (not connected)
 fy: {a} (net oansletten)
+de: {a} (nicht angeschlossen)
 
 nl: Tv
 en: TV
 fy: Tv
+de: TV
 
 nl: Geluid via de tv
 en: Sound via the TV
 fy: Lûd fia de tv
+de: Ton über den Fernseher
 
 nl: Automatisch (de tv)
 en: Automatic (the TV)
 fy: Automatysk (de tv)
+de: Automatisch (der Fernseher)
 
 nl: USB als die er is, anders de tv
 en: USB when connected, otherwise the TV
 fy: USB as dy der is, oars de tv
+de: USB, wenn vorhanden, sonst der Fernseher
 
 nl: Scherm: {a}
 en: Screen: {a}
 fy: Skerm: {a}
+de: Bildschirm: {a}
 
 nl: Scherm-uitgang {a}
 en: Screen output {a}
 fy: Skermútgong {a}
+de: Bildschirmausgang {a}
 
 nl: Scherm-uitgang {a} (geen scherm)
 en: Screen output {a} (no screen)
 fy: Skermútgong {a} (gjin skerm)
+de: Bildschirmausgang {a} (kein Bildschirm)
 
 nl: Scherm-uitgang
 en: Screen output
 fy: Skermútgong
+de: Bildschirmausgang
 
 # == Weerwaarschuwingen (1.40) ====================================================
 
 nl: Weer
 en: Weather
 fy: Waar
+de: Wetter
 
 nl: Weerwaarschuwingen
 en: Weather warnings
 fy: Waarwarskôgingen
+de: Wetterwarnungen
 
 nl: Van het KNMI, op het startscherm. Kies je provincie
 en: From the KNMI, on the home screen. Choose your province
 fy: Fan it KNMI, op it startskerm. Kies dyn provinsje
+de: Vom KNMI, auf dem Startbildschirm. Wähle deine Provinz
 
 nl: Friesland
 en: Friesland
 fy: Fryslân
+de: Friesland
 
 nl: Waddeneilanden
 en: Wadden Islands
 fy: Waadeilannen
+de: Watteninseln
 
 nl: IJsselmeergebied
 en: IJsselmeer area
 fy: IJsselmargebiet
+de: IJsselmeer-Gebiet
 
 nl: Tonen vanaf
 en: Show from
 fy: Sjen litte fan
+de: Anzeigen ab
 
 nl: Welke codes je op het startscherm ziet
 en: Which codes you see on the home screen
 fy: Hokker koades oft jo op it startskerm sjogge
+de: Welche Stufen du auf dem Startbildschirm siehst
 
 nl: Code geel
 en: Code yellow
 fy: Koade giel
+de: Stufe Gelb
 
 nl: Code oranje
 en: Code orange
 fy: Koade oranje
+de: Stufe Orange
 
 nl: Code rood
 en: Code red
 fy: Koade read
+de: Stufe Rot
 
 nl: Alleen code rood
 en: Only code red
 fy: Allinnich koade read
+de: Nur Stufe Rot
 
 nl: Nu
 en: Now
 fy: No
+de: Jetzt
 
 nl: Geen waarschuwingen
 en: No warnings
 fy: Gjin warskôgingen
+de: Keine Warnungen
 
 nl: 1 waarschuwing
 en: 1 warning
 fy: 1 warskôging
+de: 1 Warnung
 
 nl: {a} waarschuwingen
 en: {a} warnings
 fy: {a} warskôgingen
+de: {a} Warnungen
 
 nl: Bron: KNMI via MeteoAlarm, elke 10 minuten
 en: Source: KNMI via MeteoAlarm, every 10 minutes
 fy: Boarne: KNMI fia MeteoAlarm, elke 10 minuten
+de: Quelle: KNMI über MeteoAlarm, alle 10 Minuten
 
 nl: Proefwaarschuwing tonen
 en: Show a test warning
 fy: Proefwarskôging sjen litte
+de: Testwarnung zeigen
 
 nl: Twee minuten op het startscherm, om te zien hoe het eruitziet
 en: Two minutes on the home screen, to see what it looks like
 fy: Twa minuten op it startskerm, om te sjen hoe't it der útsjocht
+de: Zwei Minuten auf dem Startbildschirm, um zu sehen, wie es aussieht
 
 nl: Code {a} voor {b}: {c}
 en: Code {a} for {b}: {c}
 fy: Koade {a} foar {b}: {c}
+de: Stufe {a} für {b}: {c}
 
 nl: geel
 en: yellow
 fy: giel
+de: Gelb
 
 nl: oranje
 en: orange
 fy: oranje
+de: Orange
 
 nl: rood
 en: red
 fy: read
+de: Rot
 
 nl: jouw provincie
 en: your province
 fy: dyn provinsje
+de: deine Provinz
 
 nl: + {a} andere
 en: + {a} more
 fy: + {a} oare
+de: + {a} weitere
 
 nl: OK  details
 en: OK  details
 fy: OK  details
+de: OK  Details
 
 nl: {a} · van het KNMI · bijgewerkt {b}
 en: {a} · from the KNMI · updated {b}
 fy: {a} · fan it KNMI · bywurke {b}
+de: {a} · vom KNMI · aktualisiert {b}
 
 nl: Op dit moment zijn er geen waarschuwingen.
 en: There are no warnings right now.
 fy: Op dit stuit binne der gjin warskôgingen.
+de: Im Moment gibt es keine Warnungen.
 
 nl: Wind
 en: Wind
 fy: Wyn
+de: Wind
 
 nl: wind
 en: wind
 fy: wyn
+de: Wind
 
 nl: Sneeuw en gladheid
 en: Snow and ice
 fy: Snie en glêdens
+de: Schnee und Glätte
 
 nl: sneeuw en gladheid
 en: snow and ice
 fy: snie en glêdens
+de: Schnee und Glätte
 
 nl: Onweer
 en: Thunderstorms
 fy: Tongerwaar
+de: Gewitter
 
 nl: onweer
 en: thunderstorms
 fy: tongerwaar
+de: Gewitter
 
 nl: Mist
 en: Fog
 fy: Dize
+de: Nebel
 
 nl: mist
 en: fog
 fy: dize
+de: Nebel
 
 nl: Hitte
 en: Heat
 fy: Hjittens
+de: Hitze
 
 nl: hitte
 en: heat
 fy: hjittens
+de: Hitze
 
 nl: Kou
 en: Cold
 fy: Kjeld
+de: Kälte
 
 nl: kou
 en: cold
 fy: kjeld
+de: Kälte
 
 nl: Regen
 en: Rain
 fy: Rein
+de: Regen
 
 nl: regen
 en: rain
 fy: rein
+de: Regen
 
 nl: Hoogwater aan de kust
 en: High water on the coast
 fy: Heechwetter oan de kust
+de: Hochwasser an der Küste
 
 nl: hoogwater aan de kust
 en: high water on the coast
 fy: heechwetter oan de kust
+de: Hochwasser an der Küste
 
 nl: Overstroming
 en: Flooding
 fy: Oerstreaming
+de: Überschwemmung
 
 nl: overstroming
 en: flooding
 fy: oerstreaming
+de: Überschwemmung
 
 nl: Regen en overstroming
 en: Rain and flooding
 fy: Rein en oerstreaming
+de: Regen und Überschwemmung
 
 nl: regen en overstroming
 en: rain and flooding
 fy: rein en oerstreaming
+de: Regen und Überschwemmung
 
 nl: Natuurbrand
 en: Wildfire
 fy: Natoerbrân
+de: Waldbrand
 
 nl: natuurbrand
 en: wildfire
 fy: natoerbrân
+de: Waldbrand
 
 nl: Bron: KNMI via MeteoAlarm. De Wyse kijkt elke 10 minuten. Verlopen waarschuwingen verdwijnen vanzelf.
 en: Source: KNMI via MeteoAlarm. The Wyse checks every 10 minutes. Expired warnings disappear by themselves.
 fy: Boarne: KNMI fia MeteoAlarm. De Wyse sjocht elke 10 minuten. Ferrûne warskôgingen ferdwine fansels.
+de: Quelle: KNMI über MeteoAlarm. Die Wyse schaut alle 10 Minuten nach. Abgelaufene Warnungen verschwinden von selbst.
 
 nl: Dit is een proefwaarschuwing: zo ziet het eruit als het KNMI waarschuwt.
 en: This is a test warning: this is what it looks like when the KNMI issues a warning.
 fy: Dit is in proefwarskôging: sa sjocht it der út as it KNMI warskôget.
+de: Das ist eine Testwarnung: so sieht es aus, wenn das KNMI warnt.
 
 nl: MeteoAlarm is nu niet bereikbaar
 en: MeteoAlarm can't be reached right now
 fy: MeteoAlarm is no net te berikken
+de: MeteoAlarm ist gerade nicht erreichbar
 
 nl: De waarschuwingen konden niet gelezen worden
 en: The warnings could not be read
 fy: De warskôgingen koene net lêzen wurde
+de: Die Warnungen konnten nicht gelesen werden
 
 nl: {a}. Ik probeer het over een paar minuten opnieuw.
 en: {a}. I'll try again in a few minutes.
 fy: {a}. Ik besykje it oer in pear minuten opnij.
+de: {a}. Ich versuche es in ein paar Minuten noch einmal.
 
 nl: Terug  naar het startscherm
 en: Back  to the home screen
 fy: Werom  nei it startskerm
+de: Zurück  zum Startbildschirm
 
 nl: OK  alle waarschuwingen
 en: OK  all warnings
 fy: OK  alle warskôgingen
+de: OK  alle Warnungen
 
 nl: ▲  terug naar de tegels
 en: ▲  back to the tiles
 fy: ▲  werom nei de tegels
+de: ▲  zurück zu den Kacheln
 
 nl: Zware windstoten van 90 tot 110 km/u
 en: Severe gusts of 90 to 110 km/h
 fy: Swiere wynstjitten fan 90 oant 110 km/o
+de: Schwere Sturmböen von 90 bis 110 km/h
 
 nl: Dit is een proefwaarschuwing, geen echte. Zo ziet een waarschuwing van het KNMI eruit: wat er komt, wanneer, en de uitleg.
 en: This is a test warning, not a real one. This is what a KNMI warning looks like: what's coming, when, and the explanation.
 fy: Dit is in proefwarskôging, gjin echte. Sa sjocht in warskôging fan it KNMI der út: wat der komt, wannear, en de útlis.
+de: Das ist eine Testwarnung, keine echte. So sieht eine Warnung des KNMI aus: was kommt, wann, und die Erklärung.
 
 nl: Plaatselijk glad
 en: Slippery in places
 fy: Hjir en dêr glêd
+de: Stellenweise glatt
 
 nl: Ook dit is een proefwaarschuwing.
 en: This is a test warning too.
 fy: Ek dit is in proefwarskôging.
+de: Auch das ist eine Testwarnung.
+
+# == Gaten die het Duits aan het licht bracht (1.41) =========================
+
+nl: wis
+en: clear
+fy: wiskje
+de: löschen
+
+nl: {a} gevonden op je netwerk
+en: {a} found on your network
+fy: {a} fûn op dyn netwurk
+de: {a} in deinem Netzwerk gefunden
+
+nl: Bijvoorbeeld 192.168.1.10
+en: For example 192.168.1.10
+fy: Bygelyks 192.168.1.10
+de: Zum Beispiel 192.168.1.10
+
+nl: Quick Connect staat uit op je server. Log in met naam en wachtwoord.
+en: Quick Connect is off on your server. Sign in with name and password.
+fy: Quick Connect stiet út op dyn server. Meld oan mei namme en wachtwurd.
+de: Quick Connect ist auf deinem Server aus. Melde dich mit Name und Passwort an.
+
+nl: Seizoen {a}
+en: Season {a}
+fy: Seizoen {a}
+de: Staffel {a}
+
+nl: Zoeken: {a}
+en: Search: {a}
+fy: Sykje: {a}
+de: Suche: {a}
+
+nl: titels: {a}
+en: titles: {a}
+fy: titels: {a}
+de: Titel: {a}
+
+nl: {a}.  Ga naar je profiel  →  Quick Connect.
+en: {a}.  Go to your profile  →  Quick Connect.
+fy: {a}.  Gean nei dyn profyl  →  Quick Connect.
+de: {a}.  Geh zu deinem Profil  →  Quick Connect.
+
+nl: {a} nummers
+en: {a} tracks
+fy: {a} nûmers
+de: {a} Titel
+
+nl: OK om af te spelen
+en: OK to play
+fy: OK om ôf te spyljen
+de: OK zum Abspielen

@@ -132,7 +132,7 @@ CHAPTERS = [
 ("lead", "Na de installatie zie je het opstartscherm en daarna het welkomstscherm. Dat leidt je in een paar stappen naar je eerste zender: taal, netwerk, server, inloggen en de naam van de kamer."),
 ("img", "24-opstarten", "Het opstartscherm. Wysevision verbindt met de server en haalt zenders en gids op.", 0.5),
 ("h2", "Stap 0: de taal"),
-("p", "Kies met ▲ ▼ **Nederlands**, **English** of **Frysk**. De schermen veranderen meteen mee, zodat je ziet wat je kiest. Bevestig met OK. Later wissel je in **Instellingen → Weergave → Taal**."),
+("p", "Kies met ▲ ▼ **Nederlands**, **English**, **Frysk** of **Deutsch**. De schermen veranderen meteen mee, zodat je ziet wat je kiest. Bevestig met OK. Later wissel je in **Instellingen → Weergave → Taal**."),
 ("img", "23a-taal", "De eerste stap van het welkomstscherm: de taal, hier op Frysk.", 0.5),
 ("p", "Zit er een USB-stick met een back-up van een andere Wyse in, dan vraagt Wysevision direct na de taal of je die wilt terugzetten. Dan ben je in één keer klaar; zie [[Back-up en herstel]]. Zonder stick zie je die vraag niet."),
 ("h2", "Stap 1: netwerk"),

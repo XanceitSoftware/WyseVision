@@ -358,10 +358,12 @@ alleen een nieuwe positie.
 
 ## Talen
 
-Nederlands, English en Frysk: Instellingen → Weergave → Taal (en de eerste stap van het welkomstscherm).
+Nederlands, English, Frysk en Deutsch: Instellingen → Weergave → Taal (en de eerste stap van het welkomstscherm).
 Wysevision vertaalt bij het tekenen; de teksten staan in `tvclient/talen/teksten.txt` (per tekst een blok
-`nl:` / `en:` / `fy:`, met `{a}`-plaatshouders voor wat wisselt). Eigen verbeteringen in
+`nl:` / `en:` / `fy:` / `de:`, met `{a}`-plaatshouders voor wat wisselt). Eigen verbeteringen in
 `/var/lib/tvclient/talen/teksten.txt` op de Wyse gaan voor en blijven bij updates staan.
+Bij Deutsch hoort het schermtoetsenbord QWERTZ (Ö Ä Ü ß op de lettertoetsen); het welkomstscherm zet dat
+meteen goed.
 
 ## Onderweg kijken (Tailscale)
 

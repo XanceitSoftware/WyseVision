@@ -199,7 +199,8 @@ class SetupMixin:
         return items
 
     def lang_items(self):
-        subs = {"nl": "Welkom bij Wysevision", "en": "Welcome to Wysevision", "fy": "Wolkom by Wysevision"}
+        subs = {"nl": "Welkom bij Wysevision", "en": "Welcome to Wysevision", "fy": "Wolkom by Wysevision",
+                "de": "Willkommen bei Wysevision"}
         return [{"label": name, "sub": subs[code], "action": ("lang", code)} for code, name in taal.LANGS]
 
     # -- naam van dit apparaat (kamer) --
@@ -413,6 +414,12 @@ class SetupMixin:
                 su["sel"] = (su["sel"] + (1 if key == "DOWN" else -1)) % len(items)
                 self.settings.set("language", items[su["sel"]]["action"][1])    # meteen zien
                 taal.set_language(self.settings["language"])
+                # Duits: het Duitse toetsenbord erbij (en terug als je verder bladert)
+                kb = self.settings["keyboard"]
+                if self.settings["language"] == "de" and kb == "qwerty":
+                    self.settings.set("keyboard", "qwertz")
+                elif self.settings["language"] != "de" and kb == "qwertz":
+                    self.settings.set("keyboard", "qwerty")
             elif key == "OK":
                 if su.get("usb"):
                     su.update(step="restore", sel=0, msg="")

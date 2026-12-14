@@ -152,7 +152,7 @@ def run(shots=None):
     from tvclient.ui import Painter
     p = Painter(1280, 720, "#4fd1c5", demo.FakeIcons())
     app.painter = p
-    for lang in ("nl", "en", "fy"):
+    for lang in ("nl", "en", "fy", "de"):
         taal.set_language(lang)
         app.open_themes()
         p.render(app.screen_vm())

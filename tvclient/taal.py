@@ -1,4 +1,4 @@
-"""Talen: Nederlands (de basis), Engels en Fries.
+"""Talen: Nederlands (de basis), Engels, Fries en Duits.
 
 Wysevision vertaalt op het moment van tekenen: alles wat de Painter tekent of meet, gaat door tr().
 De code zelf blijft Nederlands; de vertalingen staan in talen/teksten.txt, per tekst een blok:
@@ -6,8 +6,9 @@ De code zelf blijft Nederlands; de vertalingen staan in talen/teksten.txt, per t
     nl: Opnames
     en: Recordings
     fy: Opnames
+    de: Aufnahmen
 
-Wisselende teksten gebruiken plaatshouders: {a}, {b}, … in alle drie de regels, bijvoorbeeld
+Wisselende teksten gebruiken plaatshouders: {a}, {b}, … in alle regels, bijvoorbeeld
 "nl: Zender {a} bestaat niet". Wat een plaatshouder vangt, wordt zelf ook vertaald als dat kan
 ("Begint om {a}" met "morgen 20:00"). Ontbreekt een vertaling, dan blijft het Nederlands staan.
 """
@@ -16,7 +17,8 @@ import os
 import re
 
 # "Nederlands" met een harde spatie: als taalnaam nooit vertalen, als audiotaal wel ("Dutch")
-LANGS = [("nl", "Nederlands\u00a0"), ("en", "English"), ("fy", "Frysk")]
+LANGS = [("nl", "Nederlands\u00a0"), ("en", "English"), ("fy", "Frysk"), ("de", "Deutsch")]
+OTHER = ("en", "fy", "de")          # de talen naast het Nederlands
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "talen", "teksten.txt")
 # Eigen verbeteringen (bijvoorbeeld van het Fries) op de Wyse zelf; gaan voor en blijven bij updates staan
 LOCAL = "/var/lib/tvclient/talen/teksten.txt"
@@ -29,11 +31,13 @@ _KEEP = {name for _, name in LANGS}      # de namen van de talen zelf nooit vert
 DAYS = {
     "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     "fy": ["moandei", "tiisdei", "woansdei", "tongersdei", "freed", "sneon", "snein"],
+    "de": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
 }
 NL_DAYS = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 NL_DAYS_SHORT = ["ma", "di", "wo", "do", "vr", "za", "zo"]
 SHORT = {"en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-         "fy": ["mo", "ti", "wo", "to", "fr", "so", "si"]}
+         "fy": ["mo", "ti", "wo", "to", "fr", "so", "si"],
+         "de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]}
 NL_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september",
              "oktober", "november", "december"]
 NL_MONTHS_SHORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
@@ -42,11 +46,14 @@ MONTHS = {
            "November", "December"],
     "fy": ["jannewaris", "febrewaris", "maart", "april", "maaie", "juny", "july", "augustus", "septimber",
            "oktober", "novimber", "desimber"],
+    "de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
+           "November", "Dezember"],
 }
 MONTHS_SHORT = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-                "fy": ["jan", "feb", "mrt", "apr", "maa", "jun", "jul", "aug", "sep", "okt", "nov", "des"]}
+                "fy": ["jan", "feb", "mrt", "apr", "maa", "jun", "jul", "aug", "sep", "okt", "nov", "des"],
+                "de": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]}
 _DATE_WORDS = {}
-for _l in ("en", "fy"):
+for _l in OTHER:
     w = {}
     for i, d in enumerate(NL_DAYS):
         w[d] = DAYS[_l][i]
@@ -59,7 +66,8 @@ for _l in ("en", "fy"):
         w[m.capitalize()] = MONTHS[_l][i].capitalize()
     for i, m in enumerate(NL_MONTHS_SHORT):
         w.setdefault(m, MONTHS_SHORT[_l][i])
-    rel = {"en": ("today", "tomorrow", "yesterday"), "fy": ("hjoed", "moarn", "juster")}[_l]
+    rel = {"en": ("today", "tomorrow", "yesterday"), "fy": ("hjoed", "moarn", "juster"),
+           "de": ("heute", "morgen", "gestern")}[_l]
     for nl, t in zip(("vandaag", "morgen", "gisteren"), rel):
         w[nl] = t
         w[nl.capitalize()] = t.capitalize()
@@ -73,8 +81,8 @@ _SEPS = (" · ", "  ·  ", " — ", "  ")
 def load(paths=(FILE, LOCAL)):
     """Leest teksten.txt (en daarna de eigen verbeteringen). Een fout in een blok breekt niets: dat
     blok wordt overgeslagen."""
-    exact = {"en": {}, "fy": {}}
-    pats = {"en": {}, "fy": {}}         # per sjabloon: de laatste (eigen verbetering) wint
+    exact = {lang: {} for lang in OTHER}
+    pats = {lang: {} for lang in OTHER}         # per sjabloon: de laatste (eigen verbetering) wint
     blocks = []
     for path in ([paths] if isinstance(paths, str) else paths):
         try:
@@ -88,12 +96,12 @@ def load(paths=(FILE, LOCAL)):
             if line.startswith("#") or ":" not in line:
                 continue
             k, _, v = line.partition(":")
-            if k.strip() in ("nl", "en", "fy"):
+            if k.strip() in ("nl",) + OTHER:
                 entry[k.strip()] = v[1:] if v.startswith(" ") else v
         nl = entry.get("nl")
         if not nl:
             continue
-        for lang in ("en", "fy"):
+        for lang in OTHER:
             t = entry.get(lang)
             if not t:
                 continue
@@ -116,7 +124,7 @@ def load(paths=(FILE, LOCAL)):
 
 def set_language(code):
     global _lang
-    code = code if code in ("nl", "en", "fy") else "nl"
+    code = code if code in ("nl",) + OTHER else "nl"
     if code != _lang:
         _lang = code
         tr.cache_clear()
