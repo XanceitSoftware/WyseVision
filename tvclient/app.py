@@ -449,8 +449,11 @@ class App(ExtrasMixin, SetupMixin):
             elif k == "deinterlace":
                 self.apply_deint()
             elif k == "language":
-                if v == "de" and self.settings["keyboard"] == "qwerty":
+                kb = self.settings["keyboard"]
+                if v == "de" and kb == "qwerty":
                     self.settings.set("keyboard", "qwertz")     # Duits: meteen het Duitse toetsenbord
+                elif v != "de" and kb == "qwertz":
+                    self.settings.set("keyboard", "qwerty")     # en weer terug als je Duits verlaat
                 # geluid in je eigen taal als de zender dat heeft; anders Nederlands (ondertitels niet automatisch)
                 self.player.set("alang", {"en": "eng,en,dut,nld,nl", "fy": "fry,fy,dut,nld,nl",
                                  "de": "ger,deu,de,dut,nld,nl"}
@@ -1022,7 +1025,9 @@ class App(ExtrasMixin, SetupMixin):
         elif key == "LEFT":
             self.set_focus = "sections"
         elif key == "OK":
-            if it["kind"] == "choice":
+            if it["id"] == "language":
+                self.open_language_picker()
+            elif it["kind"] == "choice":
                 self._step_choice(it, 1)
             elif it["kind"] == "learn":
                 self.learning = it["action"]
@@ -1041,6 +1046,15 @@ class App(ExtrasMixin, SetupMixin):
             self.set_top = self.set_item
         elif self.set_item >= self.set_top + SETTINGS_ROWS:
             self.set_top = self.set_item - SETTINGS_ROWS + 1
+
+    def open_language_picker(self):
+        """Taal kiezen in een venstertje: elke taal met een groet in die taal zelf."""
+        from .setup import WELCOME
+        items = [(code, name, WELCOME[code]) for code, name in taal.LANGS]
+        cur = [c for c, _n, _d in items].index(self.settings["language"]) \
+            if self.settings["language"] in WELCOME else 0
+        self.open_picker("Taal", "Taal van de menu's", items,
+                         lambda v: self.change_setting("language", v), back="settings", sel=cur)
 
     def _step_choice(self, it, step):
         vals = [v for v, _ in it["choices"]]

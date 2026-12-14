@@ -363,7 +363,8 @@ Wysevision vertaalt bij het tekenen; de teksten staan in `tvclient/talen/teksten
 `nl:` / `en:` / `fy:` / `de:`, met `{a}`-plaatshouders voor wat wisselt). Eigen verbeteringen in
 `/var/lib/tvclient/talen/teksten.txt` op de Wyse gaan voor en blijven bij updates staan.
 Bij Deutsch hoort het schermtoetsenbord QWERTZ (Ö Ä Ü ß op de lettertoetsen); het welkomstscherm zet dat
-meteen goed.
+meteen goed, en Instellingen ook (bij een andere taal weer QWERTY; een eigen keuze voor ABC blijft).
+In Instellingen opent OK op **Taal** een venstertje met alle talen.
 
 ## Onderweg kijken (Tailscale)
 

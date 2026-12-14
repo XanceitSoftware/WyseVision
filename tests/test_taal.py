@@ -52,6 +52,39 @@ def run(shots=None):
     app = demo.fake_app()
     weergave = dict(app.menu())["Weergave"]
     assert weergave[0]["id"] == "language"
+    # OK op Taal opent een venstertje met alle talen, elk met een groet in die taal
+    app.open_settings_at("Weergave")
+    app.set_item = 0
+    app.on_key("OK")
+    assert app.overlay == "picker"
+    v = app.screen_vm()["picker"]
+    assert [l for l, _d in v["items"]] == [n for _c, n in taal.LANGS] and v["sel"] == 0
+    assert v["items"][3][1] == "Willkommen bei Wysevision"
+    for _ in range(3):
+        app.on_key("DOWN")
+    if shots:
+        from tvclient.ui import Painter
+        p = Painter(1280, 720, icons=demo.FakeIcons())
+        app.painter = p
+        demo.shot(app, p, "taal-kiezen.png", shots)
+    app.on_key("OK")
+    assert app.overlay == "settings" and app.settings["language"] == "de" and taal.language() == "de"
+    assert app.settings["keyboard"] == "qwertz"
+    app.on_key("OK")
+    assert app.screen_vm()["picker"]["sel"] == 3, "het venstertje begint bij de huidige taal"
+    app.on_key("BACK")
+    assert app.overlay == "settings" and app.settings["language"] == "de", "Terug verandert niets"
+    app.on_key("OK")
+    for _ in range(3):
+        app.on_key("UP")
+    app.on_key("OK")
+    assert app.settings["language"] == "nl" and app.settings["keyboard"] == "qwerty"
+    app.settings.set("keyboard", "abc")
+    app.change_setting("language", "de")
+    assert app.settings["keyboard"] == "abc", "een eigen keuze (ABC) blijft staan"
+    app.change_setting("language", "nl")
+    app.settings.set("keyboard", "qwerty")
+    app.close_overlay()
     app.open_setup(first=True)
     assert app.su["step"] == "lang"
     app.key_setup("DOWN")                       # English: meteen zichtbaar

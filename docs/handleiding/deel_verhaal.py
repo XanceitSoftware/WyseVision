@@ -100,6 +100,7 @@ DAG8 = [
     ("19:01", "1.39.1", "Geluid: de scherm-uitgangen heten naar je tv, want de Wyse heeft DisplayPort en geen HDMI", False),
     ("20:54", "1.40", "Weerwaarschuwingen van het KNMI in het startmenu, voor je eigen provincie", True),
     ("21:11", "1.41", "Duits als vierde taal, met een QWERTZ-toetsenbord", True),
+    ("21:30", "1.41.1", "Taal kiezen in een venstertje met OK; het toetsenbord gaat mee terug naar QWERTY", False),
 ]
 
 CHAPTERS = [

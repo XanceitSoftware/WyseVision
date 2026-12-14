@@ -151,6 +151,11 @@ def _check_jf(txt):
         return None, "Dat lijkt geen adres. Bijvoorbeeld 192.168.1.10"
     return url, None
 
+
+# een groet per taal, in die taal zelf (welkomstscherm en de taalkeuze in Instellingen)
+WELCOME = {"nl": "Welkom bij Wysevision", "en": "Welcome to Wysevision", "fy": "Wolkom by Wysevision",
+           "de": "Willkommen bei Wysevision"}
+
 class SetupMixin:
     def need_setup(self):
         return not (self.tvh_config().get("url") or "").strip()
@@ -199,9 +204,7 @@ class SetupMixin:
         return items
 
     def lang_items(self):
-        subs = {"nl": "Welkom bij Wysevision", "en": "Welcome to Wysevision", "fy": "Wolkom by Wysevision",
-                "de": "Willkommen bei Wysevision"}
-        return [{"label": name, "sub": subs[code], "action": ("lang", code)} for code, name in taal.LANGS]
+        return [{"label": name, "sub": WELCOME[code], "action": ("lang", code)} for code, name in taal.LANGS]
 
     # -- naam van dit apparaat (kamer) --
     def room_items(self):
