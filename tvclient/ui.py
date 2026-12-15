@@ -2657,10 +2657,10 @@ from .screensaver_ui import ScreensaverScreens  # noqa: E402
 from .sigmeter_ui import SignalScreens  # noqa: E402
 from .weather_ui import WeatherScreens
 from .settings_ui import SettingsScreens
-from .infobar_ui import InfobarScreens  # noqa: E402
+from .infobar_ui import InfobarScreens, MoreInfobarScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
-             WeatherScreens, SettingsScreens, InfobarScreens):
+             WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

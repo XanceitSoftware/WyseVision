@@ -1,4 +1,4 @@
-"""Stijlen van de infobalk: Klassiek (standaard), Op het beeld, Twee lagen en Tijdlijn.
+"""Stijlen van de infobalk: Klassiek (standaard) en acht andere.
 
 Elke stijl moet alle situaties van de infobalk kunnen tekenen, in elk thema en elke taal.
 """
@@ -15,7 +15,8 @@ STYLES = [v for v, _ in INFOBAR_STYLES]
 
 
 def run(shots=None):
-    assert STYLES == ["klassiek", "beeld", "lagen", "tijdlijn"] and DEFAULTS["infobar_style"] == "klassiek"
+    assert STYLES == ["klassiek", "beeld", "lagen", "tijdlijn", "compact", "zijbalk", "rand", "kaarten",
+                      "teletekst"] and DEFAULTS["infobar_style"] == "klassiek"
     app = demo.fake_app()
     p = Painter(1280, 720, icons=demo.FakeIcons())
     app.painter = p
@@ -28,6 +29,7 @@ def run(shots=None):
     ib = app.screen_vm()["infobar"]
     assert ib["style"] == "klassiek"
     assert ib["now"]["start"] and ib["now"]["end"] and isinstance(ib["now"]["left"], int)
+    assert ib["next"]["end"] and ib["after"]["title"] and ib["after"]["time"] >= ib["next"]["time"]
 
     # de instelling staat in Uiterlijk, vlak onder Infobalk tonen
     ids = [it["id"] for it in dict(app.menu())["Weergave"]]
@@ -38,7 +40,8 @@ def run(shots=None):
     assert app.overlay == "picker"
     vm = app.screen_vm()
     assert vm["picker"]["preview"] and vm["infobar"]["style"] == "klassiek"
-    assert [lbl for lbl, _d in vm["picker"]["items"]] == ["Klassiek", "Op het beeld", "Twee lagen", "Tijdlijn"]
+    assert [lbl for lbl, _d in vm["picker"]["items"]][:4] == ["Klassiek", "Op het beeld", "Twee lagen", "Tijdlijn"]
+    assert len(vm["picker"]["items"]) == 9
     app.on_key("DOWN")
     assert app.screen_vm()["infobar"]["style"] == "beeld"
     assert app.settings["infobar_style"] == "klassiek", "bladeren verandert nog niets"

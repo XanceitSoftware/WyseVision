@@ -31,7 +31,7 @@ CHAPTERS = [
 ["Taal", "Nederlands, English, Frysk, Deutsch", "De taal van alle menu's; druk op OK en kies. Zie hieronder"],
 ["Thema", "14 thema's en je eigen thema's", "Een eigen scherm met voorbeeld en accentkleur; zie [[Thema's, lettertype en animaties]]"],
 ["Infobalk tonen", "3, 5, 8, 12 seconden, niet", "Hoe lang de infobalk na het zappen blijft"],
-["Stijl infobalk", "Klassiek, Op het beeld, Twee lagen, Tijdlijn", "Hoe de infobalk eruitziet; OK laat een voorbeeld zien. Zie [[Tv kijken]]"],
+["Stijl infobalk", "Klassiek, Op het beeld, Twee lagen, Tijdlijn, Compact, Zijbalk, Smalle rand, Kaarten, Teletekst", "Hoe de infobalk eruitziet; OK laat een voorbeeld zien. Zie [[Tv kijken]]"],
 ["Klok altijd in beeld", "Aan, Uit", "Ook zonder infobalk een klok rechtsboven"],
 ["Menu's tekenen", "Snel, Scherp", "Snel tekent op 720p; Scherp op de volle resolutie, maar trager"],
 ["Zenderlogo's, Zendernummers", "Aan, Uit", "Logo's en nummers in lijst en gids"],

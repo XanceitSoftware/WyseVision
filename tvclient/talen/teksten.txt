@@ -7918,3 +7918,73 @@ nl: Daarna
 en: After that
 fy: Dêrnei
 de: Danach
+
+nl: Compact
+en: Compact
+fy: Kompakt
+de: Kompakt
+
+nl: Zijbalk
+en: Side bar
+fy: Sydbalke
+de: Seitenleiste
+
+nl: Smalle rand
+en: Thin strip
+fy: Smelle râne
+de: Schmaler Rand
+
+nl: Kaarten
+en: Cards
+fy: Kaarten
+de: Karten
+
+nl: Teletekst
+en: Teletext
+fy: Teletekst
+de: Videotext
+
+nl: Eén kleine pil linksonder
+en: One small pill at the bottom left
+fy: Ien lytse pil linksûnder
+de: Eine kleine Pille unten links
+
+nl: Links, met nu, straks en daarna
+en: On the left, with now, next and after that
+fy: Links, mei no, straks en dêrnei
+de: Links, mit jetzt, danach und später
+
+nl: Eén regel helemaal onderaan
+en: One line at the very bottom
+fy: Ien rigel hielendal ûnderoan
+de: Eine Zeile ganz unten
+
+nl: Nu, straks en daarna naast elkaar
+en: Now, next and after that side by side
+fy: No, straks en dêrnei njonken elkoar
+de: Jetzt, danach und später nebeneinander
+
+nl: Blokletters zoals vroeger
+en: Block letters like the old days
+fy: Blokletters lykas froeger
+de: Blockschrift wie früher
+
+nl: DAARNA
+en: AFTER THAT
+fy: DÊRNEI
+de: SPÄTER
+
+nl: Kanaal {a}
+en: Channel {a}
+fy: Kanaal {a}
+de: Kanal {a}
+
+nl: Nog vijf stijlen voor de infobalk
+en: Five more styles for the info bar
+fy: Noch fiif stilen foar de ynfobalke
+de: Fünf weitere Stile für die Infoleiste
+
+nl: Compact, Zijbalk, Smalle rand, Kaarten en Teletekst. Zijbalk en Kaarten tonen ook het programma ná straks. De vier stijlen van 1.44 blijven, en Klassiek blijft de standaard.
+en: Compact, Side bar, Thin strip, Cards and Teletext. Side bar and Cards also show the programme after next. The four styles of 1.44 stay, and Classic stays the default.
+fy: Kompakt, Sydbalke, Smelle râne, Kaarten en Teletekst. Sydbalke en Kaarten litte ek it programma nei straks sjen. De fjouwer stilen fan 1.44 bliuwe, en Klassyk bliuwt de standert.
+de: Kompakt, Seitenleiste, Schmaler Rand, Karten und Videotext. Seitenleiste und Karten zeigen auch die Sendung nach der nächsten. Die vier Stile von 1.44 bleiben, und Klassisch bleibt der Standard.

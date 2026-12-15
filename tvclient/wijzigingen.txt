@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.45 · 2026-12-15
++ Nog vijf stijlen voor de infobalk | Weergave/infobar_style
+  Compact, Zijbalk, Smalle rand, Kaarten en Teletekst. Zijbalk en Kaarten tonen ook het programma ná straks. De vier stijlen van 1.44 blijven, en Klassiek blijft de standaard.
+
 ## 1.44 · 2026-12-15
 + Stijlen voor de infobalk | Weergave/infobar_style
   Naast Klassiek kun je kiezen uit Op het beeld (zonder kader), Twee lagen (zender boven, programma onder) en Tijdlijn (nu en straks op één lijn). OK laat een voorbeeld zien op je eigen zender.

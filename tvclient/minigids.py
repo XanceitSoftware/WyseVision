@@ -110,7 +110,8 @@ class MinigidsMixin:
         vm = {"uuid": c.uuid, "num": str(c.number or ""), "name": c.name, "badges": [], "browse": True,
               "watching": c.uuid == self.current,
               "watching_name": (self.chan(self.current).name if self.chan(self.current) else ""),
-              "next": nxt and {"title": nxt.title, "time": hm(nxt.start)}}
+              "next": self._ev_dict(nxt),
+              "after": self._ev_dict(evs[self.mg["idx"] + 2] if e and self.mg["idx"] + 2 < len(evs) else None)}
         if e and e.start <= t:
             vm["now"] = self._now_dict(e, t)
             vm["label"] = "NU"

@@ -1198,8 +1198,16 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
     def _vm_infobar(self, cur, t):
         now, nxt = self.now_next(cur.uuid, t)
         badges = self.stream_badges(cur)
+        after = None
+        if nxt:                         # het programma ná straks (voor Zijbalk en Kaarten)
+            later = [e for e in self.epg.get(cur.uuid, []) if e.start >= nxt.stop - 1]
+            after = later[0] if later else None
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name, "badges": badges,
-                "now": self._now_dict(now, t), "next": nxt and {"title": nxt.title, "time": hm(nxt.start)}}
+                "now": self._now_dict(now, t), "next": self._ev_dict(nxt), "after": self._ev_dict(after)}
+
+    @staticmethod
+    def _ev_dict(e):
+        return e and {"title": e.title, "time": hm(e.start), "end": hm(e.stop)}
 
     def note_played(self, meta):
         """Een nummer dat net klaar is in ‘eerder gedraaid’ zetten."""

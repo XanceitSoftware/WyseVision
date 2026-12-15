@@ -45,9 +45,13 @@ ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
 
 # stijlen van de infobalk (tekenen: ui.draw_infobar en infobar_ui.py)
 INFOBAR_STYLES = [("klassiek", "Klassiek"), ("beeld", "Op het beeld"), ("lagen", "Twee lagen"),
-                  ("tijdlijn", "Tijdlijn")]
+                  ("tijdlijn", "Tijdlijn"), ("compact", "Compact"), ("zijbalk", "Zijbalk"),
+                  ("rand", "Smalle rand"), ("kaarten", "Kaarten"), ("teletekst", "Teletekst")]
 INFOBAR_DESC = {"klassiek": "Het vertrouwde paneel", "beeld": "Zonder kader, rustig op het beeld",
-                "lagen": "Zender boven, programma onder", "tijdlijn": "Nu en straks op één lijn"}
+                "lagen": "Zender boven, programma onder", "tijdlijn": "Nu en straks op één lijn",
+                "compact": "Eén kleine pil linksonder", "zijbalk": "Links, met nu, straks en daarna",
+                "rand": "Eén regel helemaal onderaan", "kaarten": "Nu, straks en daarna naast elkaar",
+                "teletekst": "Blokletters zoals vroeger"}
 
 DEFAULTS = {
     "infobar_style": "klassiek",

@@ -294,3 +294,326 @@ class InfobarScreens:
         hints = self._ib_hints(ib)
         self.text(x + w - 28, y + 120, "   ·   ".join(hints[:2]) if not browse else hints[-1], 13, 400, U.TEXT3,
                   anchor="ra")
+
+
+TT = {"blauw": (0, 0, 190, 255), "geel": (255, 255, 0, 255), "cyaan": (0, 255, 255, 255),
+      "wit": (255, 255, 255, 255), "zwart": (0, 0, 0, 255), "groen": (0, 230, 0, 255),
+      "rood": (255, 40, 40, 255), "grijs": (60, 60, 60, 255)}
+PANEL = (12, 15, 22, 215)
+CHIPC = (46, 52, 64, 240)      # dekkend: het beeld is een overlay, doorzichtig zou een gat maken
+
+
+def badge_words(badges):
+    """Badges als korte woorden, voor de stijlen zonder blokjes."""
+    out = []
+    for b in badges:
+        k = b[0]
+        if k == "video":
+            out.append(f"{b[1]} {b[2]}".strip())
+        elif k == "audio":
+            out.append(b[2])
+        elif k in ("langs", "fps", "away", "age", "aspect"):
+            out.append(b[1])
+        elif k == "subs":
+            out.append(b[1] or "Ondertitels")
+        elif k == "src":
+            bars = "▮" * (b[3] if len(b) > 3 and b[3] else 0)
+            out.append(f"{b[1]} {bars}".strip() if b[1] else bars)
+        elif k == "txt":
+            out.append("TXT")
+        elif k == "ad":
+            out.append("AD")
+        elif k == "rec":
+            out.append("REC")
+    return [w for w in out if w]
+
+
+def long_day(ts):
+    """'dinsdag 15 december' (vertaald via teksten.txt, zoals de andere datums)."""
+    import time as _t
+    from .taal import NL_DAYS, NL_MONTHS
+    lt = _t.localtime(ts)
+    return f"{NL_DAYS[lt.tm_wday]} {lt.tm_mday} {NL_MONTHS[lt.tm_mon - 1]}"
+
+
+class MoreInfobarScreens:
+    # -- Compact: één pil linksonder ------------------------------------------------------
+    def draw_infobar_compact(self, ib, clock):
+        if clock:
+            self.rect(1140, 28, 92, 40, PANEL, r=20)
+            self.text(1186, 48, clock, 18, 600, WHITE, anchor="mm")
+        now, nxt = ib.get("now"), ib.get("next")
+        x, y, w, h = 48, 612, 600, 72
+        self.rect(x, y, w, h, PANEL, r=36)
+        has_logo = self.logo_exists(ib)
+        if has_logo:
+            self.logo(ib["uuid"], x + 14, y + 12, 76, 48)
+            tx = x + 104
+        else:
+            self.rect(x + 12, y + 12, 48, 48, self.accent, r=24)
+            self.text(x + 36, y + 36, ib.get("num") or "•", 18, 700, U.ON_ACCENT, anchor="mm", maxw=44)
+            tx = x + 74
+        right = x + w - 28
+        nx = right
+        if nxt:
+            nt = f"{nxt['time']} ›"
+            self.text(right, y + 36, nt, 14, 700, SOFT, anchor="rm")
+            nx = right - self.width(nt, 14, 700) - 16
+        if ib.get("browse"):
+            self._ib_arrows(ib, nx - 26, y + 36, DIM)
+            nx -= 36
+        tw = nx - tx
+        self.text(tx, y + 14, now["title"] if now else ib.get("name", ""), 20, 700, WHITE, maxw=tw)
+        bits = [p for p in ((ib.get("num") + " " if ib.get("num") else "") + ib.get("name", ""),
+                            self._ib_left(now) if now and now.get("pct") is not None else
+                            (now["time"] if now else "")) if p]
+        if ib.get("rec"):
+            bits.append("● opname gepland")
+        if ib.get("remind"):
+            bits.append("• herinnering")
+        self.text(tx, y + 40, "  ·  ".join(bits), 13, 600, DIM, maxw=tw)
+        if now and now.get("pct") is not None:
+            self._ib_line(tx, y + 60, tw, now["pct"], h=3)
+
+    # -- Zijbalk: links, van boven tot onder ----------------------------------------------
+    def _side_scrim(self, w=460, alpha=228):
+        cache = self.__dict__.setdefault("_scrims", {})
+        key = ("side", w, alpha, self.s)
+        img = cache.get(key)
+        if img is None:
+            ww = self.S(w)
+            row = Image.new("L", (ww, 1))
+            for i in range(ww):
+                t = 1 - i / max(1, ww - 1)
+                row.putpixel((i, 0), int(alpha * min(1.0, t * 1.6) ** 0.9))
+            img = Image.new("RGBA", (ww, self.H), (8, 10, 15, 0))
+            img.putalpha(row.resize((ww, self.H)))
+            cache[key] = img
+        self.img.alpha_composite(img, (0, 0))
+
+    def draw_infobar_zijbalk(self, ib, clock):
+        import time as _t
+        self._side_scrim()
+        x, mw = 56, 330
+        has_logo = self.logo_exists(ib)
+        if has_logo:
+            self.logo(ib["uuid"], x, 52, 112, 70, align="left")
+            hy = 132
+        else:
+            self.text(x, 52, ib.get("num", ""), 52, 700, self.accent)
+            hy = 120
+        self.text(x, hy, ib.get("name", ""), 22, 700, WHITE, maxw=mw)
+        src = next((b for b in ib.get("badges", []) if b[0] == "src"), None)
+        sub = "  ·  ".join(p for p in (("Kanaal " + ib["num"]) if ib.get("num") else "",
+                                        badge_words([src])[0] if src else "") if p)
+        if sub:
+            self.text(x, hy + 30, sub, 13, 600, DIM, maxw=mw)
+        y = hy + 74
+        if clock:
+            self.text(x, y, clock, 46, 700, WHITE)
+            self.text(x, y + 58, long_day(_t.time()), 14, 500, DIM)
+        y += 110
+        now, nxt, aft = ib.get("now"), ib.get("next"), ib.get("after")
+        if now:
+            self.text(x, y, f"{U.tr(ib.get('label', 'NU'))}  ·  {now['time']}", 12, 700, self.accent, maxw=mw)
+            self.text(x, y + 20, now["title"], 26, 700, WHITE, maxw=mw - (40 if ib.get("browse") else 0))
+            if ib.get("browse"):
+                self._ib_arrows(ib, x + mw - 26, y + 38, DIM)
+            yy = y + 62
+            if now.get("pct") is not None:
+                self._ib_line(x, yy, mw - 10, now["pct"])
+                self.text(x, yy + 14, self._ib_left(now), 13, 700, SOFT)
+                yy += 34
+            fx = x
+            if ib.get("rec") or ib.get("remind"):
+                self._ib_flags(ib, fx, yy, 13)
+                yy += 22
+            y = yy + 30
+        else:
+            self.text(x, y, "Geen programma-informatie", 20, 600, SOFT, maxw=mw)
+            y += 60
+        for word, ev, big in ((self._ib_next_word(ib), nxt, True), ("Daarna", aft, False)):
+            if not ev:
+                continue
+            self.text(x, y, f"{U.tr(word).upper()}  ·  {ev['time']}", 12, 700, DIM)
+            self.text(x, y + 20, ev["title"], 18 if big else 16, 600 if big else 500, SOFT if big else DIM,
+                      maxw=mw)
+            y += 70 if big else 62
+        if ib.get("browse"):
+            if not ib.get("watching") and ib.get("watching_name"):
+                self.text(x, 640, "Je kijkt: " + ib["watching_name"], 14, 500, SOFT, maxw=mw)
+            self.text(x, 670, "   ·   ".join(self._ib_hints(ib)[:2]), 12, 500, DIM, maxw=mw)
+            return
+        words = badge_words(ib.get("badges", []))
+        bx, by = x, max(y + 6, 600)
+        for wd in words:
+            ww = self.width(wd, 11, 700) + 18
+            if bx + ww > x + mw:
+                bx, by = x, by + 30
+                if by > 680:
+                    break
+            self.rect(bx, by, ww, 22, CHIPC, r=6)
+            self.text(bx + ww / 2, by + 11, wd, 11, 700, SOFT, anchor="mm")
+            bx += ww + 6
+
+    # -- Smalle rand: één regel helemaal onderaan -----------------------------------------
+    def draw_infobar_rand(self, ib, clock):
+        y, h = 676, 44
+        self.rect(0, y, 1280, h, (8, 10, 15, 228))
+        now, nxt = ib.get("now"), ib.get("next")
+        if now and now.get("pct") is not None:
+            self.rect(0, y, 1280 * max(0.0, min(1.0, now["pct"])), 2, self.accent)
+        mid = y + h / 2
+        x = 16
+        if self.logo_exists(ib):
+            self.logo(ib["uuid"], x, y + 6, 52, 32)
+            x += 62
+        head = " ".join(p for p in (ib.get("num", ""), ib.get("name", "")) if p)
+        self.text(x, mid, head, 15, 700, SOFT, anchor="lm", maxw=160)
+        x += min(self.width(head, 15, 700), 160) + 22
+        right = 1264
+        if clock:
+            self.text(right, mid, clock, 16, 700, WHITE, anchor="rm")
+            right -= self.width(clock, 16, 700) + 24
+        if ib.get("browse"):
+            tail = ib.get("ok", "OK  kijken")
+            self.text(right, mid, tail, 13, 600, DIM, anchor="rm")
+            right -= self.width(tail, 13, 600) + 24
+        else:
+            words = badge_words(self.fit_badges(ib.get("badges", []), 260))
+            tail = "  ·  ".join(words[:4])
+            if tail:
+                self.text(right, mid, tail, 13, 600, DIM, anchor="rm", maxw=260)
+                right -= min(self.width(tail, 13, 600), 260) + 24
+        if not now:
+            self.text(x, mid, "Geen programma-informatie", 16, 600, SOFT, anchor="lm", maxw=right - x)
+            return
+        lbl = ib.get("label", "NU") if ib.get("browse") else ""
+        if lbl:
+            self.text(x, mid, lbl, 12, 700, self.accent, anchor="lm")
+            x += self.width(lbl, 12, 700) + 10
+        avail = right - x
+        tw = min(self.width(now["title"], 16, 700) + 4, avail * 0.45)
+        self.text(x, mid, now["title"], 16, 700, WHITE, anchor="lm", maxw=tw)
+        x += tw + 18
+        info = now["time"] + (f"  ·  {self._ib_left(now)}" if now.get("pct") is not None else "")
+        if ib.get("rec"):
+            info += "  ·  ● opname gepland"
+        if ib.get("remind"):
+            info += "  ·  • herinnering"
+        iw = min(self.width(info, 14, 500) + 4, right - x)
+        self.text(x, mid, info, 14, 500, DIM, anchor="lm", maxw=iw)
+        x += iw + 22
+        if nxt and right - x > 120:
+            self.text(x, mid, f"{U.tr(self._ib_next_word(ib))} {nxt['time']}  {nxt['title']}", 14, 500, DIM,
+                      anchor="lm", maxw=right - x)
+
+    # -- Kaarten: nu, straks en daarna naast elkaar ----------------------------------------
+    def draw_infobar_kaarten(self, ib, clock):
+        self._ib_scrim(460, 190)
+        if clock:
+            self.text(1216, 40, clock, 26, 600, WHITE, anchor="ra")
+        x = 64
+        if self.logo_exists(ib):
+            self.logo(ib["uuid"], x, 532, 96, 60, align="left")
+            ny = 600
+        else:
+            self.text(x, 528, ib.get("num", ""), 44, 700, self.accent)
+            ny = 584
+        self.text(x, ny, ib.get("name", ""), 18, 700, WHITE, maxw=220)
+        if ib.get("browse"):
+            if not ib.get("watching") and ib.get("watching_name"):
+                self.text(x, ny + 28, "Je kijkt: " + ib["watching_name"], 13, 500, SOFT, maxw=220)
+            self.text(x, ny + 52, ib.get("ok", "OK  kijken"), 12, 500, DIM, maxw=220)
+        else:
+            words = badge_words(self.fit_badges(ib.get("badges", []), 400))
+            bx, by = x, ny + 30
+            for wd in words:
+                ww = self.width(wd, 11, 700) + 16
+                if bx + ww > x + 228:
+                    bx, by = x, by + 28
+                    if by > 676:
+                        break
+                self.rect(bx, by, ww, 22, CHIPC, r=6)
+                self.text(bx + ww / 2, by + 11, wd, 11, 700, SOFT, anchor="mm")
+                bx += ww + 6
+        now, nxt, aft = ib.get("now"), ib.get("next"), ib.get("after")
+        cards = []
+        if now:
+            cards.append((ib.get("label", "NU"), now["title"], now["time"], now, True))
+        else:
+            cards.append(("", "Geen programma-informatie", "", None, True))
+        if nxt:
+            cards.append((self._ib_next_word(ib).upper(), nxt["title"], f"{nxt['time']} – {nxt.get('end', '')}",
+                          None, False))
+        if aft:
+            cards.append(("DAARNA", aft["title"], f"{aft['time']} – {aft.get('end', '')}", None, False))
+        cw, gap, cx = 292, 16, 320
+        for i, (lbl, title, tm, ev, on) in enumerate(cards[:3]):
+            x0 = cx + i * (cw + gap)
+            self.rect(x0, 528, cw, 148, (18, 22, 30, 228) if on else (14, 17, 24, 200), r=16)
+            if on:
+                self.outline(x0, 528, cw, 148, r=16, color=self.accent, width=2)
+            if lbl:
+                self.text(x0 + 20, 546, U.tr(lbl).upper(), 12, 700, self.accent if on else DIM)
+            lines = self.wrap_lines(title, 19, cw - 40, 2, 700)
+            for li, ln in enumerate(lines):
+                self.text(x0 + 20, 566 + li * 24, ln, 19, 700, WHITE if on else SOFT)
+            ty = 566 + 24 * len(lines) + 8
+            if tm:
+                self.text(x0 + 20, ty, tm, 13, 500, DIM)
+            if on and ev and ev.get("pct") is not None:
+                self._ib_line(x0 + 20, 640, cw - 40, ev["pct"])
+                self.text(x0 + cw - 20, 652, self._ib_left(ev), 12, 700, self.accent, anchor="ra")
+            if on and (ib.get("rec") or ib.get("remind")):
+                self._ib_flags(ib, x0 + 20, 650, 12)
+            if on and ib.get("browse"):
+                self._ib_arrows(ib, x0 + cw - 46, 550, DIM)
+
+    # -- Teletekst: blokletters in de oude kleuren ------------------------------------------
+    def draw_infobar_teletekst(self, ib, clock):
+        import time as _t
+        x, y, w = 40, 560, 1200
+        self.rect(x, y, w, 120, TT["zwart"])
+        self.rect(x, y, w, 34, TT["blauw"])
+        head = " ".join(p for p in (ib.get("num", ""), ib.get("name", "")) if p)
+        self.text(x + 16, y + 17, head, 20, 700, TT["geel"], anchor="lm", maxw=600)
+        lt = _t.localtime()
+        from .taal import NL_DAYS_SHORT, NL_MONTHS_SHORT
+        stamp = f"{NL_DAYS_SHORT[lt.tm_wday]} {lt.tm_mday} {NL_MONTHS_SHORT[lt.tm_mon - 1]} {clock or ''}".strip()
+        self.text(x + w - 16, y + 17, stamp, 20, 700, TT["wit"], anchor="rm")
+        now, nxt = ib.get("now"), ib.get("next")
+        if now:
+            self.text(x + 16, y + 52, now.get("start") or now["time"][:5], 22, 700, TT["cyaan"], anchor="lm")
+            self.text(x + 110, y + 52, now["title"], 22, 700, TT["wit"], anchor="lm", maxw=880)
+            if ib.get("browse"):
+                self._ib_arrows(ib, x + w - 50, y + 52, TT["grijs"])
+            if now.get("pct") is not None:
+                n = 40
+                done = int(round(now["pct"] * n))
+                for i in range(n):
+                    self.rect(x + 110 + i * 18, y + 72, 14, 10, TT["groen"] if i < done else TT["grijs"])
+                self.text(x + 110 + n * 18 + 16, y + 77, self._ib_left(now), 18, 700, TT["groen"], anchor="lm")
+            else:
+                self.text(x + 110, y + 77, now["time"], 18, 700, TT["groen"], anchor="lm")
+        else:
+            self.text(x + 110, y + 52, "Geen programma-informatie", 22, 700, TT["wit"], anchor="lm")
+        if nxt:
+            self.text(x + 16, y + 102, nxt["time"], 22, 700, TT["cyaan"], anchor="lm")
+            self.text(x + 110, y + 102, nxt["title"], 22, 700, TT["geel"], anchor="lm", maxw=640)
+        flags = []
+        if ib.get("rec"):
+            flags.append(("● opname gepland", TT["rood"]))
+        if ib.get("remind"):
+            flags.append(("• herinnering", TT["geel"]))
+        if ib.get("browse"):
+            flags.append((ib.get("ok", "OK  kijken"), TT["cyaan"]))
+        else:
+            flags.append((" ".join(w.upper() for w in badge_words(self.fit_badges(ib.get("badges", []), 300))[:4]),
+                          TT["cyaan"]))
+        rx = x + w - 16
+        for txt, col in reversed(flags):
+            if not txt:
+                continue
+            self.text(rx, y + 102, txt, 18, 700, col, anchor="rm", maxw=360)
+            rx -= min(self.width(txt, 18, 700), 360) + 20
