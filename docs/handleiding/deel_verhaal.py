@@ -104,7 +104,7 @@ DAG8 = [
     ("21:30", "1.42", "Lange keuzelijsten in een venstertje, lettertypes in hun eigen letter", True),
 ]
 DAG9 = [
-    ("08:30", "1.43", "Instellingen in negen tabbladen met uitleg rechts, en Wat is er nieuw na een update", True),
+    ("07:55", "1.43", "Instellingen in negen tabbladen met uitleg rechts, en Wat is er nieuw na een update", True),
 ]
 
 CHAPTERS = [
