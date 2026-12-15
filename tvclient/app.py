@@ -71,7 +71,7 @@ RENDER = {
 
 
 # instellingen met een lijst namen: OK opent een venstertje (Taal heeft er een eigen)
-LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name"}
+LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name", "infobar_style"}
 
 
 def is_list_choice(item_id):
@@ -1009,6 +1009,15 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
     def open_choice_picker(self, it):
         """Lange lijst met namen kiezen in een venstertje (getallen houden ◀ ▶). Terug verandert niets."""
         font = it["id"] == "font"
+        if it["id"] == "infobar_style":
+            from .settings import INFOBAR_DESC
+            items = [(v, lbl, INFOBAR_DESC.get(v, "")) for v, lbl in it["choices"]]
+            vals = [v for v, _l, _d in items]
+            self.open_picker(it["label"], "Hieronder zie je de infobalk van de zender waar je naar kijkt", items,
+                             it["on_set"], back="settings",
+                             sel=vals.index(it["value"]) if it["value"] in vals else 0)
+            self.picker["preview"] = "infobar"           # de infobalk in de gekozen stijl eronder
+            return
         if font:
             from .fonts import describe, USER_DIR
             items = [(v, lbl, describe(v) or "") for v, lbl in it["choices"]]
@@ -1098,6 +1107,8 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
             elif self.visible("infobar"):
                 self.mg = None
                 vm["infobar"] = self._vm_infobar(cur, t)
+            if vm.get("infobar"):
+                vm["infobar"].setdefault("style", self.settings["infobar_style"])
                 if cur.uuid in self.rec_channels:
                     vm["rec"] = cur.name + " wordt opgenomen"
             elif self.settings["clock_always"]:
@@ -1161,6 +1172,9 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
             vm["remotewiz"] = self._vm_remotewiz(t)
         elif self.overlay == "picker" and self.picker:
             vm["picker"] = self._vm_picker()
+            if self.picker.get("preview") == "infobar" and cur and self.svc == "tv":
+                vm["picker"]["preview"] = True
+                vm["infobar"] = dict(self._vm_infobar(cur, t), style=self.picker["items"][self.picker["sel"]][0])
         elif self.overlay == "phoneqr":
             vm["phoneqr"] = self._vm_phoneqr()
         if self.learn_confirm:
@@ -1178,7 +1192,8 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
 
     def _now_dict(self, now, t):
         return now and {"title": now.title, "time": f"{hm(now.start)} – {hm(now.stop)}",
-                        "pct": round((t - now.start) / max(1, now.stop - now.start), 3)}
+                        "pct": round((t - now.start) / max(1, now.stop - now.start), 3),
+                        "start": hm(now.start), "end": hm(now.stop), "left": max(0, round((now.stop - t) / 60))}
 
     def _vm_infobar(self, cur, t):
         now, nxt = self.now_next(cur.uuid, t)

@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.44 · 2026-12-15
++ Stijlen voor de infobalk | Weergave/infobar_style
+  Naast Klassiek kun je kiezen uit Op het beeld (zonder kader), Twee lagen (zender boven, programma onder) en Tijdlijn (nu en straks op één lijn). OK laat een voorbeeld zien op je eigen zender.
+
 ## 1.43 · 2026-12-15
 + Instellingen in tabbladen, met uitleg bij elke regel | Weergave/language
   Negen tabbladen met kopjes, schakelaars voor aan en uit, en rechts de uitleg van de regel waar je op staat. De losse toetsen, Lang op … en de systeeminformatie hebben een eigen scherm.

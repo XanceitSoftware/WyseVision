@@ -593,7 +593,15 @@ class Painter:
         rows = max(2, min(8, len(v["items"])))     # het venster groeit mee met het aantal keuzes
         rowh = 54
         w, h = 760, 150 + rows * rowh
-        x, y = self._panel(w, h, v["title"], v.get("sub", ""))
+        if v.get("preview"):                       # met voorbeeld eronder: kleiner, hoger, beeld blijft zichtbaar
+            w, h = 600, 140 + rows * rowh
+            x, y = (1280 - w) / 2, 120
+            self.rect(x, y, w, h, BGA, r=20)
+            self.outline(x, y, w, h, r=20, color=BORDER)
+            self.text(x + 44, y + 40, v["title"], 26, 700)
+            self.text(x + 44, y + 78, v.get("sub", ""), 15, 400, TEXT2, maxw=w - 88)
+        else:
+            x, y = self._panel(w, h, v["title"], v.get("sub", ""))
         items, sel = v["items"], v["sel"]
         top = max(0, min(sel - rows // 2, len(items) - rows))
         yy = y + 112
@@ -678,6 +686,9 @@ class Painter:
         self.text(1280 - 48 - w / 2, 54, clock, 22, 600, anchor="mm")
 
     def draw_infobar(self, ib, clock):
+        style = ib.get("style", "klassiek")
+        if style != "klassiek" and hasattr(self, "draw_infobar_" + style):
+            return getattr(self, "draw_infobar_" + style)(ib, clock)
         if clock:
             self.draw_clock(clock)
         x, y, w, h = 48, 720 - 40 - 156, 1184, 156
@@ -726,12 +737,7 @@ class Painter:
             self.text(mx, y + 112, word + nxt["time"], 16, 600)
             off = self.width(word + nxt["time"], 16, 600) + 14
             self.text(mx + off, y + 112, nxt["title"], 16, 400, TEXT2, maxw=mw - off)
-        # badges: past niet alles, dan vallen de minst belangrijke weg
-        badges = list(ib.get("badges", []))
-        order = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video", "age", "away"]
-        room = (x + w - 28) - (mx + 200)
-        while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
-            badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
+        badges = self.fit_badges(ib.get("badges", []), (x + w - 28) - (mx + 200))
         if browse:
             if not ib.get("watching") and ib.get("watching_name"):
                 self.text(x + w - 28, y + 30, "Je kijkt: " + ib["watching_name"], 14, 500, TEXT2, anchor="ra",
@@ -744,6 +750,15 @@ class Painter:
             self.text(x + w - 28, y + 76 + i * 22, hint, 13, 400, TEXT3, anchor="ra")
 
     # -- badges (HD, 1080, stereo, ondertitels, bron) ---------------------------
+    BADGE_ORDER = ["aspect", "txt", "langs", "ad", "rec", "src", "subs", "audio", "video", "age", "away"]
+
+    def fit_badges(self, badges, room):
+        """Past niet alles, dan vallen de minst belangrijke badges weg."""
+        badges, order = list(badges), self.BADGE_ORDER
+        while badges and sum(self._badge_width(b) + 8 for b in badges) > room:
+            badges.remove(min(badges, key=lambda b: order.index(b[0]) if b[0] in order else -1))
+        return badges
+
     def _badge_icon(self, kind, x, y, color):
         """Klein icoon (ca. 18x14) met linkerbovenhoek op x, y."""
         d, S = self.d, self.S
@@ -2641,10 +2656,11 @@ from .themepick_ui import ThemeScreens  # noqa: E402
 from .screensaver_ui import ScreensaverScreens  # noqa: E402
 from .sigmeter_ui import SignalScreens  # noqa: E402
 from .weather_ui import WeatherScreens
-from .settings_ui import SettingsScreens  # noqa: E402
+from .settings_ui import SettingsScreens
+from .infobar_ui import InfobarScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
-             WeatherScreens, SettingsScreens):
+             WeatherScreens, SettingsScreens, InfobarScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

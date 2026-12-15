@@ -43,7 +43,14 @@ UPDATE_STATUS = "/var/lib/tvclient/update.json"
 ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
+# stijlen van de infobalk (tekenen: ui.draw_infobar en infobar_ui.py)
+INFOBAR_STYLES = [("klassiek", "Klassiek"), ("beeld", "Op het beeld"), ("lagen", "Twee lagen"),
+                  ("tijdlijn", "Tijdlijn")]
+INFOBAR_DESC = {"klassiek": "Het vertrouwde paneel", "beeld": "Zonder kader, rustig op het beeld",
+                "lagen": "Zender boven, programma onder", "tijdlijn": "Nu en straks op één lijn"}
+
 DEFAULTS = {
+    "infobar_style": "klassiek",
     "signal": True,
     "weather_area": "",
     "weather_min": "geel",
@@ -291,6 +298,8 @@ def build_menu(app):
         choice("infobar_seconds", "Infobalk tonen", "Hoe lang de infobalk blijft staan na zappen",
                [(3, "3 seconden"), (5, "5 seconden"), (8, "8 seconden"), (12, "12 seconden"),
                 (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),
+        choice("infobar_style", "Stijl infobalk", "Hoe de infobalk eruitziet; OK laat een voorbeeld zien",
+               INFOBAR_STYLES, st["infobar_style"], s("infobar_style")),
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),
         choice("signal", "Signaal meten", "Uit als je alleen IPTV kijkt, of als het je niet interesseert",

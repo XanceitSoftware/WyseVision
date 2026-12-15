@@ -105,6 +105,7 @@ DAG8 = [
 ]
 DAG9 = [
     ("07:55", "1.43", "Instellingen in negen tabbladen met uitleg rechts, en Wat is er nieuw na een update", True),
+    ("14:00", "1.44", "Vier stijlen voor de infobalk, met een voorbeeld op je eigen zender", True),
 ]
 
 CHAPTERS = [
@@ -152,7 +153,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "33"],
+["Tests die bij elke versie draaien", "1", "34"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

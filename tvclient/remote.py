@@ -374,7 +374,7 @@ class RemoteMixin:
     def _vm_picker(self):
         p = self.picker
         return {"title": p["title"], "sub": p["sub"], "items": [(lbl, desc) for _v, lbl, desc in p["items"]],
-                "sel": p["sel"], "fonts": p.get("fonts")}
+                "sel": p["sel"], "fonts": p.get("fonts"), "preview": False}
 
     # == wizard (2) =============================================================================
     def open_remotewiz(self, reason=""):

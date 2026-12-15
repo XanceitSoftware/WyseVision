@@ -7836,3 +7836,85 @@ nl: Zie meteen hoe een thema eruitziet, kies de accentkleur, of maak je eigen th
 en: See right away what a theme looks like, choose the accent colour, or make your own theme.
 fy: Sjoch daliks hoe't in tema der útsjocht, kies de aksintkleur, of meitsje dyn eigen tema.
 de: Sieh sofort, wie ein Design aussieht, wähle die Akzentfarbe oder mach dein eigenes Design.
+
+# == Stijlen van de infobalk (1.44) ==============================================
+
+nl: Stijl infobalk
+en: Info bar style
+fy: Styl ynfobalke
+de: Stil der Infoleiste
+
+nl: Hoe de infobalk eruitziet; OK laat een voorbeeld zien
+en: What the info bar looks like; OK shows a preview
+fy: Hoe't de ynfobalke der útsjocht; OK lit in foarbyld sjen
+de: Wie die Infoleiste aussieht; OK zeigt eine Vorschau
+
+nl: Klassiek
+en: Classic
+fy: Klassyk
+de: Klassisch
+
+nl: Op het beeld
+en: On the picture
+fy: Op it byld
+de: Auf dem Bild
+
+nl: Twee lagen
+en: Two layers
+fy: Twa lagen
+de: Zwei Ebenen
+
+nl: Tijdlijn
+en: Timeline
+fy: Tiidline
+de: Zeitleiste
+
+nl: Het vertrouwde paneel
+en: The familiar panel
+fy: It fertroude paniel
+de: Das vertraute Feld
+
+nl: Zonder kader, rustig op het beeld
+en: No frame, calmly on the picture
+fy: Sûnder kader, rêstich op it byld
+de: Ohne Rahmen, ruhig auf dem Bild
+
+nl: Zender boven, programma onder
+en: Channel at the top, programme below
+fy: Stjoerder boppe, programma ûnder
+de: Sender oben, Sendung unten
+
+nl: Nu en straks op één lijn
+en: Now and next on one line
+fy: No en straks op ien line
+de: Jetzt und danach auf einer Linie
+
+nl: Hieronder zie je de infobalk van de zender waar je naar kijkt
+en: Below you see the info bar of the channel you're watching
+fy: Hjirûnder sjogge jo de ynfobalke fan de stjoerder dêr't jo nei sjogge
+de: Unten siehst du die Infoleiste des Senders, den du schaust
+
+nl: nog {a} u {b}
+en: {a} h {b} left
+fy: noch {a} o {b}
+de: noch {a} Std {b}
+
+nl: Stijlen voor de infobalk
+en: Styles for the info bar
+fy: Stilen foar de ynfobalke
+de: Stile für die Infoleiste
+
+nl: Naast Klassiek kun je kiezen uit Op het beeld (zonder kader), Twee lagen (zender boven, programma onder) en Tijdlijn (nu en straks op één lijn). OK laat een voorbeeld zien op je eigen zender.
+en: Besides Classic you can choose On the picture (no frame), Two layers (channel at the top, programme below) and Timeline (now and next on one line). OK shows a preview on your own channel.
+fy: Njonken Klassyk kinne jo kieze út Op it byld (sûnder kader), Twa lagen (stjoerder boppe, programma ûnder) en Tiidline (no en straks op ien line). OK lit in foarbyld sjen op dyn eigen stjoerder.
+de: Neben Klassisch kannst du Auf dem Bild (ohne Rahmen), Zwei Ebenen (Sender oben, Sendung unten) und Zeitleiste (jetzt und danach auf einer Linie) wählen. OK zeigt eine Vorschau auf deinem eigenen Sender.
+
+nl: Straks
+en: Next
+fy: Straks
+de: Danach
+
+nl: Daarna
+en: After that
+fy: Dêrnei
+de: Danach
