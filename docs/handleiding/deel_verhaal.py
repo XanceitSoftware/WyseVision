@@ -105,7 +105,7 @@ DAG8 = [
 ]
 DAG9 = [
     ("07:55", "1.43", "Instellingen in negen tabbladen met uitleg rechts, en Wat is er nieuw na een update", True),
-    ("14:00", "1.44", "Vier stijlen voor de infobalk, met een voorbeeld op je eigen zender", True),
+    ("13:41", "1.44", "Vier stijlen voor de infobalk, met een voorbeeld op je eigen zender", True),
 ]
 
 CHAPTERS = [
