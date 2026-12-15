@@ -154,7 +154,7 @@ class RemoteMixin:
         if not self.settings["simple_mode"] or action in SIMPLE_ACTIONS:
             return False
         self.flash("Deze knop doet niets in Eenvoudige bediening",
-                   "Uitzetten: Instellingen → Afstandsbediening", seconds=3)
+                   "Uitzetten: Instellingen → Bediening", seconds=3)
         return True
 
     def save_key(self, name, action):
@@ -444,7 +444,7 @@ class RemoteMixin:
         n = len(self.wz["got"])
         self.remote_exit(self.wz["back"])
         self.flash(f"{n} knoppen ingesteld" if n != 1 else "1 knop ingesteld",
-                   "Wijzigen kan altijd in Instellingen → Afstandsbediening", color=self.painter_accent(), seconds=4)
+                   "Wijzigen kan altijd in Instellingen → Bediening", color=self.painter_accent(), seconds=4)
 
     def _vm_remotewiz(self, t):
         wz = self.wz

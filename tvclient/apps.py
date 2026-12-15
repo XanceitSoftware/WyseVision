@@ -318,7 +318,7 @@ class AppsMixin:
         self.close_overlay()
         self.overlay = "youtube"
         if not ytdlp_available():
-            self.yt["error"] = "yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Updates."
+            self.yt["error"] = "yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Systeem."
         else:
             self.yt["error"] = ""
         if self.thumbs is None:
@@ -423,7 +423,7 @@ class AppsMixin:
 
     def yt_play(self, v):
         if not ytdlp_available():
-            self.flash("YouTube is nog niet klaar", "Werk Wysevision bij via Instellingen → Updates")
+            self.flash("YouTube is nog niet klaar", "Werk Wysevision bij via Instellingen → Systeem")
             return
         self.yt_history = [v] + [h for h in self.yt_history if h["id"] != v["id"]]
         self._save_state()

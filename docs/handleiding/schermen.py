@@ -133,7 +133,7 @@ def shot(app, painter, name, out, guide=False):
 
 
 def tmdb_shots(app, p, out):
-    """Plaatjes van TMDB: het infoscherm met een plaatje uit TMDB, en Instellingen → Programma-info."""
+    """Plaatjes van TMDB: het infoscherm met een plaatje uit TMDB, en Instellingen → Tv kijken → Programma-info."""
     from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
     app.close_overlay()
     app.tune("u5")
@@ -176,7 +176,7 @@ def tmdb_shots(app, p, out):
 
 
 def ntfy_shots(app, p, out):
-    """Meldingen van ntfy: een dringende melding met camerafoto, en Instellingen → ntfy."""
+    """Meldingen van ntfy: een dringende melding met camerafoto, en Instellingen → Meldingen → ntfy."""
     from PIL import Image as _I, ImageDraw as _D, ImageFilter as _F
     app.close_overlay()
     app._ntfy_started = True

@@ -2601,10 +2601,10 @@ en: Link first
 fy: Earst keppelje
 de: Erst verknüpfen
 
-nl: Instellingen → Onderweg → Koppelen
-en: Settings → Away → Link
-fy: Ynstellingen → Ûnderweis → Keppelje
-de: Einstellungen → Unterwegs → Verknüpfen
+nl: Instellingen → Verbinding → Koppelen
+en: Settings → Connection → Link
+fy: Ynstellingen → Ferbining → Keppelje
+de: Einstellungen → Verbindung → Verknüpfen
 
 nl: Server zoeken…
 en: Finding server…
@@ -2666,10 +2666,10 @@ en: No internet
 fy: Gjin ynternet
 de: Kein Internet
 
-nl: Controleer de wifi onder Instellingen → Netwerk
-en: Check the wifi under Settings → Network
-fy: Kontrolearje de wifi ûnder Ynstellingen → Netwurk
-de: Prüfe das WLAN unter Einstellungen → Netzwerk
+nl: Controleer de wifi onder Instellingen → Verbinding
+en: Check the wifi under Settings → Connection
+fy: Kontrolearje de wifi ûnder Ynstellingen → Ferbining
+de: Prüfe das WLAN unter Einstellungen → Verbindung
 
 nl: Tailscale is niet gekoppeld
 en: Tailscale is not linked
@@ -2960,10 +2960,10 @@ en: No permission (install the update again)
 fy: Gjin tastimming (ynstallearje de fernijing opnij)
 de: Keine Berechtigung (installiere das Update erneut)
 
-nl: Werk Wysevision bij via Instellingen → Updates
-en: Update Wysevision via Settings → Updates
-fy: Wurkje Wysevision by fia Ynstellingen → Fernijingen
-de: Aktualisiere Wysevision über Einstellungen → Updates
+nl: Werk Wysevision bij via Instellingen → Systeem
+en: Update Wysevision via Settings → System
+fy: Wurkje Wysevision by fia Ynstellingen → Systeem
+de: Aktualisiere Wysevision über Einstellungen → System
 
 nl: Wysevision is bijgewerkt naar versie {a}
 en: Wysevision has been updated to version {a}
@@ -3412,9 +3412,9 @@ en: Pausing is off
 fy: Pauzearjen stiet út
 de: Pausieren ist aus
 
-nl: Zet het aan in Instellingen → Kijken
-en: Turn it on in Settings → Watching
-fy: Set it oan yn Ynstellingen → Sjen
+nl: Zet het aan in Instellingen → Tv kijken
+en: Turn it on in Settings → Watch TV
+fy: Set it oan yn Ynstellingen → Tv sjen
 de: Schalte es ein unter Einstellungen → Fernsehen
 
 nl: druk op OK om te kijken
@@ -4376,10 +4376,10 @@ en: YouTube isn't ready yet
 fy: YouTube is noch net klear
 de: YouTube ist noch nicht bereit
 
-nl: yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Updates.
-en: yt-dlp isn't installed yet. Update Wysevision via Settings → Updates.
-fy: yt-dlp is noch net ynstallearre. Wurkje Wysevision by fia Ynstellingen → Fernijingen.
-de: yt-dlp ist noch nicht installiert. Aktualisiere Wysevision über Einstellungen → Updates.
+nl: yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Systeem.
+en: yt-dlp isn't installed yet. Update Wysevision via Settings → System.
+fy: yt-dlp is noch net ynstallearre. Wurkje Wysevision by fia Ynstellingen → Systeem.
+de: yt-dlp ist noch nicht installiert. Aktualisiere Wysevision über Einstellungen → System.
 
 nl: Kanaal gevolgd
 en: Channel followed
@@ -5165,10 +5165,10 @@ en: TV remote (HDMI-CEC)
 fy: Tv-ôfstânsbetsjinning (HDMI-CEC)
 de: TV-Fernbedienung (HDMI-CEC)
 
-nl: Uitzetten: Instellingen → Afstandsbediening
-en: Turn off: Settings → Remote control
-fy: Útsette: Ynstellingen → Ôfstânsbetsjinning
-de: Ausschalten: Einstellungen → Fernbedienung
+nl: Uitzetten: Instellingen → Bediening
+en: Turn off: Settings → Controls
+fy: Útsette: Ynstellingen → Betsjinning
+de: Ausschalten: Einstellungen → Bedienung
 
 nl: Van welke Wyse wil je de toetsindeling overnemen?
 en: Which Wyse do you want to copy the button layout from?
@@ -5220,10 +5220,10 @@ en: No button works at all? Then choose Set up remote control.
 fy: Wurket gjin inkele knop? Kies dan Ôfstânsbetsjinning ynstelle.
 de: Funktioniert gar keine Taste? Dann wähle Fernbedienung einrichten.
 
-nl: Wijzigen kan altijd in Instellingen → Afstandsbediening
-en: You can always change this in Settings → Remote control
-fy: Feroarje kin altyd yn Ynstellingen → Ôfstânsbetsjinning
-de: Ändern kannst du das jederzeit unter Einstellungen → Fernbedienung
+nl: Wijzigen kan altijd in Instellingen → Bediening
+en: You can always change this in Settings → Controls
+fy: Feroarje kin altyd yn Ynstellingen → Betsjinning
+de: Ändern kannst du das jederzeit unter Einstellungen → Bedienung
 
 nl: Windows Media Center (MCE)
 en: Windows Media Center (MCE)
@@ -7564,3 +7564,275 @@ nl: OK om af te spelen
 en: OK to play
 fy: OK om ôf te spyljen
 de: OK zum Abspielen
+
+# == Instellingen in tabbladen en Wat is er nieuw (1.43) ==========================
+
+nl: Uiterlijk
+en: Appearance
+fy: Uterlik
+de: Aussehen
+
+nl: {a} › {b}
+en: {a} › {b}
+fy: {a} › {b}
+de: {a} › {b}
+
+nl: Instellingen › {a}
+en: Settings › {a}
+fy: Ynstellingen › {a}
+de: Einstellungen › {a}
+
+nl: {a} toetsen
+en: {a} buttons
+fy: {a} toetsen
+de: {a} Tasten
+
+nl: ◀ ▶  tabblad
+en: ◀ ▶  tab
+fy: ◀ ▶  ljepper
+de: ◀ ▶  Reiter
+
+nl: ▼  instellingen
+en: ▼  settings
+fy: ▼  ynstellingen
+de: ▼  Einstellungen
+
+nl: OK  volgende
+en: OK  next
+fy: OK  folgjende
+de: OK  nächste
+
+nl: OK  aan of uit
+en: OK  on or off
+fy: OK  oan of út
+de: OK  an oder aus
+
+nl: OK  nieuwe toets inleren
+en: OK  learn a new button
+fy: OK  nije toets ynlearje
+de: OK  neue Taste anlernen
+
+nl: Terug  tabbladen
+en: Back  tabs
+fy: Werom  ljeppers
+de: Zurück  Reiter
+
+nl: OK  probeer het
+en: OK  try it
+fy: OK  besykje it
+de: OK  ausprobieren
+
+nl: Wat is er nieuw
+en: What's new
+fy: Wat is der nij
+de: Was ist neu
+
+nl: Alle versies van Wysevision, de nieuwste bovenaan, met wat er veranderd is en waar je het vindt.
+en: Every version of Wysevision, newest first, with what changed and where to find it.
+fy: Alle ferzjes fan Wysevision, de nijste boppe-oan, mei wat der feroare is en wêr't jo it fine.
+de: Alle Versionen von Wysevision, die neueste oben, mit dem, was sich geändert hat und wo du es findest.
+
+nl: Sinds je laatst keek: {a} tot en met {b}
+en: Since you last looked: {a} to {b}
+fy: Sûnt jo lêst seagen: {a} oant en mei {b}
+de: Seit du zuletzt geschaut hast: {a} bis {b}
+
+nl: Nieuw in {a}
+en: New in {a}
+fy: Nij yn {a}
+de: Neu in {a}
+
+nl: Deze Wyse heeft versie {a}
+en: This Wyse has version {a}
+fy: Dizze Wyse hat ferzje {a}
+de: Diese Wyse hat Version {a}
+
+nl: Te vinden in
+en: Found in
+fy: Te finen yn
+de: Zu finden unter
+
+nl: NIEUW
+en: NEW
+fy: NIJ
+de: NEU
+
+nl: Bijgewerkt naar {a}
+en: Updated to {a}
+fy: Bywurke nei {a}
+de: Aktualisiert auf {a}
+
+nl: {a} versies nieuw · OK  wat is er nieuw
+en: {a} new versions · OK  what's new
+fy: {a} ferzjes nij · OK  wat is der nij
+de: {a} neue Versionen · OK  was ist neu
+
+nl: 1 versie nieuw · OK  wat is er nieuw
+en: 1 new version · OK  what's new
+fy: 1 ferzje nij · OK  wat is der nij
+de: 1 neue Version · OK  was ist neu
+
+nl: BIJGEWERKT
+en: UPDATED
+fy: BYWURKE
+de: AKTUALISIERT
+
+nl: Niet gevonden op deze Wyse
+en: Not found on this Wyse
+fy: Net fûn op dizze Wyse
+de: Auf dieser Wyse nicht gefunden
+
+nl: Toetsen aanpassen
+en: Customise buttons
+fy: Toetsen oanpasse
+de: Tasten anpassen
+
+nl: Geef elke functie een andere toets van je afstandsbediening. Handig als een knop op jouw afstandsbediening iets anders stuurt dan verwacht.
+en: Give any function a different button on your remote. Handy when a button on your remote sends something other than expected.
+fy: Jou elke funksje in oare toets fan dyn ôfstânsbetsjinning. Handich as in knop op dyn ôfstânsbetsjinning wat oars stjoert as ferwachte.
+de: Gib jeder Funktion eine andere Taste deiner Fernbedienung. Praktisch, wenn eine Taste deiner Fernbedienung etwas anderes sendet als erwartet.
+
+nl: Wat er gebeurt als je een toets een seconde vasthoudt, per toets.
+en: What happens when you hold a button for a second, per button.
+fy: Wat der bart as jo in toets in sekonde fêsthâlde, per toets.
+de: Was passiert, wenn du eine Taste eine Sekunde hältst, pro Taste.
+
+nl: Over deze Wyse
+en: About this Wyse
+fy: Oer dizze Wyse
+de: Über diese Wyse
+
+nl: Versie, netwerkadres, temperatuur, geheugen en hoe lang de Wyse al aan staat.
+en: Version, network address, temperature, memory and how long the Wyse has been on.
+fy: Ferzje, netwurkadres, temperatuer, ûnthâld en hoe lang de Wyse al oan stiet.
+de: Version, Netzwerkadresse, Temperatur, Speicher und wie lange die Wyse schon läuft.
+
+nl: Instellingen in tabbladen, met uitleg bij elke regel
+en: Settings in tabs, with an explanation for every line
+fy: Ynstellingen yn ljeppers, mei útlis by elke rigel
+de: Einstellungen in Reitern, mit Erklärung zu jeder Zeile
+
+nl: Negen tabbladen met kopjes, schakelaars voor aan en uit, en rechts de uitleg van de regel waar je op staat. De losse toetsen, Lang op … en de systeeminformatie hebben een eigen scherm.
+en: Nine tabs with headings, switches for on and off, and on the right the explanation of the line you're on. The individual buttons, Hold … and the system information have a screen of their own.
+fy: Njoggen ljeppers mei kopkes, skeakelers foar oan en út, en rjochts de útlis fan de rigel dêr't jo op steane. De losse toetsen, Lang op … en de systeemynformaasje hawwe in eigen skerm.
+de: Neun Reiter mit Überschriften, Schaltern für an und aus, und rechts die Erklärung der Zeile, auf der du stehst. Die einzelnen Tasten, Lange auf … und die Systeminformationen haben einen eigenen Bildschirm.
+
+nl: Wat is er nieuw na een update
+en: What's new after an update
+fy: Wat is der nij nei in fernijing
+de: Was ist neu nach einem Update
+
+nl: Na een update zie je een melding met OK voor dit overzicht. Je vindt het altijd terug in het tabblad Systeem.
+en: After an update you get a notice with OK for this overview. You can always find it again in the System tab.
+fy: Nei in fernijing sjogge jo in melding mei OK foar dit oersjoch. Jo fine it altyd werom yn de ljepper Systeem.
+de: Nach einem Update siehst du eine Meldung mit OK für diese Übersicht. Du findest sie jederzeit im Reiter System.
+
+nl: Lange keuzelijsten in een venstertje
+en: Long choice lists in a small window
+fy: Lange karlisten yn in finsterke
+de: Lange Auswahllisten in einem Fenster
+
+nl: Lettertype, weerwaarschuwingen, soort afstandsbediening en de lang-indrukken-toetsen: OK opent een lijst met alle keuzes. Lettertypes zie je meteen in hun eigen letter.
+en: Font, weather warnings, type of remote and the hold buttons: OK opens a list of all choices. Fonts are shown in their own typeface.
+fy: Lettertype, waarwarskôgingen, soarte ôfstânsbetsjinning en de lang-yndrukke-toetsen: OK iepenet in list mei alle karren. Lettertypes sjogge jo daliks yn har eigen letter.
+de: Schriftart, Wetterwarnungen, Art der Fernbedienung und die Lange-drücken-Tasten: OK öffnet eine Liste mit allen Möglichkeiten. Schriftarten siehst du gleich in ihrer eigenen Schrift.
+
+nl: Taal kies je nu ook in een venstertje
+en: You now choose the language in a small window too
+fy: Taal kieze jo no ek yn in finsterke
+de: Die Sprache wählst du jetzt auch in einem Fenster
+
+nl: Wysevision spreekt nu ook Duits
+en: Wysevision now speaks German too
+fy: Wysevision praat no ek Dútsk
+de: Wysevision spricht jetzt auch Deutsch
+
+nl: Alle menu's in het Duits, met Duitse dagen en maanden en een Duits toetsenbord (QWERTZ).
+en: All menus in German, with German days and months and a German keyboard (QWERTZ).
+fy: Alle menu's yn it Dútsk, mei Dútske dagen en moannen en in Dútsk toetseboerd (QWERTZ).
+de: Alle Menüs auf Deutsch, mit deutschen Tagen und Monaten und einer deutschen Tastatur (QWERTZ).
+
+nl: Gidsteksten met ‘van’ erin worden niet meer half vertaald
+en: Guide texts containing ‘van’ are no longer half translated
+fy: Gidsteksten mei ‘van’ deryn wurde net mear heal oerset
+de: Programmtexte mit ‘van’ werden nicht mehr halb übersetzt
+
+nl: Meekijken in een andere kamer toont de tijd als 12:00 / 1:30:00
+en: Watching along in another room shows the time as 12:00 / 1:30:00
+fy: Meisjen yn in oare keamer lit de tiid sjen as 12:00 / 1:30:00
+de: Mitschauen in einem anderen Raum zeigt die Zeit als 12:00 / 1:30:00
+
+nl: Weerwaarschuwingen van het KNMI
+en: Weather warnings from the KNMI
+fy: Waarwarskôgingen fan it KNMI
+de: Wetterwarnungen vom KNMI
+
+nl: Code geel, oranje of rood voor je eigen provincie, als strook in het startmenu. OK op de strook geeft de uitleg van het KNMI.
+en: Code yellow, orange or red for your own province, as a strip in the home screen. OK on the strip gives the KNMI's explanation.
+fy: Koade giel, oranje of read foar dyn eigen provinsje, as strook yn it startmenu. OK op de strook jout de útlis fan it KNMI.
+de: Stufe Gelb, Orange oder Rot für deine eigene Provinz, als Streifen im Startmenü. OK auf dem Streifen zeigt die Erklärung des KNMI.
+
+nl: USB-geluidskaart
+en: USB sound card
+fy: USB-lûdskaart
+de: USB-Soundkarte
+
+nl: Steek een USB-geluidskaart in en het geluid gaat erheen. Trek je hem eruit, dan komt het geluid weer uit de tv. In het snelmenu kies je Tv of USB.
+en: Plug in a USB sound card and the sound goes there. Pull it out and the sound comes from the TV again. In the quick menu you choose TV or USB.
+fy: Stek in USB-lûdskaart yn en it lûd giet derhinne. Lûke jo him derút, dan komt it lûd wer út de tv. Yn it fluchmenu kieze jo Tv of USB.
+de: Steck eine USB-Soundkarte ein und der Ton geht dorthin. Ziehst du sie heraus, kommt der Ton wieder aus dem Fernseher. Im Schnellmenü wählst du TV oder USB.
+
+nl: De uitgangen naar het scherm heten naar je tv
+en: The outputs to the screen are named after your TV
+fy: De útgongen nei it skerm hjitte nei dyn tv
+de: Die Ausgänge zum Bildschirm heißen nach deinem Fernseher
+
+nl: Streepjes in de infobalk, een waarschuwing bij zwak signaal en details in het snelmenu. Alles is uit te zetten, bijvoorbeeld als je alleen IPTV kijkt.
+en: Bars in the info bar, a warning on a weak signal and details in the quick menu. Everything can be switched off, for example if you only watch IPTV.
+fy: Streekjes yn de infobalke, in warskôging by swak sinjaal en details yn it fluchmenu. Alles is út te setten, bygelyks as jo allinnich IPTV sjogge.
+de: Balken in der Infoleiste, eine Warnung bei schwachem Signal und Details im Schnellmenü. Alles lässt sich ausschalten, zum Beispiel wenn du nur IPTV schaust.
+
+nl: Schermbeveiliging bij radio en muziek
+en: Screensaver for radio and music
+fy: Skermbefeiliging by radio en muzyk
+de: Bildschirmschoner bei Radio und Musik
+
+nl: Een zwevende hoes, een grote klok of bijna zwart als je een tijdje niets aanraakt. Staat standaard uit.
+en: A floating cover, a large clock or nearly black when you don't touch anything for a while. Off by default.
+fy: In sweevjende hoes, in grutte klok of hast swart as jo in skoft neat oanreitsje. Stiet standert út.
+de: Ein schwebendes Cover, eine große Uhr oder fast schwarz, wenn du eine Weile nichts drückst. Standardmäßig aus.
+
+nl: Lang indrukken werkt weer bij afstandsbedieningen die stuiteren
+en: Holding a button works again on remotes that bounce
+fy: Lang yndrukke wurket wer by ôfstânsbetsjinningen dy't stuitere
+de: Lange drücken funktioniert wieder bei Fernbedienungen, die prellen
+
+nl: Speciale tekens en spaties in wachtwoorden bij het instellen
+en: Special characters and spaces in passwords during setup
+fy: Spesjale tekens en spaasjes yn wachtwurden by it ynstellen
+de: Sonderzeichen und Leerzeichen in Passwörtern beim Einrichten
+
+nl: Na een update weer het opstartlogo
+en: The start-up logo is back after an update
+fy: Nei in fernijing wer it opstartlogo
+de: Nach einem Update wieder das Startlogo
+
+nl: AirPlay: het volume van de iPhone volgen of negeren
+en: AirPlay: follow or ignore the iPhone's volume
+fy: AirPlay: it folume fan de iPhone folgje of negearje
+de: AirPlay: die Lautstärke des iPhones folgen oder ignorieren
+
+nl: Muziek van je iPhone, iPad of Mac op de Wyse, met hoes en bediening.
+en: Music from your iPhone, iPad or Mac on the Wyse, with cover and controls.
+fy: Muzyk fan dyn iPhone, iPad of Mac op de Wyse, mei hoes en betsjinning.
+de: Musik von deinem iPhone, iPad oder Mac auf der Wyse, mit Cover und Steuerung.
+
+nl: Thema kiezen met een voorbeeld
+en: Choose a theme with a preview
+fy: Tema kieze mei in foarbyld
+de: Design wählen mit Vorschau
+
+nl: Zie meteen hoe een thema eruitziet, kies de accentkleur, of maak je eigen thema.
+en: See right away what a theme looks like, choose the accent colour, or make your own theme.
+fy: Sjoch daliks hoe't in tema der útsjocht, kies de aksintkleur, of meitsje dyn eigen tema.
+de: Sieh sofort, wie ein Design aussieht, wähle die Akzentfarbe oder mach dein eigenes Design.

@@ -20,14 +20,14 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
   van geplande opnames, serie-opnames en herinneringen
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
-- **Wifi**: netwerken zoeken en verbinden via Instellingen → Netwerk (kabel heeft voorrang)
+- **Wifi**: netwerken zoeken en verbinden via Instellingen → Verbinding → Netwerk (kabel heeft voorrang)
 - **Internetradio** (Apps): tienduizenden zenders via radio-browser.info, tabbladen Favorieten/Nederland/Populair/Genres/Zoeken, afspelen in het radioscherm met hoesjes en radiotekst (DLS)
 - **Spotify Connect**: kies ‘Wysevision’ in de Spotify-app (Premium); tv maakt plaats voor een Spotify-scherm met hoes, OK = pauze, ◀ ▶ = vorige/volgende, Terug = tv
 - **Programma-info** (twee keer Info, of Info in gids/minigids): titel, aflevering, genre, leeftijd, beschrijving, afbeelding, herhalingen, knoppen voor kijken/opnemen/serie/herinnering
-- **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Afstandsbediening)
+- **Lang indrukken**: tweede functie onder OK, Terug, Info, Geluid uit, Gids, Rood en 0 (Instellingen → Bediening)
 - **Keuzevenster bij zoeken en in de tv-gids**: OK op een programma geeft nu kijken (als het loopt), opnemen, hele serie, herinnering en programma-info. Rood/geel/Info werken ook meteen in het venster
 - **Handmatig opnemen**: zelf zender, dag, begin en einde kiezen (tijd intypen kan: 2030 = 20:30), eenmalig of elke dag, werkdagen, weekend of elke week. Via Opnames → Gepland → ＋, het snelmenu (Opnemen → Handmatig…), of Opnemen op een zender zonder gids
-- **Opname stoppen** als losse knop: koppel "Opname stoppen" aan een toets (Instellingen → Afstandsbediening) of aan lang indrukken. Eerste druk vraagt welke opname, tweede druk stopt hem. Ook via het snelmenu (Opnemen → OK) als de zender opneemt
+- **Opname stoppen** als losse knop: koppel "Opname stoppen" aan een toets (Instellingen → Bediening) of aan lang indrukken. Eerste druk vraagt welke opname, tweede druk stopt hem. Ook via het snelmenu (Opnemen → OK) als de zender opneemt
 - **Snelmenu** (Opties-toets of Q): audiotaal, ondertitels, beeld vullen/zoomen/rekken (per zender onthouden), slaaptimer ook ‘na dit programma’, opnemen, favoriet
 - **Meldingen** van tvheadend rechtsboven: opname gestart/klaar/mislukt, nieuwe aflevering, schijf bijna vol, server weg (Instellingen → Meldingen)
 - **Minigids** in de infobalk: ▲ ▼ bladert door zenders, ◀ ▶ door hun programma's, OK kijkt of zet een herinnering
@@ -100,7 +100,7 @@ DVB-servicetype, een handmatig ingesteld servicetype in tvheadend en
 IPTV-streams met alleen geluid allemaal mee. Staat een zender verkeerd, pas
 dan in tvheadend het servicetype van die service aan, of geef de zender een
 tag met "radio" in de naam. Is HTSP niet bereikbaar, dan valt Wysevision
-terug op het DVB-servicetype en de tags. In Instellingen → Tvheadend zie je
+terug op het DVB-servicetype en de tags. In Instellingen → Verbinding → Tvheadend zie je
 welke manier gebruikt wordt.
 
 **Logo's** komen uit tvheadend (Configuratie → Algemeen → Afbeeldingscache aan,
@@ -113,7 +113,7 @@ wachtwoord in de config leeglaten.
 
 **Streamprofiel:** `pass` stuurt alles ongewijzigd door. Speelt een
 IPTV-zender in HEVC 10-bit of 4K? Dat kan de Wyse niet decoderen. Maak dan in
-tvheadend een transcodeerprofiel en kies het in Instellingen → Tvheadend.
+tvheadend een transcodeerprofiel en kies het in Instellingen → Verbinding → Tvheadend.
 
 ## Bediening
 
@@ -150,7 +150,7 @@ tvheadend een transcodeerprofiel en kies het in Instellingen → Tvheadend.
 
 **Afstandsbediening:** elke USB-afstandsbediening die zich als toetsenbord of
 mediaremote aanmeldt werkt meteen, net als IR-ontvangers zoals FLIRC of een
-MCE-ontvanger. In Instellingen → Afstandsbediening zie je welke apparaten er
+MCE-ontvanger. In Instellingen → Bediening zie je welke apparaten er
 zijn en welke toets je het laatst hebt ingedrukt. Je kunt er ook elke actie
 aan een andere toets koppelen: kies de actie, druk op OK en dan op de toets.
 
@@ -256,7 +256,7 @@ Stuurt de zender een leeftijd mee in de gids, dan staat die als label (12+, 16+)
 
 ## Pauzeren en terugspoelen
 
-Live tv wordt gebufferd terwijl je kijkt. Kies in Instellingen → Kijken
+Live tv wordt gebufferd terwijl je kijkt. Kies in Instellingen → Tv kijken
 hoeveel: in het geheugen (ca. 5 minuten) of op de eMMC (2 of 4 GB, ca. 30
 minuten of een uur). Bij zappen begint de buffer opnieuw. Kijk je
 uitgesteld, dan staat linksboven hoeveel je achterloopt.
@@ -267,7 +267,7 @@ Laat tvheadend na elke opname Comskip draaien (Post-processor command,
 bijvoorbeeld `/usr/bin/comskip --ini=/config/comskip/comskip.ini "%f"` in het
 linuxserver.io-image). Wysevision haalt de gemarkeerde blokken via HTSP op,
 toont ze oranje op de voortgangsbalk en springt er vanzelf overheen. Met ◀
-ga je terug als hij te veel oversloeg. Instellingen → Kijken → Reclame in
+ga je terug als hij te veel oversloeg. Instellingen → Tv kijken → Reclame in
 opnames: Automatisch overslaan, Vragen (OK slaat over) of Uit.
 
 ## Apps en YouTube
@@ -276,7 +276,7 @@ In het startmenu staat de tegel **Apps** (teletekst blijft gewoon onder de
 Text-toets, of X op een toetsenbord). Daarin zit nu YouTube; er is ruimte voor
 meer apps.
 
-- **Zoeken**: met het schermtoetsenbord (QWERTY, of ABC via Instellingen → Weergave → Schermtoetsenbord), of typ op een USB-toetsenbord.
+- **Zoeken**: met het schermtoetsenbord (QWERTY, of ABC via Instellingen → Uiterlijk → Schermtoetsenbord), of typ op een USB-toetsenbord.
 - **Kanalen volgen**: groene toets op een video. Zo'n kanaal komt in
   *Gevolgd* (nieuwste video's) en *Kanalen*. Rode toets in *Kanalen* = niet meer volgen.
 - **Verder kijken**: wat je bekeek, met een balkje tot waar je was. Rode toets haalt
@@ -290,13 +290,13 @@ hardware decodeert.
 Onder de motorkap: `yt-dlp` (van PyPI, in `/opt/wysevision-ytdlp`) met Deno als
 JavaScript-runtime (QuickJS als reserve), die YouTube sinds eind 2025 nodig heeft.
 yt-dlp blijft warm draaien (`tools/ytresolver.py`) en zoekt de video waar je op staat
-alvast op, zodat OK meteen afspeelt. Instellingen → YouTube: 720p of 1080p. yt-dlp wordt elke
+alvast op, zodat OK meteen afspeelt. Instellingen → Apps → YouTube: 720p of 1080p. yt-dlp wordt elke
 nacht bijgewerkt, want YouTube verandert vaak. Werkt een video niet, kies dan
-Instellingen → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
+Instellingen → Systeem → Updates → Nu zoeken; dat werkt ook yt-dlp bij.
 
 ## Afstandsbediening
 
-Instellingen → Afstandsbediening:
+Instellingen → Bediening:
 
 - **Afstandsbediening instellen**: wizard die 14 belangrijke knoppen één voor één aanleert
   (met plaatje; 10 s niets = overslaan). Drie onbekende knoppen kort na elkaar = wizard
@@ -329,7 +329,7 @@ Alleen in het eigen netwerk, UDP-poort 8340, alleen lezen.
 
 ## Lettertype
 
-Instellingen → Weergave → Lettertype: Inter (standaard), Open Sans, IBM Plex Sans,
+Instellingen → Uiterlijk → Lettertype: Inter (standaard), Open Sans, IBM Plex Sans,
 Atkinson Hyperlegible (extra leesbaar van afstand), Montserrat of Roboto. Alleen
 lettertypes die op de Wyse geïnstalleerd zijn verschijnen in de lijst.
 
@@ -342,7 +342,7 @@ dat niet toestaat; zorg zelf dat je het lettertype mag gebruiken.
 
 ## Animaties
 
-Instellingen → Weergave → Animaties:
+Instellingen → Uiterlijk → Animaties:
 
 - **Subtiel**: panelen schuiven in en uit beeld: de infobalk van onderen, de zenderlijst
   van links, het snelmenu, meldingen en het volume van rechts. Schermvullende menu's
@@ -358,13 +358,32 @@ alleen een nieuwe positie.
 
 ## Talen
 
-Nederlands, English, Frysk en Deutsch: Instellingen → Weergave → Taal (en de eerste stap van het welkomstscherm).
+Nederlands, English, Frysk en Deutsch: Instellingen → Uiterlijk → Taal (en de eerste stap van het welkomstscherm).
 Wysevision vertaalt bij het tekenen; de teksten staan in `tvclient/talen/teksten.txt` (per tekst een blok
 `nl:` / `en:` / `fy:` / `de:`, met `{a}`-plaatshouders voor wat wisselt). Eigen verbeteringen in
 `/var/lib/tvclient/talen/teksten.txt` op de Wyse gaan voor en blijven bij updates staan.
 Bij Deutsch hoort het schermtoetsenbord QWERTZ (Ö Ä Ü ß op de lettertoetsen); het welkomstscherm zet dat
 meteen goed, en Instellingen ook (bij een andere taal weer QWERTY; een eigen keuze voor ABC blijft).
 In Instellingen opent OK op **Taal** een venstertje met alle talen.
+
+## Instellingen in tabbladen
+
+`settingsview.py` legt over `build_menu` (de onderdelen en hun regels) een indeling van negen tabbladen
+(`TABS`): Uiterlijk, Beeld, Geluid, Tv kijken, Bediening, Apps, Meldingen, Verbinding en Systeem. De
+onderdelen zijn kopjes binnen hun tabblad; Signaal verhuist naar Tv kijken (`MOVES`). Lange groepen
+hebben een eigen scherm (`SUBPAGES`): Toetsen aanpassen, Lang op … en Over deze Wyse. Een onderdeel dat
+niet in `TABS` staat, komt onderaan Systeem: er kan niets verdwijnen (`tests/test_tabbladen.py` controleert
+elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de gekozen regel.
+`settings_goto(onderdeel, id)` springt naar een regel, ook in een eigen scherm; `open_settings_at`,
+`set_sec` en `set_item` blijven werken.
+
+## Wat is er nieuw
+
+`tvclient/wijzigingen.txt` (nieuwste bovenaan) met per versie `## versie · datum`, grote veranderingen
+(`+ titel | onderdeel/regel` plus uitleg) en kleine (`- tekst`). Na een update geeft `announce_update` een
+melding; OK binnen 25 seconden opent het overzicht sinds de vorige versie. OK op een regel springt naar
+de instelling. Altijd te vinden in Instellingen → Systeem → Wat is er nieuw. Bij elke versie bijwerken,
+met vertalingen in `teksten.txt`.
 
 ## Keuzevensters
 
@@ -375,7 +394,7 @@ Audiovertraging houden ◀ ▶ en OK als stap, zodat je het effect meteen hoort.
 
 ## Onderweg kijken (Tailscale)
 
-Instellingen → Onderweg → Koppelen toont een QR-code; inloggen met je telefoon koppelt de Wyse aan
+Instellingen → Verbinding → Onderweg → Koppelen toont een QR-code; inloggen met je telefoon koppelt de Wyse aan
 je (gratis) Tailscale-netwerk. Wysevision zoekt daarna zelf de tvheadend-server tussen je
 Tailscale-apparaten (zelfde poort als thuis). Het thuisadres gaat altijd voor; alleen als dat niet
 bereikbaar is, neemt Wysevision het Tailscale-adres ("ONDERWEG" in de infobalk) en na een paar minuten
@@ -406,12 +425,12 @@ dienst `wysevision-spotify`. Het geluid gaat als ruwe PCM via een FIFO naar de m
 Wysevision (geen gevecht om de HDMI-uitgang), de status komt van de lokale API op
 poort 3678. go-librespot wordt elke nacht bijgewerkt.
 
-Instellingen → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
+Instellingen → Apps → Spotify: aan/uit, naam in de Spotify-app, en of hij meteen
 overschakelt of eerst vraagt.
 
 ## Weerwaarschuwingen
 
-Instellingen → Weer → kies je provincie (standaard uit). Wysevision leest elke 10 minuten de
+Instellingen → Apps → Weer → kies je provincie (standaard uit). Wysevision leest elke 10 minuten de
 MeteoAlarm-feed voor Nederland (KNMI, geen account of sleutel nodig) en laat code geel, oranje of
 rood voor die provincie zien als strook onder de tegels in het startmenu, niet op het tv-beeld.
 OK op de strook opent het overzicht met de uitleg van het KNMI (uit het CAP-bericht). **Tonen vanaf**
@@ -434,7 +453,7 @@ infobalk streepjes met een percentage, uit `/api/status/inputs` van tvheadend. G
 goed, geel matig, rood zwak. Blijft het signaal zwak, dan komt er een melding. In het
 snelmenu staat de regel **Signaal**: OK opent een paneel met sterkte, kwaliteit (SNR),
 bitrate, fouten in de laatste minuut en een lijntje van twee minuten. Met ▲ ▼ zap je
-terwijl het paneel openblijft. Instellingen → Weergave: Signaal meten (alles aan/uit, bijvoorbeeld
+terwijl het paneel openblijft. Instellingen → Uiterlijk: Signaal meten (alles aan/uit, bijvoorbeeld
 bij alleen IPTV), Percentage in de infobalk (standaard uit) en Waarschuwen bij zwak signaal.
 
 ## Schermbeveiliging
@@ -444,7 +463,7 @@ een paar minuten niets in, dan komt er een rustig scherm: een **zwevende hoes**,
 **grote klok** of **bijna zwart**. Alles verschuift langzaam, dus niets brandt in. Een
 nieuw nummer verschijnt een paar seconden als kaartje. De eerste toets maakt alleen
 wakker; volume werkt gewoon. 's Avonds kan hij vanzelf naar een donkerdere stijl.
-Staat standaard uit: zet hem aan in Instellingen → Schermbeveiliging, met **Nu bekijken**
+Staat standaard uit: zet hem aan in Instellingen → Uiterlijk → Schermbeveiliging, met **Nu bekijken**
 om het meteen te zien.
 
 ## AirPlay
@@ -460,7 +479,7 @@ klassieke AirPlay, met zo'n twee seconden vertraging). Het geluid gaat net als b
 Spotify als ruwe PCM via een FIFO naar mpv; titels en hoes komen via de metadata-pipe,
 pauze en volgende gaan via D-Bus terug naar de iPhone.
 
-Instellingen → AirPlay: aan/uit, naam, meteen overschakelen of eerst vragen, het volume van
+Instellingen → Apps → AirPlay: aan/uit, naam, meteen overschakelen of eerst vragen, het volume van
 de iPhone volgen of negeren (dan altijd vol en regel je het met de afstandsbediening), en of
 het AirPlay 2 is.
 
@@ -497,13 +516,13 @@ Wysevision haalt nieuwe versies uit
 Dat adres zit ingebouwd; een andere bron kun je instellen onder `[update]` in
 `/etc/tvclient/config.toml`. Elke nacht rond 04:30
 kijkt de Wyse of er een nieuwe versie is, installeert die en start de
-Wysevision opnieuw. Via Instellingen → Updates kun je ook meteen zoeken, of
+Wysevision opnieuw. Via Instellingen → Systeem → Updates kun je ook meteen zoeken, of
 het automatisch bijwerken uitzetten. Lukt een update niet, dan blijft de
 oude versie draaien; details staan in `/var/lib/tvclient/update.log`.
 
 ## Thema's
 
-Kies in Instellingen → Weergave → Thema uit Nacht, Grafiet, Oceaan, Wadden,
+Kies in Instellingen → Uiterlijk → Thema uit Nacht, Grafiet, Oceaan, Wadden,
 Retro, Bos, Aubergine, Koffie, Fryslân, Licht, Zand, Mint, Roze en Hoog contrast. Dat opent een eigen
 scherm: rechts zie je een voorbeeld van gids en infobalk in het thema waar je op staat, met ◀ ▶ kies je de
 accentkleur, OK gebruikt het en Terug laat alles zoals het was.
@@ -542,10 +561,10 @@ Instellingen worden bewaard in `~tv/.local/state/tvclient/settings.json`.
 
 - Menu's worden op 720p getekend en door de grafische chip naar het scherm
   vergroot. Dat is veel sneller op de Atom. Liever extra scherp? Kies in
-  Instellingen → Weergave → Menu's tekenen → Scherp.
+  Instellingen → Uiterlijk → Menu's tekenen → Scherp.
 - Bij het zappen bouwt mpv eerst 1,5 seconde buffer op. Zonder die buffer
   bevriest het beeld vaak een paar seconden na het starten even. Instelbaar
-  onder Instellingen → Kijken → Startbuffer bij zappen.
+  onder Instellingen → Tv kijken → Startbuffer bij zappen.
 - Bevriest het beeld of valt het geluid weg zonder foutmelding, dan merkt
   Wysevision dat binnen ongeveer 10 seconden en verbindt hij zelf opnieuw.
 

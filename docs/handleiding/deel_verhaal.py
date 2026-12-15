@@ -103,6 +103,9 @@ DAG8 = [
     ("21:17", "1.41.1", "Taal kiezen in een venstertje met OK; het toetsenbord gaat mee terug naar QWERTY", False),
     ("21:30", "1.42", "Lange keuzelijsten in een venstertje, lettertypes in hun eigen letter", True),
 ]
+DAG9 = [
+    ("08:30", "1.43", "Instellingen in negen tabbladen met uitleg rechts, en Wat is er nieuw na een update", True),
+]
 
 CHAPTERS = [
 ("Hoe Wysevision ontstond", [
@@ -142,12 +145,14 @@ CHAPTERS = [
 ("timeline", DAG7),
 ("h3", "Maandag 14 december"),
 ("timeline", DAG8),
+("h3", "Dinsdag 15 december"),
+("timeline", DAG9),
 ("h2", "In cijfers"),
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "32"],
+["Tests die bij elke versie draaien", "1", "33"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

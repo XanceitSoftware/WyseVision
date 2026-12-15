@@ -17,7 +17,9 @@ from .extras import ExtrasMixin
 from .setup import SetupMixin
 from .icons import Icons
 from .keys import DEFAULT_MAP, REPEATABLE
-from .settings import Settings, build_menu
+from .settings import Settings, build_menu  # noqa: F401  (build_menu: oude import)
+from .settingsview import SettingsViewMixin
+from .changelog import WhatsNewMixin
 from . import taal
 from . import wifi
 from .iradio import LogoCache, MixedIcons
@@ -75,7 +77,7 @@ LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name"}
 def is_list_choice(item_id):
     return item_id in LIST_CHOICES or item_id.startswith("long-")
 
-class App(ExtrasMixin, SetupMixin):
+class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
         cfg.setdefault("tvheadend", {})
@@ -114,8 +116,7 @@ class App(ExtrasMixin, SetupMixin):
         self.list_sel = 0
         self.g_ch = self.g_top = 0
         self.g_cursor = self.g_start = 0
-        self.set_sec = self.set_item = self.set_top = 0
-        self.set_focus = "sections"
+        self._init_settingsview()
         self.confirm = None
         self.learning = None
         self.learn_until = 0
@@ -654,6 +655,8 @@ class App(ExtrasMixin, SetupMixin):
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return self.key_volume(key)
             return self.key_wifi(key)
+        if key == "OK" and self.overlay is None and self.wn_offer_open():
+            return self.open_whatsnew(self.wn_since)
         if key == "OK" and self.overlay is None and self.cd_offer and time.time() - self.cd_offer < 20:
             self.open_cd()
             return self.cd_play(0)
@@ -730,7 +733,7 @@ class App(ExtrasMixin, SetupMixin):
         if self.evpop:
             return self.key_evpop(key)
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
-                   "settings": self.key_settings, "home": self.key_home, "recordings": self.key_recordings,
+                   "settings": self.key_settings, "whatsnew": self.key_whatsnew, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "jellyfin": self.key_jellyfin, "cd": self.key_cd,
@@ -993,70 +996,7 @@ class App(ExtrasMixin, SetupMixin):
         self.flash("Opname ingepland: " + event.title, sub, color=REC, seconds=3)
         self._bg(lambda: self.tvh.record_event(event.id), "recorded")
 
-    # -- instellingen --
-    def open_settings(self):
-        if self.boxed and self.player:
-            self.player.video_box(None)
-            self.boxed = False
-        self.overlay = "settings"
-        self.until.pop("infobar", None)
-        self.set_focus = "sections"
-        self.set_item = self.set_top = 0
-        self.refresh_server()
-
-    def menu(self):
-        return build_menu(self)
-
-    def key_settings(self, key):
-        menu = self.menu()
-        self.set_sec = min(self.set_sec, len(menu) - 1)
-        items = menu[self.set_sec][1]
-        if self.set_focus == "sections":
-            if key in ("UP", "DOWN"):
-                self.set_sec = (self.set_sec + (1 if key == "DOWN" else -1)) % len(menu)
-                self.set_item = self.set_top = 0
-            elif key in ("OK", "RIGHT") and items:
-                self.set_focus = "items"
-                self.set_item = next((i for i, it in enumerate(items) if it["kind"] != "info"), 0)
-                self.set_top = max(0, self.set_item - SETTINGS_ROWS + 1)
-            elif key in ("BACK", "MENU", "LEFT"):
-                self.close_overlay()
-            return
-        self.set_item = min(self.set_item, len(items) - 1)
-        it = items[self.set_item]
-        if key in ("UP", "DOWN", "CHUP", "CHDN"):
-            step = {"UP": -1, "DOWN": 1, "CHUP": -SETTINGS_ROWS, "CHDN": SETTINGS_ROWS}[key]
-            self.set_item = max(0, min(len(items) - 1, self.set_item + step))
-            self.confirm = None
-        elif key in ("LEFT", "RIGHT") and it["kind"] == "choice":
-            self._step_choice(it, 1 if key == "RIGHT" else -1)
-        elif key == "LEFT":
-            self.set_focus = "sections"
-        elif key == "OK":
-            if it["id"] == "language":
-                self.open_language_picker()
-            elif it["kind"] == "choice" and is_list_choice(it["id"]):
-                self.open_choice_picker(it)
-            elif it["kind"] == "choice":
-                self._step_choice(it, 1)
-            elif it["kind"] == "learn":
-                self.learning = it["action"]
-                self.learn_until = time.time() + 10
-            elif it["kind"] == "action":
-                if it["id"] in CONFIRM and (not self.confirm or self.confirm[0] != it["id"]
-                                            or time.time() - self.confirm[1] > 4):
-                    self.confirm = (it["id"], time.time())
-                    return
-                self.confirm = None
-                it["on_ok"]()
-        elif key in ("BACK", "MENU"):
-            self.set_focus = "sections"
-            self.confirm = None
-        if self.set_item < self.set_top:
-            self.set_top = self.set_item
-        elif self.set_item >= self.set_top + SETTINGS_ROWS:
-            self.set_top = self.set_item - SETTINGS_ROWS + 1
-
+    # -- instellingen (de tabbladen staan in settingsview.py) --
     def open_language_picker(self):
         """Taal kiezen in een venstertje: elke taal met een groet in die taal zelf."""
         from .setup import WELCOME
@@ -1173,6 +1113,8 @@ class App(ExtrasMixin, SetupMixin):
             vm["guide"] = self._vm_guide(t)
         elif self.overlay == "settings":
             vm["settings"] = self._vm_settings()
+        elif self.overlay == "whatsnew" and self.wn:
+            vm["whatsnew"] = self._vm_whatsnew()
         elif self.overlay == "home":
             vm["home"] = self._vm_home(t)
         elif self.overlay == "recordings":
@@ -1357,25 +1299,6 @@ class App(ExtrasMixin, SetupMixin):
             g["rows"].append({"uuid": ch.uuid, "num": str(ch.number or ""), "name": ch.name,
                               "sel": i == self.g_ch, "progs": progs})
         return g
-
-    def _vm_settings(self):
-        menu = self.menu()
-        self.set_sec = min(self.set_sec, len(menu) - 1)
-        items = []
-        for it in menu[self.set_sec][1]:
-            it = dict(it)
-            if it["kind"] == "choice":
-                it["value_label"] = next((lbl for v, lbl in it["choices"] if v == it["value"]), str(it["value"]))
-            elif it["kind"] == "learn" and self.learning == it["action"]:
-                it["value_label"], it["busy"] = "Druk nu op een toets…", True
-            elif it["kind"] == "action" and self.confirm and self.confirm[0] == it["id"]:
-                it["value_label"], it["busy"] = "Nog een keer OK", True
-            else:
-                it["value_label"] = str(it.get("value", ""))
-            items.append(it)
-        return {"sections": [m[0] for m in menu], "sec": self.set_sec, "items": items,
-                "item": min(self.set_item, max(0, len(items) - 1)), "top": self.set_top,
-                "focus": self.set_focus}
 
     # == tekenen ==============================================================
     def apply_ui_quality(self):

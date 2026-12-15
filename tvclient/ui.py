@@ -355,7 +355,7 @@ class Painter:
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
-                 "themes", "themeedit", "screensaver", "signal", "weather")
+                 "themes", "themeedit", "screensaver", "signal", "weather", "whatsnew")
         if not any(vm.get(k) for k in parts):
             return None
         self.logos = vm.get("logos", True)
@@ -393,6 +393,8 @@ class Painter:
             self.draw_guide(vm["guide"], clock)
         if vm.get("settings"):
             self.draw_settings(vm["settings"], clock)
+        if vm.get("whatsnew"):
+            self.draw_whatsnew(vm["whatsnew"], clock)
         if vm.get("list"):
             self.draw_list(vm["list"])
         if vm.get("home"):
@@ -1163,67 +1165,6 @@ class Painter:
             nx = gx + g["now_frac"] * gw
             self.rect(nx - 1, top + 22, 2, y - top - 26, self.accent)
 
-    def draw_settings(self, st, clock):
-        self.rect(0, 0, 1280, 720, BG + (248,))
-        self.text(64, 48, "Instellingen", 34, 700)
-        if clock:
-            self.text(1216, 56, clock, 22, 600, TEXT2, anchor="ra")
-        # secties: zoveel als past (ruimte 128..656), met kleinere regels als het er veel zijn,
-        # en meeschuiven als het er echt te veel worden
-        secs = st["sections"]
-        room = 528
-        rh = max(38, min(56, room // max(1, len(secs))))
-        fit = room // rh
-        first = 0
-        if len(secs) > fit:
-            first = min(max(0, st["sec"] - fit // 2), len(secs) - fit)
-        fs = 18 if rh >= 50 else 16
-        y = 128
-        for i in range(first, min(len(secs), first + fit)):
-            name = secs[i]
-            sel = i == st["sec"]
-            if sel:
-                self.rect(48, y, 300, rh - 6, ROW_SEL if st["focus"] == "sections" else CHIP, r=10)
-                if st["focus"] == "sections":
-                    self.rect(48, y, 4, rh - 6, self.accent)
-            self.text(72, y + (rh - 6) / 2, name, fs, 600 if sel else 500,
-                      TEXT if sel else TEXT2, anchor="lm")
-            y += rh
-        if first > 0:
-            self.text(198, 118, "▲", 11, 600, TEXT3, anchor="mm")
-        if first + fit < len(secs):
-            self.text(198, 128 + fit * rh + 2, "▼", 11, 600, TEXT3, anchor="mm")
-        # items
-        x, w = 388, 844
-        items, top = st["items"], st["top"]
-        y = 128
-        for i, it in enumerate(items[top:top + 8], start=top):
-            sel = i == st["item"] and st["focus"] == "items"
-            if sel:
-                self.rect(x, y, w, 62, ROW_SEL, r=10)
-                self.rect(x, y, 4, 62, self.accent)
-            muted = it["kind"] == "info"
-            if it.get("desc"):
-                self.text(x + 24, y + 11, it["label"], 18, 600, TEXT2 if muted else TEXT, maxw=430)
-                self.text(x + 24, y + 37, it["desc"], 13, 400, TEXT3, maxw=440)
-            else:
-                self.text(x + 24, y + 31, it["label"], 18, 600, TEXT2 if muted else TEXT, maxw=430, anchor="lm")
-            val = it.get("value_label", "")
-            vcol = self.accent if (sel or it.get("busy")) and not muted else (TEXT2 if muted else TEXT)
-            if it["kind"] == "choice" and sel:
-                self.text(x + w - 24, y + 31, "▶", 13, 600, self.accent, anchor="rm")
-                vw = self.width(val, 16, 600)
-                self.text(x + w - 44, y + 31, val, 16, 600, vcol, anchor="rm", maxw=330)
-                self.text(x + w - 56 - min(vw, 330), y + 31, "◀", 13, 600, self.accent, anchor="rm")
-            else:
-                self.text(x + w - 24, y + 31, val, 16, 500 if muted else 600, vcol, anchor="rm", maxw=360)
-            y += 66
-        if len(items) > 8:
-            self.text(x + w - 24, 128 + 8 * 66 + 2, f"{st['item'] + 1} / {len(items)}", 13, 400, TEXT3, anchor="ra")
-        hints = ("▲ ▼  kiezen   ·   ◀ ▶  wijzigen   ·   OK  uitvoeren   ·   Terug  vorige"
-                 if st["focus"] == "items" else "▲ ▼  onderdeel   ·   OK / ▶  openen   ·   Terug  sluiten")
-        self.text(64, 680, hints, 14, 400, TEXT3)
-
     def draw_standby(self, sb, clock):
         self.rect(0, 0, 1280, 720, (0, 0, 0, 255))
         self.text(640, 330, clock, 96, 600, (90, 102, 118, 255), anchor="mm")
@@ -1842,7 +1783,7 @@ class AppScreens:
         "rec": ("OPNAME GESTART", "rec"), "done": ("OPNAME KLAAR", "ok"), "series": ("NIEUWE AFLEVERING", "ok"),
         "warn": ("OPNAME KLAAR · MET HAPERINGEN", "warn"), "fail": ("OPNAME MISLUKT", "rec"),
         "disk": ("SCHIJFRUIMTE", "warn"), "server": ("SERVER", "warn"), "server-ok": ("SERVER", "ok"),
-        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "signal": ("SIGNAAL", "warn"), "sound": ("GELUID", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
+        "spotify": ("SPOTIFY", "ok"), "airplay": ("AIRPLAY", "ok"), "update": ("BIJGEWERKT", "ok"), "signal": ("SIGNAAL", "warn"), "sound": ("GELUID", "ok"), "twitch": ("TWITCH · LIVE", "ok"), "ntfy": ("MELDING", "ok"),
     }
 
     def _notice_glyph(self, kind, cx, cy, col, scale=1.0):
@@ -1874,6 +1815,9 @@ class AppScreens:
         elif kind == "twitch":
             d.rounded_rectangle([P(-8, -6), P(8, 6)], radius=S(2), outline=col, width=lw)
             d.polygon([P(-2, -3), P(-2, 3), P(3, 0)], fill=col)
+        elif kind == "update":
+            d.line([P(0, 8), P(0, -7)], fill=col, width=lw)
+            d.line([P(-6, -1), P(0, -8), P(6, -1)], fill=col, width=lw)
         elif kind == "airplay":
             for r in (5, 9):
                 d.arc([P(-r, -r - 2), P(r, r - 2)], 200, 340, fill=col, width=lw)
@@ -2696,10 +2640,11 @@ from .cd_ui import CdScreens  # noqa: E402
 from .themepick_ui import ThemeScreens  # noqa: E402
 from .screensaver_ui import ScreensaverScreens  # noqa: E402
 from .sigmeter_ui import SignalScreens  # noqa: E402
-from .weather_ui import WeatherScreens  # noqa: E402
+from .weather_ui import WeatherScreens
+from .settings_ui import SettingsScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
-             WeatherScreens):
+             WeatherScreens, SettingsScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

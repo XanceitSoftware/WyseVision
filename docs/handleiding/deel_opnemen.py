@@ -74,7 +74,7 @@ CHAPTERS = [
 ["Automatisch overslaan", "Wysevision springt zelf over elk blok. Dit is de standaard."],
 ["Vragen", "Je krijgt de melding *Reclame*. Druk op OK om over te slaan, of kijk gewoon door."],
 ["Uit", "Wysevision doet niets met de markeringen."]], [0.32, 0.68]),
-("p", "Je kiest dit onder **Instellingen → Kijken → Reclame in opnames**."),
+("p", "Je kiest dit onder **Instellingen → Tv kijken → Reclame in opnames**."),
 ("info", "Dit werkt alleen bij opnames, en alleen als de server Comskip gebruikt: een programma dat na elke opname de reclame opzoekt. Hoe je dat instelt, staat in [[Opnames op de server]]. Bij live tv kan het niet, want niemand weet vooraf wanneer de reclame komt. Kijk je live met een achterstand, dan spring je met ▶ 30 seconden en met Vooruitspoelen 2 minuten vooruit."),
 ("let", "Comskip zoekt naar zwarte beelden, stiltes en een zenderlogo dat verdwijnt. Meestal klopt dat, maar niet altijd. Soms ziet hij een stukje programma aan voor reclame, of mist hij een blok. Met ◀ kun je altijd terug."),
 ("h2", "Ruimte vrijmaken"),

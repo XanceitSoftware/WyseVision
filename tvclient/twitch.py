@@ -362,7 +362,7 @@ class TwitchMixin:
         self.close_overlay()
         self.overlay = "twitch"
         self.tw["error"] = "" if (ytdlp_available() or self.tw_api()) else \
-            "yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Updates."
+            "yt-dlp is nog niet geïnstalleerd. Werk Wysevision bij via Instellingen → Systeem."
         if self.tw_pics is None:
             self.tw_pics = Pics(os.path.expanduser("~/.cache/tvclient/twitch"), self.events)
             if self.painter is not None:
@@ -553,12 +553,12 @@ class TwitchMixin:
     def tw_play(self, it):
         login = it["login"]
         if not ytdlp_available():
-            self.flash("Twitch is nog niet klaar", "Werk Wysevision bij via Instellingen → Updates")
+            self.flash("Twitch is nog niet klaar", "Werk Wysevision bij via Instellingen → Systeem")
             return
         h = int(self.settings["tw_quality"])
         rid = self.tw_toolx().ask(op="play", login=login, height=h)
         if rid is None:
-            self.flash("Twitch is nog niet klaar", "Werk Wysevision bij via Instellingen → Updates")
+            self.flash("Twitch is nog niet klaar", "Werk Wysevision bij via Instellingen → Systeem")
             return
         self.tw_play_req = (rid, it)
         self.flash("Stream wordt geladen…", it.get("display") or login, color=self.painter_accent(), seconds=20)

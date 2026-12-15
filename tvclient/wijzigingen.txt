@@ -1,0 +1,53 @@
+# Wat is er nieuw in Wysevision.
+#
+# Per versie een kopje:  ## versie · jjjj-mm-dd
+#   + titel | waar (onderdeel/regel uit de instellingen)   een grote verandering, met "probeer het"
+#     uitleg                                              een of meer regels uitleg (inspringen)
+#   - tekst                                               een kleine verbetering
+# Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
+
+## 1.43 · 2026-12-15
++ Instellingen in tabbladen, met uitleg bij elke regel | Weergave/language
+  Negen tabbladen met kopjes, schakelaars voor aan en uit, en rechts de uitleg van de regel waar je op staat. De losse toetsen, Lang op … en de systeeminformatie hebben een eigen scherm.
++ Wat is er nieuw na een update | Systeem/whatsnew
+  Na een update zie je een melding met OK voor dit overzicht. Je vindt het altijd terug in het tabblad Systeem.
+
+## 1.42 · 2026-12-14
++ Lange keuzelijsten in een venstertje | Weergave/font
+  Lettertype, weerwaarschuwingen, soort afstandsbediening en de lang-indrukken-toetsen: OK opent een lijst met alle keuzes. Lettertypes zie je meteen in hun eigen letter.
+- Taal kies je nu ook in een venstertje
+
+## 1.41 · 2026-12-14
++ Wysevision spreekt nu ook Duits | Weergave/language
+  Alle menu's in het Duits, met Duitse dagen en maanden en een Duits toetsenbord (QWERTZ).
+- Gidsteksten met ‘van’ erin worden niet meer half vertaald
+- Meekijken in een andere kamer toont de tijd als 12:00 / 1:30:00
+
+## 1.40 · 2026-12-14
++ Weerwaarschuwingen van het KNMI | Weer/weather_area
+  Code geel, oranje of rood voor je eigen provincie, als strook in het startmenu. OK op de strook geeft de uitleg van het KNMI.
+
+## 1.39 · 2026-12-14
++ USB-geluidskaart | Geluid/audio_device
+  Steek een USB-geluidskaart in en het geluid gaat erheen. Trek je hem eruit, dan komt het geluid weer uit de tv. In het snelmenu kies je Tv of USB.
+- De uitgangen naar het scherm heten naar je tv
+
+## 1.38 · 2026-12-13
++ Signaalsterkte | Weergave/signal
+  Streepjes in de infobalk, een waarschuwing bij zwak signaal en details in het snelmenu. Alles is uit te zetten, bijvoorbeeld als je alleen IPTV kijkt.
+
+## 1.37 · 2026-12-13
++ Schermbeveiliging bij radio en muziek | Schermbeveiliging/ss
+  Een zwevende hoes, een grote klok of bijna zwart als je een tijdje niets aanraakt. Staat standaard uit.
+- Lang indrukken werkt weer bij afstandsbedieningen die stuiteren
+- Speciale tekens en spaties in wachtwoorden bij het instellen
+- Na een update weer het opstartlogo
+- AirPlay: het volume van de iPhone volgen of negeren
+
+## 1.36 · 2026-12-13
++ AirPlay | AirPlay/airplay
+  Muziek van je iPhone, iPad of Mac op de Wyse, met hoes en bediening.
+
+## 1.35 · 2026-12-13
++ Thema kiezen met een voorbeeld | Weergave/theme
+  Zie meteen hoe een thema eruitziet, kies de accentkleur, of maak je eigen thema.

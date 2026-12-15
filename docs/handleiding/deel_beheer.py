@@ -5,14 +5,24 @@ PART = ("VI", "Beheren",
 CHAPTERS = [
 ("Updates", [
 ("lead", "Wysevision werkt zichzelf bij. Elke nacht tussen half vijf en vijf uur zoekt de Wyse naar een nieuwe versie en installeert hem."),
-("img", "11b-instellingen-updates", "Instellingen → Updates.", 0.55),
+("img", "11b-instellingen-updates", "Instellingen → Systeem → Updates.", 0.55),
 ("ul", [
-"**Nu zoeken naar updates** in Instellingen → Updates installeert direct als er een nieuwe versie is.",
+"**Nu zoeken naar updates** in Instellingen → Systeem → Updates installeert direct als er een nieuwe versie is.",
 "**Automatisch bijwerken** zet het nachtelijke zoeken aan of uit.",
 "**Status** laat zien wat er gebeurt, bijvoorbeeld *Bezig: pakketten installeren (3 min)*.",
 "**Laatst gecontroleerd** zegt wanneer er voor het laatst is gezocht.",
-"Na een update herstart Wysevision zelf, met een melding welke versie het nu is. Je zit dan na een paar seconden weer op je zender.",
+"Na een update herstart Wysevision zelf. Je zit dan na een paar seconden weer op je zender, met rechtsboven een melding welke versie het nu is.",
 ]),
+("h2", "Wat is er nieuw"),
+("p", "Na een update staat in de melding hoeveel versies er nieuw zijn, met **OK  wat is er nieuw**. Druk je binnen een halve minuut op OK, dan zie je wat er veranderd is sinds de versie die je het laatst had, de nieuwste bovenaan. Druk je niets, dan verdwijnt de melding en kijk je gewoon verder."),
+("img", "11d-wat-is-er-nieuw", "Wat is er nieuw, na een update van 1.39: grote veranderingen met een eigen regel, kleine verbeteringen klein eronder.", 0.6),
+("ul", [
+"Elke grote verandering heeft een eigen regel. Rechts staat de uitleg en waar je het vindt.",
+"**OK** springt meteen naar die plek in Instellingen, zodat je het kunt proberen.",
+"Kleine verbeteringen staan klein en grijs onder hun versie.",
+"Je vindt het overzicht altijd terug in **Instellingen → Systeem → Wat is er nieuw**, met alle versies vanaf 1.35.",
+]),
+("info", "De teksten staan in tvclient/wijzigingen.txt en worden net als de rest van de menu's vertaald."),
 ("h2", "Wat een update doet"),
 ("ol", [
 "De nieuwe versie ophalen van de bron, standaard github.com/XanceitSoftware/WyseVision.",

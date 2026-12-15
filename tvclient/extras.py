@@ -253,7 +253,7 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         if not (self.rec_play or self.live_seekable() or (key == "PLAYPAUSE" and self.svc == "radio"
                                                           and self.settings["timeshift"] != "off")):
             if key in ("PLAYPAUSE", "REW", "FF", "LIVE"):
-                self.flash("Pauzeren staat uit", "Zet het aan in Instellingen → Kijken", seconds=2.5)
+                self.flash("Pauzeren staat uit", "Zet het aan in Instellingen → Tv kijken", seconds=2.5)
                 return True
             return False
         steps = {"LEFT": -30, "RIGHT": 30, "REW": -120, "FF": 120}
@@ -1067,7 +1067,7 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
 
     def announce_version(self):
         if self.seen_version and self.seen_version != VERSION:
-            self.flash(f"Wysevision is bijgewerkt naar versie {VERSION}", color=self.painter_accent(), seconds=5)
+            self.announce_update(self.seen_version)       # melding met OK voor "Wat is er nieuw"
         if self.seen_version != VERSION:
             self.seen_version = VERSION
             self._save_state()

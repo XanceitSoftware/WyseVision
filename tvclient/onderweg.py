@@ -228,8 +228,8 @@ class OnderwegMixin:
             return
         why = {"portal": ("Deze wifi vraagt om inloggen",
                           "Dat kan de Wyse niet zelf. Gebruik de hotspot van je telefoon of een reisrouter"),
-               "offline": ("Geen internet", "Controleer de wifi onder Instellingen → Netwerk"),
-               "ts-uit": ("Tailscale is niet gekoppeld", "Instellingen → Onderweg → Koppelen"),
+               "offline": ("Geen internet", "Controleer de wifi onder Instellingen → Verbinding"),
+               "ts-uit": ("Tailscale is niet gekoppeld", "Instellingen → Verbinding → Koppelen"),
                "server-weg": ("Server thuis niet bereikbaar via Tailscale",
                               "Staat de server aan, met Tailscale ingelogd?")}.get(kind)
         if why:
@@ -288,7 +288,7 @@ class OnderwegMixin:
 
     def ts_find(self):
         if not self.ts_running():
-            return self.flash("Eerst koppelen", "Instellingen → Onderweg → Koppelen")
+            return self.flash("Eerst koppelen", "Instellingen → Verbinding → Koppelen")
         if self.ts_finding:
             return
         self.ts_finding = True
