@@ -380,7 +380,8 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 ## Stijlen van de infobalk
 
 Instellingen → Uiterlijk → Stijl infobalk (`infobar_style`): Klassiek (standaard, `ui.draw_infobar`),
-Op het beeld, Twee lagen, Tijdlijn, Compact, Zijbalk, Smalle rand, Kaarten en Teletekst (`infobar_ui.py`;
+Op het beeld, Twee lagen, Tijdlijn, Compact, Zijbalk, Smalle rand, Kaarten, Teletekst, Rond en Gidsstrook (`infobar_ui.py`; Gidsstrook krijgt `strip` met de
+zender ervoor en erna,
 Zijbalk en Kaarten gebruiken ook `after`, het programma ná straks). Het venster toont eronder de infobalk van de
 huidige zender in de stijl waar je op staat. Elke stijl tekent dezelfde gegevens; `tests/test_infobalk.py`
 tekent elke stijl in zeven situaties, vier talen en een licht en donker thema.

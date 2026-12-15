@@ -1109,6 +1109,7 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
                 vm["infobar"] = self._vm_infobar(cur, t)
             if vm.get("infobar"):
                 vm["infobar"].setdefault("style", self.settings["infobar_style"])
+                self._add_strip(vm["infobar"], t)
                 if cur.uuid in self.rec_channels:
                     vm["rec"] = cur.name + " wordt opgenomen"
             elif self.settings["clock_always"]:
@@ -1175,6 +1176,7 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
             if self.picker.get("preview") == "infobar" and cur and self.svc == "tv":
                 vm["picker"]["preview"] = True
                 vm["infobar"] = dict(self._vm_infobar(cur, t), style=self.picker["items"][self.picker["sel"]][0])
+                self._add_strip(vm["infobar"], t)
         elif self.overlay == "phoneqr":
             vm["phoneqr"] = self._vm_phoneqr()
         if self.learn_confirm:
@@ -1204,6 +1206,31 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
             after = later[0] if later else None
         return {"uuid": cur.uuid, "num": str(cur.number or ""), "name": cur.name, "badges": badges,
                 "now": self._now_dict(now, t), "next": self._ev_dict(nxt), "after": self._ev_dict(after)}
+
+    def _add_strip(self, ib, t):
+        """Gidsstrook: de zender met die ervoor en erna, twee uur gids rond nu."""
+        if ib.get("style") != "gidsstrook" or not ib.get("uuid"):
+            return
+        chans = self.zap_list()
+        idx = next((i for i, c in enumerate(chans) if c.uuid == ib["uuid"]), None)
+        if idx is None:
+            picks = [c for c in chans if c.uuid == ib["uuid"]]
+        else:
+            picks = [chans[(idx + d) % len(chans)] for d in (-1, 0, 1)] if len(chans) >= 3 else chans
+        t0 = (int(t) - 15 * 60) // 1800 * 1800
+        t1 = t0 + 2 * 3600
+        sel = None
+        if self.mg and ib.get("browse"):
+            evs = self.mg_events(self.mg["uuid"], t)
+            if 0 <= self.mg["idx"] < len(evs):
+                sel = evs[self.mg["idx"]].start
+        rows = []
+        for c in picks:
+            evs = [{"start": e.start, "stop": e.stop, "title": e.title}
+                   for e in self.epg.get(c.uuid, []) if e.stop > t0 and e.start < t1]
+            rows.append({"uuid": c.uuid, "num": str(c.number or ""), "name": c.name, "cur": c.uuid == ib["uuid"],
+                         "events": evs})
+        ib["strip"] = {"t0": t0, "t1": t1, "now": t, "rows": rows, "sel": sel}
 
     @staticmethod
     def _ev_dict(e):

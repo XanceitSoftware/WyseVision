@@ -16,7 +16,7 @@ STYLES = [v for v, _ in INFOBAR_STYLES]
 
 def run(shots=None):
     assert STYLES == ["klassiek", "beeld", "lagen", "tijdlijn", "compact", "zijbalk", "rand", "kaarten",
-                      "teletekst"] and DEFAULTS["infobar_style"] == "klassiek"
+                      "teletekst", "rond", "gidsstrook"] and DEFAULTS["infobar_style"] == "klassiek"
     app = demo.fake_app()
     p = Painter(1280, 720, icons=demo.FakeIcons())
     app.painter = p
@@ -41,7 +41,7 @@ def run(shots=None):
     vm = app.screen_vm()
     assert vm["picker"]["preview"] and vm["infobar"]["style"] == "klassiek"
     assert [lbl for lbl, _d in vm["picker"]["items"]][:4] == ["Klassiek", "Op het beeld", "Twee lagen", "Tijdlijn"]
-    assert len(vm["picker"]["items"]) == 9
+    assert len(vm["picker"]["items"]) == 11
     app.on_key("DOWN")
     assert app.screen_vm()["infobar"]["style"] == "beeld"
     assert app.settings["infobar_style"] == "klassiek", "bladeren verandert nog niets"
@@ -57,6 +57,24 @@ def run(shots=None):
     app.close_overlay()
     app.show("infobar", 8)
     assert app.screen_vm()["infobar"]["style"] == "tijdlijn"
+    # gidsstrook: de zender in het midden, met die ervoor en erna, en de lijn op nu
+    app.settings.set("infobar_style", "gidsstrook")
+    ib = app.screen_vm()["infobar"]
+    st = ib["strip"]
+    assert len(st["rows"]) == 3 and [r["cur"] for r in st["rows"]] == [False, True, False]
+    assert st["rows"][1]["uuid"] == "u3" and st["t0"] <= st["now"] < st["t1"] and st["sel"] is None
+    assert all(e["stop"] > st["t0"] and e["start"] < st["t1"] for r in st["rows"] for e in r["events"])
+    app.settings.set("arrows", "minigids")
+    app.on_key("DOWN")
+    app.on_key("RIGHT")
+    st = app.screen_vm()["infobar"]["strip"]
+    assert st["sel"] and st["sel"] > st["now"], "in de mini-gids is het gekozen programma uitgelicht"
+    app.mg = None
+    app.settings.set("arrows", DEFAULTS["arrows"])
+    app.tune("u3")
+    for other in ("klassiek", "rond"):
+        app.settings.set("infobar_style", other)
+        assert "strip" not in app.screen_vm()["infobar"], "alleen de gidsstrook rekent de strook uit"
     # bij radio geen voorbeeld (geen infobalk), wel gewoon kiezen
     app.settings.set("infobar_style", "klassiek")
 

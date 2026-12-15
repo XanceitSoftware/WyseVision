@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.46 · 2026-12-15
++ Rond en Gidsstrook voor de infobalk | Weergave/infobar_style
+  Rond toont de voortgang als ring om het logo. Gidsstrook laat ook zien wat er op de zender ervoor en erna is, twee uur lang, met een lijn op nu.
+
 ## 1.45 · 2026-12-15
 + Nog vijf stijlen voor de infobalk | Weergave/infobar_style
   Compact, Zijbalk, Smalle rand, Kaarten en Teletekst. Zijbalk en Kaarten tonen ook het programma ná straks. De vier stijlen van 1.44 blijven, en Klassiek blijft de standaard.

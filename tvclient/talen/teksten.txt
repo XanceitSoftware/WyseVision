@@ -7988,3 +7988,43 @@ nl: Compact, Zijbalk, Smalle rand, Kaarten en Teletekst. Zijbalk en Kaarten tone
 en: Compact, Side bar, Thin strip, Cards and Teletext. Side bar and Cards also show the programme after next. The four styles of 1.44 stay, and Classic stays the default.
 fy: Kompakt, Sydbalke, Smelle râne, Kaarten en Teletekst. Sydbalke en Kaarten litte ek it programma nei straks sjen. De fjouwer stilen fan 1.44 bliuwe, en Klassyk bliuwt de standert.
 de: Kompakt, Seitenleiste, Schmaler Rand, Karten und Videotext. Seitenleiste und Karten zeigen auch die Sendung nach der nächsten. Die vier Stile von 1.44 bleiben, und Klassisch bleibt der Standard.
+
+nl: Rond
+en: Round
+fy: Rûn
+de: Rund
+
+nl: Gidsstrook
+en: Guide strip
+fy: Gidsstrook
+de: Programmstreifen
+
+nl: Voortgang als ring om het logo
+en: Progress as a ring around the logo
+fy: Fuortgong as ring om it logo
+de: Fortschritt als Ring um das Logo
+
+nl: Ook de zenders ervoor en erna
+en: Also the channels before and after
+fy: Ek de stjoerders derfoar en dernei
+de: Auch die Sender davor und danach
+
+nl: ◀ ▶  later
+en: ◀ ▶  later
+fy: ◀ ▶  letter
+de: ◀ ▶  später
+
+nl: ▲ ▼  zenders
+en: ▲ ▼  channels
+fy: ▲ ▼  stjoerders
+de: ▲ ▼  Sender
+
+nl: Rond en Gidsstrook voor de infobalk
+en: Round and Guide strip for the info bar
+fy: Rûn en Gidsstrook foar de ynfobalke
+de: Rund und Programmstreifen für die Infoleiste
+
+nl: Rond toont de voortgang als ring om het logo. Gidsstrook laat ook zien wat er op de zender ervoor en erna is, twee uur lang, met een lijn op nu.
+en: Round shows the progress as a ring around the logo. Guide strip also shows what's on the channel before and after, for two hours, with a line at now.
+fy: Rûn lit de fuortgong sjen as ring om it logo. Gidsstrook lit ek sjen wat der op de stjoerder derfoar en dernei is, twa oeren lang, mei in line op no.
+de: Rund zeigt den Fortschritt als Ring um das Logo. Programmstreifen zeigt auch, was auf dem Sender davor und danach läuft, zwei Stunden lang, mit einer Linie bei jetzt.

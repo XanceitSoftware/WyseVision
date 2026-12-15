@@ -617,3 +617,114 @@ class MoreInfobarScreens:
                 continue
             self.text(rx, y + 102, txt, 18, 700, col, anchor="rm", maxw=360)
             rx -= min(self.width(txt, 18, 700), 360) + 20
+
+
+class GuideInfobarScreens:
+    # -- Rond: de voortgang als ring om het logo ---------------------------------------------
+    def draw_infobar_rond(self, ib, clock):
+        self._ib_scrim(470, 205)
+        if clock:
+            self.text(1216, 40, clock, 26, 600, WHITE, anchor="ra")
+        now, nxt = ib.get("now"), ib.get("next")
+        cx, cy, r = 112, 612, 52
+        box = [self.S(cx - r), self.S(cy - r), self.S(cx + r), self.S(cy + r)]
+        self.d.ellipse(box, outline=(70, 78, 92, 255), width=self.S(5))
+        if now and now.get("pct") is not None:
+            self.d.arc(box, -90, -90 + 360 * max(0.0, min(1.0, now["pct"])), fill=self.accent, width=self.S(5))
+        if self.logo_exists(ib):
+            self.logo(ib["uuid"], cx - 36, cy - 23, 72, 46)
+        else:
+            self.text(cx, cy, ib.get("num") or "•", 30, 700, WHITE, anchor="mm", maxw=80)
+        x = 188
+        lbl = ib.get("label", "NU") if ib.get("browse") else ""
+        head = "  ·  ".join(p for p in (ib.get("num", ""), ib.get("name", "")) if p)
+        hx = x
+        if lbl:
+            self.text(hx, 566, lbl, 13, 700, self.accent)
+            hx += self.width(lbl, 13, 700) + 12
+        self.text(hx, 566, head, 14, 600, SOFT, maxw=420)
+        hx += min(self.width(head, 14, 600), 420) + 14
+        self._ib_flags(ib, hx, 566, 13)
+        tw = 1216 - x - (300 if not ib.get("browse") else 340)
+        if now:
+            self.text(x, 586, now["title"], 32, 700, WHITE, maxw=tw)
+            if ib.get("browse"):
+                self._ib_arrows(ib, x + tw + 20, 606, DIM)
+            lx = x
+            first = self._ib_left(now) if now.get("pct") is not None else now["time"]
+            self.text(lx, 632, first, 15, 700, self.accent if now.get("pct") is not None else SOFT)
+            lx += self.width(first, 15, 700) + 14
+            if nxt:
+                rest = f"·   {U.tr(self._ib_next_word(ib))} {nxt['time']}  {nxt['title']}"
+                self.text(lx, 632, rest, 15, 500, DIM, maxw=1216 - lx - 300)
+        else:
+            self.text(x, 586, "Geen programma-informatie", 28, 600, SOFT)
+        if ib.get("browse"):
+            if not ib.get("watching") and ib.get("watching_name"):
+                self.text(1216, 590, "Je kijkt: " + ib["watching_name"], 14, 500, SOFT, anchor="ra", maxw=300)
+            self.text(1216, 640, ib.get("ok", "OK  kijken"), 12, 500, DIM, anchor="ra")
+            return
+        saved = self._ib_dark()
+        try:
+            self.draw_badges(1216, 628, self.fit_badges(ib.get("badges", []), 290), h=24)
+        finally:
+            if saved:
+                U.apply_theme(saved)
+
+    # -- Gidsstrook: de zender met die ervoor en erna, twee uur gids ------------------------
+    def draw_infobar_gidsstrook(self, ib, clock):
+        import time as _t
+        if clock:
+            self.text(1216, 40, clock, 26, 600, WHITE, anchor="ra")
+        st = ib.get("strip")
+        if not st:
+            return self.draw_infobar_rond(ib, clock)
+        rows = st["rows"]
+        rh, gap = 50, 12
+        h = 56 + len(rows) * (rh + gap) + 6
+        x, y, w = 40, 720 - 36 - h, 1200
+        self.rect(x, y, w, h, (12, 15, 22, 230), r=20)
+        gx0, gx1 = x + 220, x + w - 30
+        t0, t1 = st["t0"], st["t1"]
+
+        def tx(ts):
+            return gx0 + (ts - t0) / (t1 - t0) * (gx1 - gx0)
+        tt = t0 + 1800
+        while tt < t1:
+            self.text(tx(tt), y + 16, _t.strftime("%H:%M", _t.localtime(tt)), 12, 600, DIM, anchor="ma")
+            tt += 1800
+        hint = "▲ ▼  zenders   ·   " + ("◀ ▶  later" if ib.get("browse") else "OK  zenderlijst")
+        self.text(x + 24, y + 16, hint, 12, 500, DIM, maxw=190)
+        sel = st.get("sel")
+        for i, r in enumerate(rows):
+            ry = y + 44 + i * (rh + gap)
+            if r["cur"]:
+                self.rect(x + 12, ry - 5, w - 24, rh + 10, (34, 40, 52, 255), r=12)
+            lx = x + 24
+            if self.logos and self.logo(r["uuid"], lx, ry + 5, 64, 40):
+                nx = lx + 74
+            else:
+                self.text(lx, ry + rh / 2, r["num"], 18, 700, self.accent if r["cur"] else SOFT, anchor="lm")
+                nx = lx + 40
+            self.text(nx, ry + rh / 2, r["name"], 15, 700 if r["cur"] else 500, WHITE if r["cur"] else SOFT,
+                      anchor="lm", maxw=gx0 - nx - 12)
+            if not r["events"]:
+                self.text(gx0 + 14, ry + rh / 2, "Geen programma-informatie", 14, 500, DIM, anchor="lm")
+            for e in r["events"]:
+                xa, xb = max(gx0, tx(e["start"])), min(gx1, tx(e["stop"]))
+                if xb - xa < 8:
+                    continue
+                live = e["start"] <= st["now"] < e["stop"]
+                chosen = r["cur"] and ((sel is not None and e["start"] == sel) or (sel is None and live))
+                col = (58, 70, 86, 255) if chosen else ((36, 46, 60, 255) if live else (26, 32, 42, 255))
+                self.rect(xa + 2, ry, xb - xa - 4, rh, col, r=8)
+                if chosen:
+                    self.outline(xa + 2, ry, xb - xa - 4, rh, r=8, color=self.accent, width=2)
+                if xb - xa > 40:
+                    self.text(xa + 14, ry + rh / 2, e["title"], 15, 600 if live or chosen else 500,
+                              WHITE if live or chosen else SOFT, anchor="lm", maxw=xb - xa - 28)
+        nx = tx(st["now"])
+        if gx0 <= nx <= gx1:
+            self.rect(nx - 1, y + 36, 2, h - 44, self.accent)
+        if ib.get("rec") or ib.get("remind"):
+            self._ib_flags(ib, gx1 - 260, y + 16, 12)
