@@ -1,4 +1,4 @@
-"""Bouwt het Wysevision-boek (A4) met reportlab.
+"""Bouwt het Wysevision-boek (A4 en 17 x 24 cm) met reportlab.
 
     python3 build.py            # beide uitvoeren
     python3 build.py thuis      # Wysevision-handleiding.pdf: om zelf te printen, met omslag
@@ -80,7 +80,7 @@ class Layout:
 L = Layout("thuis")
 
 # -- stijlen ---------------------------------------------------------------------
-body = ParagraphStyle("body", fontName="Inter", fontSize=10 if KLEIN else 10.5, leading=14.5 if KLEIN else 15.5,
+body = ParagraphStyle("body", embeddedHyphenation=1, fontName="Inter", fontSize=10 if KLEIN else 10.5, leading=14.5 if KLEIN else 15.5,
                       textColor=INK, spaceAfter=6 if KLEIN else 7)
 lead = ParagraphStyle("lead", parent=body, fontSize=12, leading=18, textColor=INK, spaceAfter=10)
 h1 = ParagraphStyle("h1", fontName="Inter-ExtraBold", fontSize=26, leading=31, textColor=INK, spaceAfter=10)
@@ -91,9 +91,11 @@ h3 = ParagraphStyle("h3", fontName="Inter-SemiBold", fontSize=11.5, leading=16, 
 cap = ParagraphStyle("cap", fontName="Inter-Italic", fontSize=8.5, leading=12, textColor=GREY, spaceBefore=3,
                      spaceAfter=12, alignment=1)
 bullet = ParagraphStyle("bul", parent=body, leftIndent=14, bulletIndent=2, spaceAfter=3)
-cell = ParagraphStyle("cell", fontName="Inter", fontSize=8.8, leading=12, textColor=INK)
-cellh = ParagraphStyle("cellh", fontName="Inter-SemiBold", fontSize=9, leading=12.5, textColor=colors.white)
-code = ParagraphStyle("code", fontName="Courier", fontSize=9, leading=12.5, textColor=INK)
+cell = ParagraphStyle("cell", fontName="Inter", fontSize=8.8, leading=12, textColor=INK, embeddedHyphenation=1)
+cellh = ParagraphStyle("cellh", fontName="Inter-SemiBold", fontSize=9, leading=12.5, textColor=colors.white,
+                       embeddedHyphenation=1)
+code = ParagraphStyle("code", fontName="Courier", fontSize=9, leading=12.5, textColor=INK, leftIndent=16,
+                      firstLineIndent=-16)       # te lange regel: verder op de volgende, iets ingesprongen
 box = ParagraphStyle("box", parent=body, fontSize=10, leading=14.5, spaceAfter=0)
 dt = ParagraphStyle("dt", parent=body, fontName="Inter-Bold", spaceAfter=1, keepWithNext=1)
 dd = ParagraphStyle("dd", parent=body, leftIndent=14, spaceAfter=8)
@@ -109,6 +111,9 @@ for kind, *rest in BOOK:
 CHAPTER_NO["Woordenlijst"] = len(CHAPTER_NO) + 1
 _INDEX = [(term, re.compile(pat, re.I)) for term, pat in INDEX_TERMS]
 INDEX_SEEN = set()       # per hoofdstuk telt elk trefwoord één keer: het register blijft overzichtelijk
+
+
+BREAK_SLASH = '/<font size="0.1"> </font>'      # breekplek na een / zonder zichtbare spatie
 
 
 def esc(s):
@@ -127,6 +132,8 @@ def rich(s, index=True):
     """**vet**, *cursief*, `code`, [[Hoofdstuktitel]] → 'hoofdstuk N', plus registertags."""
     plain = s
     s = esc(s)
+    # lange paden en adressen mogen na een / afbreken (onzichtbare breekruimte), niet midden in een woord
+    s = re.sub(r"[^\s<>]{18,}", lambda m: m.group(0).replace("/", BREAK_SLASH) if "/" in m.group(0) else m.group(0), s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     s = re.sub(r"(?<![\w*])\*(?!\*)(.+?)(?<!\*)\*(?![\w*])", r"<i>\1</i>", s)
     s = re.sub(r"`(.+?)`", r'<font name="Courier" size="9.5">\1</font>', s)
@@ -298,31 +305,40 @@ def cover_art(c, ox=0, oy=0, full_w=None, full_h=None, bleed=0):
     c.saveState()
     c.setFillColor(NAVY)
     c.rect(ox - bleed, oy - bleed, (full_w or W) + 2 * bleed, (full_h or H) + 2 * bleed, fill=1, stroke=0)
+    # ontworpen op A4; een kleiner boek (17 x 24 heeft bijna dezelfde verhouding) krijgt het geheel verkleind
+    sc = W / A4[0]
+    c.translate(ox, oy)
+    c.scale(sc, sc)
+    ox = oy = 0
+    W_, H_ = A4
+    p = c.beginPath()
+    p.rect(-bleed / sc, -bleed / sc, (full_w or W) / sc + 2 * bleed / sc, (full_h or H) / sc + 2 * bleed / sc)
+    c.clipPath(p, stroke=0, fill=0)
     c.setFillColor(colors.HexColor("#0f2a2c"))
-    c.circle(ox + W - 40 * mm, oy + H - 50 * mm, 95 * mm, fill=1, stroke=0)
+    c.circle(ox + W_ - 40 * mm, oy + H_ - 50 * mm, 95 * mm, fill=1, stroke=0)
     m = 22 * mm
-    c.drawImage(os.path.join(HERE, "img/mark.png"), ox + m, oy + H - 62 * mm, 24 * mm, 24 * mm, mask="auto")
+    c.drawImage(os.path.join(HERE, "img/mark.png"), ox + m, oy + H_ - 62 * mm, 24 * mm, 24 * mm, mask="auto")
     c.setFillColor(colors.white)
     c.setFont("Inter-Bold", 26)
-    c.drawString(ox + m + 30 * mm, oy + H - 50 * mm, "Wyse")
+    c.drawString(ox + m + 30 * mm, oy + H_ - 50 * mm, "Wyse")
     c.setFillColor(TEAL_L)
-    c.drawString(ox + m + 30 * mm + pdfmetrics.stringWidth("Wyse", "Inter-Bold", 26), oy + H - 50 * mm, "vision")
+    c.drawString(ox + m + 30 * mm + pdfmetrics.stringWidth("Wyse", "Inter-Bold", 26), oy + H_ - 50 * mm, "vision")
     c.setFillColor(colors.white)
     c.setFont("Inter-ExtraBold", 44)
-    c.drawString(ox + m, oy + H - 118 * mm, "Het complete")
-    c.drawString(ox + m, oy + H - 136 * mm, "handboek")
+    c.drawString(ox + m, oy + H_ - 118 * mm, "Het complete")
+    c.drawString(ox + m, oy + H_ - 136 * mm, "handboek")
     c.setFont("Inter", 15)
     c.setFillColor(SOFT)
-    c.drawString(ox + m, oy + H - 150 * mm, "Je eigen tv-ontvanger met tvheadend")
-    c.drawString(ox + m, oy + H - 157 * mm, "Kijken, instellen en beheren")
-    iw = W - 2 * m
+    c.drawString(ox + m, oy + H_ - 150 * mm, "Je eigen tv-ontvanger met tvheadend")
+    c.drawString(ox + m, oy + H_ - 157 * mm, "Kijken, instellen en beheren")
+    iw = W_ - 2 * m
     c.drawImage(os.path.join(HERE, "img/18-menu.jpg"), ox + m, oy + 38 * mm, iw, iw * 9 / 16)
     c.setStrokeColor(colors.HexColor("#263040"))
     c.rect(ox + m, oy + 38 * mm, iw, iw * 9 / 16, fill=0, stroke=1)
     c.setFillColor(SOFT)
     c.setFont("Inter", 10)
     c.drawString(ox + m, oy + 24 * mm, f"Versie {VERSION}  ·  december 2026")
-    c.drawRightString(ox + W - m, oy + 24 * mm, "Xanceit Software")
+    c.drawRightString(ox + W_ - m, oy + 24 * mm, "Xanceit Software")
     c.restoreState()
 
 
@@ -389,11 +405,52 @@ def callout(kind, text):
     return [Spacer(1, 4), t, Spacer(1, 10)]
 
 
+def soft_hyphens(text, room, st):
+    """Woorden die niet in een smalle kolom passen een afbreekplek geven (Nederlandse lettergrepen),
+    zodat ze met een streepje afbreken in plaats van ergens midden in het woord."""
+    if room is None:
+        return text
+    try:
+        import pyphen
+    except ImportError:
+        return text
+    dic = pyphen.Pyphen(lang="nl_NL")
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    def fix(m):
+        w = m.group(0)
+        if stringWidth(w, st.fontName, st.fontSize) <= room or "-" in w:
+            return w
+        return dic.inserted(w, hyphen="\u00ad")
+    return re.sub(r"[A-Za-zÀ-ÿ\-]{8,}", fix, text)
+
+
+def fit_columns(rows, widths):
+    """Een kolom minstens zo breed als zijn langste woord (als dat kan): ruimte lenen van de breedste kolom.
+    Zo breken korte kolommen in het kleine boekformaat niet midden in een woord."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    widths = list(widths)
+    for i in range(len(widths)):
+        words = [w for r in rows for w in re.sub(r"[*`\[\]]", "", str(r[i])).split() if "/" not in w]
+        need = max((stringWidth(w, "Inter-SemiBold" if r is rows[0] else "Inter", 9) for r in rows
+                    for w in re.sub(r"[*`\[\]]", "", str(r[i])).split() if "/" not in w), default=0) + 13
+        if widths[i] >= need:
+            continue
+        j = max(range(len(widths)), key=lambda k: widths[k] if k != i else -1)
+        give = min(need - widths[i], widths[j] * 0.25)
+        widths[i] += give
+        widths[j] -= give
+    return widths
+
+
 def table(rows, widths=None, total=None):
     head, *rest = rows
-    data = [[Paragraph(rich(x, False), cellh) for x in head]] + [[Paragraph(rich(x), cell) for x in r] for r in rest]
     if widths:
         widths = [(total or L.TW) * w for w in widths]
+        widths = fit_columns(rows, widths)
+    room = [w - 12 for w in widths] if widths else [None] * len(head)
+    data = [[Paragraph(soft_hyphens(rich(x, False), room[i], cellh), cellh) for i, x in enumerate(head)]] + \
+           [[Paragraph(soft_hyphens(rich(x), room[i], cell), cell) for i, x in enumerate(r)] for r in rest]
     t = Table(data, colWidths=widths, repeatRows=1)
     st = [("BACKGROUND", (0, 0), (-1, 0), INK), ("VALIGN", (0, 0), (-1, -1), "TOP"),
           ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 6),
@@ -450,7 +507,12 @@ def shot3(a, b, c, caption, width=0.9):
 
 
 def codeblock(lines):
-    ps = [Paragraph(esc(ln).replace(" ", "&nbsp;") or "&nbsp;", code) for ln in lines]
+    def keep(ln):                            # inspringing en dubbele spaties houden, gewone spaties mogen breken
+        lead = len(ln) - len(ln.lstrip(" "))
+        body_ = re.sub(r"  +", lambda m: "&nbsp;" * len(m.group(0)), esc(ln.lstrip(" ")))
+        body_ = re.sub(r"[^\s]{30,}", lambda m: m.group(0).replace("/", BREAK_SLASH), body_)
+        return "&nbsp;" * lead + body_
+    ps = [Paragraph(keep(ln) or "&nbsp;", code) for ln in lines]
     t = Table([[p] for p in ps], colWidths=[L.TW])
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), ROW), ("LEFTPADDING", (0, 0), (-1, -1), 10),
                            ("TOPPADDING", (0, 0), (-1, -1), 1), ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
@@ -772,24 +834,31 @@ def build_cover(path, pages):
         c.setFont("Inter-Bold", fs)
         c.drawCentredString(0, -fs / 3, f"Wysevision  ·  het complete handboek  ·  versie {VERSION}")
     c.restoreState()
-    # achterkant links
+    # achterkant links (ontworpen op A4, net als de voorkant geschaald)
+    c.saveState()
+    sc = W / A4[0]
+    c.translate(b, b)
+    c.scale(sc, sc)
+    b_keep, b = b, 0
     m = 22 * mm
     x = b + m
     c.setFillColor(colors.white)
     c.setFont("Inter-ExtraBold", 22)
-    c.drawString(x, b + H - 50 * mm, "Tv kijken zoals jij het wilt")
+    c.drawString(x, b + A4[1] - 50 * mm, "Tv kijken zoals jij het wilt")
     text = ("Wysevision maakt van een kleine Dell Wyse 3040 een complete tv-ontvanger voor je tvheadend-server. "
             "Dit handboek neemt je mee van het installeren tot het dagelijks gebruik: zappen met de minigids, "
             "pauzeren en terugspoelen, opnemen, de tv-gids, radio, YouTube, Twitch, Spotify en teletekst. "
             "Voor beheerders staat erin hoe je tvheadend zelf opzet, hoe je de Wyse op afstand beheert, en hoe je "
             "onderweg je eigen zenders kijkt.")
     p = Paragraph(text, ParagraphStyle("back", parent=lead, textColor=SOFT, fontSize=12.5, leading=19.5))
-    w, h = p.wrap(W - 2 * m, 120 * mm)
-    p.drawOn(c, x, b + H - 62 * mm - h)
-    c.drawImage(os.path.join(HERE, "img/04-tvgids.jpg"), x, b + 70 * mm, W - 2 * m, (W - 2 * m) * 9 / 16)
+    w, h = p.wrap(A4[0] - 2 * m, 120 * mm)
+    p.drawOn(c, x, b + A4[1] - 62 * mm - h)
+    c.drawImage(os.path.join(HERE, "img/04-tvgids.jpg"), x, b + 70 * mm, A4[0] - 2 * m, (A4[0] - 2 * m) * 9 / 16)
     c.setFillColor(SOFT)
     c.setFont("Inter", 9)
     c.drawString(x, b + 24 * mm, f"Versie {VERSION}  ·  github.com/XanceitSoftware/WyseVision")
+    c.restoreState()
+    b = b_keep
     c.showPage()
     c.save()
     return spine
@@ -842,6 +911,10 @@ def pad_to_four(path, pages):
 
 if __name__ == "__main__":
     modes = sys.argv[1:] or ["thuis", "drukkerij"]
+    if not os.environ.get("BOEKMAAT"):            # altijd ook het boek in 17 x 24 cm (eigen proces: andere maten)
+        import subprocess
+        klein = subprocess.Popen([sys.executable, __file__] + modes, env=dict(os.environ, BOEKMAAT="170x240"),
+                                 stdout=subprocess.PIPE, text=True)
     if "thuis" in modes:
         n = build(os.path.join(HERE, "..", "Wysevision-handleiding-170x240.pdf" if KLEIN else
                                "Wysevision-handleiding.pdf"), "thuis")
@@ -853,7 +926,15 @@ if __name__ == "__main__":
         n = pad_to_four(os.path.join(out, "binnenwerk.pdf"), n)
         spine = build_cover(os.path.join(out, "omslag.pdf"), n)
         print(f"drukkerij: {n} pagina's, rug {spine / mm:.1f} mm")
-        if os.environ.get("RUG_MM"):                     # rugdikte uit de calculator van de drukker
+        if os.environ.get("RUG_MM") and KLEIN:
+            print("hardcover-omslag 17x24: nog niet, eerst de maten van de drukker")
+        elif os.environ.get("RUG_MM"):                     # rugdikte uit de calculator van de drukker
             cw, ch = build_cover_hardcover(os.path.join(out, "omslag-hardcover.pdf"), float(os.environ["RUG_MM"]), n)
             print(f"hardcover-omslag: {cw:.1f} x {ch:.1f} mm (rug {os.environ['RUG_MM']} mm)")
+    if not os.environ.get("BOEKMAAT"):
+        for line in klein.communicate()[0].splitlines():
+            if line != "klaar":
+                print("17x24 " + line)
+        if klein.returncode:
+            sys.exit("17x24: mislukt")
     print("klaar")

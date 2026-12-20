@@ -1,12 +1,20 @@
 # Het Wysevision-boek bouwen
 
-Twee uitvoeren uit één bron:
+Twee boekmaten, elk met twee uitvoeren, uit één bron. `build.py` bouwt ze altijd allebei:
 
 | Bestand | Voor |
 |---|---|
 | `docs/Wysevision-handleiding.pdf` | Zelf printen of op een scherm lezen. A4, met omslag. |
 | `docs/druk/binnenwerk.pdf` | De drukkerij. A4 met 3 mm afloop rondom (216 × 303 mm), gespiegelde marges, hoofdstukken en delen op een rechterpagina. |
 | `docs/druk/omslag.pdf` | De drukkerij. Achterkant, rug en voorkant op één vel, met 3 mm afloop. |
+| `docs/Wysevision-handleiding-170x240.pdf` | Hetzelfde boek in 17 × 24 cm, om te lezen. |
+| `docs/druk-170x240/binnenwerk.pdf` | De drukkerij, 17 × 24 cm met 3 mm afloop (176 × 246 mm). |
+| `docs/druk-170x240/omslag.pdf` | Omslag in 17 × 24 cm (het A4-ontwerp verkleind; de verhouding is bijna gelijk). |
+
+In 17 × 24 is de tekst 10 pt in plaats van 10,5 pt, staan de schermafbeeldingen breder in de bladspiegel
+(even groot als in A4), krijgen smalle tabelkolommen ruimte voor hun langste woord en breken lange paden na
+een `/`. De inhoud is precies dezelfde. De hardcover-omslag (`RUG_MM`) is alleen er voor A4: voor 17 × 24
+zijn eerst de maten van de drukker nodig.
 
 ## Bouwen (Debian/Ubuntu)
 
