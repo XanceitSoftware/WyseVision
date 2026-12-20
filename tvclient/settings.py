@@ -61,6 +61,8 @@ INFOBAR_DESC = {"klassiek": "Het vertrouwde paneel", "beeld": "Zonder kader, rus
                 "gidsstrook": "Ook de zenders ervoor en erna"}
 
 DEFAULTS = {
+    "zapruis": False,             # sneeuw bij het zappen (verstopt: zie zapruis.py)
+    "zapruis_found": False,
     "infobar_style": "klassiek",
     "home_style": "klassiek",
     "signal": True,
@@ -314,6 +316,10 @@ def build_menu(app):
                INFOBAR_STYLES, st["infobar_style"], s("infobar_style")),
         choice("home_style", "Startscherm", "Hoe het startscherm eruitziet; OK laat een voorbeeld zien",
                HOME_STYLES, st["home_style"], s("home_style")),
+    ] + ([
+        choice("zapruis", "Zapruis", "Sneeuw en ruis bij het overschakelen, zoals vroeger op een analoge tv",
+               ONOFF, st["zapruis"], s("zapruis")),
+    ] if st["zapruis_found"] else []) + [
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),
         choice("signal", "Signaal meten", "Uit als je alleen IPTV kijkt, of als het je niet interesseert",

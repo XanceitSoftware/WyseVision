@@ -21,6 +21,7 @@ from .settings import Settings, build_menu  # noqa: F401  (build_menu: oude impo
 from .settingsview import SettingsViewMixin
 from .changelog import WhatsNewMixin
 from .homestyles import HomeStylesMixin
+from .zapruis import ZapruisMixin
 from . import taal
 from . import wifi
 from .iradio import LogoCache, MixedIcons
@@ -78,7 +79,7 @@ LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name", "infoba
 def is_list_choice(item_id):
     return item_id in LIST_CHOICES or item_id.startswith("long-")
 
-class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ExtrasMixin, SetupMixin):
+class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
         cfg.setdefault("tvheadend", {})
@@ -333,6 +334,8 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ExtrasMixin, SetupM
         self._save_state()
         if show_info and svc == "tv" and self.settings["infobar_seconds"]:
             self.show("infobar", self.settings["infobar_seconds"])
+        if show_info and svc == "tv":
+            self.zapruis_start()                   # verstopte sneeuw bij het zappen (zapruis.py)
         self.dirty = True
 
     def zap_list(self):
@@ -1047,6 +1050,9 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ExtrasMixin, SetupM
         t = time.time()
         vm = {"clock": hm(t), "logos": self.settings["show_logos"], "numbers": self.settings["show_numbers"],
               "logo_accent": self.settings["logo_accent"]}
+        zr = self.zapruis_frame(t)
+        if zr is not None and self.svc == "tv" and not self.overlay and not self.standby:
+            vm["zapruis"] = zr
         if getattr(self, "shutting_down", None):
             vm["standby"] = {"text": "Wysevision wordt uitgeschakeld…" if self.shutting_down == "poweroff"
                              else "Wysevision start opnieuw op…"}

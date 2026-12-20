@@ -6,6 +6,9 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.48 · 2026-12-20
+- Een verrassing voor wie vaak genoeg op de versie drukt
+
 ## 1.47 · 2026-12-20
 + Kies hoe het startscherm eruitziet | Weergave/home_style
   Naast Klassiek nu ook Live (wat er nu op tv is groot, met het echte beeld in een kader en de knoppen als één rij) en Rijen (je favoriete zenders, opnames om verder te kijken en je apps). OK laat een voorbeeld zien.

@@ -323,6 +323,8 @@ class SettingsViewMixin:
             self.sv.update(back=self.sv["row"], sub=it["sub"], row=0, top=0)
             _m, _t, rows, _ti = self.sv_build()
             self._sv_fix(rows)
+        elif it["id"] == "info-Versie" and self.sv["sub"] == "about":
+            self.zapruis_egg()                         # er zit iets verstopt…
         elif it["id"] == "language":
             self.open_language_picker()
         elif it["kind"] == "choice" and is_list_choice(it["id"]):

@@ -352,7 +352,7 @@ class Painter:
 
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
-                 "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings",
+                 "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings", "zapruis",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
                  "themes", "themeedit", "screensaver", "signal", "weather", "whatsnew")
@@ -364,6 +364,8 @@ class Painter:
         self.img = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img, "RGBA")
         clock = vm.get("clock", "")
+        if vm.get("zapruis") is not None:
+            self.draw_zapruis(vm["zapruis"])    # onder al het andere: de infobalk staat erboven
         if vm.get("standby"):
             self.draw_standby(vm["standby"], clock)
             return self.img
@@ -2663,11 +2665,12 @@ from .sigmeter_ui import SignalScreens  # noqa: E402
 from .weather_ui import WeatherScreens
 from .settings_ui import SettingsScreens
 from .infobar_ui import InfobarScreens, MoreInfobarScreens, GuideInfobarScreens
-from .homestyles_ui import HomeStyleScreens  # noqa: E402
+from .homestyles_ui import HomeStyleScreens
+from .zapruis import ZapruisScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
              WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens, GuideInfobarScreens,
-             HomeStyleScreens):
+             HomeStyleScreens, ZapruisScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

@@ -8150,3 +8150,50 @@ nl: Naast Klassiek nu ook Live (wat er nu op tv is groot, met het echte beeld in
 en: Besides Classic there is now Live (what's on TV now in large, with the real picture in a frame and the buttons in one row) and Rows (your favourite channels, recordings to continue and your apps). OK shows a preview.
 fy: Njonken Klassyk no ek Live (wat der no op tv is grut, mei it echte byld yn in kader en de knoppen as ien rige) en Rigen (dyn favorite stjoerders, opnames om fierder te sjen en dyn apps). OK lit in foarbyld sjen.
 de: Neben Klassisch jetzt auch Live (was gerade im TV läuft, groß, mit dem echten Bild in einem Rahmen und den Tasten in einer Reihe) und Reihen (deine Lieblingssender, Aufnahmen zum Weiterschauen und deine Apps). OK zeigt eine Vorschau.
+
+# == Zapruis (1.48) =================================================================
+
+nl: Zapruis
+en: Channel-change static
+fy: Zapruis
+de: Umschaltrauschen
+
+nl: Sneeuw en ruis bij het overschakelen, zoals vroeger op een analoge tv
+en: Snow and static when changing channels, like an old analogue TV
+fy: Snie en ruis by it oerskeakeljen, lykas froeger op in analoge tv
+de: Schnee und Rauschen beim Umschalten, wie früher bei einem analogen Fernseher
+
+nl: Nog {a} keer…
+en: {a} more times…
+fy: Noch {a} kear…
+de: Noch {a} Mal…
+
+nl: Nog 1 keer…
+en: 1 more time…
+fy: Noch 1 kear…
+de: Noch 1 Mal…
+
+nl: Zapruis aan
+en: Channel-change static on
+fy: Zapruis oan
+de: Umschaltrauschen an
+
+nl: Zapruis uit
+en: Channel-change static off
+fy: Zapruis út
+de: Umschaltrauschen aus
+
+nl: Bij het overschakelen sneeuwt het even, zoals vroeger
+en: When you change channels it snows for a moment, like the old days
+fy: By it oerskeakeljen sneit it efkes, lykas froeger
+de: Beim Umschalten schneit es kurz, wie früher
+
+nl: uitzetten bij Uiterlijk
+en: turn off under Appearance
+fy: útsette by Uterlik
+de: ausschalten unter Aussehen
+
+nl: Een verrassing voor wie vaak genoeg op de versie drukt
+en: A surprise for anyone who presses the version often enough
+fy: In ferrassing foar wa't faak genôch op de ferzje drukt
+de: Eine Überraschung für alle, die oft genug auf die Version drücken

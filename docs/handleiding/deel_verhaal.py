@@ -111,6 +111,7 @@ DAG9 = [
 ]
 DAG10 = [
     ("12:22", "1.47", "Het startscherm in drie stijlen: Klassiek, Live en Rijen", True),
+    ("12:45", "1.48", "Iets verstopts, voor wie vaak genoeg op de versie drukt", False),
 ]
 
 CHAPTERS = [
@@ -160,7 +161,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "35"],
+["Tests die bij elke versie draaien", "1", "36"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

@@ -1168,6 +1168,7 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         self.signal_tick(t)
         self.audio_tick(t)
         self.weather_tick(t)
+        self.zapruis_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True

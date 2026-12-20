@@ -377,6 +377,13 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 `settings_goto(onderdeel, id)` springt naar een regel, ook in een eigen scherm; `open_settings_at`,
 `set_sec` en `set_item` blijven werken.
 
+## Zapruis (paaseitje)
+
+Standaard uit en niet te zien. Zeven keer snel OK op **Versie** in Instellingen → Systeem → Over deze Wyse zet
+hem aan (en nog eens zeven keer weer uit); daarna staat de regel Zapruis ook bij Uiterlijk. Bij het zappen
+sneeuwt het dan tot het beeld er is (minstens 0,8 en hooguit 3 seconden), met de infobalk erboven. Zes
+sneeuwbeelden worden één keer gemaakt en daarna alleen over het beeld gelegd (`zapruis.py`).
+
 ## Stijlen van het startscherm
 
 Instellingen → Uiterlijk → Startscherm (`home_style`): Klassiek (standaard, `extras.draw/key_home`), Live en
