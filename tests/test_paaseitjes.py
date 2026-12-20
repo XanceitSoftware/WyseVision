@@ -49,14 +49,29 @@ def run(shots=None):
     settings_tabs = app.screen_vm  # noqa: F841
     from tvclient import settingsview as SV
     tabs, subs = SV.build_tabs(app.menu(), app.sv_extra_top())
-    assert not any(r["kind"] == "head" and r["label"] == "Geheim" for _k, _n, rows in tabs for r in rows)
-    assert not any(r["kind"] == "row" and r["it"].get("sub") == "secret" for _k, _n, rows in tabs for r in rows)
+    sysrows = tabs[-1][2]
+    assert tabs[-1][0] == "systeem" and any(r["kind"] == "head" and r["label"] == "Paaseitjes" for r in sysrows)
+    assert any(r["kind"] == "row" and r["it"].get("sub") == "secret" for r in sysrows), "gewoon te vinden"
+    # via het menu zelf: Systeem → Paaseitjes → OK
+    app.settings_goto("Paaseitjes", "zapruis")
+    assert app.sv["sub"] == "secret"
+    app.on_key("BACK")
+    assert app.sv["sub"] is None
+    sel = next(r for r in app.screen_vm()["settings"]["rows"] if r.get("sel"))
+    assert sel["label"] == "Paaseitjes"
+    # Versie in het tabblad Systeem zelf (bij Updates) werkt ook
+    app.settings_goto("Updates", "info-Versie")
+    assert app.sv["sub"] is None
+    for _ in range(7):
+        app.on_key("OK")
+    assert app.sv["sub"] == "secret"
+    app.on_key("BACK")
     assert [r["it"]["id"] for r in subs["secret"]] == KEYS
     app.settings_goto("Systeem", "info-Versie")
     for _ in range(7):
         app.on_key("OK")
     v = app.screen_vm()["settings"]
-    assert v["sub"] == "Geheim menu" and [r["label"] for r in v["rows"]] == [l for _k, l, _d in eggs.EGGS]
+    assert v["sub"] == "Paaseitjes" and [r["label"] for r in v["rows"]] == [l for _k, l, _d in eggs.EGGS]
     assert all(r["toggle"] is False for r in v["rows"])
     if shots:
         demo.shot(app, p, "geheim-menu.png", shots)

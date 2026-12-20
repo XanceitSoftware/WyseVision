@@ -805,7 +805,7 @@ def build_menu(app):
     return [("Weergave", weergave), ("Schermbeveiliging", schermbev), ("Weer", weer), ("Beeld", beeld), ("Geluid", geluid), ("Kijken", kijken), ("Programma-info", tmdb_items),
             ("Zenders & gids", zenders), ("Tvheadend", tvh),
             ("Afstandsbediening", remote), ("Netwerk", netwerk), ("Onderweg", onderweg), ("YouTube", youtube), ("Twitch", twitch), ("Spotify", spot), ("AirPlay", ap_items), ("Meldingen", meldingen), ("ntfy", ntfy_items), ("Jellyfin", jf_items), ("Cd-speler", cd_items), ("Updates", updates), ("Systeem", systeem),
-            ("Geheim", geheim)]
+            ("Paaseitjes", geheim)]
 
 
 def accent_choices(current):

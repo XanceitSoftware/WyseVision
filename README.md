@@ -377,11 +377,10 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 `settings_goto(onderdeel, id)` springt naar een regel, ook in een eigen scherm; `open_settings_at`,
 `set_sec` en `set_item` blijven werken.
 
-## Paaseitjes en het geheime menu
+## Paaseitjes
 
-Alles staat standaard uit en is nergens te zien. Zeven keer snel OK op **Versie** in Instellingen → Systeem →
-Over deze Wyse, of OK daar drie seconden vasthouden, opent het **Geheim menu**: een eigen scherm in de instellingen zonder regel of kopje in een
-tabblad (`HIDDEN` in `settingsview.py`). Daar zet je elk paaseitje los aan of uit (`eggs.py`):
+Alles staat standaard uit. In Instellingen → Systeem → **Paaseitjes** zet je elk paaseitje los aan of uit
+(`eggs.py`). Zeven keer OK, of OK drie seconden vasthouden, op een regel **Versie** brengt je er ook.
 
 - **Zapruis**: bij het zappen sneeuwt het tot het beeld er is (minstens 0,8 en hooguit 3 seconden), met de
   infobalk erboven. Zes sneeuwbeelden worden één keer gemaakt en daarna alleen over het beeld gelegd (`zapruis.py`).

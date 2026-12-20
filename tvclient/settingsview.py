@@ -22,7 +22,7 @@ TABS = [
     ("apps", "Apps", ["YouTube", "Twitch", "Spotify", "AirPlay", "Jellyfin", "Cd-speler", "Weer"]),
     ("meldingen", "Meldingen", ["Meldingen", "ntfy"]),
     ("verbinding", "Verbinding", ["Tvheadend", "Netwerk", "Onderweg"]),
-    ("systeem", "Systeem", ["Systeem", "Updates"]),
+    ("systeem", "Systeem", ["Systeem", "Updates", "Paaseitjes"]),
 ]
 # regels die beter in een ander tabblad passen: (onderdeel, id) -> (tabblad, kopje)
 MOVES = {("Weergave", "signal"): ("kijken", "Signaal"),
@@ -38,10 +38,11 @@ SUBPAGES = {
              lambda sec, it: sec == "Afstandsbediening" and it["id"].startswith("long-")),
     "about": ("Over deze Wyse", "Versie, netwerkadres, temperatuur, geheugen en hoe lang de Wyse al aan staat.",
               lambda sec, it: sec == "Systeem" and it["id"] in ABOUT_IDS),
-    "secret": ("Geheim menu", "Paaseitjes. Alles staat standaard uit.",
-               lambda sec, it: sec == "Geheim"),
+    "secret": ("Paaseitjes", "Verborgen grapjes: zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en "
+                             "seizoensgrapjes. Alles staat standaard uit.",
+               lambda sec, it: sec == "Paaseitjes"),
 }
-HIDDEN = {"secret"}      # geen regel in een tabblad: alleen te openen via zeven keer OK op Versie
+HIDDEN = set()           # schermen zonder regel in een tabblad (Paaseitjes is sinds 1.49.2 gewoon zichtbaar)
 AREA = 476          # hoogte voor regels (168 .. 644); in een eigen scherm (zonder tabbladen) 124 .. 644
 AREA_SUB = 520
 ROW_H, HEAD_H = 50, 34
@@ -332,7 +333,7 @@ class SettingsViewMixin:
             self.sv.update(back=self.sv["row"], sub=it["sub"], row=0, top=0)
             _m, _t, rows, _ti = self.sv_build()
             self._sv_fix(rows)
-        elif it["id"] == "info-Versie" and self.sv["sub"] == "about":
+        elif it["id"] == "info-Versie":
             self.version_egg()                         # er zit iets verstopt…
         elif it["id"] == "language":
             self.open_language_picker()

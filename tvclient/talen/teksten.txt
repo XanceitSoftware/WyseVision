@@ -8339,3 +8339,23 @@ nl: De verstopte plek reageert nu ook als je OK even vasthoudt
 en: The hidden spot now also responds when you hold OK for a moment
 fy: It ferstoppe plak reagearret no ek ast OK efkes fêsthâldst
 de: Die versteckte Stelle reagiert jetzt auch, wenn du OK kurz gedrückt hältst
+
+nl: Paaseitjes
+en: Easter eggs
+fy: Peaske-aikes
+de: Ostereier
+
+nl: Verborgen grapjes: zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en seizoensgrapjes. Alles staat standaard uit.
+en: Hidden jokes: channel-change static, channel 999, end credits, test card, pixel mode and seasonal jokes. Everything is off by default.
+fy: Ferburgen grapkes: zapruis, kanaal 999, ôftiteling, testbyld, pikselmodus en seizoensgrapkes. Alles stiet standert út.
+de: Versteckte Scherze: Umschaltrauschen, Kanal 999, Abspann, Testbild, Pixelmodus und Jahreszeitenscherze. Standardmäßig ist alles aus.
+
+nl: Paaseitjes staan nu gewoon in Instellingen → Systeem
+en: Easter eggs are now simply in Settings → System
+fy: Peaske-aikes steane no gewoan yn Ynstellingen → Systeem
+de: Ostereier findest du jetzt einfach unter Einstellungen → System
+
+nl: Zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en seizoensgrapjes zet je daar los aan of uit. Alles staat standaard uit.
+en: Turn channel-change static, channel 999, end credits, test card, pixel mode and seasonal jokes on or off there, one by one. Everything is off by default.
+fy: Zapruis, kanaal 999, ôftiteling, testbyld, pikselmodus en seizoensgrapkes setsto dêr los oan of út. Alles stiet standert út.
+de: Umschaltrauschen, Kanal 999, Abspann, Testbild, Pixelmodus und Jahreszeitenscherze schaltest du dort einzeln an oder aus. Standardmäßig ist alles aus.

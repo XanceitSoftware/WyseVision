@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.49.2 · 2026-12-20
++ Paaseitjes staan nu gewoon in Instellingen → Systeem | Paaseitjes/zapruis
+  Zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en seizoensgrapjes zet je daar los aan of uit. Alles staat standaard uit.
+
 ## 1.49.1 · 2026-12-20
 - Het startscherm liep vast als je in de keuzelijst van Live naar Rijen ging
 - De verstopte plek reageert nu ook als je OK even vasthoudt

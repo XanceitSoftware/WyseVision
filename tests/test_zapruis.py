@@ -81,7 +81,7 @@ def run(shots=None):
 
     # weer uit in het geheime menu
     app.switch_svc("tv")
-    app.settings_goto("Geheim", "zapruis")
+    app.settings_goto("Paaseitjes", "zapruis")
     assert app.sv["sub"] == "secret"
     app.on_key("OK")
     assert not app.settings["zapruis"]

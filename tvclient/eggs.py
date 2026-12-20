@@ -1,7 +1,7 @@
 """Paaseitjes. Allemaal standaard uit; aanzetten in het geheime menu.
 
-Het geheime menu: Instellingen → Systeem → Over deze Wyse, zeven keer snel OK op Versie,
-of OK drie seconden vasthouden op Versie.
+Het scherm Paaseitjes: Instellingen → Systeem → Paaseitjes. Zeven keer OK of OK drie seconden
+vasthouden op een regel Versie brengt je er ook.
 
     Zapruis           sneeuw bij het zappen (zapruis.py)
     Kanaal 999        tik 9 9 9: het logo stuitert door het beeld; in een hoek is het feest
@@ -71,12 +71,9 @@ class EggsMixin:
 
     # -- het geheime menu ----------------------------------------------------------------------
     def open_secret_menu(self):
-        """Na zeven keer OK op Versie: het geheime menu (een eigen scherm in de instellingen)."""
-        _m, tabs, _rows, _t = self.sv_build()
-        rows = tabs[self.sv["tab"]][2] if tabs else []
-        back = next((i for i, r in enumerate(rows) if r["kind"] == "row" and r["it"]["id"] == "sub:about"), 0)
-        self.sv.update(back=back, sub="secret", row=0, top=0, focus="items")
-        self.flash("Geheim menu", "Alles staat standaard uit", color=self.painter_accent(), seconds=3)
+        """Het scherm Paaseitjes (ook gewoon te vinden in Instellingen → Systeem)."""
+        self.settings_goto("Paaseitjes", EGGS[0][0])
+        self.flash("Paaseitjes", "Alles staat standaard uit", color=self.painter_accent(), seconds=3)
         self.dirty = True
 
     # -- triggers -------------------------------------------------------------------------------
@@ -139,7 +136,7 @@ class EggsMixin:
         return ""
 
     def on_version_row(self):
-        if self.overlay != "settings" or self.sv.get("sub") != "about" or self.sv.get("focus") != "items":
+        if self.overlay != "settings" or self.sv.get("focus") != "items":
             return False
         _m, _tabs, rows, _t = self.sv_build()
         r = rows[self.sv["row"]] if 0 <= self.sv["row"] < len(rows) else None

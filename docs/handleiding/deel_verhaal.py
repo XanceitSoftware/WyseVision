@@ -114,6 +114,7 @@ DAG10 = [
     ("12:36", "1.48", "Iets verstopts, voor wie vaak genoeg op de versie drukt", False),
     ("12:46", "1.49", "Achter die verstopte plek zit nu nog meer, en alles staat uit tot je het vindt", False),
     ("13:06", "1.49.1", "Van Live naar Rijen liep het startscherm vast; meteen opgelost", False),
+    ("13:30", "1.49.2", "Paaseitjes niet meer verstopt maar gewoon in Instellingen → Systeem", False),
 ]
 
 CHAPTERS = [
