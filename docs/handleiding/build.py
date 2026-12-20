@@ -49,6 +49,9 @@ LINE = colors.HexColor("#d9dee5")
 ROW = colors.HexColor("#f4f6f9")
 
 W, H = A4
+KLEIN = os.environ.get("BOEKMAAT") == "170x240"      # proef: boekformaat 17 x 24 cm in plaats van A4
+if KLEIN:
+    W, H = 170 * mm, 240 * mm
 
 
 class Layout:
@@ -60,6 +63,10 @@ class Layout:
         self.inner = 25 * mm if self.print else 22 * mm
         self.outer = 19 * mm if self.print else 22 * mm
         self.top, self.bottom = 24 * mm, 20 * mm
+        if KLEIN:
+            self.inner = 21 * mm if self.print else 18 * mm
+            self.outer = 15 * mm if self.print else 18 * mm
+            self.top, self.bottom = 20 * mm, 18 * mm
         self.TW = W - self.inner - self.outer          # tekstbreedte
         self.PW, self.PH = W + 2 * self.B, H + 2 * self.B
 
@@ -73,7 +80,8 @@ class Layout:
 L = Layout("thuis")
 
 # -- stijlen ---------------------------------------------------------------------
-body = ParagraphStyle("body", fontName="Inter", fontSize=10.5, leading=15.5, textColor=INK, spaceAfter=7)
+body = ParagraphStyle("body", fontName="Inter", fontSize=10 if KLEIN else 10.5, leading=14.5 if KLEIN else 15.5,
+                      textColor=INK, spaceAfter=6 if KLEIN else 7)
 lead = ParagraphStyle("lead", parent=body, fontSize=12, leading=18, textColor=INK, spaceAfter=10)
 h1 = ParagraphStyle("h1", fontName="Inter-ExtraBold", fontSize=26, leading=31, textColor=INK, spaceAfter=10)
 h2 = ParagraphStyle("h2", fontName="Inter-Bold", fontSize=15, leading=20, textColor=INK, spaceBefore=14,
@@ -413,6 +421,8 @@ def _img(name, w):
 
 
 def shot(name, caption, width=0.62, flat=False):
+    if KLEIN:
+        width = min(1.0, width * 1.3)            # smallere bladspiegel: schermen iets breder, even groot leesbaar
     t = _img(name, L.TW * width)
     t.hAlign = "CENTER"
     parts = [Spacer(1, 4), t, Paragraph(rich(caption, False), cap)]
@@ -833,10 +843,11 @@ def pad_to_four(path, pages):
 if __name__ == "__main__":
     modes = sys.argv[1:] or ["thuis", "drukkerij"]
     if "thuis" in modes:
-        n = build(os.path.join(HERE, "..", "Wysevision-handleiding.pdf"), "thuis")
+        n = build(os.path.join(HERE, "..", "Wysevision-handleiding-170x240.pdf" if KLEIN else
+                               "Wysevision-handleiding.pdf"), "thuis")
         print(f"thuis: {n} pagina's")
     if "drukkerij" in modes:
-        out = os.path.join(HERE, "..", "druk")
+        out = os.path.join(HERE, "..", "druk-170x240" if KLEIN else "druk")
         os.makedirs(out, exist_ok=True)
         n = build(os.path.join(out, "binnenwerk.pdf"), "drukkerij")
         n = pad_to_four(os.path.join(out, "binnenwerk.pdf"), n)
