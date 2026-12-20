@@ -585,6 +585,34 @@ class KeepTOC(TableOfContents):
 
     def wrap(self, availWidth, availHeight):
         super().wrap(availWidth, availHeight)
+        from ast import literal_eval
+        from reportlab.pdfbase.pdfmetrics import stringWidth
+        PITCH, DOTSIZE = 5.0, 8                 # puntjes op een vast raster: recht onder elkaar op elke regel
+
+        def entry_end(canv, kind, label):
+            page, level, key = label.split(",")
+            page, level, key = int(page), int(level), literal_eval(key)
+            style = self.getLevelStyle(level)
+            y = canv._curr_tx_info["cur_y"]
+            x = canv._curr_tx_info["cur_x"]
+            pw = stringWidth(str(page), style.fontName, style.fontSize)
+            canv.saveState()
+            if level >= self.dotsMinLevel:
+                start = (int((x + 6) / PITCH) + 1) * PITCH
+                stop = availWidth - stringWidth("888", style.fontName, style.fontSize) - 6
+                canv.setFillColor(GREY)
+                canv.setFont("Inter", DOTSIZE)
+                d = start
+                while d <= stop:
+                    canv.drawCentredString(d, y, ".")
+                    d += PITCH
+            canv.setFont(style.fontName, style.fontSize)
+            canv.setFillColor(style.textColor)
+            canv.drawRightString(availWidth, y, str(page))
+            if key:
+                canv.linkRect("", key, (availWidth - pw, y, availWidth, y + style.leading), relative=1)
+            canv.restoreState()
+        self.canv.setNamedCB("drawTOCEntryEnd", entry_end)
         entries = self._lastEntries if self._lastEntries is not None else self._entries
         rows, r = [], 0                       # per regel: (eerste rij, laatste rij) in de tabel
         for level, _text, _page, _key in entries:
