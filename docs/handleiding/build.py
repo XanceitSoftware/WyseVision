@@ -715,11 +715,12 @@ def title_pages():
     """Titelpagina en colofon (vóór de inhoud)."""
     tp = ParagraphStyle("tp", parent=h1, fontSize=34, leading=40)
     out = [NextPageTemplate("plain"), PageBreak()] if not L.print else [NextPageTemplate("plain")]
-    out += [Spacer(1, 60 * mm), Paragraph("Wysevision", tp),
+    k = H / A4[1]                                 # ruimtes meeschalen met de boekmaat
+    out += [Spacer(1, 60 * mm * k), Paragraph("Wysevision", tp),
             Paragraph("Het complete handboek", ParagraphStyle("ts", parent=lead, fontSize=16, leading=22)),
             Spacer(1, 6 * mm),
             Paragraph("Je eigen tv-ontvanger met tvheadend: kijken, instellen en beheren", lead),
-            Spacer(1, 70 * mm),
+            Spacer(1, 70 * mm * k),
             Paragraph(f"Versie {VERSION}", body), Paragraph("Xanceit Software", body), PageBreak()]
     small = ParagraphStyle("col", parent=body, fontSize=8.5, leading=12.5, textColor=GREY)
     colofon = [
@@ -733,8 +734,28 @@ def title_pages():
         "Deze handleiding is met zorg samengesteld. Software verandert; controleer bij twijfel de versie op je "
         "Wyse onder Instellingen → Systeem.",
     ]
-    out += [Spacer(1, 150 * mm)] + [Paragraph(x, small) for x in colofon]
+    out += [AtBottom([Paragraph(x, small) for x in colofon])]
     return out
+
+
+class AtBottom(Flowable):
+    """Een blok onderaan de pagina, hoe groot die ook is (het colofon)."""
+    def __init__(self, flows):
+        super().__init__()
+        self.flows = flows
+
+    def wrap(self, aw, ah):
+        self.aw, self.ah = aw, ah
+        self.sizes = [f.wrap(aw, ah) for f in self.flows]
+        need = sum(h + f.getSpaceBefore() + f.getSpaceAfter() for f, (_w, h) in zip(self.flows, self.sizes))
+        return aw, max(need, ah - 1)
+
+    def draw(self):
+        y = 0
+        for f, (_w, h) in reversed(list(zip(self.flows, self.sizes))):
+            y += f.getSpaceAfter()
+            f.drawOn(self.canv, 0, y)
+            y += h + f.getSpaceBefore()
 
 
 def build(path, mode):
