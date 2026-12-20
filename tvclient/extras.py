@@ -945,8 +945,11 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         sel = getattr(self, "home_sel", 0)
         self.home_sel = sel if sel == WARN_SEL and self.weather_now() else min(sel, len(HOME_TILES) - 1)
         self.house_refresh(force=True)
+        self.home_style_opened()
 
     def key_home(self, key):
+        if self.home_style() != "klassiek":            # Live en Rijen: homestyles.py
+            return self.key_home_styled(key)
         n = len(HOME_TILES)
         k = len(self.house_cards()) if self.house else 0
         sel = self.home_sel
@@ -1001,7 +1004,13 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         elif key in ("BACK", "HOME"):
             self.close_overlay()
 
-    def _vm_home(self, t):
+    def _vm_home(self, t, style=None):
+        style = style or self.home_style()
+        base = {"version": "Wysevision " + VERSION, "house": self.house_cards() if self.house else [],
+                "warn": self._vm_home_warn(t), "tiles": [x[0] for x in HOME_TILES],
+                "icons": [x[1] for x in HOME_TILES]}
+        if style != "klassiek":
+            return dict(self._vm_home_styled(t, style), **base)
         cur = self.chan(self.current)
         now = self.now_next(cur.uuid, t)[0] if cur else None
         return {"tiles": [x[0] for x in HOME_TILES], "icons": [x[1] for x in HOME_TILES], "sel": self.home_sel,

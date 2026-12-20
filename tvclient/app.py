@@ -20,6 +20,7 @@ from .keys import DEFAULT_MAP, REPEATABLE
 from .settings import Settings, build_menu  # noqa: F401  (build_menu: oude import)
 from .settingsview import SettingsViewMixin
 from .changelog import WhatsNewMixin
+from .homestyles import HomeStylesMixin
 from . import taal
 from . import wifi
 from .iradio import LogoCache, MixedIcons
@@ -71,13 +72,13 @@ RENDER = {
 
 
 # instellingen met een lijst namen: OK opent een venstertje (Taal heeft er een eigen)
-LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name", "infobar_style"}
+LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name", "infobar_style", "home_style"}
 
 
 def is_list_choice(item_id):
     return item_id in LIST_CHOICES or item_id.startswith("long-")
 
-class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
+class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
         cfg.setdefault("tvheadend", {})
@@ -1009,14 +1010,17 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
     def open_choice_picker(self, it):
         """Lange lijst met namen kiezen in een venstertje (getallen houden ◀ ▶). Terug verandert niets."""
         font = it["id"] == "font"
-        if it["id"] == "infobar_style":
-            from .settings import INFOBAR_DESC
-            items = [(v, lbl, INFOBAR_DESC.get(v, "")) for v, lbl in it["choices"]]
+        if it["id"] in ("infobar_style", "home_style"):
+            from .settings import INFOBAR_DESC, HOME_DESC
+            home = it["id"] == "home_style"
+            desc = HOME_DESC if home else INFOBAR_DESC
+            items = [(v, lbl, desc.get(v, "")) for v, lbl in it["choices"]]
             vals = [v for v, _l, _d in items]
-            self.open_picker(it["label"], "Hieronder zie je de infobalk van de zender waar je naar kijkt", items,
+            self.open_picker(it["label"], "Erachter zie je het startscherm in die stijl" if home else
+                             "Hieronder zie je de infobalk van de zender waar je naar kijkt", items,
                              it["on_set"], back="settings",
                              sel=vals.index(it["value"]) if it["value"] in vals else 0)
-            self.picker["preview"] = "infobar"           # de infobalk in de gekozen stijl eronder
+            self.picker["preview"] = "home" if home else "infobar"     # voorbeeld in de gekozen stijl
             return
         if font:
             from .fonts import describe, USER_DIR
@@ -1173,6 +1177,9 @@ class App(SettingsViewMixin, WhatsNewMixin, ExtrasMixin, SetupMixin):
             vm["remotewiz"] = self._vm_remotewiz(t)
         elif self.overlay == "picker" and self.picker:
             vm["picker"] = self._vm_picker()
+            if self.picker.get("preview") == "home":
+                vm["picker"]["preview"] = "home"
+                vm["home"] = self._vm_home(t, self.picker["items"][self.picker["sel"]][0])
             if self.picker.get("preview") == "infobar" and cur and self.svc == "tv":
                 vm["picker"]["preview"] = True
                 vm["infobar"] = dict(self._vm_infobar(cur, t), style=self.picker["items"][self.picker["sel"]][0])

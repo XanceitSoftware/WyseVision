@@ -109,6 +109,9 @@ DAG9 = [
     ("16:00", "1.45", "Nog vijf infobalken: Compact, Zijbalk, Smalle rand, Kaarten en Teletekst", True),
     ("18:59", "1.46", "Infobalken Rond en Gidsstrook, met de zenders ervoor en erna", True),
 ]
+DAG10 = [
+    ("12:40", "1.47", "Het startscherm in drie stijlen: Klassiek, Live en Rijen", True),
+]
 
 CHAPTERS = [
 ("Hoe Wysevision ontstond", [
@@ -150,12 +153,14 @@ CHAPTERS = [
 ("timeline", DAG8),
 ("h3", "Dinsdag 15 december"),
 ("timeline", DAG9),
+("h3", "Zondag 20 december"),
+("timeline", DAG10),
 ("h2", "In cijfers"),
 ("table", [["", "Versie 1.3", "Nu"],
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "34"],
+["Tests die bij elke versie draaien", "1", "35"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

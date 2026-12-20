@@ -596,6 +596,9 @@ class Painter:
         if v.get("preview"):                       # met voorbeeld eronder: kleiner, hoger, beeld blijft zichtbaar
             w, h = 600, 140 + rows * rowh
             x, y = (1280 - w) / 2, 120
+            if v["preview"] == "home":             # startscherm: rechts, het scherm zelf blijft zichtbaar
+                w = 520
+                x, y = 1280 - 40 - w, 120
             self.rect(x, y, w, h, BGA, r=20)
             self.outline(x, y, w, h, r=20, color=BORDER)
             self.text(x + 44, y + 40, v["title"], 26, 700)
@@ -1475,6 +1478,8 @@ class ExtraScreens:
             d.line([P(cx, cy - 26), P(cx, cy + 2)], fill=color, width=lw)
 
     def draw_home(self, h, clock):
+        if h.get("style") in ("live", "rijen"):
+            return getattr(self, "draw_home_" + h["style"])(h, clock)
         self.rect(0, 0, 1280, 720, BG + (228,))
         m = self.brand_image("mark", self.S(52))
         self.img.alpha_composite(m, (self.S(96), self.S(88)))
@@ -2657,10 +2662,12 @@ from .screensaver_ui import ScreensaverScreens  # noqa: E402
 from .sigmeter_ui import SignalScreens  # noqa: E402
 from .weather_ui import WeatherScreens
 from .settings_ui import SettingsScreens
-from .infobar_ui import InfobarScreens, MoreInfobarScreens, GuideInfobarScreens  # noqa: E402
+from .infobar_ui import InfobarScreens, MoreInfobarScreens, GuideInfobarScreens
+from .homestyles_ui import HomeStyleScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
-             WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens, GuideInfobarScreens):
+             WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens, GuideInfobarScreens,
+             HomeStyleScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

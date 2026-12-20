@@ -377,6 +377,13 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 `settings_goto(onderdeel, id)` springt naar een regel, ook in een eigen scherm; `open_settings_at`,
 `set_sec` en `set_item` blijven werken.
 
+## Stijlen van het startscherm
+
+Instellingen → Uiterlijk → Startscherm (`home_style`): Klassiek (standaard, `extras.draw/key_home`), Live en
+Rijen (`homestyles.py`, tekenen in `homestyles_ui.py`). Live zet het tv-beeld met `video_box` in het kader van
+*Nu op tv*; Rijen toont favorieten, opnames (verder kijken uit `resume`, anders de nieuwste) en apps. Beide
+houden de weerwaarschuwing en *In huis* als eigen rij. `tests/test_startscherm.py`.
+
 ## Stijlen van de infobalk
 
 Instellingen → Uiterlijk → Stijl infobalk (`infobar_style`): Klassiek (standaard, `ui.draw_infobar`),

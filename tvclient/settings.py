@@ -43,6 +43,11 @@ UPDATE_STATUS = "/var/lib/tvclient/update.json"
 ACCENTS = [("#4fd1c5", "Turkoois"), ("#f5a524", "Oranje"), ("#7aa7ff", "Blauw"),
            ("#ff7a90", "Roze"), ("#7bd88f", "Groen")]
 
+# stijlen van het startscherm (homestyles.py)
+HOME_STYLES = [("klassiek", "Klassiek"), ("live", "Live"), ("rijen", "Rijen")]
+HOME_DESC = {"klassiek": "Acht grote tegels", "live": "Nu op tv groot, knoppen als rij",
+             "rijen": "Favorieten, opnames en apps in rijen"}
+
 # stijlen van de infobalk (tekenen: ui.draw_infobar en infobar_ui.py)
 INFOBAR_STYLES = [("klassiek", "Klassiek"), ("beeld", "Op het beeld"), ("lagen", "Twee lagen"),
                   ("tijdlijn", "Tijdlijn"), ("compact", "Compact"), ("zijbalk", "Zijbalk"),
@@ -57,6 +62,7 @@ INFOBAR_DESC = {"klassiek": "Het vertrouwde paneel", "beeld": "Zonder kader, rus
 
 DEFAULTS = {
     "infobar_style": "klassiek",
+    "home_style": "klassiek",
     "signal": True,
     "weather_area": "",
     "weather_min": "geel",
@@ -306,6 +312,8 @@ def build_menu(app):
                 (0, "Niet tonen")], st["infobar_seconds"], s("infobar_seconds")),
         choice("infobar_style", "Stijl infobalk", "Hoe de infobalk eruitziet; OK laat een voorbeeld zien",
                INFOBAR_STYLES, st["infobar_style"], s("infobar_style")),
+        choice("home_style", "Startscherm", "Hoe het startscherm eruitziet; OK laat een voorbeeld zien",
+               HOME_STYLES, st["home_style"], s("home_style")),
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),
         choice("signal", "Signaal meten", "Uit als je alleen IPTV kijkt, of als het je niet interesseert",

@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.47 · 2026-12-20
++ Kies hoe het startscherm eruitziet | Weergave/home_style
+  Naast Klassiek nu ook Live (wat er nu op tv is groot, met het echte beeld in een kader en de knoppen als één rij) en Rijen (je favoriete zenders, opnames om verder te kijken en je apps). OK laat een voorbeeld zien.
+
 ## 1.46 · 2026-12-15
 + Rond en Gidsstrook voor de infobalk | Weergave/infobar_style
   Rond toont de voortgang als ring om het logo. Gidsstrook laat ook zien wat er op de zender ervoor en erna is, twee uur lang, met een lijn op nu.

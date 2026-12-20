@@ -8028,3 +8028,125 @@ nl: Rond toont de voortgang als ring om het logo. Gidsstrook laat ook zien wat e
 en: Round shows the progress as a ring around the logo. Guide strip also shows what's on the channel before and after, for two hours, with a line at now.
 fy: Rûn lit de fuortgong sjen as ring om it logo. Gidsstrook lit ek sjen wat der op de stjoerder derfoar en dernei is, twa oeren lang, mei in line op no.
 de: Rund zeigt den Fortschritt als Ring um das Logo. Programmstreifen zeigt auch, was auf dem Sender davor und danach läuft, zwei Stunden lang, mit einer Linie bei jetzt.
+
+# == Startscherm in stijlen (1.47) ===============================================
+
+nl: Startscherm
+en: Home screen
+fy: Startskerm
+de: Startbildschirm
+
+nl: Hoe het startscherm eruitziet; OK laat een voorbeeld zien
+en: What the home screen looks like; OK shows a preview
+fy: Hoe't it startskerm der útsjocht; OK lit in foarbyld sjen
+de: Wie der Startbildschirm aussieht; OK zeigt eine Vorschau
+
+nl: Rijen
+en: Rows
+fy: Rigen
+de: Reihen
+
+nl: Acht grote tegels
+en: Eight large tiles
+fy: Acht grutte tegels
+de: Acht große Kacheln
+
+nl: Nu op tv groot, knoppen als rij
+en: Now on TV large, buttons in a row
+fy: No op tv grut, knoppen as rige
+de: Jetzt im TV groß, Tasten als Reihe
+
+nl: Favorieten, opnames en apps in rijen
+en: Favourites, recordings and apps in rows
+fy: Favoriten, opnames en apps yn rigen
+de: Favoriten, Aufnahmen und Apps in Reihen
+
+nl: Erachter zie je het startscherm in die stijl
+en: Behind it you see the home screen in that style
+fy: Derachter sjogge jo it startskerm yn dy styl
+de: Dahinter siehst du den Startbildschirm in diesem Stil
+
+nl: Goedemorgen
+en: Good morning
+fy: Goeiemoarn
+de: Guten Morgen
+
+nl: Goedemiddag
+en: Good afternoon
+fy: Goeiemiddei
+de: Guten Tag
+
+nl: Goedenavond
+en: Good evening
+fy: Goeiejûn
+de: Guten Abend
+
+nl: Goedenacht
+en: Good night
+fy: Goeienacht
+de: Gute Nacht
+
+nl: NU OP TV
+en: NOW ON TV
+fy: NO OP TV
+de: JETZT IM TV
+
+nl: Nu op je favorieten
+en: Now on your favourites
+fy: No op dyn favoriten
+de: Jetzt auf deinen Favoriten
+
+nl: Nu op tv
+en: Now on TV
+fy: No op tv
+de: Jetzt im TV
+
+nl: Nieuwste opnames
+en: Latest recordings
+fy: Nijste opnames
+de: Neueste Aufnahmen
+
+nl: ▼  knoppen
+en: ▼  buttons
+fy: ▼  knoppen
+de: ▼  Tasten
+
+nl: ▲ ▼  verder
+en: ▲ ▼  move
+fy: ▲ ▼  fierder
+de: ▲ ▼  weiter
+
+nl: ▲  nu op tv
+en: ▲  now on TV
+fy: ▲  no op tv
+de: ▲  jetzt im TV
+
+nl: ▼  rijen
+en: ▼  rows
+fy: ▼  rigen
+de: ▼  Reihen
+
+nl: ▲ ▼  rijen
+en: ▲ ▼  rows
+fy: ▲ ▼  rigen
+de: ▲ ▼  Reihen
+
+nl: ◀ ▶  opnames
+en: ◀ ▶  recordings
+fy: ◀ ▶  opnames
+de: ◀ ▶  Aufnahmen
+
+nl: ◀ ▶  apps
+en: ◀ ▶  apps
+fy: ◀ ▶  apps
+de: ◀ ▶  Apps
+
+nl: Kies hoe het startscherm eruitziet
+en: Choose what the home screen looks like
+fy: Kies hoe't it startskerm der útsjocht
+de: Wähle, wie der Startbildschirm aussieht
+
+nl: Naast Klassiek nu ook Live (wat er nu op tv is groot, met het echte beeld in een kader en de knoppen als één rij) en Rijen (je favoriete zenders, opnames om verder te kijken en je apps). OK laat een voorbeeld zien.
+en: Besides Classic there is now Live (what's on TV now in large, with the real picture in a frame and the buttons in one row) and Rows (your favourite channels, recordings to continue and your apps). OK shows a preview.
+fy: Njonken Klassyk no ek Live (wat der no op tv is grut, mei it echte byld yn in kader en de knoppen as ien rige) en Rigen (dyn favorite stjoerders, opnames om fierder te sjen en dyn apps). OK lit in foarbyld sjen.
+de: Neben Klassisch jetzt auch Live (was gerade im TV läuft, groß, mit dem echten Bild in einem Rahmen und den Tasten in einer Reihe) und Reihen (deine Lieblingssender, Aufnahmen zum Weiterschauen und deine Apps). OK zeigt eine Vorschau.
