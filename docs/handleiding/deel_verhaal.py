@@ -115,7 +115,7 @@ DAG10 = [
     ("12:46", "1.49", "Achter die verstopte plek zit nu nog meer, en alles staat uit tot je het vindt", False),
     ("13:06", "1.49.1", "Van Live naar Rijen liep het startscherm vast; meteen opgelost", False),
     ("13:23", "1.49.2", "Paaseitjes niet meer verstopt maar gewoon in Instellingen → Systeem", False),
-    ("18:31", "1.50", "Opnames overzichtelijker: series als map, Verder kijken, sorteren, soorten en zoeken", False),
+    ("18:31", "1.50", "Opnames overzichtelijker: series als map, Verder kijken, sorteren, soorten en zoeken", False),    ("21:45", "1.51", "Tips voor vanavond in het startscherm Rijen, helemaal op de Wyse zelf", False),
 ]
 
 CHAPTERS = [
@@ -165,7 +165,7 @@ CHAPTERS = [
 ["Regels programmacode van Wysevision zelf", "ongeveer 4.200", "ongeveer 14.000"],
 ["Met hulpprogramma's, installatie en tests erbij", "", "ruim 21.000"],
 ["Teksten in het Nederlands, Engels, Fries en Duits", "alleen Nederlands", "bijna 1.500, in vier talen"],
-["Tests die bij elke versie draaien", "1", "38"],
+["Tests die bij elke versie draaien", "1", "39"],
 ["Versies sinds 1.0", "", "ruim 50, in drie dagen"],
 ["Thema's", "7", "14, plus je eigen"]], [0.5, 0.22, 0.28]),
 ("h2", "Hoe het gemaakt is"),

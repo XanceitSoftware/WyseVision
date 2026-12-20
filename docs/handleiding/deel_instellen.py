@@ -32,6 +32,7 @@ CHAPTERS = [
 ["Thema", "14 thema's en je eigen thema's", "Een eigen scherm met voorbeeld en accentkleur; zie [[Thema's, lettertype en animaties]]"],
 ["Infobalk tonen", "3, 5, 8, 12 seconden, niet", "Hoe lang de infobalk na het zappen blijft"],
 ["Startscherm", "Klassiek, Live, Rijen", "Hoe het startmenu eruitziet; OK laat een voorbeeld zien. Zie [[Startmenu, stand-by en aan/uit]]"],
+["Tips voor vanavond", "Aan, Uit", "Bij Rijen: een rij met tips uit de gids, op basis van wat je kijkt en opneemt"],
 ["Stijl infobalk", "Klassiek, Op het beeld, Twee lagen, Tijdlijn, Compact, Zijbalk, Smalle rand, Kaarten, Teletekst, Rond, Gidsstrook", "Hoe de infobalk eruitziet; OK laat een voorbeeld zien. Zie [[Tv kijken]]"],
 ["Klok altijd in beeld", "Aan, Uit", "Ook zonder infobalk een klok rechtsboven"],
 ["Menu's tekenen", "Snel, Scherp", "Snel tekent op 720p; Scherp op de volle resolutie, maar trager"],

@@ -32,6 +32,7 @@ from .weather import WeatherMixin, WARN_SEL
 from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
 from .recview import RecViewMixin
+from .tips import TipsMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
@@ -82,7 +83,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(RecViewMixin, WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(RecViewMixin, TipsMixin, WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -140,6 +141,7 @@ class ExtrasMixin(RecViewMixin, WeatherMixin, AudioOutMixin, SignalMixin, Screen
         self._init_remote()
         self._init_samen(saved)
         self._init_recview(saved)
+        self._init_tips(saved)
         self._init_backup()
         self._init_ntfy()
         self._init_jellyfin()
@@ -220,7 +222,7 @@ class ExtrasMixin(RecViewMixin, WeatherMixin, AudioOutMixin, SignalMixin, Screen
         return {"seen_version": self.seen_version, "reminders": self.reminders,
                 "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
                 **self._apps_state(), **self._iradio_state(), **self._twitch_state(), **self._samen_state(),
-                **self._recview_state()}
+                **self._recview_state(), **self._tips_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
@@ -1234,6 +1236,7 @@ class ExtrasMixin(RecViewMixin, WeatherMixin, AudioOutMixin, SignalMixin, Screen
         self.weather_tick(t)
         self.zapruis_tick(t)
         self.eggs_tick(t)
+        self.tips_tick(t)
         self.ir_tick(t)
         if self.sp_on and not self.overlay and self.sp and not self.sp.get("paused"):
             self.dirty = True

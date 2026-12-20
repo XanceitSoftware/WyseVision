@@ -161,7 +161,7 @@ def run(shots=None):
     if shots:
         demo.shot(app, app.painter, "wat-is-er-nieuw.png", shots)
     # probeer het: naar Weerwaarschuwingen
-    for _ in range(10):
+    for _ in range(30):
         s = app.screen_vm()["whatsnew"]["side"]
         if s["where"].endswith("› Weer"):
             break

@@ -199,7 +199,10 @@ def run(shots=None):
     # "probeer het" in Wat is er nieuw opent het opnamescherm
     app.close_overlay()
     app.open_whatsnew("1.49.2")
-    assert app.wn["lines"] and app.wn["versions"][0]["big"][0]["where"] == "@opnames"
+    line = next((n for n, (vi, bi) in enumerate(app.wn["lines"])
+                 if app.wn["versions"][vi]["big"][bi]["where"] == "@opnames"), None)
+    assert line is not None
+    app.wn["sel"] = line
     app.key_whatsnew("OK")
     assert app.overlay == "recordings" and app.wn is None
 

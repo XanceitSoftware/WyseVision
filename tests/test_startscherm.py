@@ -136,10 +136,11 @@ def run(shots=None):
                              "url": f"dvrfile/r{i}"} for i in range(6)]
     app.resume = {"r2": 1800}
     app.hs_recs_at = time.time()
+    app.settings.set("home_tips", False)          # de tips-rij heeft een eigen test (test_tips.py)
     app.open_home()
     assert not app.boxed
     h = app.screen_vm()["home"]
-    assert h["rows"] == ["nav", "favs", "recs", "apps"] and h["focus"] == "nav"
+    assert [r for r in h["rows"] if r != "tips"] == ["nav", "favs", "recs", "apps"] and h["focus"] == "nav"
     assert h["recs_title"] == "Verder kijken" and len(h["recs"]) == 1 and abs(h["recs"][0]["pct"] - 0.5) < 0.01
     assert h["favs"] and any(f["live"] for f in h["favs"]) or True
     if shots:
@@ -184,6 +185,7 @@ def run(shots=None):
     assert h["favs_title"] == "Nu op tv" and len(h["favs"]) > 2
 
     # tekenen: elke stijl, elke rij, vier talen, licht en donker thema
+    app.settings.set("home_tips", True)
     app.house = True
     app.weather_demo()
     for theme in ("nacht", "licht"):

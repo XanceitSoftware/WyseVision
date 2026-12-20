@@ -8531,3 +8531,85 @@ nl: Afleveringen van dezelfde serie staan samen in een map, met bovenaan Verder 
 en: Episodes of the same series sit together in a folder, with Continue watching at the top. A dot means new, a bar half watched, grey means watched. Green sorts, yellow shows only what you haven't seen, blue picks a type (Films, Sport, News…). The search key searches your recordings. At the top you see how much space is left on the server.
 fy: Ôfleverings fan deselde searje steane byinoar yn in map, mei boppe-oan Fierder sjen. In stipke is nij, in balkje heal sjoen, griis is sjoen. Grien sortearret, giel lit allinnich sjen wat'sto noch net seachst, blau kiest in soarte (Films, Sport, Nijs…). Mei de syktoets sykjesto yn dyn opnames. Boppe-oan sjochst hoefolle romte der noch frij is op de server.
 de: Folgen derselben Serie liegen zusammen in einem Ordner, oben steht Weiterschauen. Ein Punkt heißt neu, ein Balken halb gesehen, grau heißt gesehen. Grün sortiert, Gelb zeigt nur, was du noch nicht gesehen hast, Blau wählt eine Art (Filme, Sport, Nachrichten…). Mit der Suchtaste suchst du in deinen Aufnahmen. Oben siehst du, wie viel Platz auf dem Server noch frei ist.
+
+# == Tips voor vanavond (1.51) ===========================================================
+
+nl: Tips voor vanavond
+en: Tips for tonight
+fy: Tips foar fannejûn
+de: Tipps für heute Abend
+
+nl: uit de gids, op basis van wat je kijkt en opneemt
+en: from the guide, based on what you watch and record
+fy: út de gids, op grûn fan wat'sto sjochst en opnimst
+de: aus dem Programmführer, nach dem, was du schaust und aufnimmst
+
+nl: Je neemt deze serie op
+en: You record this series
+fy: Do nimst dizze searje op
+de: Du nimmst diese Serie auf
+
+nl: Je hebt hier opnames van
+en: You have recordings of this
+fy: Do hast hjir opnames fan
+de: Du hast Aufnahmen davon
+
+nl: Je keek dit eerder
+en: You watched this before
+fy: Do seachst dit earder
+de: Das hast du schon geschaut
+
+nl: Op een van je favoriete zenders
+en: On one of your favourite channels
+fy: Op ien fan dyn favorite stjoerders
+de: Auf einem deiner Lieblingssender
+
+nl: Een zender waar je vaak naar kijkt
+en: A channel you often watch
+fy: In stjoerder dêr'tsto faak nei sjochst
+de: Ein Sender, den du oft schaust
+
+nl: Lijkt op films die je kijkt
+en: Like the films you watch
+fy: Liket op films dy'tsto sjochst
+de: Ähnlich wie Filme, die du schaust
+
+nl: Je kijkt vaak sport
+en: You often watch sport
+fy: Do sjochst faak sport
+de: Du schaust oft Sport
+
+nl: Je kijkt vaak het nieuws
+en: You often watch the news
+fy: Do sjochst faak it nijs
+de: Du schaust oft Nachrichten
+
+nl: Je kijkt vaak kinderprogramma's
+en: You often watch children's programmes
+fy: Do sjochst faak berneprogramma's
+de: Du schaust oft Kindersendungen
+
+nl: Je kijkt vaak muziek
+en: You often watch music
+fy: Do sjochst faak muzyk
+de: Du schaust oft Musik
+
+nl: ◀ ▶  tips   ·   OK  kijken, of een herinnering als het nog moet beginnen   ·   rood  opnemen   ·   ▲ ▼  rijen
+en: ◀ ▶  tips   ·   OK  watch, or a reminder if it hasn't started yet   ·   red  record   ·   ▲ ▼  rows
+fy: ◀ ▶  tips   ·   OK  sjen, of in oantinken as it noch begjinne moat   ·   read  opnimme   ·   ▲ ▼  rigen
+de: ◀ ▶  Tipps   ·   OK  schauen, oder eine Erinnerung, wenn es noch nicht angefangen hat   ·   rot  aufnehmen   ·   ▲ ▼  Reihen
+
+nl: Bij het startscherm Rijen: een rij met programma's uit de gids die bij je passen, op basis van wat je kijkt en opneemt
+en: With the Rows home screen: a row of programmes from the guide that suit you, based on what you watch and record
+fy: By it startskerm Rigen: in rige mei programma's út de gids dy't by dy passe, op grûn fan wat'sto sjochst en opnimst
+de: Beim Startbildschirm Reihen: eine Reihe mit Sendungen aus dem Programmführer, die zu dir passen, nach dem, was du schaust und aufnimmst
+
+nl: In het startscherm Rijen staat nu een rij met programma's uit de gids die bij je passen: series die je opneemt, wat je eerder keek, soorten die je vaak kijkt en je favoriete zenders. Onder elke tip staat waarom. OK kijkt of zet een herinnering, rood neemt op. Alles gebeurt op de Wyse zelf.
+en: The Rows home screen now has a row of programmes from the guide that suit you: series you record, what you watched before, types you often watch and your favourite channels. Each tip says why. OK watches or sets a reminder, red records. Everything happens on the Wyse itself.
+fy: It startskerm Rigen hat no in rige mei programma's út de gids dy't by dy passe: searjes dy'tsto opnimst, wat'sto earder seachst, soarten dy'tsto faak sjochst en dyn favorite stjoerders. Under elke tip stiet wêrom. OK sjocht of set in oantinken, read nimt op. Alles bart op de Wyse sels.
+de: Der Startbildschirm Reihen hat jetzt eine Reihe mit Sendungen aus dem Programmführer, die zu dir passen: Serien, die du aufnimmst, was du schon geschaut hast, Arten, die du oft schaust, und deine Lieblingssender. Bei jedem Tipp steht, warum. OK schaut oder setzt eine Erinnerung, Rot nimmt auf. Alles passiert auf der Wyse selbst.
+
+nl: Rijen schuift nu per hele rij, zodat er nooit een halve titel onder de knoppen staat
+en: Rows now scrolls by whole rows, so there is never half a title under the buttons
+fy: Rigen skoot no per hiele rige, sadat der nea in heale titel ûnder de knoppen stiet
+de: Reihen scrollt jetzt um ganze Reihen, damit nie ein halber Titel unter den Knöpfen steht

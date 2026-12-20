@@ -18,6 +18,9 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Pauzeren en terugspoelen** van live tv (tot ca. 1 uur met de schijfbuffer)
 - **Opnames terugkijken**, verder kijken waar je was, wissen; plus overzicht
   van geplande opnames, serie-opnames en herinneringen
+- **Tips voor vanavond** (`tips.py`), alleen in het startscherm Rijen: programma's uit de gids die
+  passen bij wat je kijkt en opneemt. De Wyse houdt per minuut bij wat je kijkt (zender, titel, soort,
+  uur; elke dag ×0,97), niets gaat naar internet. Uit te zetten bij Uiterlijk → Tips voor vanavond
 - **Opnames ordenen** (`recview.py`): series als map, Verder kijken bovenaan,
   nieuw/half/gezien (gezien ook via `playcount` op de server), sorteren
   (Nieuwste, A–Z, Zender, Langste), soorten uit het genre van de gids, zoeken in

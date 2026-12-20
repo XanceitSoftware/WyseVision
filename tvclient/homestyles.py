@@ -65,6 +65,8 @@ class HomeStylesMixin:
         rows.append("favs")
         if self._hs_recs():
             rows.append("recs")
+        if self.settings["home_tips"] and self.tips(t):
+            rows.append("tips")                   # tips voor vanavond (tips.py)
         rows.append("apps")
         if cards:
             rows.append("house")
@@ -77,6 +79,8 @@ class HomeStylesMixin:
             return len(self._hs_favs())
         if row == "recs":
             return len(self._hs_recs())
+        if row == "tips":
+            return len(self.tips())
         if row == "apps":
             return len(APPS)
         if row == "house":
@@ -110,6 +114,8 @@ class HomeStylesMixin:
             hs["col"][hs["row"]] = (col + (1 if key == "RIGHT" else -1)) % n
         elif key == "OK":
             self._home_ok(hs["row"], col)
+        elif key == "REC" and hs["row"] == "tips":
+            self.tip_rec(col)
         elif key in ("BACK", "HOME"):
             self.close_overlay()
         self.dirty = True
@@ -140,6 +146,8 @@ class HomeStylesMixin:
             recs = self._hs_recs()
             if col < len(recs):
                 self.play_recording(recs[col])
+        elif row == "tips":
+            self.tip_ok(col)
         elif row == "apps":
             self.launch_app(col)
 
@@ -189,4 +197,6 @@ class HomeStylesMixin:
             out["recs_title"] = "Verder kijken" if any(self.resume.get(r["uuid"]) for r in self._hs_recs()) \
                 else "Nieuwste opnames"
             out["apps"] = [(label, icon) for _k, label, icon, _d in APPS]
+            if "tips" in rows:
+                out["tips"] = self.tips_vm(t)
         return out

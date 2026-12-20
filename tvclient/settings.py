@@ -69,6 +69,7 @@ DEFAULTS = {
     "egg_seasons": False,
     "infobar_style": "klassiek",
     "home_style": "klassiek",
+    "home_tips": True,
     "signal": True,
     "weather_area": "",
     "weather_min": "geel",
@@ -320,6 +321,8 @@ def build_menu(app):
                INFOBAR_STYLES, st["infobar_style"], s("infobar_style")),
         choice("home_style", "Startscherm", "Hoe het startscherm eruitziet; OK laat een voorbeeld zien",
                HOME_STYLES, st["home_style"], s("home_style")),
+        choice("home_tips", "Tips voor vanavond", "Bij het startscherm Rijen: een rij met programma's uit de gids "
+               "die bij je passen, op basis van wat je kijkt en opneemt", ONOFF, st["home_tips"], s("home_tips")),
     ] + [
         choice("clock_always", "Klok altijd in beeld", "Ook als er geen infobalk is",
                ONOFF, st["clock_always"], s("clock_always")),

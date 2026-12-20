@@ -6,6 +6,11 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.51 · 2026-12-20
++ Tips voor vanavond | Weergave/home_tips
+  In het startscherm Rijen staat nu een rij met programma's uit de gids die bij je passen: series die je opneemt, wat je eerder keek, soorten die je vaak kijkt en je favoriete zenders. Onder elke tip staat waarom. OK kijkt of zet een herinnering, rood neemt op. Alles gebeurt op de Wyse zelf.
+- Rijen schuift nu per hele rij, zodat er nooit een halve titel onder de knoppen staat
+
 ## 1.50 · 2026-12-20
 + Opnames overzichtelijker | @opnames
   Afleveringen van dezelfde serie staan samen in een map, met bovenaan Verder kijken. Een stipje is nieuw, een balkje half gezien, grijs is gezien. Groen sorteert, geel toont alleen wat je nog niet zag, blauw kiest een soort (Films, Sport, Nieuws…). Met de zoektoets zoek je in je opnames. Bovenin zie je hoeveel ruimte er nog vrij is op de server.

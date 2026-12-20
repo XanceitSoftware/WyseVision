@@ -3,6 +3,7 @@ from PIL import Image, ImageDraw
 
 from . import ui as U
 from .infobar_ui import long_day
+from .taal import tr
 
 LIVE_THUMB = (64, 184, 448, 252)          # x, y, b, h van het beeld in Live (homestyles.py zet het beeld daar)
 
@@ -155,7 +156,7 @@ class HomeStyleScreens:
         if clock:
             self.text(1216, 49, clock, 20, 700, anchor="rm")
         # inhoud: rijen onder elkaar, zo geschoven dat de rij met de selectie in beeld is
-        heights = {"warn": 64, "favs": 222, "recs": 176, "apps": 112, "house": 96}
+        heights = {"warn": 64, "favs": 222, "recs": 176, "tips": 190, "apps": 112, "house": 96}
         content = [r for r in h["rows"] if r in heights]
         ys, y = {}, 96
         for r in content:
@@ -163,11 +164,13 @@ class HomeStyleScreens:
             y += heights[r]
         off = 0
         if focus in ys and ys[focus] + heights[focus] > 668:
-            off = ys[focus] + heights[focus] - 668
+            need = ys[focus] + heights[focus] - 668
+            # hele rijen wegschuiven, zodat er nooit een halve titel onder de knoppen staat
+            off = min((ys[r] - 96 for r in content if ys[r] - 96 >= need), default=need)
         for r in content:
             ry = ys[r] - off
-            if ry + heights[r] < 80 or ry > 680:
-                continue
+            if ry < 90 or ry + heights[r] > 690:
+                continue                          # alleen hele rijen tekenen
             on = focus == r
             ci = cols.get(r, 0)
             if r == "warn":
@@ -178,6 +181,11 @@ class HomeStyleScreens:
             elif r == "recs":
                 self._rij_title(h["recs_title"], ry)
                 self._rij_recs(h["recs"], ry + 32, ci, on)
+            elif r == "tips":
+                self._rij_title("Tips voor vanavond", ry)
+                self.text(64 + self.width(tr("Tips voor vanavond"), 18, 700) + 18, ry + 3,
+                          "uit de gids, op basis van wat je kijkt en opneemt", 13, 500, U.TEXT3, maxw=600)
+                self._rij_tips(h["tips"], ry + 32, ci, on)
             elif r == "apps":
                 self._rij_title("Apps", ry)
                 n = len(h["apps"])
@@ -195,6 +203,8 @@ class HomeStyleScreens:
         hint = {"nav": "◀ ▶  kiezen   ·   OK  openen   ·   ▼  rijen   ·   Terug  sluiten",
                 "favs": "◀ ▶  zenders   ·   OK  kijken   ·   ▲ ▼  rijen",
                 "recs": "◀ ▶  opnames   ·   OK  afspelen   ·   ▲ ▼  rijen",
+                "tips": "◀ ▶  tips   ·   OK  kijken, of een herinnering als het nog moet beginnen   ·   "
+                        "rood  opnemen   ·   ▲ ▼  rijen",
                 "apps": "◀ ▶  apps   ·   OK  openen   ·   ▲ ▼  rijen",
                 "warn": "OK  alle waarschuwingen   ·   ▲ ▼  rijen",
                 "house": "OK  meekijken   ·   ◀ ▶  andere kamer   ·   ▲ ▼  rijen"}[focus]
@@ -229,6 +239,31 @@ class HomeStyleScreens:
             self.text(x, y + ch + 32, (c["name"] + ("  ·  " + _left(c["left"]) if c["left"] is not None else "")),
                       13, 500, U.TEXT3, maxw=cw)
         if len(favs) > start + vis:
+            self.text(1228, y + ch / 2, "›", 26, 500, U.TEXT3, anchor="mm")
+        if start > 0:
+            self.text(52, y + ch / 2, "‹", 26, 500, U.TEXT3, anchor="mm")
+
+    def _rij_tips(self, tips, y, sel, focus):
+        cw, ch, gap, vis = 276, 132, 16, 4
+        start = self._rij_scroll(len(tips), vis, sel) if focus else 0
+        for j, r in enumerate(tips[start:start + vis]):
+            i = start + j
+            x = 64 + j * (cw + gap)
+            on = focus and i == sel
+            self._home_card(x, y, cw, ch, on, r=14)
+            self.text(x + 20, y + 20, tr(r["when"]) + "  ·  " + r["chan"], 12, 600, U.TEXT3, maxw=cw - 70)
+            if r["rec"]:
+                self.d.ellipse([self.S(x + cw - 34), self.S(y + 18), self.S(x + cw - 22), self.S(y + 30)],
+                               fill=(255, 110, 120, 255))
+            elif r["remind"]:                         # herinnering: een open rondje in de accentkleur
+                self.d.ellipse([self.S(x + cw - 34), self.S(y + 18), self.S(x + cw - 22), self.S(y + 30)],
+                               outline=self.accent, width=max(1, self.S(2)))
+            self.text(x + 20, y + 42, r["title"], 16, 700, U.TEXT if on else U.TEXT2, maxw=cw - 40)
+            if r["sub"]:
+                self.text(x + 20, y + 66, r["sub"], 13, 500, U.TEXT3, maxw=cw - 40)
+            self.rect(x + 20, y + 96, cw - 40, 1, U.LINE)
+            self.text(x + 20, y + 106, r["why"], 12, 500, self.accent, maxw=cw - 40)
+        if len(tips) > start + vis:
             self.text(1228, y + ch / 2, "›", 26, 500, U.TEXT3, anchor="mm")
         if start > 0:
             self.text(52, y + ch / 2, "‹", 26, 500, U.TEXT3, anchor="mm")
