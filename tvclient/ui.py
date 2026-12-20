@@ -342,17 +342,24 @@ class Painter:
     # -- hoofdroutine -------------------------------------------------------
     def render(self, vm):
         """vm: dict met de onderdelen die zichtbaar zijn. Geeft None als er niets te tekenen is."""
-        img = self._render(vm)
+        today = vm.get("accent_today")              # seizoensgrapje: een dag een andere accentkleur
+        img = self.with_accent(today, self._render, vm) if today else self._render(vm)
+        if img is not None and vm.get("newyear"):
+            self.draw_newyear(vm["newyear"])
         top = 104
         if img is not None and vm.get("ntfy"):
             top = self.draw_ntfy(vm["ntfy"]) + 16  # kleine meldingen eronder, niet erachter
         if img is not None and vm.get("notices"):
             self.draw_notices(vm["notices"], top)  # meldingen altijd bovenop
+        if img is not None and vm.get("pixel"):
+            from .eggs import pixelate
+            img = self.img = pixelate(img, max(3, self.S(5)))
         return img
 
     def _render(self, vm):
         parts = ("setup", "standby", "boot", "radio", "guide", "settings", "list", "infobar", "clock_only",
                  "digits", "volume", "toast", "rec", "seekbar", "delay", "home", "recordings", "zapruis",
+                 "egg999", "testcard", "credits", "sint", "newyear",
                  "search", "teletext", "power", "apps", "youtube", "wifi", "notices", "quick", "pinfo", "spotify", "airplay", "iradio", "mrec", "evpop", "twitch", "twplay", "tslogin",
                  "keytest", "remotewiz", "picker", "phoneqr", "keyconfirm", "ntfy", "jellyfin", "cd",
                  "themes", "themeedit", "screensaver", "signal", "weather", "whatsnew")
@@ -366,6 +373,9 @@ class Painter:
         clock = vm.get("clock", "")
         if vm.get("zapruis") is not None:
             self.draw_zapruis(vm["zapruis"])    # onder al het andere: de infobalk staat erboven
+        for egg in ("egg999", "testcard", "credits"):
+            if vm.get(egg):
+                getattr(self, "draw_" + egg)(vm[egg])
         if vm.get("standby"):
             self.draw_standby(vm["standby"], clock)
             return self.img
@@ -401,6 +411,8 @@ class Painter:
             self.draw_list(vm["list"])
         if vm.get("home"):
             self.draw_home(vm["home"], clock)
+        if vm.get("sint"):
+            self.draw_sint(vm["sint"])
         if vm.get("recordings"):
             self.draw_recordings(vm["recordings"])
         if vm.get("search"):
@@ -2666,11 +2678,12 @@ from .weather_ui import WeatherScreens
 from .settings_ui import SettingsScreens
 from .infobar_ui import InfobarScreens, MoreInfobarScreens, GuideInfobarScreens
 from .homestyles_ui import HomeStyleScreens
-from .zapruis import ZapruisScreens  # noqa: E402
+from .zapruis import ZapruisScreens
+from .eggs import EggScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
              WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens, GuideInfobarScreens,
-             HomeStyleScreens, ZapruisScreens):
+             HomeStyleScreens, ZapruisScreens, EggScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

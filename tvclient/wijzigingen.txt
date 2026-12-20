@@ -6,6 +6,9 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.49 · 2026-12-20
+- Op de plek van de verrassing van 1.48 zit nu meer. Alles staat uit tot je het vindt
+
 ## 1.48 · 2026-12-20
 - Een verrassing voor wie vaak genoeg op de versie drukt
 

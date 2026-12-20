@@ -1,4 +1,4 @@
-"""Zapruis: verstopt, standaard uit; zeven keer OK op Versie zet hem aan (en weer uit)."""
+"""Zapruis: verstopt, standaard uit; aan te zetten in het geheime menu (zeven keer OK op Versie)."""
 import os
 import sys
 import time
@@ -23,20 +23,24 @@ def run(shots=None):
     app.tune("u5")
     assert "zapruis" not in app.screen_vm()
 
-    # het paaseitje: zeven keer snel OK op Versie in Over deze Wyse
+    # het geheime menu: zeven keer snel OK op Versie in Over deze Wyse, daar de zapruis aan
     assert app.settings_goto("Systeem", "info-Versie") and app.sv["sub"] == "about"
     for i in range(6):
         app.on_key("OK")
-    assert not app.settings["zapruis"]
-    assert app.until.get("toast") and "1 keer" in str(app.toast)
+    assert app.sv["sub"] == "about" and "1 keer" in str(app.toast)
     app.on_key("OK")
-    assert app.settings["zapruis"] and app.settings["zapruis_found"]
-    assert "Zapruis aan" in str(app.toast)
-    assert "zapruis" in weergave_ids(app), "na het vinden staat hij bij Uiterlijk, om hem uit te zetten"
+    assert app.sv["sub"] == "secret" and not app.settings["zapruis"]
+    rows = app.screen_vm()["settings"]["rows"]
+    assert rows[0]["label"] == "Zapruis" and rows[0]["toggle"] is False and rows[0]["sel"]
+    app.on_key("OK")
+    assert app.settings["zapruis"]
+    assert "zapruis" not in weergave_ids(app), "het staat alleen in het geheime menu"
     # te langzaam drukken telt opnieuw
+    app.on_key("BACK")
     app.zr_egg = (5, time.time() - 5)
+    app.settings_goto("Systeem", "info-Versie")
     app.on_key("OK")
-    assert app.zr_egg[0] == 1 and app.settings["zapruis"]
+    assert app.zr_egg[0] == 1 and app.sv["sub"] == "about"
     app.close_overlay()
 
     # zappen: sneeuw tot het beeld er is, minstens SECONDS en hooguit MAX_WAIT
@@ -75,14 +79,12 @@ def run(shots=None):
     app.tune(radio)
     assert app.screen_vm().get("zapruis") is None
 
-    # nog eens zeven keer: weer uit, maar de regel blijft
+    # weer uit in het geheime menu
     app.switch_svc("tv")
-    app.settings_goto("Systeem", "info-Versie")
-    for _ in range(7):
-        app.on_key("OK")
-    assert not app.settings["zapruis"] and "zapruis" in weergave_ids(app)
-    # ook gewoon met de schakelaar bij Uiterlijk
-    app.settings_goto("Weergave", "zapruis")
+    app.settings_goto("Geheim", "zapruis")
+    assert app.sv["sub"] == "secret"
+    app.on_key("OK")
+    assert not app.settings["zapruis"]
     app.on_key("OK")
     assert app.settings["zapruis"]
 

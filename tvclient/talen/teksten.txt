@@ -8197,3 +8197,135 @@ nl: Een verrassing voor wie vaak genoeg op de versie drukt
 en: A surprise for anyone who presses the version often enough
 fy: In ferrassing foar wa't faak genôch op de ferzje drukt
 de: Eine Überraschung für alle, die oft genug auf die Version drücken
+
+# == Paaseitjes (1.49) ==============================================================
+
+nl: Geheim menu
+en: Secret menu
+fy: Geheim menu
+de: Geheimes Menü
+
+nl: Geheim
+en: Secret
+fy: Geheim
+de: Geheim
+
+nl: Paaseitjes. Alles staat standaard uit.
+en: Easter eggs. Everything is off by default.
+fy: Peaske-aikes. Alles stiet standert út.
+de: Ostereier. Standardmäßig ist alles aus.
+
+nl: Kanaal 999
+en: Channel 999
+fy: Kanaal 999
+de: Kanal 999
+
+nl: kanaal 999
+en: channel 999
+fy: kanaal 999
+de: Kanal 999
+
+nl: Tik 9 9 9: een verborgen zender met een stuiterend logo
+en: Type 9 9 9: a hidden channel with a bouncing logo
+fy: Tik 9 9 9: in ferburgen stjoerder mei in stuitsjend logo
+de: Tippe 9 9 9: ein versteckter Sender mit hüpfendem Logo
+
+nl: Aftiteling
+en: End credits
+fy: Ôftiteling
+de: Abspann
+
+nl: Houd 0 vijf seconden vast: alle versies rollen voorbij
+en: Hold 0 for five seconds: every version rolls by
+fy: Hâld 0 fiif sekonden fêst: alle ferzjes rôlje foarby
+de: Halte 0 fünf Sekunden gedrückt: alle Versionen rollen vorbei
+
+nl: Testbeeld
+en: Test card
+fy: Testbyld
+de: Testbild
+
+nl: Tik 0 0 0 0: een testbeeld, ook om je beeld af te stellen
+en: Type 0 0 0 0: a test card, also handy for adjusting your picture
+fy: Tik 0 0 0 0: in testbyld, ek om dyn byld ôf te stellen
+de: Tippe 0 0 0 0: ein Testbild, auch zum Einstellen deines Bildes
+
+nl: Pixelmodus
+en: Pixel mode
+fy: Pikselmodus
+de: Pixelmodus
+
+nl: ▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ OK: alles even blokkerig
+en: ▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ OK: everything goes blocky for a while
+fy: ▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ OK: alles efkes blokkerich
+de: ▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ OK: alles kurz klötzchenhaft
+
+nl: Pixelmodus aan
+en: Pixel mode on
+fy: Pikselmodus oan
+de: Pixelmodus an
+
+nl: Pixelmodus uit
+en: Pixel mode off
+fy: Pikselmodus út
+de: Pixelmodus aus
+
+nl: Nog eens de code om terug te gaan
+en: Enter the code again to go back
+fy: Noch ris de koade om werom te gean
+de: Gib den Code noch einmal ein, um zurückzukehren
+
+nl: Seizoensgrapjes
+en: Seasonal jokes
+fy: Seizoensgrapkes
+de: Jahreszeitenscherze
+
+nl: Pepernoten op 5 december, oranje op 27 april, vuurwerk met oud en nieuw
+en: Pepernoten on 5 December, orange on 27 April, fireworks on New Year's Eve
+fy: Pipernuten op 5 desimber, oranje op 27 april, fjoerwurk mei âld en nij
+de: Pfeffernüsse am 5. Dezember, Orange am 27. April, Feuerwerk an Silvester
+
+nl: HOEK!
+en: CORNER!
+fy: HOEKE!
+de: ECKE!
+
+nl: Elke toets: terug naar tv
+en: Any key: back to TV
+fy: Elke toets: werom nei tv
+de: Jede Taste: zurück zum Fernsehen
+
+nl: Zie je alle vier de hoeken? Dan past het beeld · elke toets: terug
+en: Can you see all four corners? Then the picture fits · any key: back
+fy: Sjochst alle fjouwer hoeken? Dan past it byld · elke toets: werom
+de: Siehst du alle vier Ecken? Dann passt das Bild · jede Taste: zurück
+
+nl: Met dank aan
+en: With thanks to
+fy: Mei tank oan
+de: Mit Dank an
+
+nl: Bedankt voor het kijken
+en: Thanks for watching
+fy: Tank foar it sjen
+de: Danke fürs Zuschauen
+
+nl: nog
+en: still
+fy: noch
+de: noch
+
+nl: Gelukkig nieuwjaar!
+en: Happy New Year!
+fy: Lokkich nijjier!
+de: Frohes neues Jahr!
+
+nl: versie {a}
+en: version {a}
+fy: ferzje {a}
+de: Version {a}
+
+nl: Op de plek van de verrassing van 1.48 zit nu meer. Alles staat uit tot je het vindt
+en: There is more where the 1.48 surprise was. Everything stays off until you find it
+fy: Op it plak fan de ferrassing fan 1.48 sit no mear. Alles stiet út oant datsto it fynst
+de: Wo die Überraschung von 1.48 war, gibt es jetzt mehr. Alles bleibt aus, bis du es findest

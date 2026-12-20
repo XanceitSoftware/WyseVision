@@ -22,6 +22,7 @@ from .settingsview import SettingsViewMixin
 from .changelog import WhatsNewMixin
 from .homestyles import HomeStylesMixin
 from .zapruis import ZapruisMixin
+from .eggs import EggsMixin
 from . import taal
 from . import wifi
 from .iradio import LogoCache, MixedIcons
@@ -79,7 +80,7 @@ LIST_CHOICES = {"font", "weather_area", "remote_profile", "device_name", "infoba
 def is_list_choice(item_id):
     return item_id in LIST_CHOICES or item_id.startswith("long-")
 
-class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, ExtrasMixin, SetupMixin):
+class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, EggsMixin, ExtrasMixin, SetupMixin):
     def __init__(self, cfg, state_dir, player=None, painter=None, screen=(1920, 1080)):
         self.cfg = cfg
         cfg.setdefault("tvheadend", {})
@@ -651,6 +652,8 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, Extra
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return
             return self.leave_standby()
+        if self.egg_key(key):
+            return                        # de pixelcode is af (eggs.py)
         if self.overlay == "setup":
             if key in ("VOLUP", "VOLDOWN", "MUTE"):
                 return self.key_volume(key)
@@ -737,7 +740,8 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, Extra
         if self.evpop:
             return self.key_evpop(key)
         handler = {None: self.key_watch, "list": self.key_list, "guide": self.key_guide,
-                   "settings": self.key_settings, "whatsnew": self.key_whatsnew, "home": self.key_home, "recordings": self.key_recordings,
+                   "settings": self.key_settings, "whatsnew": self.key_whatsnew, "egg999": self.key_egg,
+                   "testcard": self.key_egg, "credits": self.key_egg, "home": self.key_home, "recordings": self.key_recordings,
                    "search": self.key_search, "teletext": self.key_teletext,
                    "power": self.key_power, "apps": self.key_apps, "youtube": self.key_youtube, "twitch": self.key_twitch,
                    "jellyfin": self.key_jellyfin, "cd": self.key_cd,
@@ -767,6 +771,9 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, Extra
         return None
 
     def commit_digits(self):
+        if self.egg_digits(self.digits):               # 999 en 0000: paaseitjes (eggs.py), als ze aan staan
+            self.digits = ""
+            return
         n = int(self.digits) if self.digits else 0
         self.digits = ""
         c = self.find_number(n)
@@ -1378,6 +1385,7 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, Extra
     def screen_vm(self):
         """Alles wat op het scherm hoort, inclusief meldingen bovenop."""
         vm = self.build_vm()
+        self.eggs_vm(vm, time.time())
         notes = self._vm_notices(time.time())
         if notes and not self.standby and not self.booting:
             vm["notices"] = notes

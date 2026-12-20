@@ -377,12 +377,23 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 `settings_goto(onderdeel, id)` springt naar een regel, ook in een eigen scherm; `open_settings_at`,
 `set_sec` en `set_item` blijven werken.
 
-## Zapruis (paaseitje)
+## Paaseitjes en het geheime menu
 
-Standaard uit en niet te zien. Zeven keer snel OK op **Versie** in Instellingen → Systeem → Over deze Wyse zet
-hem aan (en nog eens zeven keer weer uit); daarna staat de regel Zapruis ook bij Uiterlijk. Bij het zappen
-sneeuwt het dan tot het beeld er is (minstens 0,8 en hooguit 3 seconden), met de infobalk erboven. Zes
-sneeuwbeelden worden één keer gemaakt en daarna alleen over het beeld gelegd (`zapruis.py`).
+Alles staat standaard uit en is nergens te zien. Zeven keer snel OK op **Versie** in Instellingen → Systeem →
+Over deze Wyse opent het **Geheim menu**: een eigen scherm in de instellingen zonder regel of kopje in een
+tabblad (`HIDDEN` in `settingsview.py`). Daar zet je elk paaseitje los aan of uit (`eggs.py`):
+
+- **Zapruis**: bij het zappen sneeuwt het tot het beeld er is (minstens 0,8 en hooguit 3 seconden), met de
+  infobalk erboven. Zes sneeuwbeelden worden één keer gemaakt en daarna alleen over het beeld gelegd (`zapruis.py`).
+- **Kanaal 999**: tik 9 9 9. Een zwart scherm met een stuiterend Wysevision-logo dat bij elke botsing van kleur
+  wisselt; raakt het precies een hoek, dan feest. Het geluid gaat zolang uit.
+- **Aftiteling**: houd 0 vijf seconden vast. Alle versies uit `wijzigingen.txt` rollen als aftiteling voorbij.
+  Korter lang drukken op 0 doet gewoon de lange functie (vorige zender).
+- **Testbeeld**: tik 0 0 0 0. Een testbeeld met kleurbalken, grijstrap, cirkel en hoekmarkeringen en een lopende
+  klok; ook handig om overscan af te stellen.
+- **Pixelmodus**: ▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ OK. Het hele scherm wordt blokkerig; nog eens de code zet het terug.
+- **Seizoensgrapjes**: pepernoten op het startscherm op 5 december, een oranje accentkleur op 27 april, op
+  31 december om 23:59 een aftelklok en de eerste minuten van het nieuwe jaar vuurwerk.
 
 ## Stijlen van het startscherm
 

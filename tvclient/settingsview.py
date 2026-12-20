@@ -38,7 +38,10 @@ SUBPAGES = {
              lambda sec, it: sec == "Afstandsbediening" and it["id"].startswith("long-")),
     "about": ("Over deze Wyse", "Versie, netwerkadres, temperatuur, geheugen en hoe lang de Wyse al aan staat.",
               lambda sec, it: sec == "Systeem" and it["id"] in ABOUT_IDS),
+    "secret": ("Geheim menu", "Paaseitjes. Alles staat standaard uit.",
+               lambda sec, it: sec == "Geheim"),
 }
+HIDDEN = {"secret"}      # geen regel in een tabblad: alleen te openen via zeven keer OK op Versie
 AREA = 476          # hoogte voor regels (168 .. 644); in een eigen scherm (zonder tabbladen) 124 .. 644
 AREA_SUB = 520
 ROW_H, HEAD_H = 50, 34
@@ -77,7 +80,8 @@ def build_tabs(menu, extra_top=None):
     for key, name, ss in TABS:
         present = [s for s in ss if s in secs and secs[s]]
         if key == "systeem":
-            present += [s for s, _ in menu if s not in known and secs[s]]      # vangnet: niets verdwijnt
+            present += [s for s, _ in menu if s not in known and secs[s]      # vangnet: niets verdwijnt
+                        and not all(_subpage_of(s, it) in HIDDEN for it in secs[s])]
         rows = list((extra_top or {}).get(key, []))
         heads = len(present) > 1 or key in moved or rows
         for sec in present:
@@ -90,7 +94,7 @@ def build_tabs(menu, extra_top=None):
                 sub = _subpage_of(sec, it)
                 if sub:
                     subs[sub].append({"kind": "row", "sec": sec, "it": it})
-                    if sub not in opened:
+                    if sub not in opened and sub not in HIDDEN:
                         opened.add(sub)
                         rows.append({"kind": "row", "sec": sec, "it": {"id": "sub:" + sub, "kind": "open",
                                                                         "label": SUBPAGES[sub][0],
@@ -105,6 +109,10 @@ def build_tabs(menu, extra_top=None):
             rows.append({"kind": "row", "sec": sec, "it": it})
         if any(r["kind"] == "row" for r in rows):
             tabs.append((key, name, rows))
+    for sec, items in menu:                       # verborgen onderdelen: alleen in hun eigen scherm
+        if sec not in known and items and all(_subpage_of(sec, it) in HIDDEN for it in items):
+            for it in items:
+                subs[_subpage_of(sec, it)].append({"kind": "row", "sec": sec, "it": it})
     # aantallen achter de regels die een eigen scherm openen
     for _k, _n, rows in tabs:
         for r in rows:
@@ -249,8 +257,9 @@ class SettingsViewMixin:
             i = find(rows)
             if i is not None:
                 ti = next((n for n, (_k, _nm, rr) in enumerate(tabs)
-                           if any(r["kind"] == "row" and r["it"].get("sub") == key for r in rr)), 0)
-                back = next(n for n, r in enumerate(tabs[ti][2]) if r["kind"] == "row" and r["it"].get("sub") == key)
+                           if any(r["kind"] == "row" and r["it"].get("sub") == key for r in rr)), len(tabs) - 1)
+                back = next((n for n, r in enumerate(tabs[ti][2]) if r["kind"] == "row" and r["it"].get("sub") == key),
+                            0)                    # verborgen scherm: terug naar het begin van het tabblad
                 self.sv.update(tab=ti, sub=key, focus="items", row=i, top=0, back=back)
                 self._sv_top_for(rows)
                 return True
@@ -324,7 +333,7 @@ class SettingsViewMixin:
             _m, _t, rows, _ti = self.sv_build()
             self._sv_fix(rows)
         elif it["id"] == "info-Versie" and self.sv["sub"] == "about":
-            self.zapruis_egg()                         # er zit iets verstopt…
+            self.version_egg()                         # er zit iets verstopt…
         elif it["id"] == "language":
             self.open_language_picker()
         elif it["kind"] == "choice" and is_list_choice(it["id"]):

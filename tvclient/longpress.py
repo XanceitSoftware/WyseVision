@@ -42,9 +42,11 @@ class LongPressMixin:
     def hold_start(self, name, action):
         """Geeft True als deze toets op lang/kort moet wachten."""
         long_action = self.long_for(action)
-        if not long_action:
+        egg = self.egg_hold_wanted(action)        # 0 vijf seconden vasthouden: de aftiteling (eggs.py)
+        if not long_action and not egg:
             return False
-        self.hold = {"name": name, "short": action, "long": long_action, "t": time.time(), "fired": False}
+        self.hold = {"name": name, "short": action, "long": long_action, "t": time.time(), "fired": False,
+                     "egg": egg}
         return True
 
     def hold_release(self, name):
@@ -54,12 +56,21 @@ class LongPressMixin:
         self.hold = None
         self.dirty = True
         if not h["fired"]:
-            self.on_key(h["short"])
+            if h.get("egg") and h["long"] and time.time() - h["t"] >= self.settings["long_press_time"]:
+                self.run_long(h["long"])             # lang, maar niet lang genoeg voor de aftiteling
+            else:
+                self.on_key(h["short"])
         return True
 
     def hold_tick(self, t):
         h = self.hold
         if not h or h["fired"]:
+            return
+        if h.get("egg"):
+            from .eggs import CREDITS_HOLD
+            if t - h["t"] >= CREDITS_HOLD:
+                h["fired"] = True
+                self.open_egg("credits")
             return
         if t - h["t"] >= self.settings["long_press_time"]:
             h["fired"] = True

@@ -1,8 +1,7 @@
 """Zapruis: een paar tellen sneeuw bij het overschakelen, zoals vroeger op een analoge tv.
 
-Staat standaard uit en is verstopt: druk in Instellingen → Systeem → Over deze Wyse zeven keer
-snel op OK bij Versie. Dan gaat de zapruis aan en verschijnt de regel Zapruis bij Uiterlijk,
-zodat je hem daar weer uit kunt zetten. Nog eens zeven keer zet hem ook weer uit.
+Staat standaard uit en is verstopt in het geheime menu (eggs.py): druk in Instellingen → Systeem →
+Over deze Wyse zeven keer snel op OK bij Versie.
 
 Het tekenen kost bijna niets: een paar beelden sneeuw worden één keer gemaakt en daarna alleen
 nog over het beeld gelegd.
@@ -70,8 +69,8 @@ class ZapruisMixin:
             self.zr_until = 0.0
             self.dirty = True
 
-    def zapruis_egg(self):
-        """Zeven keer OK op de versie: de zapruis aan of uit."""
+    def version_egg(self):
+        """Zeven keer snel OK op de versie: het geheime menu (eggs.py)."""
         t = time.time()
         n, last = self.zr_egg or (0, 0)
         n = n + 1 if t - last < EGG_GAP else 1
@@ -81,16 +80,7 @@ class ZapruisMixin:
             self.flash(f"Nog {left} keer…" if left > 1 else "Nog 1 keer…", seconds=1.2)
         if n >= EGG_PRESSES:
             self.zr_egg = None
-            on = not self.settings["zapruis"]
-            self.settings.set("zapruis_found", True)
-            self.change_setting("zapruis", on)
-            if on:
-                self.flash("Zapruis aan", "Bij het overschakelen sneeuwt het even, zoals vroeger · "
-                                          "uitzetten bij Uiterlijk", color=self.painter_accent(), seconds=6)
-                self.zr_start, self.zr_until = t, t + 1.6        # meteen even laten zien
-            else:
-                self.flash("Zapruis uit", seconds=3)
-            self.dirty = True
+            self.open_secret_menu()
 
 
 class ZapruisScreens:
