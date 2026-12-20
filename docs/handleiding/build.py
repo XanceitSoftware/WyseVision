@@ -487,6 +487,26 @@ class Dot(Flowable):
         c.circle(x, 6, r, fill=1, stroke=1)
 
 
+def first_chunk(flows):
+    """Hoeveel ruimte het begin van wat er na een kop komt nodig heeft: een blok dat niet breekt helemaal,
+    van een lange tabel de kopregel en drie rijen, van een alinea drie regels."""
+    need = 0
+    for f in flows:
+        if isinstance(f, KeepTogether):
+            return need + min(sum(g.wrap(L.TW, H)[1] + g.getSpaceBefore() + g.getSpaceAfter()
+                                  for g in f._content), H * 0.6)
+        w, h = f.wrap(L.TW, H)
+        if isinstance(f, Spacer):
+            need += h
+            continue
+        if isinstance(f, Table) and getattr(f, "_rowHeights", None) and len(f._rowHeights) > 4:
+            return need + sum(f._rowHeights[:4])
+        if isinstance(f, Paragraph):
+            return need + min(h, 3 * f.style.leading)
+        return need + min(h, H * 0.6)
+    return need
+
+
 def render(items):
     out = []
     skip = False
@@ -510,10 +530,12 @@ def render(items):
             out.append(Paragraph(rich(it[1]), st))
         elif kind == "lead":
             out.append(Paragraph(rich(it[1]), lead))
-        elif kind == "h2":
-            out += [CondPageBreak(24 * mm), Paragraph(esc(it[1]), h2)]
-        elif kind == "h3":
-            out += [CondPageBreak(25 * mm), Paragraph(esc(it[1]), h3)]
+        elif kind in ("h2", "h3"):
+            head = Paragraph(esc(it[1]), h2 if kind == "h2" else h3)
+            follow = render([items[n + 1]]) if n + 1 < len(items) and nxt not in ("h2", "h3") else []
+            need = head.wrap(L.TW, H)[1] + (h2 if kind == "h2" else h3).spaceBefore + first_chunk(follow)
+            out += [CondPageBreak(max(need, 24 * mm)), head] + follow   # kop nooit los onderaan een pagina
+            skip = bool(follow)
         elif kind == "ul":
             out += [Paragraph(rich(x), bullet, bulletText="•") for x in it[1]] + [Spacer(1, 6)]
         elif kind == "ol":
@@ -557,6 +579,38 @@ def render(items):
     return out
 
 
+class KeepTOC(TableOfContents):
+    """Inhoudsopgave die een deel of hoofdstuk nooit los onderaan een pagina laat staan: een regel van
+    niveau 0 of 1 blijft samen met de regel(s) eronder, tot en met de eerste gewone regel."""
+
+    def wrap(self, availWidth, availHeight):
+        super().wrap(availWidth, availHeight)
+        entries = self._lastEntries if self._lastEntries is not None else self._entries
+        rows, r = [], 0                       # per regel: (eerste rij, laatste rij) in de tabel
+        for level, _text, _page, _key in entries:
+            first = r
+            if self.getLevelStyle(level).spaceBefore:
+                r += 1
+            rows.append((first, r))
+            r += 1
+        cmds = []
+        for i, (level, *_rest) in enumerate(entries):
+            if level >= 2 or i + 1 >= len(entries):
+                continue
+            j = i + 1
+            while j + 1 < len(entries) and entries[j][0] < 2:   # deel → hoofdstuk → eerste onderwerp
+                j += 1
+            cmds.append(("NOSPLIT", (0, rows[i][0]), (-1, rows[j][1])))
+        # en geen eenzame laatste regel van een hoofdstuk bovenaan de volgende pagina
+        for i in range(1, len(entries)):
+            if entries[i][0] == 2 and (i + 1 == len(entries) or entries[i + 1][0] < 2) and entries[i - 1][0] == 2:
+                cmds.append(("NOSPLIT", (0, rows[i - 1][0]), (-1, rows[i][1])))
+        if cmds:
+            self._table.setStyle(TableStyle(cmds))
+            self.width, self.height = self._table.wrapOn(self.canv, availWidth, availHeight)
+        return self.width, self.height
+
+
 def title_pages():
     """Titelpagina en colofon (vóór de inhoud)."""
     tp = ParagraphStyle("tp", parent=h1, fontSize=34, leading=40)
@@ -593,7 +647,7 @@ def build(path, mode):
         story += title_pages()
     else:
         story += title_pages()                        # na de omslag (pagina 1)
-    toc = TableOfContents()
+    toc = KeepTOC()
     toc.levelStyles = [
         ParagraphStyle("t0", fontName="Inter-ExtraBold", fontSize=10.5, leading=14, spaceBefore=10, textColor=TEAL),
         ParagraphStyle("t1", fontName="Inter-SemiBold", fontSize=10, leading=13, leftIndent=0, spaceBefore=3),
