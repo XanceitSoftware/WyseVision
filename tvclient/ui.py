@@ -1547,6 +1547,8 @@ class ExtraScreens:
         self.text(1184, 694 if cards else 680, h.get("version", ""), 13, 400, TEXT3, anchor="ra")
 
     def draw_recordings(self, r):
+        if r.get("opnames"):
+            return self.draw_opnames(r)            # tabblad Opnames: recview_ui.py
         self.rect(0, 0, 560, 720, PANEL)
         self.text(28, 32, "Opnames", 26, 700)
         tx = 28
@@ -2679,11 +2681,12 @@ from .settings_ui import SettingsScreens
 from .infobar_ui import InfobarScreens, MoreInfobarScreens, GuideInfobarScreens
 from .homestyles_ui import HomeStyleScreens
 from .zapruis import ZapruisScreens
+from .recview_ui import RecViewScreens
 from .eggs import EggScreens  # noqa: E402
 
 for _cls in (ExtraScreens, AppScreens, JfScreens, CdScreens, ThemeScreens, ScreensaverScreens, SignalScreens,
              WeatherScreens, SettingsScreens, InfobarScreens, MoreInfobarScreens, GuideInfobarScreens,
-             HomeStyleScreens, ZapruisScreens, EggScreens):
+             HomeStyleScreens, ZapruisScreens, EggScreens, RecViewScreens):
     for _name, _val in list(vars(_cls).items()):
         if not _name.startswith("__"):
             setattr(Painter, _name, _val)

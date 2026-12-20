@@ -75,7 +75,7 @@ COLOR_CONTEXT = {
     "twitch": [None, "FAV", None, "SEARCH"],
     "guide": ["REC", "REMIND", "SERIES", "SEARCH"],
     "search": ["REC", "REMIND", "SERIES", None],
-    "recordings": ["DELETE", None, None, None],
+    "recordings": ["DELETE", "REC_SORT", "REC_UNSEEN", "REC_KIND"],
 }
 
 # Letters voor typen in het zoekscherm

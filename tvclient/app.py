@@ -735,7 +735,7 @@ class App(SettingsViewMixin, WhatsNewMixin, HomeStylesMixin, ZapruisMixin, EggsM
             return
         if key == "APPS":
             return self.close_overlay() if self.overlay == "apps" else self.open_apps()
-        if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube", "jellyfin"):
+        if key == "SEARCH" and self.overlay not in ("search", "guide", "youtube", "jellyfin", "recordings"):
             return self.open_search()
         if self.evpop:
             return self.key_evpop(key)

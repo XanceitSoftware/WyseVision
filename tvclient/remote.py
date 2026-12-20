@@ -633,6 +633,8 @@ class RemoteMixin:
             self.yt["typed"] = True
             if submit:
                 self.yt_run_search()
+        elif ov == "recordings":
+            self.rv_phone_text(text, submit)
         elif ov == "jellyfin" and self.jf["view"] != "login":
             self.jf_phone_text(text, submit)
         elif ov == "twitch":

@@ -366,11 +366,9 @@ def main(out):
         key("KEY_DOWN")        # Afstandsbediening
     key("KEY_ENTER")
 
-    def goto(item_id, top=None):
-        items = app.menu()[app.set_sec][1]
-        app.set_focus = "items"
-        app.set_item = next(i for i, it in enumerate(items) if it["id"] == item_id)
-        app.set_top = max(0, app.set_item - 2) if top is None else top
+    def goto(item_id, top=None):               # sinds 1.43 tabbladen: via settings_goto
+        sec = next(s_ for s_, items in app.menu() if any(it["id"] == item_id for it in items))
+        app.settings_goto(sec, item_id)
 
     goto("learn-RIGHT")
     key("KEY_ENTER")           # leren: Rechts
@@ -492,21 +490,38 @@ def main(out):
     app.until.pop("toast", None)
     shot(app, p, "15-uitgesteld.png", out)
 
+    _recs = [("Het Grote Raadsel", "Aflevering 6", 0, 3300, 0x30), ("De Laatste Trein", "", 1, 6600, 0x10),
+             ("Nieuws van de Dag", "", 0, 1500, 0x20), ("Het Grote Raadsel", "Aflevering 5", 7, 3300, 0x30),
+             ("Sportavond", "", 2, 4800, 0x40), ("Op de Boerderij", "Aflevering 2", 3, 2700, 0x30),
+             ("Op de Boerderij", "Aflevering 1", 10, 2700, 0x30), ("Kijk en Leer", "", 4, 1200, 0x50),
+             ("Het Grote Raadsel", "Aflevering 4", 14, 3300, 0x30)]
     app.tvh.recordings = lambda: [
-        {"uuid": f"r{i}", "title": f"Opname {i + 1}", "subtitle": "Aflevering 3" if i % 2 else "",
+        {"uuid": f"r{i}", "title": ti, "subtitle": su,
          "text": "Omschrijving van de opname uit de gids.", "channel": TV[i % len(TV)],
-         "start": int(t) - 86400 * i - 3600, "stop": int(t) - 86400 * i, "duration": 3000 + i * 300,
-         "size": 0, "url": f"dvrfile/r{i}", "status": "Completed OK"} for i in range(6)]
+         "start": int(t) - 86400 * d - 3600 - i, "stop": int(t) - 86400 * d, "duration": du,
+         "size": int(2.6e9 * du / 3600), "url": f"dvrfile/r{i}", "status": "Completed OK", "genre": [g],
+         "seen": i == 8} for i, (ti, su, d, du, g) in enumerate(_recs)]
     app.tvh.upcoming = lambda: [{"uuid": "up1", "title": "Programma 3 op Kanaal Vier", "subtitle": "",
                                  "channel": "Kanaal Vier", "start": int(t) + 3600, "stop": int(t) + 7200,
                                  "recording": False, "text": ""}]
     app.tvh.autorecs = lambda: [{"uuid": "a1", "title": "Het Grote Raadsel", "channel": "", "enabled": True,
                                  "text": "Neemt alle afleveringen op"}]
-    app.resume = {"r1": 1200}
+    app.resume = {"r1": 2400}
     key("KEY_V")
     drain(app)
-    key("KEY_DOWN")
+    app.rec_data["disk"] = (412e9, 2000e9)
     shot(app, p, "16-opnames.png", out)
+    key("KEY_DOWN")
+    key("KEY_ENTER")                                   # de map Het Grote Raadsel
+    assert app.rv["folder"] == "Het Grote Raadsel", app.rv
+    shot(app, p, "16a-opnames-map.png", out)
+    key("KEY_ESC")
+    app.key_recordings("SEARCH")
+    for ch in "BOER":
+        app.rv_type(ch)
+    shot(app, p, "16b-opnames-zoeken.png", out)
+    app.rv.update(query="", kbd=False)
+    app.rv_reset()
     key("KEY_ENTER")
     if False: assert app.rec_play and app.rec_play["uuid"] == "r1" and app.pending_seek == 1200
     app.on_prop("time-pos", 1260.0)

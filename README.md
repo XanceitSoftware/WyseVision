@@ -18,6 +18,10 @@ hardwaredecoding (VAAPI), en Wysevision tekent de eigen schermen eroverheen:
 - **Pauzeren en terugspoelen** van live tv (tot ca. 1 uur met de schijfbuffer)
 - **Opnames terugkijken**, verder kijken waar je was, wissen; plus overzicht
   van geplande opnames, serie-opnames en herinneringen
+- **Opnames ordenen** (`recview.py`): series als map, Verder kijken bovenaan,
+  nieuw/half/gezien (gezien ook via `playcount` op de server), sorteren
+  (Nieuwste, A–Z, Zender, Langste), soorten uit het genre van de gids, zoeken in
+  je opnames en de vrije ruimte van de server (via HTSP) met een schatting in uren
 - **Radio** met hoesjes van het nummer dat speelt, een sfeerkleur uit hoes of logo, eerder gedraaide nummers en een zenderstrook
 - **Kleur van de zender**: infobalk en zenderlijst kleuren mee met het zenderlogo (uit te zetten bij Weergave)
 - **Wifi**: netwerken zoeken en verbinden via Instellingen → Verbinding → Netwerk (kabel heeft voorrang)
@@ -163,7 +167,8 @@ uitschakelen zet je de Wyse weer aan met de knop op het apparaat.
 **Gekleurde toetsen** werken zoals op een gewone ontvanger: in de gids
 rood = opnemen, groen = herinnering, geel = serie, blauw = zoeken. In
 teletekst springen ze naar de pagina's onderaan het scherm. In Opnames wist
-rood (twee keer drukken).
+rood (twee keer drukken), sorteert groen, toont geel alleen wat je nog niet
+zag en kiest blauw een soort.
 
 ## Cd-speler
 

@@ -32,6 +32,12 @@ def dvr_snapshot(tvh):
                 "subtitle": e.get("disp_subtitle") or "", "series": bool(e.get("autorec")),
                 "status": e.get("status") or "", "errors": int(e.get("errors") or 0) + int(e.get("data_errors") or 0),
                 "stop": int(e.get("stop_real") or e.get("stop") or 0)}
+    snap["disk"] = disk_space(tvh)
+    return snap
+
+
+def disk_space(tvh):
+    """(vrij, totaal) in bytes van de opnameschijf van de server, via HTSP; None als dat niet lukt."""
     try:
         from .htsp import HTSPClient
         host = urllib.parse.urlsplit(tvh.base).hostname or "localhost"
@@ -39,12 +45,11 @@ def dvr_snapshot(tvh):
         try:
             c.login(tvh.user, tvh.password)
             r = c.call({"method": "getDiskSpace"})
-            snap["disk"] = (int(r.get("freediskspace", 0)), int(r.get("totaldiskspace", 0)))
+            return int(r.get("freediskspace", 0)), int(r.get("totaldiskspace", 0))
         finally:
             c.close()
     except Exception:
-        pass
-    return snap
+        return None
 
 
 def gb(n):

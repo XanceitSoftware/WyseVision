@@ -8359,3 +8359,175 @@ nl: Zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en seizoensgrapjes ze
 en: Turn channel-change static, channel 999, end credits, test card, pixel mode and seasonal jokes on or off there, one by one. Everything is off by default.
 fy: Zapruis, kanaal 999, ôftiteling, testbyld, pikselmodus en seizoensgrapkes setsto dêr los oan of út. Alles stiet standert út.
 de: Umschaltrauschen, Kanal 999, Abspann, Testbild, Pixelmodus und Jahreszeitenscherze schaltest du dort einzeln an oder aus. Standardmäßig ist alles aus.
+
+# == Opnames ordenen (1.50) ==============================================================
+
+nl: {a} opnames gewist
+en: {a} recordings deleted
+fy: {a} opnames wiske
+de: {a} Aufnahmen gelöscht
+
+nl: {a} opname gewist
+en: {a} recording deleted
+fy: {a} opname wiske
+de: {a} Aufnahme gelöscht
+
+nl: {a} vrij
+en: {a} free
+fy: {a} frij
+de: {a} frei
+
+nl: ±{a} uur
+en: ±{a} hours
+fy: ±{a} oere
+de: ±{a} Stunden
+
+nl: Alle opnames
+en: All recordings
+fy: Alle opnames
+de: Alle Aufnahmen
+
+nl: Alles
+en: All
+fy: Alles
+de: Alle
+
+nl: Films
+en: Films
+fy: Films
+de: Filme
+
+nl: Nieuwste
+en: Newest
+fy: Nijste
+de: Neueste
+
+nl: Langste
+en: Longest
+fy: Langste
+de: Längste
+
+nl: A–Z
+en: A–Z
+fy: A–Z
+de: A–Z
+
+nl: Series
+en: Series
+fy: Searjes
+de: Serien
+
+nl: Sport
+en: Sport
+fy: Sport
+de: Sport
+
+nl: Overig
+en: Other
+fy: Oars
+de: Sonstiges
+
+nl: alleen nieuw
+en: new only
+fy: allinnich nij
+de: nur neue
+
+nl: soort
+en: type
+fy: soarte
+de: Art
+
+nl: Zoeken in je opnames
+en: Search your recordings
+fy: Sykje yn dyn opnames
+de: In deinen Aufnahmen suchen
+
+nl: Zoek:
+en: Search:
+fy: Sykje:
+de: Suche:
+
+nl: OK typen   ·   lijst: naar de opnames   ·   Terug sluit het toetsenbord
+en: OK types   ·   list: to the recordings   ·   Back closes the keyboard
+fy: OK typt   ·   list: nei de opnames   ·   Werom slút it toetseboerd
+de: OK tippt   ·   Liste: zu den Aufnahmen   ·   Zurück schließt die Tastatur
+
+nl: Sorteren: {a}
+en: Sort: {a}
+fy: Sortearje: {a}
+de: Sortieren: {a}
+
+nl: Alleen nog niet gezien
+en: Only not yet watched
+fy: Allinnich noch net sjoen
+de: Nur noch nicht gesehene
+
+nl: Geen opnames die je nog niet hebt gezien
+en: No recordings you haven't watched yet
+fy: Gjin opnames dy'tsto noch net sjoen hast
+de: Keine Aufnahmen, die du noch nicht gesehen hast
+
+nl: Geen opnames van deze soort
+en: No recordings of this type
+fy: Gjin opnames fan dizze soarte
+de: Keine Aufnahmen dieser Art
+
+nl: Hele map wissen ({a})? Nog een keer om te bevestigen
+en: Delete the whole folder ({a})? Press again to confirm
+fy: Hiele map wiskje ({a})? Noch ien kear om te befêstigjen
+de: Ganzen Ordner löschen ({a})? Noch einmal zum Bestätigen
+
+nl: samen {a}
+en: {a} in total
+fy: tegearre {a}
+de: zusammen {a}
+
+nl: nieuwste: {a}
+en: newest: {a}
+fy: nijste: {a}
+de: neueste: {a}
+
+nl: {a} uur
+en: {a} hours
+fy: {a} oere
+de: {a} Stunden
+
+nl: ✓ gezien
+en: ✓ watched
+fy: ✓ sjoen
+de: ✓ gesehen
+
+nl: 1 aflevering
+en: 1 episode
+fy: 1 ôflevering
+de: 1 Folge
+
+nl: {a} afleveringen
+en: {a} episodes
+fy: {a} ôfleverings
+de: {a} Folgen
+
+nl: {a} nieuw
+en: {a} new
+fy: {a} nij
+de: {a} neu
+
+nl: Nog geen opnames
+en: No recordings yet
+fy: Noch gjin opnames
+de: Noch keine Aufnahmen
+
+nl: lijst
+en: list
+fy: list
+de: Liste
+
+nl: Opnames overzichtelijker
+en: Tidier recordings
+fy: Opnames oersichtliker
+de: Übersichtlichere Aufnahmen
+
+nl: Afleveringen van dezelfde serie staan samen in een map, met bovenaan Verder kijken. Een stipje is nieuw, een balkje half gezien, grijs is gezien. Groen sorteert, geel toont alleen wat je nog niet zag, blauw kiest een soort (Films, Sport, Nieuws…). Met de zoektoets zoek je in je opnames. Bovenin zie je hoeveel ruimte er nog vrij is op de server.
+en: Episodes of the same series sit together in a folder, with Continue watching at the top. A dot means new, a bar half watched, grey means watched. Green sorts, yellow shows only what you haven't seen, blue picks a type (Films, Sport, News…). The search key searches your recordings. At the top you see how much space is left on the server.
+fy: Ôfleverings fan deselde searje steane byinoar yn in map, mei boppe-oan Fierder sjen. In stipke is nij, in balkje heal sjoen, griis is sjoen. Grien sortearret, giel lit allinnich sjen wat'sto noch net seachst, blau kiest in soarte (Films, Sport, Nijs…). Mei de syktoets sykjesto yn dyn opnames. Boppe-oan sjochst hoefolle romte der noch frij is op de server.
+de: Folgen derselben Serie liegen zusammen in einem Ordner, oben steht Weiterschauen. Ein Punkt heißt neu, ein Balken halb gesehen, grau heißt gesehen. Grün sortiert, Gelb zeigt nur, was du noch nicht gesehen hast, Blau wählt eine Art (Filme, Sport, Nachrichten…). Mit der Suchtaste suchst du in deinen Aufnahmen. Oben siehst du, wie viel Platz auf dem Server noch frei ist.

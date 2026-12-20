@@ -121,6 +121,10 @@ class WhatsNewMixin:
         elif key == "OK" and n:
             vi, bi = wn["lines"][wn["sel"]]
             where = wn["versions"][vi]["big"][bi]["where"]
+            if where in SCREENS:                       # geen instelling maar een scherm: daarheen
+                self.wn = None
+                getattr(self, SCREENS[where][1])()
+                return
             sec, _, item = where.partition("/")
             self.open_settings()
             if not self.settings_goto(sec, item or None) and not self.settings_goto(sec):
@@ -154,9 +158,14 @@ class WhatsNewMixin:
         return {"versions": vers, "side": side, "sub": sub, "sel": wn["sel"], "count": len(wn["lines"])}
 
 
+SCREENS = {"@opnames": ("Opnames", "open_recordings")}   # "probeer het" naar een scherm in plaats van een instelling
+
+
 def _where_label(where):
     """'Weer/weather_area' -> ['Apps', 'Weer'] : tabblad en onderdeel zoals je ze ziet."""
     from .settingsview import TABS, MOVES
+    if where in SCREENS:
+        return [SCREENS[where][0]]
     sec, _, item = where.partition("/")
     if (sec, item) in MOVES:
         key, head = MOVES[(sec, item)]

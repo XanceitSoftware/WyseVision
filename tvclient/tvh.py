@@ -207,6 +207,8 @@ class Tvheadend:
                 "size": int(e.get("filesize") or 0),
                 "url": e.get("url") or f"dvrfile/{e.get('uuid')}",
                 "status": e.get("status") or "",
+                "genre": e.get("genre") or [],                    # voor de soorten (Films, Sport, …)
+                "seen": int(e.get("playcount") or 0) > 0,         # gezien, als de server dat bijhoudt
             })
         out.sort(key=lambda r: r["start"], reverse=True)
         return out

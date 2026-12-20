@@ -31,6 +31,7 @@ from .audioout import AudioOutMixin
 from .weather import WeatherMixin, WARN_SEL
 from .iradio import InternetRadioMixin
 from .wifiscreen import WifiMixin
+from .recview import RecViewMixin
 from .keyboards import at as kbd_at, layout as kbd_layout, move as kbd_move
 from .keys import COLOR_CONTEXT, COLOR_KEYS, TYPE_KEYS
 from .settings import VERSION
@@ -40,6 +41,7 @@ DAYS_SHORT = ["ma", "di", "wo", "do", "vr", "za", "zo"]
 MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 REC_TABS = ["Opnames", "Gepland", "Series", "Herinneringen"]
 REC_ROWS = 8
+REC_ROOM, REC_ROW_H, REC_HEAD_H = 500, 68, 34      # tabblad Opnames: hoogte van de lijst, een regel, een kopje
 SEARCH_ROWS = 8
 HOME_TILES = [("Tv kijken", "TV"), ("Radio", "RADIO"), ("Tv-gids", "GUIDE"), ("Opnames", "RECORDINGS"),
               ("Zoeken", "SEARCH"), ("Apps", "APPS"), ("Instellingen", "MENU"), ("Aan/uit", "POWER")]
@@ -80,7 +82,7 @@ LANG_SHORT = {"dut": "NL", "nld": "NL", "nl": "NL", "eng": "EN", "en": "EN", "ge
               "fre": "FR", "fra": "FR", "fry": "FY", "und": ""}
 
 
-class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
+class ExtrasMixin(RecViewMixin, WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, AirPlayMixin, ThemePickMixin, CdMixin, JellyfinMixin, NtfyMixin, BackupMixin, SamenMixin, RemoteMixin, OnderwegMixin, AppsMixin, WifiMixin, MinigidsMixin, NotifyMixin, QuickMenuMixin, LongPressMixin,
                   ProgInfoMixin, SpotifyMixin, InternetRadioMixin, AnimMixin, ManualRecMixin, EventPopupMixin, TwitchMixin):
     # == toestand =============================================================
     def _init_extras(self, saved):
@@ -137,6 +139,7 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         self._init_onderweg()
         self._init_remote()
         self._init_samen(saved)
+        self._init_recview(saved)
         self._init_backup()
         self._init_ntfy()
         self._init_jellyfin()
@@ -216,7 +219,8 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
     def _extra_state(self):
         return {"seen_version": self.seen_version, "reminders": self.reminders,
                 "resume": self.resume, "recent": self.recent[:12], "aspect_modes": self.aspect_modes,
-                **self._apps_state(), **self._iradio_state(), **self._twitch_state(), **self._samen_state()}
+                **self._apps_state(), **self._iradio_state(), **self._twitch_state(), **self._samen_state(),
+                **self._recview_state()}
 
     # == ruwe toetsen per scherm ==============================================
     def raw_context(self, name):
@@ -239,6 +243,8 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
             if ctx and ctx[idx]:
                 self.on_key(ctx[idx])
                 return True
+        if self.rv_raw(name):
+            return True
         if name == "KEY_DELETE" and self.overlay == "recordings":
             self.on_key("DELETE")
             return True
@@ -430,6 +436,7 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         self.overlay = "recordings"
         self.rec_sel = 0
         self.rec_confirm = None
+        self.rv.update(folder=None, kbd=False)
         self.refresh_recording_lists()
 
     def refresh_recording_lists(self):
@@ -443,13 +450,14 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
                 c = self.chan(it.get("channel"))
                 if c:
                     it["channel"] = c.name
-            return self.tvh.recordings(), self.tvh.upcoming(), series
+            from .notify import disk_space
+            return self.tvh.recordings(), self.tvh.upcoming(), series, disk_space(self.tvh)
         self._bg(load, "reclists")
 
     def rec_items(self):
         tab = REC_TABS[self.rec_tab]
         if tab == "Opnames":
-            return self.rec_data["done"]
+            return self.rv_items()
         if tab == "Gepland":
             up = self.rec_data["upcoming"]
             new = {"uuid": NEW_ITEM_UUID, "title": "＋  Handmatig opnemen", "new": True,
@@ -465,15 +473,20 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         return items
 
     def key_recordings(self, key):
+        opnames = REC_TABS[self.rec_tab] == "Opnames"
+        if opnames and self.rv_key(key):
+            return
+        if key == "SEARCH":
+            return self.open_search()
         items = self.rec_items() or []
         n = len(items)
         if key in ("UP", "DOWN", "CHUP", "CHDN") and n:
             step = {"UP": -1, "DOWN": 1, "CHUP": -REC_ROWS, "CHDN": REC_ROWS}[key]
-            self.rec_sel = (self.rec_sel + step) % n if abs(step) == 1 else max(0, min(n - 1, self.rec_sel + step))
+            self.rec_sel = self.rv_select(items, self.rec_sel, step)
             self.rec_confirm = None
         elif key in ("LEFT", "RIGHT"):
             self.rec_tab = (self.rec_tab + (1 if key == "RIGHT" else -1)) % len(REC_TABS)
-            self.rec_sel = 0
+            self.rec_sel = self.rv_first(self.rec_items())
             self.rec_confirm = None
         elif key == "OK" and n and items[self.rec_sel].get("new"):
             self.open_mrec(back="recordings")
@@ -488,10 +501,14 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
                     self.tune(c.uuid)
         elif key in ("DELETE", "REC") and n and not items[self.rec_sel].get("new"):
             it = items[self.rec_sel]
+            if it.get("kind") == "head":
+                return
             if not self.rec_confirm or self.rec_confirm[0] != it["uuid"] or time.time() - self.rec_confirm[1] > 4:
                 self.rec_confirm = (it["uuid"], time.time())
                 return
             self.rec_confirm = None
+            if it.get("kind") == "folder":
+                return self.rv_delete_folder(it)
             self.delete_item(it)
         elif key in ("BACK", "RECORDINGS"):
             self.close_overlay()
@@ -508,9 +525,12 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         else:
             fn = lambda: self.tvh.delete_node(it["uuid"])     # noqa: E731
         lst = self.rec_data[{"Opnames": "done", "Gepland": "upcoming", "Series": "series"}[tab]]
-        if lst is not None and it in lst:
-            lst.remove(it)
-        self.rec_sel = max(0, min(self.rec_sel, len(lst or []) - 1))
+        if lst is not None:
+            lst[:] = [x for x in lst if x.get("uuid") != it["uuid"]]     # ook als 'it' een kopie is (Verder kijken)
+        items = self.rec_items() or []
+        self.rec_sel = max(0, min(self.rec_sel, len(items) - 1))
+        if items and items[self.rec_sel].get("kind") == "head":
+            self.rec_sel = self.rv_select(items, self.rec_sel, 1)
         self.resume.pop(it["uuid"], None)
         word = {"Opnames": "Opname gewist", "Gepland": "Opname geannuleerd", "Series": "Serie-opname verwijderd"}[tab]
         self.flash(word, it["title"])
@@ -597,6 +617,10 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
             for h in self.yt_history:
                 if h["id"] == vid and not h.get("duration"):
                     h["duration"] = int(self.duration)
+        if finished:
+            self.rec_mark_seen(rec)
+        elif self.pos:
+            self.rec_mark_seen(rec, self.pos, self.duration)
         if finished or rec.get("kind") == "twitch":     # live: nooit 'verder kijken'
             self.resume.pop(rec["uuid"], None)
             self.note_resume(rec["uuid"], None)
@@ -623,6 +647,8 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
     def _vm_recordings(self, t):
         items = self.rec_items()
         tab = REC_TABS[self.rec_tab]
+        if tab == "Opnames":
+            return self._vm_opnames(t, items)
         rows = []
         if items:
             self.rec_sel = max(0, min(self.rec_sel, len(items) - 1))
@@ -658,6 +684,40 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
             "Herinneringen": "Geen herinneringen. Druk op groen in de gids."}[tab]
         return {"tabs": REC_TABS, "tab": self.rec_tab, "rows": rows, "detail": detail,
                 "hints": hints, "empty": empty}
+
+    def _vm_opnames(self, t, items):
+        """Het tabblad Opnames (recview.py): mappen, kopjes, nieuw/half/gezien, ruimte, zoeken."""
+        if items:
+            self.rec_sel = max(0, min(self.rec_sel, len(items) - 1))
+            if items[self.rec_sel].get("kind") == "head":
+                self.rec_sel = self.rv_select(items, self.rec_sel, 1)
+        v = self.rv_vm(t, items, day_label, hm)
+        rows, sel = v["rows"], self.rec_sel
+        # zoveel regels als er passen: kopjes zijn lager dan opnames
+        room, heights = REC_ROOM, [REC_HEAD_H if r["kind"] == "head" else REC_ROW_H for r in rows]
+        top = 0
+        if rows:
+            while sum(heights[top:sel + 1]) > room - REC_ROW_H and top < sel:
+                top += 1
+            used, end = 0, top
+            while end < len(rows) and used + heights[end] <= room:
+                used += heights[end]
+                end += 1
+            while top > 0 and used + heights[top - 1] <= room:
+                top -= 1
+                used += heights[top]
+            rows = rows[top:end]
+        if self.rv["folder"] is not None:
+            hints = "◀ terug   ·   OK afspelen   ·   Zoeken"
+        else:
+            hints = "◀ ▶ tabblad   ·   OK afspelen of map openen   ·   Zoeken"
+        if self.rv["kbd"]:
+            hints = "OK typen   ·   lijst: naar de opnames   ·   Terug sluit het toetsenbord"
+        empty = v["empty_override"] or ("Laden…" if items is None else "Nog geen opnames")
+        return {"tabs": REC_TABS, "tab": self.rec_tab, "rows": rows, "detail": v["detail"], "hints": hints,
+                "empty": empty, "opnames": True, "bar": v["bar"], "disk": v["disk"], "kbd": v["kbd"],
+                "colors": v["colors"], "more_above": top > 0, "more_below": bool(rows) and top + len(rows) <
+                len(v["rows"])}
 
     # == herinneringen en series ==============================================
     def toggle_reminder(self, event):
@@ -1109,11 +1169,15 @@ class ExtrasMixin(WeatherMixin, AudioOutMixin, SignalMixin, ScreensaverMixin, Ai
         elif kind == "cutpoints-error":
             pass                                        # geen HTSP of geen rechten: gewoon zonder
         elif kind == "reclists":
-            done, upcoming, series = data
-            self.rec_data = {"done": done, "upcoming": upcoming, "series": series}
+            done, upcoming, series, disk = data
+            self.rec_data = {"done": done, "upcoming": upcoming, "series": series, "disk": disk}
+            if self.overlay == "recordings" and REC_TABS[self.rec_tab] == "Opnames":
+                items = self.rec_items() or []
+                if items and items[min(self.rec_sel, len(items) - 1)].get("kind") == "head":
+                    self.rec_sel = self.rv_first(items)        # niet op een kopje beginnen
             self.dirty = True
         elif kind == "reclists-error":
-            self.rec_data = {"done": [], "upcoming": [], "series": []}
+            self.rec_data = {"done": [], "upcoming": [], "series": [], "disk": None}
             self.flash("Opnames ophalen mislukt", str(data)[:80])
         elif kind == "deleted":
             self.refresh_recordings()

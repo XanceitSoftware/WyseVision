@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.50 · 2026-12-20
++ Opnames overzichtelijker | @opnames
+  Afleveringen van dezelfde serie staan samen in een map, met bovenaan Verder kijken. Een stipje is nieuw, een balkje half gezien, grijs is gezien. Groen sorteert, geel toont alleen wat je nog niet zag, blauw kiest een soort (Films, Sport, Nieuws…). Met de zoektoets zoek je in je opnames. Bovenin zie je hoeveel ruimte er nog vrij is op de server.
+
 ## 1.49.2 · 2026-12-20
 + Paaseitjes staan nu gewoon in Instellingen → Systeem | Paaseitjes/zapruis
   Zapruis, kanaal 999, aftiteling, testbeeld, pixelmodus en seizoensgrapjes zet je daar los aan of uit. Alles staat standaard uit.
