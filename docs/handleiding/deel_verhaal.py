@@ -115,7 +115,7 @@ DAG10 = [
     ("12:46", "1.49", "Achter die verstopte plek zit nu nog meer, en alles staat uit tot je het vindt", False),
     ("13:06", "1.49.1", "Van Live naar Rijen liep het startscherm vast; meteen opgelost", False),
     ("13:23", "1.49.2", "Paaseitjes niet meer verstopt maar gewoon in Instellingen → Systeem", False),
-    ("18:31", "1.50", "Opnames overzichtelijker: series als map, Verder kijken, sorteren, soorten en zoeken", False),    ("21:45", "1.51", "Tips voor vanavond in het startscherm Rijen, helemaal op de Wyse zelf", False),
+    ("18:31", "1.50", "Opnames overzichtelijker: series als map, Verder kijken, sorteren, soorten en zoeken", False),    ("21:36", "1.51", "Tips voor vanavond in het startscherm Rijen, helemaal op de Wyse zelf", False),
 ]
 
 CHAPTERS = [
