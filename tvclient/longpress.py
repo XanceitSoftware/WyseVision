@@ -66,6 +66,13 @@ class LongPressMixin:
         h = self.hold
         if not h or h["fired"]:
             return
+        if h.get("egg") == "secret":
+            from .eggs import SECRET_HOLD
+            if t - h["t"] >= SECRET_HOLD:          # OK vasthouden op Versie: het geheime menu
+                h["fired"] = True
+                self.zr_egg = None
+                self.open_secret_menu()
+            return
         if h.get("egg"):
             from .eggs import CREDITS_HOLD
             if t - h["t"] >= CREDITS_HOLD:

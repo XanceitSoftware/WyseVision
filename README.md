@@ -380,7 +380,7 @@ elke regel). Aan/uit-keuzes zijn schakelaars; rechts staat de uitleg van de geko
 ## Paaseitjes en het geheime menu
 
 Alles staat standaard uit en is nergens te zien. Zeven keer snel OK op **Versie** in Instellingen → Systeem →
-Over deze Wyse opent het **Geheim menu**: een eigen scherm in de instellingen zonder regel of kopje in een
+Over deze Wyse, of OK daar drie seconden vasthouden, opent het **Geheim menu**: een eigen scherm in de instellingen zonder regel of kopje in een
 tabblad (`HIDDEN` in `settingsview.py`). Daar zet je elk paaseitje los aan of uit (`eggs.py`):
 
 - **Zapruis**: bij het zappen sneeuwt het tot het beeld er is (minstens 0,8 en hooguit 3 seconden), met de

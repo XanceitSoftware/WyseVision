@@ -1,6 +1,7 @@
 """Paaseitjes. Allemaal standaard uit; aanzetten in het geheime menu.
 
-Het geheime menu: Instellingen → Systeem → Over deze Wyse, zeven keer snel OK op Versie.
+Het geheime menu: Instellingen → Systeem → Over deze Wyse, zeven keer snel OK op Versie,
+of OK drie seconden vasthouden op Versie.
 
     Zapruis           sneeuw bij het zappen (zapruis.py)
     Kanaal 999        tik 9 9 9: het logo stuitert door het beeld; in een hoek is het feest
@@ -23,6 +24,7 @@ EGGS = [("zapruis", "Zapruis", "Sneeuw en ruis bij het overschakelen, zoals vroe
         ("egg_seasons", "Seizoensgrapjes", "Pepernoten op 5 december, oranje op 27 april, vuurwerk met oud en nieuw")]
 KONAMI = ["UP", "UP", "DOWN", "DOWN", "LEFT", "RIGHT", "LEFT", "RIGHT", "OK"]
 CREDITS_HOLD = 5.0
+SECRET_HOLD = 3.0           # seconden OK vasthouden op Versie
 CREDITS_SPEED = 46          # pixels per seconde
 BOUNCE = (220, 110, 170, 115)   # breedte, hoogte, snelheid x, snelheid y van het logo op kanaal 999
 COLORS = [(78, 205, 196), (255, 159, 67), (238, 82, 83), (95, 39, 205), (29, 209, 161), (254, 202, 87),
@@ -127,7 +129,21 @@ class EggsMixin:
 
     # houd 0 vast (via lang indrukken; zie longpress.py)
     def egg_hold_wanted(self, action):
-        return action == "0" and self.egg("egg_credits") and self.overlay is None and not self.digits
+        """Welk paaseitje wacht op vasthouden: 'credits' (0 vijf seconden), 'secret' (OK op Versie) of ''."""
+        if self.keyreader is None:
+            return ""                              # zonder evdev komt het loslaten niet binnen
+        if action == "0" and self.egg("egg_credits") and self.overlay is None and not self.digits:
+            return "credits"
+        if action == "OK" and self.on_version_row():
+            return "secret"
+        return ""
+
+    def on_version_row(self):
+        if self.overlay != "settings" or self.sv.get("sub") != "about" or self.sv.get("focus") != "items":
+            return False
+        _m, _tabs, rows, _t = self.sv_build()
+        r = rows[self.sv["row"]] if 0 <= self.sv["row"] < len(rows) else None
+        return bool(r and r["kind"] == "row" and r["it"]["id"] == "info-Versie")
 
     # -- elke tik -------------------------------------------------------------------------------
     def eggs_tick(self, t):

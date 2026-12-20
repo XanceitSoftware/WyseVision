@@ -156,7 +156,7 @@ class HomeStyleScreens:
             self.text(1216, 49, clock, 20, 700, anchor="rm")
         # inhoud: rijen onder elkaar, zo geschoven dat de rij met de selectie in beeld is
         heights = {"warn": 64, "favs": 222, "recs": 176, "apps": 112, "house": 96}
-        content = [r for r in h["rows"] if r != "nav"]
+        content = [r for r in h["rows"] if r in heights]
         ys, y = {}, 96
         for r in content:
             ys[r] = y

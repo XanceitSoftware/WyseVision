@@ -8329,3 +8329,13 @@ nl: Op de plek van de verrassing van 1.48 zit nu meer. Alles staat uit tot je he
 en: There is more where the 1.48 surprise was. Everything stays off until you find it
 fy: Op it plak fan de ferrassing fan 1.48 sit no mear. Alles stiet út oant datsto it fynst
 de: Wo die Überraschung von 1.48 war, gibt es jetzt mehr. Alles bleibt aus, bis du es findest
+
+nl: Het startscherm liep vast als je in de keuzelijst van Live naar Rijen ging
+en: The home screen froze when you moved from Live to Rows in the list
+fy: It startskerm rûn fêst ast yn de kar-list fan Live nei Rigen giest
+de: Der Startbildschirm hing sich auf, wenn du in der Liste von Live zu Reihen gewechselt bist
+
+nl: De verstopte plek reageert nu ook als je OK even vasthoudt
+en: The hidden spot now also responds when you hold OK for a moment
+fy: It ferstoppe plak reagearret no ek ast OK efkes fêsthâldst
+de: Die versteckte Stelle reagiert jetzt auch, wenn du OK kurz gedrückt hältst

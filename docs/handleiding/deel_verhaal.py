@@ -113,6 +113,7 @@ DAG10 = [
     ("12:22", "1.47", "Het startscherm in drie stijlen: Klassiek, Live en Rijen", True),
     ("12:36", "1.48", "Iets verstopts, voor wie vaak genoeg op de versie drukt", False),
     ("12:46", "1.49", "Achter die verstopte plek zit nu nog meer, en alles staat uit tot je het vindt", False),
+    ("13:10", "1.49.1", "Van Live naar Rijen liep het startscherm vast; meteen opgelost", False),
 ]
 
 CHAPTERS = [

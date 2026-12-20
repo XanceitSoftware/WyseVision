@@ -6,6 +6,10 @@
 #   - tekst                                               een kleine verbetering
 # Nieuwste bovenaan. De teksten worden vertaald via talen/teksten.txt.
 
+## 1.49.1 · 2026-12-20
+- Het startscherm liep vast als je in de keuzelijst van Live naar Rijen ging
+- De verstopte plek reageert nu ook als je OK even vasthoudt
+
 ## 1.49 · 2026-12-20
 - Op de plek van de verrassing van 1.48 zit nu meer. Alles staat uit tot je het vindt
 

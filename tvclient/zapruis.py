@@ -16,7 +16,7 @@ MAX_WAIT = 3.0         # en hooguit zo lang, als het beeld er nog niet is
 FPS = 20
 FRAMES = 6
 EGG_PRESSES = 7
-EGG_GAP = 1.5          # seconden tussen twee drukken
+EGG_GAP = 3.0          # seconden tussen twee drukken
 
 
 def noise_frame(w, h, seed_shift=0, grain=3):

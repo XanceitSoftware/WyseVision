@@ -48,8 +48,8 @@ class HomeStylesMixin:
             self.boxed = True
 
     # -- de rijen per stijl -----------------------------------------------------------------
-    def _hs_rows(self, t):
-        style = self.home_style()
+    def _hs_rows(self, t, style=None):
+        style = style or self.home_style()       # het voorbeeld in de keuzelijst vraagt om een andere stijl
         cards = self.house_cards() if self.house else []
         warn = self._vm_home_warn(t) is not None
         if style == "live":
@@ -152,7 +152,9 @@ class HomeStylesMixin:
     # -- beeldmodel -------------------------------------------------------------------------
     def _vm_home_styled(self, t, style):
         hs = getattr(self, "hs", None) or {"row": "tiles" if style == "live" else "nav", "col": {}}
-        rows = self._hs_rows(t)
+        rows = self._hs_rows(t, style)
+        if style != self.home_style():
+            hs = {"row": "tiles" if style == "live" else "nav", "col": {}}   # voorbeeld: begin bovenaan
         focus = hs["row"] if hs["row"] in rows else (rows[-1] if style == "live" else rows[0])
         sel = {r: min(hs["col"].get(r, 0), max(0, self._hs_len(r) - 1)) for r in rows}
         out = {"style": style, "rows": rows, "focus": focus, "cols": sel, "greeting": greeting(t),

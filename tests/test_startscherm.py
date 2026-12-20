@@ -45,6 +45,27 @@ def run(shots=None):
     app.on_key("BACK")
     assert app.settings["home_style"] == "klassiek"
 
+    # elk voorbeeld vanuit elke stijl tekenen (van Live naar Rijen liep vast in 1.47-1.49)
+    for cur in ("klassiek", "live", "rijen"):
+        app.settings.set("home_style", cur)
+        app.close_overlay()
+        app.open_home()
+        p.render(app.screen_vm())
+        app.settings_goto("Weergave", "home_style")
+        app.on_key("OK")
+        for _ in range(3):
+            p.render(app.screen_vm())
+            app.on_key("DOWN")
+        app.on_key("UP")
+        app.on_key("OK")                          # kiezen, daarna het startscherm in de nieuwe stijl
+        app.close_overlay()
+        app.open_home()
+        for k in ("DOWN", "DOWN", "RIGHT", "UP"):
+            app.on_key(k)
+            p.render(app.screen_vm())
+    app.settings.set("home_style", "klassiek")
+    app.close_overlay()
+
     # -- Live -------------------------------------------------------------------------------
     app.settings.set("home_style", "live")
     app.close_overlay()

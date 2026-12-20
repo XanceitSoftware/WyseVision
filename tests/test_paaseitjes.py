@@ -13,6 +13,11 @@ from tvclient.ui import Painter  # noqa: E402
 KEYS = [k for k, _l, _d in eggs.EGGS]
 
 
+class FakeReader:
+    def names(self):
+        return []
+
+
 def ts(y, mo, d, h=12, mi=0, s=0):
     return datetime(y, mo, d, h, mi, s).timestamp()
 
@@ -56,6 +61,26 @@ def run(shots=None):
     if shots:
         demo.shot(app, p, "geheim-menu.png", shots)
     app.on_key("BACK")
+    # ook: OK drie seconden vasthouden op Versie (een afstandsbediening laat snel drukken soms vallen)
+    app.keyreader = FakeReader()
+    app.settings_goto("Systeem", "info-Versie")
+    assert app.hold_start("KEY_ENTER", "OK") and app.hold["egg"] == "secret"
+    app.hold_tick(app.hold["t"] + 1)
+    assert app.sv["sub"] == "about"
+    app.hold_tick(app.hold["t"] + eggs.SECRET_HOLD + 0.1)
+    assert app.sv["sub"] == "secret"
+    app.hold_release("KEY_ENTER")
+    assert app.sv["sub"] == "secret" and not app.settings["zapruis"], "loslaten zet niets aan"
+    app.on_key("BACK")
+    app.settings_goto("Systeem", "info-Versie")
+    app.hold_start("KEY_ENTER", "OK")
+    app.hold_release("KEY_ENTER")              # kort: telt gewoon mee voor de zeven keer
+    assert app.zr_egg[0] == 1 and app.sv["sub"] == "about"
+    app.settings_goto("Systeem", "restart_app")
+    assert not app.hold_start("KEY_ENTER", "OK"), "alleen op de regel Versie"
+    app.keyreader = None
+    app.settings_goto("Systeem", "info-Versie")
+    app.on_key("BACK")
     sel = next(r for r in app.screen_vm()["settings"]["rows"] if r.get("sel"))
     assert sel["label"] == "Over deze Wyse", "Terug: naar Systeem, op Over deze Wyse"
     for k in KEYS[1:]:
@@ -97,7 +122,7 @@ def run(shots=None):
     assert app.overlay is None and app.chan(app.current).number == 5
 
     # aftiteling: 0 vijf seconden vasthouden
-    app.keyreader = object()
+    app.keyreader = FakeReader()
     app.settings.set("long_press", True)
     assert app.hold_start("KEY_0", "0") and app.hold["egg"]
     app.hold_tick(app.hold["t"] + 2)
