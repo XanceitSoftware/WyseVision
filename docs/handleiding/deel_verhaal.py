@@ -110,7 +110,7 @@ DAG9 = [
     ("18:59", "1.46", "Infobalken Rond en Gidsstrook, met de zenders ervoor en erna", True),
 ]
 DAG10 = [
-    ("12:40", "1.47", "Het startscherm in drie stijlen: Klassiek, Live en Rijen", True),
+    ("12:22", "1.47", "Het startscherm in drie stijlen: Klassiek, Live en Rijen", True),
 ]
 
 CHAPTERS = [
